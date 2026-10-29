@@ -682,6 +682,9 @@ function renderProducts() {
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 ${productCodeBadgeHtml}
+                                ${tagHtml}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
                                 ${subBadgeHtml}
                                 ${typeBadgeHtml}
                             </div>
@@ -689,11 +692,9 @@ function renderProducts() {
                             <p class="small text-muted mb-2 text-truncate-2">${item.short_summary || "暫無產品簡介"}</p>
                         </div>
                         <div>
-                            <div class="d-flex justify-content-between align-items-center mb-1 small">
-                                <span>售價：<span class="text-price-unit">${currencySymbol}${price.toLocaleString()}</span></span>
-                                <span>積分：<span class="text-sv-unit">${sv.toLocaleString()} SV</span></span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-price-unit">${currencySymbol}${price.toLocaleString()}</span>
+                                <span class="text-sv-unit">${sv.toLocaleString()} SV</span>
                                 <div class="qty-control">
                                     <button class="btn-qty btn-minus" data-id="${item.product_code}">
                                         <i class="fa-solid fa-minus"></i>
@@ -702,9 +703,6 @@ function renderProducts() {
                                     <button class="btn-qty btn-plus" data-id="${item.product_code}">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
-                                </div>
-                                <div>
-                                    ${tagHtml}
                                 </div>
                             </div>
                         </div>
