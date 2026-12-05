@@ -1,40 +1,131 @@
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
+// 監聽 common.js 發出的全域 AppReady 事件，確保前置 js 與函式庫已載入完成
 window.addEventListener('AppReady', function () {
-    // 監聽 Radio 切換事件
+    const STEP_DATA = {
+        1: {
+            badge: '起點 01：換品牌 × 自己使用',
+            time: '建議節奏：先從日常 1～3 樣開始',
+            title: '看看家裡什麼快用完，挑 1～3 樣換品牌',
+            desc: '不需要為了做事業多花冤枉錢。先挑每天本來就要用的牙膏、淨膚皂或保健食品親身體驗，有感再說。',
+            chips: [
+                '對應藍圖：會員 (5%) → 主任 (10%)',
+                '進度永久保留，沒有時間壓力'
+            ]
+        },
+        2: {
+            badge: '起點 02：用得有感 × 自然分享',
+            time: '建議節奏：累計 1,200 ～ 12,000 SV',
+            title: '問自己：「這個我還會不會再買？」',
+            desc: '自己真的喜歡、會回購，再分享給身邊有相同需求的朋友，讓他們先試試看。把原本的日常消費慢慢累積成經理門檻。',
+            chips: [
+                '對應藍圖：副理 (15%) → 經理 (20%)',
+                '參考目標：12,000 SV（跨月不歸零）'
+            ]
+        },
+        3: {
+            badge: '起點 03：團隊複製 × 建立管線',
+            time: '建議節奏：朝珍珠／翡翠／藍鑽前進',
+            title: '今天多接觸一個人，幫夥伴也學會',
+            desc: '當身邊開始出現想一起經營的夥伴，工作重心從「自己挑水」轉為輔導 4～5 條以上合格經理線，啟動珍珠自動補救與領導分紅。',
+            chips: [
+                '對應藍圖：珍珠 (4～5 線) → 翡翠 (6 線) → 藍鑽 (10 線)',
+                '享旅遊獎勵金、購車獎勵與法定傳承保障'
+            ]
+        }
+    };
+
+    // 1. 初始化 Chart.js 累積對比圖表
+    let comparisonChart = null;
+    const canvas = document.getElementById('accumulationComparisonChart');
+
+    if (canvas && typeof AppChart !== 'undefined') {
+        const labels = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+        const pjData = [800, 1600, 2400, 2400, 3800, 5200, 6500, 8200, 9600, 11200, 12800, 14800];
+        const tradData = [1200, 900, 1500, 0, 1100, 1400, 800, 1600, 1000, 1300, 1500, 900];
+
+        comparisonChart = AppChart.render(canvas, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '葡眾永續累積（SV 進度保留）',
+                        data: pjData,
+                        borderColor: '#34D399',
+                        backgroundColor: 'rgba(52, 211, 153, 0.16)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#34D399',
+                        tension: 0.25,
+                        fill: true
+                    },
+                    {
+                        label: '傳統業務（每月歸零重算）',
+                        data: tradData,
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.06)',
+                        borderWidth: 2,
+                        borderDash: [6, 4],
+                        pointRadius: 3,
+                        pointBackgroundColor: '#EF4444',
+                        tension: 0.15,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        labels: { color: '#E2E8F0', font: { size: 12 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94A3B8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#94A3B8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. 切換「葡眾永續累積」與「傳統業務歸零」模式
     $('input[name="business-type"]').on('change', function () {
-        if ($('#btn-pj').is(':checked')) {
-            $('#trad-content').hide();
-            $('#pj-content').stop(true, true).fadeIn(300);
-        } else {
-            $('#pj-content').hide();
-            $('#trad-content').stop(true, true).fadeIn(300);
+        const isPj = $('#btn-pj').is(':checked');
+        $('#pj-content').toggleClass('d-none', !isPj);
+        $('#trad-content').toggleClass('d-none', isPj);
+
+        if (comparisonChart) {
+            comparisonChart.data.datasets[0].borderWidth = isPj ? 3.5 : 1.5;
+            comparisonChart.data.datasets[0].borderColor = isPj ? '#34D399' : 'rgba(52, 211, 153, 0.35)';
+            comparisonChart.data.datasets[1].borderWidth = isPj ? 2 : 3.5;
+            comparisonChart.data.datasets[1].borderColor = isPj ? 'rgba(239, 68, 68, 0.5)' : '#EF4444';
+            comparisonChart.update();
         }
     });
 
-    // 試算器互動 logic (包含圖片切換)
-    $('.calc-step').click(function () {
+    // 3. 磐石計畫「找到你的位置，只做下一步」互動切換
+    $('.calc-step').on('click', function () {
+        const step = $(this).data('step');
+        const info = STEP_DATA[step];
+        if (!info) return;
+
         $('.calc-step').removeClass('active');
         $(this).addClass('active');
 
-        var step = $(this).data('step');
-        if (step === 1) {
-            $('#calc-badge').text('第一階段：建立備胎');
-            $('#calc-income').text('每月加薪 $20,000 - $30,000');
-            $('#calc-time').html('<i class="fa-regular fa-clock me-1"></i>預估所需時間：3 ~ 6 個月');
-            $('#calc-desc').text('利用下班零碎時間完成消費轉移，為自己增加一份超越一般職場調薪幅度的穩定被動兼職收入。');
-            $('#step-img').attr('src', 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80');
-        } else if (step === 2) {
-            $('#calc-badge').text('第二階段：通路成型');
-            $('#calc-income').text('月收入 $70,000 - $200,000');
-            $('#calc-time').html('<i class="fa-regular fa-clock me-1"></i>預估所需時間：6 個月 ~ 1 年');
-            $('#calc-desc').text('輔導 5 位夥伴晉升經理，啟動「珍珠自動補救」系統，擁有真正的被動式水庫收益。');
-            $('#step-img').attr('src', 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80');
-        } else if (step === 3) {
-            $('#calc-badge').text('第三階段：非凡自由');
-            $('#calc-income').text('年收入數百萬 + 招待旅遊名車');
-            $('#calc-time').html('<i class="fa-regular fa-clock me-1"></i>預估所需時間：1.5 年 ~ 3 年');
-            $('#calc-desc').text('達到翡翠與藍鑽階級，獲得過戶百萬名車與一年 2~3 次全額招待國外旅遊，實現全方位自由人生。');
-            $('#step-img').attr('src', 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80');
-        }
+        $('#calc-badge').text(info.badge);
+        $('#calc-time').html(`<i class="fa-regular fa-clock me-1"></i>${info.time}`);
+        $('#calc-income').text(info.title);
+        $('#calc-desc').text(info.desc);
+        $('#calc-milestones').html(
+            info.chips.map(c => `<span class="milestone-chip">${c}</span>`).join('')
+        );
     });
 });

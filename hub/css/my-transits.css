@@ -1,0 +1,35 @@
+/* ==========================================================================
+   my-transits.css - 馬來西亞機票與交通路線頁面專屬樣式
+   ========================================================================== */
+
+.boarding-pass-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.flight-route-arc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.75rem;
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px dashed rgba(139, 92, 246, 0.3);
+}
+
+.flight-iata {
+    font-family: var(--uvaco-font-family-code);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.copy-chip {
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.copy-chip:hover {
+    opacity: 0.85;
+}

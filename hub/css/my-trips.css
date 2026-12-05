@@ -1,0 +1,25 @@
+/* ==========================================================================
+   my-trips.css - 馬來西亞出差任務總覽頁面專屬微調樣式
+   ========================================================================== */
+
+.trip-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.trip-card-links .btn {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem;
+}
+
+.trip-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    font-size: 0.78rem;
+}

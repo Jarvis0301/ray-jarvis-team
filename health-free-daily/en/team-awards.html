@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-green">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>UVACO Company Awards | Ray's Team - Public Edition</title>
+
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <script src="../../assets/js/common.js"></script>
+
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <script src="./js/team-awards.js" defer></script>
+
+        <link rel="stylesheet" href="./css/team-awards.css">
+    </head>
+
+    <body>
+
+        <!-- Hero Section -->
+        <header class="hero-section">
+            <div class="container-fluid px-3 px-md-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10 text-center">
+                        <span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-3">
+                            <i class="fa-solid fa-trophy me-1"></i>UVACO Global &amp; National Honors
+                        </span>
+                        <h1 class="hero-title display-5 mb-3">
+                            Awards Wall ・ Earning Global Applause Through Science
+                        </h1>
+                        <p class="lead text-light opacity-75 mb-4">
+                            Since 2015, UVACO has earned 350+ medals across 14 countries including Geneva, Nuremberg, Pittsburgh, Japan, South Korea, and Malaysia ITEX, alongside consecutive SNQ National Quality and ESG honors.
+                        </p>
+
+                        <div class="row g-3 justify-content-center">
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">14 Countries</div>
+                                    <div class="stat-label">International Expos Honored</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">350+ Medals</div>
+                                    <div class="stat-label">Invention Expo Awards</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">16 Years</div>
+                                    <div class="stat-label">CommonHealth Ideal Brand</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">200+ Patents</div>
+                                    <div class="stat-label">Global Core Patent Portfolio</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search & Filter Bar -->
+        <section class="filter-section">
+            <div class="container-fluid px-3 px-md-5">
+                <div class="row g-3 align-items-center justify-content-between">
+                    <div class="col-12 col-lg-auto d-flex flex-wrap align-items-center gap-2">
+                        <div class="btn-group" role="group" id="region-tabs">
+                            <input type="radio" class="btn-check" name="region" id="region-tw" value="TW" checked>
+                            <label class="btn btn-outline-success" for="region-tw">
+                                <i class="fa-solid fa-location-dot me-1"></i>Taiwan
+                            </label>
+
+                            <input type="radio" class="btn-check" name="region" id="region-my" value="MY">
+                            <label class="btn btn-outline-success" for="region-my">
+                                <i class="fa-solid fa-earth-asia me-1"></i>Malaysia
+                            </label>
+                        </div>
+
+                        <select id="awardYearSelect" class="form-select form-select-sm w-auto bg-dark text-light border-success" aria-label="Filter by Year">
+                            <option value="ALL">All Years</option>
+                        </select>
+
+                        <div class="btn-group" role="group" id="sub-category-wrapper">
+                            <input type="radio" class="btn-check" name="subCategory" id="sub-all" value="ALL" checked>
+                            <label class="btn btn-outline-warning btn-sm px-3 py-2" for="sub-all">All</label>
+
+                            <input type="radio" class="btn-check" name="subCategory" id="sub-corp" value="CORP">
+                            <label class="btn btn-outline-warning btn-sm px-3 py-2" for="sub-corp">Corporate</label>
+
+                            <input type="radio" class="btn-check" name="subCategory" id="sub-prod" value="PROD">
+                            <label class="btn btn-outline-warning btn-sm px-3 py-2" for="sub-prod">Products</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="input-group search-input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" id="award-search" class="form-control" placeholder="Search year, award name, organization, or product...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="container-fluid p-3 p-md-4">
+            <div class="awards-container">
+                <div id="awards-grid">
+                    <div class="text-center py-5 text-secondary">
+                        <div class="spinner-border text-success mb-3" role="status"></div>
+                        <p class="mb-0">Loading company awards from cloud database...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </body>
+</html>

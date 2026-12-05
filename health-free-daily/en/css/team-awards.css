@@ -1,0 +1,170 @@
+/* ==========================================================================
+   UVACO Public Edition (EN) - Company Awards Styles (Design System Tokens)
+   ========================================================================== */
+
+.hero-section {
+    background: linear-gradient(135deg, rgba(8, 22, 18, 0.94) 0%, rgba(15, 41, 34, 0.90) 100%),
+                url('https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    border-bottom: 1px solid var(--uvaco-border-color);
+    padding: 3.5rem 0 2.75rem 0;
+    position: relative;
+}
+
+.hero-title {
+    color: var(--uvaco-secondary);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.stat-card {
+    background: rgba(19, 55, 44, 0.62);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: 12px;
+    padding: 1.1rem 0.9rem;
+    text-align: center;
+    height: 100%;
+    transition: var(--uvaco-transition-base);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--uvaco-primary);
+    background: rgba(25, 70, 56, 0.8);
+}
+
+.stat-number {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--uvaco-accent);
+    line-height: 1.25;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--uvaco-text-muted, #94a3b8);
+    margin-top: 4px;
+}
+
+.filter-section {
+    background-color: var(--uvaco-bg-secondary);
+    border-top: 1px solid var(--uvaco-border-color);
+    border-bottom: 1px solid var(--uvaco-border-color);
+    padding: 1.15rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.search-input-group .input-group-text {
+    background: var(--uvaco-bg-primary);
+    border-color: var(--uvaco-border-color);
+    color: var(--uvaco-secondary);
+}
+
+.search-input-group .form-control {
+    background: var(--uvaco-bg-primary);
+    border-color: var(--uvaco-border-color);
+    color: var(--uvaco-text-primary);
+}
+
+.search-input-group .form-control:focus {
+    border-color: var(--uvaco-primary);
+    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.2);
+}
+
+.awards-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.year-section {
+    margin-bottom: 2.5rem;
+}
+
+.year-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--uvaco-border-color);
+}
+
+.year-count {
+    font-size: 0.85rem;
+    color: var(--uvaco-text-muted, #94a3b8);
+}
+
+.award-card {
+    background: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: var(--uvaco-shadow-base);
+    transition: var(--uvaco-transition-base);
+    display: flex;
+    flex-direction: column;
+}
+
+.award-card:hover {
+    transform: translateY(-4px);
+    background: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-primary);
+    box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.28);
+}
+
+.award-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.award-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.award-title {
+    color: var(--uvaco-accent);
+    font-weight: 700;
+    font-size: 1.04rem;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.award-detail {
+    color: var(--uvaco-text-primary);
+    opacity: 0.9;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    flex-grow: 1;
+}
+
+.award-footer-meta {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--uvaco-secondary);
+}
+
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding: 2.5rem 0 2rem 0;
+    }
+    .award-card {
+        padding: 16px;
+    }
+}

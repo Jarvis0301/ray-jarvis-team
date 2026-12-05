@@ -268,12 +268,8 @@ function getTypeByCode(code) {
     return found || { type_code: code, name_zh: '未指定型態', name_en: 'General Type', icon_class: 'fa-solid fa-cubes', text_color: '#38bdf8', bg_color: '#1a122d' };
 }
 
-function getLocalizedName(entity, regionCode = 'TW') {
+function getLocalizedName(entity) {
     if (!entity) return '';
-    const isMY = String(regionCode).toUpperCase() === 'MY';
-    if (isMY) {
-        return entity.name_en || entity.name_zh || '';
-    }
     return entity.name_zh || entity.name_en || '';
 }
 
@@ -331,10 +327,9 @@ function bindUIEvents() {
             }, 0);
         });
 
-    // 產品 Modal 地區切換時重新渲染主/次系列與型態選項
+    // 產品 Modal 地區切換時同步更新幣別
     $('select[name="region_code"]').on('change', function () {
         const reg = $(this).val();
-        populateModalTaxonomySelects(reg);
         updateModalCurrency(reg);
     });
 
@@ -583,13 +578,13 @@ function formatMasterTableRow(p) {
                ${subTitle ? `<div class="text-primary-emphasis small">${subTitle}</div>` : ''}`,
         category: `
             <div>
-                <div>${UIBadges.product.category(getCategoryByCode(categoryCode), p.region_code)}</div>
-                <div>${UIBadges.product.subcategory(getSubcategoryByCode(p.subcategory_code), p.region_code)}</div>
+                <div>${UIBadges.product.category(getCategoryByCode(categoryCode))}</div>
+                <div>${UIBadges.product.subcategory(getSubcategoryByCode(p.subcategory_code))}</div>
             </div>
         `,
         type_spec: `
             <div>
-                <div>${UIBadges.product.type(getTypeByCode(p.type_code), p.region_code)}</div>
+                <div>${UIBadges.product.type(getTypeByCode(p.type_code))}</div>
                 <div class="text-info">${p.package_spec || '-'}</div>
             </div>
         `,
@@ -684,9 +679,9 @@ function openDetailModal(productCode) {
     $('#viewPrdSummary').text(item.short_summary || '暫無簡介');
 
     // 主系列、次系列、型態套用彩色 Badge 標籤函式
-    $('#viewPrdCategory').html(UIBadges.product.category(getCategoryByCode(categoryCode), item.region_code));
-    $('#viewPrdSubcategory').html(UIBadges.product.subcategory(getSubcategoryByCode(item.subcategory_code), item.region_code));
-    $('#viewPrdType').html(UIBadges.product.type(getTypeByCode(item.type_code), item.region_code));
+    $('#viewPrdCategory').html(UIBadges.product.category(getCategoryByCode(categoryCode)));
+    $('#viewPrdSubcategory').html(UIBadges.product.subcategory(getSubcategoryByCode(item.subcategory_code)));
+    $('#viewPrdType').html(UIBadges.product.type(getTypeByCode(item.type_code)));
 
     $('#viewPrdSpec').text(item.package_spec || '-');
     $('#viewPrdPieceSpec').text(item.piece_spec || '未設定');

@@ -56,7 +56,7 @@
                                     <a id="officialBtn" href="#" target="_blank" class="btn btn-outline-primary fw-bold px-4 rounded-pill">
                                         <i class="fa-solid fa-globe me-1"></i>前往官方網站
                                     </a>
-                                    <a id="consultBtn" href="https://line.me" target="_blank" class="btn btn-primary fw-bold px-4 rounded-pill">
+                                    <a id="consultBtn" href="./ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 rounded-pill">
                                         <i class="fa-solid fa-comments me-1"></i>專人諮詢
                                     </a>
                                 </div>
@@ -65,53 +65,46 @@
                     </div>
                 </section>
 
-                <!-- 規格詳情摺疊區塊 -->
+                <!-- 規格詳情分頁區塊 -->
                 <section class="col-12 mb-4">
-                    <div class="card p-0 mb-3 overflow-hidden">
-                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#collapseDescription" aria-expanded="true" aria-controls="collapseDescription">
-                            <h5 class="fw-bold text-light mb-0">
-                                <i class="fa-solid fa-align-left text-primary me-1"></i>產品介紹
-                            </h5>
-                            <i class="fa-solid fa-chevron-down text-muted"></i>
+                    <div class="card p-0 overflow-hidden">
+                        <div class="p-3 bg-dark border-bottom border-secondary-subtle">
+                            <ul class="nav nav-pills flex-wrap gap-2" id="detailInfoTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active btn-sm py-1 px-3" id="tab-description-btn" data-bs-toggle="pill" data-bs-target="#tabDescription" type="button" role="tab" aria-controls="tabDescription" aria-selected="true">
+                                        <i class="fa-solid fa-align-left text-primary me-1"></i>產品介紹
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-features-btn" data-bs-toggle="pill" data-bs-target="#tabFeatures" type="button" role="tab" aria-controls="tabFeatures" aria-selected="false">
+                                        <i class="fa-solid fa-list-check text-success me-1"></i>特色與主要功能
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-ingredients-btn" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button" role="tab" aria-controls="tabIngredients" aria-selected="false">
+                                        <i class="fa-solid fa-flask text-warning me-1"></i>主要成分
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-usage-btn" data-bs-toggle="pill" data-bs-target="#tabUsage" type="button" role="tab" aria-controls="tabUsage" aria-selected="false">
+                                        <i class="fa-solid fa-heart text-danger me-1"></i>使用情境
+                                    </button>
+                                </li>
+                            </ul>
                         </div>
-                        <div id="collapseDescription" class="collapse show">
-                            <div class="p-4 text-light-subtle lh-lg" id="detailedDescription"></div>
-                        </div>
-                    </div>
-
-                    <div class="card p-0 mb-3 overflow-hidden">
-                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#collapseFeatures" aria-expanded="true" aria-controls="collapseFeatures">
-                            <h5 class="fw-bold text-light mb-0">
-                                <i class="fa-solid fa-list-check text-success me-1"></i>特色與主要功能
-                            </h5>
-                            <i class="fa-solid fa-chevron-down text-muted"></i>
-                        </div>
-                        <div id="collapseFeatures" class="collapse show">
-                            <div class="p-4 text-light-subtle lh-lg" id="featuresFunctions"></div>
-                        </div>
-                    </div>
-
-                    <div class="card p-0 mb-3 overflow-hidden">
-                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#collapseIngredients" aria-expanded="true" aria-controls="collapseIngredients">
-                            <h5 class="fw-bold text-light mb-0">
-                                <i class="fa-solid fa-flask text-warning me-1"></i>主要成分
-                            </h5>
-                            <i class="fa-solid fa-chevron-down text-muted"></i>
-                        </div>
-                        <div id="collapseIngredients" class="collapse show">
-                            <div class="p-4 text-light-subtle lh-lg" id="ingredients"></div>
-                        </div>
-                    </div>
-
-                    <div class="card p-0 mb-3 overflow-hidden">
-                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#collapseUsage" aria-expanded="true" aria-controls="collapseUsage">
-                            <h5 class="fw-bold text-light mb-0">
-                                <i class="fa-solid fa-heart text-danger me-1"></i>使用情境
-                            </h5>
-                            <i class="fa-solid fa-chevron-down text-muted"></i>
-                        </div>
-                        <div id="collapseUsage" class="collapse show">
-                            <div class="p-4 text-light-subtle lh-lg" id="usageScenarios"></div>
+                        <div class="tab-content p-4" id="detailInfoTabContent">
+                            <div class="tab-pane fade show active" id="tabDescription" role="tabpanel" aria-labelledby="tab-description-btn">
+                                <div class="text-light-subtle lh-lg" id="detailedDescription" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabFeatures" role="tabpanel" aria-labelledby="tab-features-btn">
+                                <div class="text-light-subtle lh-lg" id="featuresFunctions" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabIngredients" role="tabpanel" aria-labelledby="tab-ingredients-btn">
+                                <div class="text-light-subtle lh-lg" id="ingredients" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabUsage" role="tabpanel" aria-labelledby="tab-usage-btn">
+                                <div class="text-light-subtle lh-lg" id="usageScenarios" style="white-space: pre-wrap;"></div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -158,7 +151,7 @@
                         <button onclick="closeOrReturn()" class="btn btn-outline-secondary fw-bold px-4 rounded-pill">
                             <i class="fa-solid fa-arrow-left me-1"></i>返回產品列表
                         </button>
-                        <a id="consultBtnBottom" href="https://line.me" target="_blank" class="btn btn-primary fw-bold px-4 rounded-pill">
+                        <a id="consultBtnBottom" href="./ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 rounded-pill">
                             <i class="fa-solid fa-comments me-1"></i>立即預約一對一諮詢
                         </a>
                     </div>

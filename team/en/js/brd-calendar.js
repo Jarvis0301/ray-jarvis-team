@@ -73,6 +73,10 @@ window.addEventListener('AppReady', async function () {
     await fetchGoogleSheetsData();
 });
 
+window.addEventListener('PerfCalendarReady', function () {
+    renderCalendarView();
+});
+
 function bindUIEvents() {
     $('.form-filter-control').on('change', function () {
         refreshAllViews();
@@ -603,11 +607,7 @@ function renderDistributionChart(monthEvents) {
     const dataArr = [counts.ONLINE_MEET, counts.OFFLINE_OP, counts.RALLY, counts.TRAINING];
     const hasData = dataArr.some(v => v > 0);
 
-    if (distributionChart) {
-        distributionChart.destroy();
-    }
-
-    distributionChart = new Chart(canvas.getContext('2d'), {
+    distributionChart = AppChart.render(canvas, {
         type: 'doughnut',
         data: {
             labels: hasData

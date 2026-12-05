@@ -531,7 +531,12 @@ function deleteCurrent() {
 }
 
 async function deleteMenuItem(menuId) {
-    if (!confirm(`確定要自 Google 試算表中永久刪除節點【${menuId}】嗎？`)) return;
+    const ok = await AppDialog.confirm(`確定要自 Google 試算表中永久刪除節點【${menuId}】嗎？`, {
+        title: '刪除節點確認',
+        confirmText: '確認刪除',
+        confirmClass: 'btn-danger'
+    });
+    if (!ok) return;
 
     try {
         await SheetAdapter.deleteRow(SHEET_NAMES.MENUS, menuId, GAS_DEPLOY_ID.SYS);

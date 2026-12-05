@@ -1,4 +1,13 @@
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function() {
-    
+// UVACO 公開版 - 公司簡介互動腳本
+window.addEventListener('AppReady', () => {
+    document.querySelectorAll('.anchor-nav-btn[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            const targetId = link.getAttribute('href');
+            const targetEl = document.querySelector(targetId);
+            if (targetEl) {
+                e.preventDefault();
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
 });

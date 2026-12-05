@@ -21,6 +21,7 @@ let appState = {
     subSeries: 'ALL',       // subcategory_code
     productType: 'ALL',     // type_code
     searchKeyword: '',
+    viewMode: 'card',       // 'card' | 'table'
     products: { TW: [], MY: [] },
     categories: {},         // category_code -> Category Object
     subcategories: {},      // subcategory_code -> Subcategory Object
@@ -31,6 +32,7 @@ let appState = {
 };
 
 let isInitialized = false;
+let dataTableInstance = null;
 
 // ==========================================
 // 3. 頁面初始化生命週期
@@ -43,6 +45,7 @@ async function initApp() {
     if (isInitialized) return;
     isInitialized = true;
 
+    restoreFiltersFromUrl();
     bindEvents();
 
     if (SPREADSHEET_ID) {
@@ -50,6 +53,68 @@ async function initApp() {
     } else {
         AppToast.error("未設定 Google 試算表 ID，無法讀取產品資料！");
     }
+}
+
+function restoreFiltersFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const region = (params.get('region') || '').toUpperCase();
+    if (region === 'TW' || region === 'MY') {
+        appState.country = region;
+        $('#countrySelect').val(region);
+    }
+
+    const main = params.get('main');
+    if (main) appState.mainSeries = main;
+
+    const sub = params.get('sub');
+    if (sub && appState.mainSeries !== 'ALL') appState.subSeries = sub;
+
+    const type = params.get('type');
+    if (type) appState.productType = type;
+
+    const q = params.get('q');
+    if (q) {
+        appState.searchKeyword = q.trim().toLowerCase();
+        $('#searchInput').val(q);
+    }
+
+    const view = (params.get('view') || '').toLowerCase();
+    if (view === 'table' || view === 'list') {
+        appState.viewMode = 'table';
+    } else if (view === 'card') {
+        appState.viewMode = 'card';
+    }
+    applyViewModeUI();
+}
+
+function applyViewModeUI() {
+    if (appState.viewMode === 'table') {
+        $('#btn-view-card').removeClass('active');
+        $('#btn-view-table').addClass('active');
+        $('#productGrid').addClass('d-none');
+        $('#productTableCard').removeClass('d-none');
+    } else {
+        $('#btn-view-table').removeClass('active');
+        $('#btn-view-card').addClass('active');
+        $('#productGrid').removeClass('d-none');
+        $('#productTableCard').addClass('d-none');
+    }
+}
+
+function syncFiltersToUrl() {
+    const params = new URLSearchParams();
+    if (appState.country !== 'TW') params.set('region', appState.country);
+    if (appState.mainSeries !== 'ALL') params.set('main', appState.mainSeries);
+    if (appState.subSeries !== 'ALL') params.set('sub', appState.subSeries);
+    if (appState.productType !== 'ALL') params.set('type', appState.productType);
+    if (appState.viewMode !== 'card') params.set('view', appState.viewMode);
+
+    const rawSearch = ($('#searchInput').val() || '').trim();
+    if (rawSearch) params.set('q', rawSearch);
+
+    const qs = params.toString();
+    const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', newUrl);
 }
 
 // ==========================================
@@ -207,13 +272,12 @@ function getProductStatus(launchDateVal, discontinueDateVal) {
 }
 
 // ==========================================
-// 5. 外鍵名稱與樣式關聯 (TW: 中文 / MY: 英文)
+// 5. 外鍵名稱與樣式關聯 (中文版一律顯示中文)
 // ==========================================
-function getCategoryInfo(categoryCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getCategoryInfo(categoryCode) {
     const cat = appState.categories[categoryCode];
     if (cat) {
-        const name = (isMY && cat.name_en) ? cat.name_en : (cat.name_zh || categoryCode);
+        const name = cat.name_zh || cat.name_en || categoryCode;
         return {
             code: cat.category_code,
             name: name,
@@ -231,11 +295,10 @@ function getCategoryInfo(categoryCode, country = appState.country) {
     };
 }
 
-function getSubcategoryInfo(subcategoryCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getSubcategoryInfo(subcategoryCode) {
     const sub = appState.subcategories[subcategoryCode];
     if (sub) {
-        const name = (isMY && sub.name_en) ? sub.name_en : (sub.name_zh || subcategoryCode);
+        const name = sub.name_zh || sub.name_en || subcategoryCode;
         return {
             code: sub.subcategory_code,
             category_code: sub.category_code,
@@ -255,11 +318,10 @@ function getSubcategoryInfo(subcategoryCode, country = appState.country) {
     };
 }
 
-function getTypeInfo(typeCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getTypeInfo(typeCode) {
     const typeObj = appState.types[typeCode];
     if (typeObj) {
-        const name = (isMY && typeObj.name_en) ? typeObj.name_en : (typeObj.name_zh || typeCode);
+        const name = typeObj.name_zh || typeObj.name_en || typeCode;
         return {
             code: typeObj.type_code,
             name: name,
@@ -441,15 +503,32 @@ function bindEvents() {
         appState.productType = $(this).data('type');
         renderProducts();
     });
+
+    $('#btn-view-card').off('click').on('click', function () {
+        if (appState.viewMode !== 'card') {
+            appState.viewMode = 'card';
+            applyViewModeUI();
+            renderProducts();
+        }
+    });
+
+    $('#btn-view-table').off('click').on('click', function () {
+        if (appState.viewMode !== 'table') {
+            appState.viewMode = 'table';
+            applyViewModeUI();
+            renderProducts();
+        }
+    });
 }
 
 // ==========================================
-// 8. 產品列表網格渲染
+// 8. 產品列表渲染 (卡片 / DataTable 清單雙模式)
 // ==========================================
 function renderProducts() {
+    syncFiltersToUrl();
+
     const grid = document.getElementById('productGrid');
     if (!grid) return;
-    grid.innerHTML = '';
 
     const currentDataset = appState.products[appState.country] || [];
 
@@ -479,68 +558,151 @@ function renderProducts() {
         return true;
     });
 
-    const countElem = document.getElementById('resultsCount');
-    if (countElem) {
-        countElem.innerHTML = `<i class="fa-solid fa-list-check me-1"></i>找到 ${filtered.length} 項符合條件的產品`;
-    }
+    const returnUrl = `${window.location.pathname}${window.location.search}`;
 
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="col-12">
-                <div class="rounded p-4 text-center text-muted border border-secondary-subtle">
-                    <i class="fa-solid fa-box-open fs-2 mb-2"></i>
-                    <p class="mb-0">未找到符合條件的產品，請調整篩選條件或搜尋關鍵字。</p>
+    if (appState.viewMode === 'card') {
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="col-12">
+                    <div class="rounded p-4 text-center text-muted border border-secondary-subtle">
+                        <i class="fa-solid fa-box-open fs-2 mb-2"></i>
+                        <p class="mb-0">未找到符合條件的產品，請調整篩選條件或搜尋關鍵字。</p>
+                    </div>
                 </div>
-            </div>
-        `;
-        return;
-    }
-
-    filtered.forEach(item => {
-        const subInfo = getSubcategoryInfo(item.subcategory_code, item.region_code);
-        const typeInfo = getTypeInfo(item.type_code, item.region_code);
-
-        const detailUrl = `./prd-detail.html?code=${encodeURIComponent(item.product_code)}&region=${encodeURIComponent(item.region_code)}`;
-        const priceNum = Number(item.price) || 0;
-        const formattedPrice = formatCurrency(item.price, item.currency);
-
-        // 右上角標籤：即將上市優先，其次為明星商品（外層以 position 容器包覆定位）
-        let topRightTag = '';
-        if (item.status === 'COMING_SOON') {
-            topRightTag = `${UIBadges.product.launchStatus('COMING_SOON')}`;
-        } else if (item.is_featured) {
-            topRightTag = `${UIBadges.product.featured(true)}`;
+            `;
+            return;
         }
 
-        // 左上角次系列與型態標籤
-        const subcategoryBadge = UIBadges.product.subcategory(subInfo, item.region_code);
-        const typeBadge = UIBadges.product.type(typeInfo, item.region_code);
+        filtered.forEach(item => {
+            const subInfo = getSubcategoryInfo(item.subcategory_code, item.region_code);
+            const typeInfo = getTypeInfo(item.type_code, item.region_code);
 
-        const col = document.createElement('div');
-        col.className = 'col col-12 col-sm-6 col-lg-3 mb-4';
-        col.innerHTML = `
-            <div class="card h-100 product-card text-light shadow-sm">
-                <div class="top-0 start-0 p-2 d-flex flex-wrap gap-1 z-2">
-                    ${subcategoryBadge}
-                    ${typeBadge}
-                    ${topRightTag}
-                </div>
-                <div class="img-container" style="height: 220px;">
-                    <img src="${item.primary_image_url}" class="img-detail" alt="${item.name}" loading="lazy" onerror="window.imgError(this, 'fa-solid fa-boxes-stacked', 220, 220)">
-                </div>
-                <div class="card-body d-flex flex-column p-3">
-                    <h5 class="fw-bold text-light mb-2">${item.name}</h5>
-                    <p class="small text-muted mb-3">${item.short_summary || '暫無產品簡介'}</p>
-                    <div class="card-incard mb-3 p-2 rounded d-flex justify-content-between align-items-center">
-                        <div class="text-price-unit fs-6">${formattedPrice}</div>
-                        <div class="text-sv-unit fs-6">${Number(item.sv_point).toLocaleString()} SV</div>
+            const detailUrl = `./prd-detail.html?code=${encodeURIComponent(item.product_code)}&region=${encodeURIComponent(item.region_code)}&return=${encodeURIComponent(returnUrl)}`;
+            const formattedPrice = formatCurrency(item.price, item.currency);
+            const formattedSv = `${Number(item.sv_point).toLocaleString()} SV`;
+
+            let topRightTag = '';
+            if (item.status === 'COMING_SOON') {
+                topRightTag = `${UIBadges.product.launchStatus('COMING_SOON')}`;
+            } else if (item.is_featured) {
+                topRightTag = `${UIBadges.product.featured(true)}`;
+            }
+
+            const subcategoryBadge = UIBadges.product.subcategory(subInfo);
+            const typeBadge = UIBadges.product.type(typeInfo);
+
+            const col = document.createElement('div');
+            col.className = 'col col-12 col-sm-6 col-lg-3 mb-4';
+            col.innerHTML = `
+                <div class="card h-100 product-card text-light shadow-sm">
+                    <div class="product-badge-bar p-2 d-flex flex-wrap gap-1 align-items-start z-2">
+                        ${subcategoryBadge}
+                        ${typeBadge}
+                        ${topRightTag}
                     </div>
-                    <a href="${detailUrl}" target="_blank" class="btn btn-outline-primary w-100 text-center fw-bold">
-                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>查看產品詳情
-                    </a>
+                    <div class="img-container" style="height: 220px;">
+                        <img src="${item.primary_image_url}" class="img-detail" alt="${item.name}" loading="lazy" onerror="window.imgError(this, 'fa-solid fa-boxes-stacked', 220, 220)">
+                    </div>
+                    <div class="card-body d-flex flex-column p-3">
+                        <h5 class="fw-bold text-light mb-2">${item.name}</h5>
+                        <p class="small text-muted mb-3 product-summary-clamp">${item.short_summary || '暫無產品簡介'}</p>
+                        <div class="mt-auto">
+                            <div class="product-metrics mb-3 rounded-3 p-2">
+                                <div class="row g-0 align-items-center text-center">
+                                    <div class="col-6 border-end border-secondary border-opacity-25 pe-2">
+                                        <div class="metric-label text-muted">建議售價</div>
+                                        <div class="text-price-unit fw-bold fs-6">${formattedPrice}</div>
+                                    </div>
+                                    <div class="col-6 ps-2">
+                                        <div class="metric-label text-muted">全球積分</div>
+                                        <div class="text-sv-unit fw-bold fs-6">${formattedSv}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="${detailUrl}" class="btn btn-outline-primary w-100 text-center fw-bold">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>查看產品詳情
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        `;
-        grid.appendChild(col);
-    });
+            `;
+            grid.appendChild(col);
+        });
+    } else {
+        const formatted = filtered.map(item => {
+            const categoryCode = item.category_code || (item.subcategory_code ? item.subcategory_code.slice(0, 2) : '');
+            const catInfo = getCategoryInfo(categoryCode);
+            const subInfo = getSubcategoryInfo(item.subcategory_code);
+            const typeInfo = getTypeInfo(item.type_code);
+
+            const detailUrl = `./prd-detail.html?code=${encodeURIComponent(item.product_code)}&region=${encodeURIComponent(item.region_code)}&return=${encodeURIComponent(returnUrl)}`;
+            const formattedPrice = formatCurrency(item.price, item.currency);
+            const formattedSv = `${Number(item.sv_point).toLocaleString()} SV`;
+            const star = item.is_featured ? ' <i class="fa-solid fa-star text-warning" title="明星熱銷商品"></i>' : '';
+            const subTitle = item.short_name || item.short_summary || '';
+
+            return {
+                thumb: `<img src="${item.primary_image_url}" alt="${item.name}" class="img-thumb-preview" loading="lazy" onerror="window.imgError(this, 'product', 42, 42)">`,
+                code: `
+                    <div>
+                        <div>${UIBadges.common.country(item.region_code)}</div>
+                        <div class="fw-bold text-light mt-1">${item.product_code}</div>
+                    </div>
+                `,
+                name: `
+                    <div class="fw-bold text-light">${item.name}${star}</div>
+                    ${subTitle ? `<div class="text-primary-emphasis small">${subTitle}</div>` : ''}
+                `,
+                category: `
+                    <div>
+                        <div>${UIBadges.product.category(catInfo)}</div>
+                        <div>${UIBadges.product.subcategory(subInfo)}</div>
+                    </div>
+                `,
+                type_spec: `
+                    <div>
+                        <div>${UIBadges.product.type(typeInfo)}</div>
+                        <div class="text-info">${item.package_spec || '-'}</div>
+                    </div>
+                `,
+                price_sv: `
+                    <div>
+                        <div class="text-price-unit">${formattedPrice}</div>
+                        <div class="text-sv-unit">${formattedSv}</div>
+                    </div>
+                `,
+                actions: `
+                    <a href="${detailUrl}" class="btn btn-outline-info btn-sm text-nowrap" title="查看完整產品詳情">
+                        <i class="fa-solid fa-eye me-1"></i>詳情
+                    </a>
+                `
+            };
+        });
+
+        if (dataTableInstance) {
+            dataTableInstance.clear().rows.add(formatted).draw();
+            dataTableInstance.columns.adjust();
+        } else {
+            dataTableInstance = $('#productTable').DataTable({
+                data: formatted,
+                autoWidth: false,
+                order: [[1, 'asc']],
+                drawCallback: function () {
+                    $(window).trigger('resize');
+                },
+                columns: [
+                    { data: 'thumb', className: 'text-center', orderable: false, width: '56px' },
+                    { data: 'code', width: '110px' },
+                    { data: 'name' },
+                    { data: 'category' },
+                    { data: 'type_spec' },
+                    { data: 'price_sv', className: 'text-end text-nowrap' },
+                    { data: 'actions', className: 'text-center', orderable: false, width: '80px' }
+                ]
+            });
+            dataTableInstance.columns.adjust();
+        }
+    }
 }

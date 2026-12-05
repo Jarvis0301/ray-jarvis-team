@@ -22,6 +22,7 @@ const SHEET_NAMES = {
     PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON,
     CONTACTS: APP_CONFIG.SHEET_NAMES.PSN.PERSON_CONTACTS,
     LANGUAGES: APP_CONFIG.SHEET_NAMES.PSN.PERSON_LANGUAGES,
+    FAMILY_RELATIONS: APP_CONFIG.SHEET_NAMES.PSN.FAMILY_RELATIONS,
     PARTNERS: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS,
     CUSTOMERS: APP_CONFIG.SHEET_NAMES.CRM.CUSTOMERS
 };
@@ -37,6 +38,7 @@ const DEFAULT_AVATARS = {
 let personMasterList = [];
 let personContactsList = [];
 let personLanguagesList = [];
+let personFamilyRelationsList = [];
 let partnersList = [];
 let customersList = [];
 
@@ -147,6 +149,10 @@ function populateModalRegionDropdowns(selectedResidence = '', selectedHometown =
 }
 
 function bindEvents() {
+    initDynamicCardDragAndDrop('#form-contacts-dynamic-list', '.dynamic-contact-row', updateDynamicSubTableIds);
+    initDynamicCardDragAndDrop('#form-languages-dynamic-list', '.dynamic-lang-row', updateDynamicSubTableIds);
+    initDynamicCardDragAndDrop('#form-family-dynamic-list', '.dynamic-family-row');
+
     // 篩選器監聽
     $('.form-filter-control').on('change input', function () {
         renderAllViews();
@@ -215,10 +221,11 @@ function bindEvents() {
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
     try {
-        const [personRows, contactRows, langRows, partnerRows, custRows] = await Promise.all([
+        const [personRows, contactRows, langRows, familyRows, partnerRows, custRows] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.CONTACTS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.LANGUAGES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FAMILY_RELATIONS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(() => [])
         ]);
@@ -287,6 +294,22 @@ async function fetchGoogleSheetsData() {
             notes: getVal(r, 7)
         })).filter(l => l.lang_id);
 
+        // 解析家庭關係 (表 904，完全對齊雲端試算表 12 欄位)
+        personFamilyRelationsList = familyRows.map(r => ({
+            relation_id: getVal(r, 0),
+            person_id: getVal(r, 1),
+            related_person_id: getVal(r, 2),
+            relation_type: getVal(r, 3),
+            household_head_person_id: getVal(r, 4),
+            health_decision_person_id: getVal(r, 5),
+            is_cohabiting: getVal(r, 6),
+            notes: getVal(r, 7),
+            created_by: getVal(r, 8),
+            created_at: getVal(r, 9),
+            modified_by: getVal(r, 10),
+            modified_at: getVal(r, 11)
+        })).filter(f => f.relation_id && f.person_id && f.related_person_id);
+
         partnersList = partnerRows.map(r => ({ partner_id: getVal(r, 0), person_id: getVal(r, 1) })).filter(p => p.person_id);
         customersList = custRows.map(r => ({ customer_id: getVal(r, 0), person_id: getVal(r, 1) })).filter(c => c.person_id);
 
@@ -313,11 +336,48 @@ function generateNextPersonId() {
     return `PSN-${String(maxSeq + 1).padStart(6, '0')}`;
 }
 
+function initDynamicCardDragAndDrop(containerSelector, itemSelector, onDropCallback = null) {
+    const $container = $(containerSelector);
+    let draggingCard = null;
+
+    $container.off('mousedown', '.row-drag-handle').on('mousedown', '.row-drag-handle', function () {
+        $(this).closest(itemSelector).attr('draggable', 'true');
+    });
+
+    $container.off('mouseup', '.row-drag-handle').on('mouseup', '.row-drag-handle', function () {
+        $(this).closest(itemSelector).removeAttr('draggable');
+    });
+
+    $container.off('dragstart', itemSelector).on('dragstart', itemSelector, function (e) {
+        draggingCard = this;
+        $(this).addClass('is-dragging-row');
+        e.originalEvent.dataTransfer.effectAllowed = 'move';
+        e.originalEvent.dataTransfer.setData('text/plain', '');
+    });
+
+    $container.off('dragover', itemSelector).on('dragover', itemSelector, function (e) {
+        e.preventDefault();
+        e.originalEvent.dataTransfer.dropEffect = 'move';
+        const targetCard = this;
+        if (targetCard && draggingCard && targetCard !== draggingCard) {
+            const rect = targetCard.getBoundingClientRect();
+            const isAfter = (e.originalEvent.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+            $container[0].insertBefore(draggingCard, isAfter ? targetCard.nextSibling : targetCard);
+        }
+    });
+
+    $container.off('dragend', itemSelector).on('dragend', itemSelector, function () {
+        $(this).removeClass('is-dragging-row').removeAttr('draggable');
+        draggingCard = null;
+        if (typeof onDropCallback === 'function') onDropCallback();
+    });
+}
+
 function updateDynamicSubTableIds() {
     const personId = $('#form-person-id').val().trim() || 'PSN-XXXX';
 
     // 通訊資料：${personId}-C01, ${personId}-C02...
-    $('#form-contacts-dynamic-tbody tr.dynamic-contact-row').each(function (idx) {
+    $('#form-contacts-dynamic-list .dynamic-contact-row').each(function (idx) {
         const seq = String(idx + 1).padStart(2, '0');
         const newContactId = `${personId}-C${seq}`;
         $(this).attr('data-contact-id', newContactId);
@@ -326,7 +386,7 @@ function updateDynamicSubTableIds() {
     });
 
     // 語言矩陣：${personId}-L01, ${personId}-L02...
-    $('#form-languages-dynamic-tbody tr.dynamic-lang-row').each(function (idx) {
+    $('#form-languages-dynamic-list .dynamic-lang-row').each(function (idx) {
         const seq = String(idx + 1).padStart(2, '0');
         const newLangId = `${personId}-L${seq}`;
         $(this).attr('data-lang-id', newLangId);
@@ -807,76 +867,459 @@ function renderChartsView(filteredDataset = null) {
 // 8. 動態子表格操作 (通訊資料與跨國語言)
 // ============================================================================
 function addContactTableRow(contact = {}) {
-    const $tbody = $('#form-contacts-dynamic-tbody');
+    const $container = $('#form-contacts-dynamic-list');
     const platforms = ['LINE', 'WhatsApp', 'Discord', 'Facebook', 'Instagram', 'WeChat', 'Telegram', '行動電話'];
     const pOptions = platforms.map(p => `<option value="${p}" ${p === (contact.platform_name || 'LINE') ? 'selected' : ''}>${p}</option>`).join('');
 
-    const $row =$(`
-        <tr class="dynamic-contact-row">
-            <td>
-                <span class="contact-id-display small text-secondary">${contact.contact_id || '自動配發'}</span>
-                <input type="hidden" class="contact-input-id" value="${contact.contact_id || ''}">
-            </td>
-            <td><select class="form-select form-select-sm contact-input-platform">${pOptions}</select></td>
-            <td>
-                <select class="form-select form-select-sm contact-input-category">
-                    <option value="ID" ${contact.category === 'ID' ? 'selected' : ''}>ID</option>
-                    <option value="顯示名稱" ${contact.category === '顯示名稱' ? 'selected' : ''}>顯示名稱</option>
-                    <option value="連結" ${contact.category === '連結' ? 'selected' : ''}>連結</option>
-                </select>
-            </td>
-            <td><input type="text" class="form-control form-control-sm contact-input-value" value="${contact.contact_value || ''}" placeholder="帳號 / 連結..."></td>
-            <td>
-                <select class="form-select form-select-sm contact-input-primary">
-                    <option value="N" ${contact.is_primary !== 'Y' ? 'selected' : ''}>N</option>
-                    <option value="Y" ${contact.is_primary === 'Y' ? 'selected' : ''}>Y (主要)</option>
-                </select>
-            </td>
-            <td><input type="text" class="form-control form-control-sm contact-input-notes" value="${contact.notes || ''}" placeholder="備註..."></td>
-            <td class="text-center">
-                <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 btn-remove-row" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-        </tr>
+    const $card = $(`
+        <div class="dynamic-contact-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle contact-id-display">${contact.contact_id || '自動配發'}</span>
+                    <input type="hidden" class="contact-input-id" value="${contact.contact_id || ''}">
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此通訊">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">平台名稱</label>
+                    <select class="form-select form-select-sm contact-input-platform">${pOptions}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">分類</label>
+                    <select class="form-select form-select-sm contact-input-category">
+                        <option value="ID" ${contact.category === 'ID' ? 'selected' : ''}>ID</option>
+                        <option value="顯示名稱" ${contact.category === '顯示名稱' ? 'selected' : ''}>顯示名稱</option>
+                        <option value="連結" ${contact.category === '連結' ? 'selected' : ''}>連結</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label small text-secondary mb-1">通訊內容 / 帳號 / 連結</label>
+                    <input type="text" class="form-control form-control-sm contact-input-value" value="${contact.contact_value || ''}" placeholder="帳號 / 連結...">
+                </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label small text-secondary mb-1">主要通訊</label>
+                    <select class="form-select form-select-sm contact-input-primary">
+                        <option value="N" ${contact.is_primary !== 'Y' ? 'selected' : ''}>N</option>
+                        <option value="Y" ${contact.is_primary === 'Y' ? 'selected' : ''}>Y (主要)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">備註</label>
+                    <input type="text" class="form-control form-control-sm contact-input-notes" value="${contact.notes || ''}" placeholder="聯繫偏好或帳號備註...">
+                </div>
+            </div>
+        </div>
     `);
 
-    $row.find('.btn-remove-row').on('click', function () {$row.remove();
+    $card.find('.btn-remove-row').on('click', function () {
+        $card.remove();
         updateDynamicSubTableIds();
     });
-    $tbody.append($row);
+    $container.append($card);
     updateDynamicSubTableIds();
 }
 
+/**
+ * 產生下一個家庭關係唯一識別代碼 (FAM-0001)
+ */
+function generateNextFamilyRelationId(extraIds = []) {
+    const allIds = [
+        ...personFamilyRelationsList.map(f => f.relation_id),
+        ...extraIds
+    ];
+    const seqNumbers = allIds.map(id => {
+        const match = String(id || '').match(/(\d+)$/);
+        return match ? parseInt(match[1], 10) : 0;
+    }).filter(n => !isNaN(n));
+    const maxSeq = seqNumbers.length > 0 ? Math.max(...seqNumbers) : 0;
+    return `FAM-${String(maxSeq + 1).padStart(4, '0')}`;
+}
+
+/**
+ * 正規化 Y/N 布林欄位值
+ */
+function normalizeYesNoFlag(val) {
+    const s = String(val || '').trim().toUpperCase();
+    if (s === 'Y' || s === 'YES' || s === 'TRUE' || s === '1' || s === '是') return 'Y';
+    if (s === 'N' || s === 'NO' || s === 'FALSE' || s === '0' || s === '否') return 'N';
+    return '';
+}
+
+/**
+ * 渲染決策人 Select2 下拉選單（比照組織成員「推薦人」模式，含「雙方共同」選項）
+ */
+function populateDecisionMakerSelect($target, selectedValue = '') {
+    const sortedPersons = [...personMasterList].filter(p => p.person_id).map(p => {
+        const name = UISelectOptions.person.resolveName(p);
+        return {
+            _id: p.person_id,
+            _label: `${name} [${p.person_id}]`,
+            _prio: UISelectOptions.person.getSortPriority(p, name)
+        };
+    }).sort((a, b) => {
+        if (a._prio !== b._prio) return a._prio - b._prio;
+        return a._label.localeCompare(b._label, 'zh-TW');
+    });
+
+    const options = [
+        { _id: '雙方共同', _label: '雙方共同 [BOTH]' },
+        ...sortedPersons
+    ];
+
+    UISelectOptions.core.render({
+        target: $target,
+        data: options,
+        valueKey: '_id',
+        textKey: '_label',
+        placeholder: '(未指定)',
+        selectedValue: selectedValue || '',
+        searchable: true,
+        creatable: false,
+        grouped: false,
+        allowClear: true,
+        dropdownParent: '#personEditModal'
+    });
+}
+
+/**
+ * 格式化決策人顯示名稱（支援 PSN-xxxxxx 或 雙方共同）
+ */
+function formatDecisionMakerDisplay(val) {
+    const v = String(val || '').trim();
+    if (!v) return '';
+    if (v === '雙方共同' || v === 'BOTH') return '雙方共同';
+    const name = EntityResolver.person(v, personMasterList, 1);
+    return name || v;
+}
+
+/**
+ * 新增一筆「家庭關係」動態卡片（單筆儲存、雙向皆可直接編輯）
+ */
+function addFamilyRelationRow(rel = {}) {
+    const $container = $('#form-family-dynamic-list');
+    const currentPersonId = $('#form-person-id').val().trim();
+
+    let otherPersonId = '';
+    if (rel.person_id && rel.related_person_id) {
+        otherPersonId = (rel.person_id === currentPersonId) ? rel.related_person_id : rel.person_id;
+    }
+
+    const baseTypes = ['配偶', '母子', '母女', '父子', '父女', '兄弟', '姊妹', '兄妹', '姊弟', '祖孫', '婆媳', '岳婿', '親戚', '其他'];
+    const currentType = (rel.relation_type || '').trim();
+    const typeList = (currentType && !baseTypes.includes(currentType)) ? [currentType, ...baseTypes] : baseTypes;
+    const typeOptions = typeList.map(t => `<option value="${t}" ${t === (currentType || '配偶') ? 'selected' : ''}>${t}</option>`).join('');
+
+    const cohabNorm = normalizeYesNoFlag(rel.is_cohabiting);
+
+    const $card = $(`
+        <div class="dynamic-family-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25"
+            data-orig-person-id="${rel.person_id || ''}"
+            data-orig-related-id="${rel.related_person_id || ''}"
+            data-created-by="${rel.created_by || ''}"
+            data-created-at="${rel.created_at || ''}">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle family-id-display">${rel.relation_id || '自動配發'}</span>
+                    <input type="hidden" class="family-input-id" value="${rel.relation_id || ''}">
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此關係">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">關聯親友</label>
+                    <select class="form-select form-select-sm family-input-related-person"></select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">關係類型</label>
+                    <select class="form-select form-select-sm family-input-type">${typeOptions}</select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">是否同住</label>
+                    <select class="form-select form-select-sm family-input-cohabiting">
+                        <option value="" ${cohabNorm === '' ? 'selected' : ''}>未設定</option>
+                        <option value="Y" ${cohabNorm === 'Y' ? 'selected' : ''}>是（同住）</option>
+                        <option value="N" ${cohabNorm === 'N' ? 'selected' : ''}>否（不同住）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">戶長 / 主決策者</label>
+                    <select class="form-select form-select-sm family-input-head"></select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">保健品購買決策人</label>
+                    <select class="form-select form-select-sm family-input-health-dm"></select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">家庭互動與健康偏好備忘</label>
+                    <input type="text" class="form-control form-control-sm family-input-notes" value="${rel.notes || ''}" placeholder="例如：夫妻共同經營、替長輩採購保健品...">
+                </div>
+            </div>
+        </div>
+    `);
+
+    $card.find('.btn-remove-row').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
+        $card.remove();
+    });
+
+    $container.append($card);
+
+    // 關聯親友（比照組織成員「推薦人」Select2 模式）
+    UISelectOptions.person.populate({
+        target: $card.find('.family-input-related-person'),
+        persons: personMasterList,
+        displayMode: 2,
+        placeholder: '(請選擇親友)',
+        selectedValue: otherPersonId,
+        searchable: true,
+        dropdownParent: '#personEditModal',
+        filterFn: p => p.person_id !== currentPersonId
+    });
+
+    // 主決策與健康決策（比照 Select2 模式）
+    populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
+    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_person_id || '');
+}
+
 function addLanguageTableRow(lang = {}) {
-    const $tbody =$('#form-languages-dynamic-tbody');
+    const $container = $('#form-languages-dynamic-list');
     const langs = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
     const lOptions = langs.map(l => `<option value="${l}" ${l === (lang.language_name || '中文') ? 'selected' : ''}>${l}</option>`).join('');
 
     const levels = ['精通', '流利', '普通', '略懂', '不會'];
     const buildLevelOptions = (selectedVal) => levels.map(lv => `<option value="${lv}" ${lv === (selectedVal || '普通') ? 'selected' : ''}>${lv}</option>`).join('');
 
-    const $row =$(`
-        <tr class="dynamic-lang-row">
-            <td>
-                <span class="lang-id-display small text-secondary">${lang.lang_id || '自動配發'}</span>
-                <input type="hidden" class="lang-input-id" value="${lang.lang_id || ''}">
-            </td>
-            <td><select class="form-select form-select-sm lang-input-name">${lOptions}</select></td>
-            <td><select class="form-select form-select-sm lang-input-listening">${buildLevelOptions(lang.listening_level)}</select></td>
-            <td><select class="form-select form-select-sm lang-input-speaking">${buildLevelOptions(lang.speaking_level)}</select></td>
-            <td><select class="form-select form-select-sm lang-input-reading">${buildLevelOptions(lang.reading_level)}</select></td>
-            <td><select class="form-select form-select-sm lang-input-writing">${buildLevelOptions(lang.writing_level)}</select></td>
-            <td><input type="text" class="form-control form-control-sm lang-input-notes" value="${lang.notes || ''}" placeholder="特殊備註..."></td>
-            <td class="text-center">
-                <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 btn-remove-row" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-        </tr>
+    const $card = $(`
+        <div class="dynamic-lang-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle lang-id-display">${lang.lang_id || '自動配發'}</span>
+                    <input type="hidden" class="lang-input-id" value="${lang.lang_id || ''}">
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此語言">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small text-secondary mb-1">使用語言</label>
+                    <select class="form-select form-select-sm lang-input-name">${lOptions}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">聽</label>
+                    <select class="form-select form-select-sm lang-input-listening">${buildLevelOptions(lang.listening_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">說</label>
+                    <select class="form-select form-select-sm lang-input-speaking">${buildLevelOptions(lang.speaking_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">讀</label>
+                    <select class="form-select form-select-sm lang-input-reading">${buildLevelOptions(lang.reading_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">寫</label>
+                    <select class="form-select form-select-sm lang-input-writing">${buildLevelOptions(lang.writing_level)}</select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">特殊備註</label>
+                    <input type="text" class="form-control form-control-sm lang-input-notes" value="${lang.notes || ''}" placeholder="口音、溝通習慣或特殊備註...">
+                </div>
+            </div>
+        </div>
     `);
 
-    $row.find('.btn-remove-row').on('click', function () {$row.remove();
+    $card.find('.btn-remove-row').on('click', function () {
+        $card.remove();
         updateDynamicSubTableIds();
     });
-    $tbody.append($row);
+    $container.append($card);
     updateDynamicSubTableIds();
+}
+
+/**
+ * 產生下一個家庭關係唯一識別代碼 (FAM-0001)
+ */
+function generateNextFamilyRelationId(extraIds = []) {
+    const allIds = [
+        ...personFamilyRelationsList.map(f => f.relation_id),
+        ...extraIds
+    ];
+    const seqNumbers = allIds.map(id => {
+        const match = String(id || '').match(/(\d+)$/);
+        return match ? parseInt(match[1], 10) : 0;
+    }).filter(n => !isNaN(n));
+    const maxSeq = seqNumbers.length > 0 ? Math.max(...seqNumbers) : 0;
+    return `FAM-${String(maxSeq + 1).padStart(4, '0')}`;
+}
+
+/**
+ * 正規化 Y/N 布林欄位值
+ */
+function normalizeYesNoFlag(val) {
+    const s = String(val || '').trim().toUpperCase();
+    if (s === 'Y' || s === 'YES' || s === 'TRUE' || s === '1' || s === '是') return 'Y';
+    if (s === 'N' || s === 'NO' || s === 'FALSE' || s === '0' || s === '否') return 'N';
+    return '';
+}
+
+/**
+ * 渲染決策人 Select2 下拉選單（比照組織成員「推薦人」模式，含「雙方共同」選項）
+ */
+function populateDecisionMakerSelect($target, selectedValue = '') {
+    const sortedPersons = [...personMasterList].filter(p => p.person_id).map(p => {
+        const name = UISelectOptions.person.resolveName(p);
+        return {
+            _id: p.person_id,
+            _label: `${name} [${p.person_id}]`,
+            _prio: UISelectOptions.person.getSortPriority(p, name)
+        };
+    }).sort((a, b) => {
+        if (a._prio !== b._prio) return a._prio - b._prio;
+        return a._label.localeCompare(b._label, 'zh-TW');
+    });
+
+    const options = [
+        { _id: '雙方共同', _label: '雙方共同 [BOTH]' },
+        ...sortedPersons
+    ];
+
+    UISelectOptions.core.render({
+        target: $target,
+        data: options,
+        valueKey: '_id',
+        textKey: '_label',
+        placeholder: '(未指定)',
+        selectedValue: selectedValue || '',
+        searchable: true,
+        creatable: false,
+        grouped: false,
+        allowClear: true,
+        dropdownParent: '#personEditModal'
+    });
+}
+
+/**
+ * 格式化決策人顯示名稱（支援 PSN-xxxxxx 或 雙方共同）
+ */
+function formatDecisionMakerDisplay(val) {
+    const v = String(val || '').trim();
+    if (!v) return '';
+    if (v === '雙方共同' || v === 'BOTH') return '雙方共同';
+    const name = EntityResolver.person(v, personMasterList, 1);
+    return name || v;
+}
+
+/**
+ * 新增一筆「家庭關係」動態卡片（單筆儲存、雙向皆可直接編輯）
+ */
+function addFamilyRelationRow(rel = {}) {
+    const $container = $('#form-family-dynamic-list');
+    const currentPersonId = $('#form-person-id').val().trim();
+
+    let otherPersonId = '';
+    if (rel.person_id && rel.related_person_id) {
+        otherPersonId = (rel.person_id === currentPersonId) ? rel.related_person_id : rel.person_id;
+    }
+
+    const baseTypes = ['配偶', '母子', '母女', '父子', '父女', '兄弟', '姊妹', '兄妹', '姊弟', '祖孫', '婆媳', '岳婿', '親戚', '其他'];
+    const currentType = (rel.relation_type || '').trim();
+    const typeList = (currentType && !baseTypes.includes(currentType)) ? [currentType, ...baseTypes] : baseTypes;
+    const typeOptions = typeList.map(t => `<option value="${t}" ${t === (currentType || '配偶') ? 'selected' : ''}>${t}</option>`).join('');
+
+    const cohabNorm = normalizeYesNoFlag(rel.is_cohabiting);
+
+    const $card = $(`
+        <div class="dynamic-family-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25"
+            data-orig-person-id="${rel.person_id || ''}"
+            data-orig-related-id="${rel.related_person_id || ''}"
+            data-created-by="${rel.created_by || ''}"
+            data-created-at="${rel.created_at || ''}">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle family-id-display">${rel.relation_id || '自動配發'}</span>
+                    <input type="hidden" class="family-input-id" value="${rel.relation_id || ''}">
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此關係">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">關聯親友</label>
+                    <select class="form-select form-select-sm family-input-related-person"></select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">關係類型</label>
+                    <select class="form-select form-select-sm family-input-type">${typeOptions}</select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">是否同住</label>
+                    <select class="form-select form-select-sm family-input-cohabiting">
+                        <option value="" ${cohabNorm === '' ? 'selected' : ''}>未設定</option>
+                        <option value="Y" ${cohabNorm === 'Y' ? 'selected' : ''}>是（同住）</option>
+                        <option value="N" ${cohabNorm === 'N' ? 'selected' : ''}>否（不同住）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">戶長 / 主決策者</label>
+                    <select class="form-select form-select-sm family-input-head"></select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary mb-1">保健品購買決策人</label>
+                    <select class="form-select form-select-sm family-input-health-dm"></select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">家庭互動與健康偏好備忘</label>
+                    <input type="text" class="form-control form-control-sm family-input-notes" value="${rel.notes || ''}" placeholder="例如：夫妻共同經營、替長輩採購保健品...">
+                </div>
+            </div>
+        </div>
+    `);
+
+    $card.find('.btn-remove-row').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
+        $card.remove();
+    });
+
+    $container.append($card);
+
+    // 關聯親友（比照組織成員「推薦人」Select2 模式）
+    UISelectOptions.person.populate({
+        target: $card.find('.family-input-related-person'),
+        persons: personMasterList,
+        displayMode: 2,
+        placeholder: '(請選擇親友)',
+        selectedValue: otherPersonId,
+        searchable: true,
+        dropdownParent: '#personEditModal',
+        filterFn: p => p.person_id !== currentPersonId
+    });
+
+    // 主決策與健康決策（比照 Select2 模式）
+    populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
+    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_person_id || '');
 }
 
 // ============================================================================
@@ -893,8 +1336,10 @@ function openPersonModalForCreate() {
     $('#form-gender').val('男');
     $('#form-preview-avatar').attr('src', DEFAULT_AVATARS['男']);
     $('#form-life-status').val('存活').trigger('change');
-    $('#form-contacts-dynamic-tbody').empty();
-    $('#form-languages-dynamic-tbody').empty();
+    $('#form-contacts-dynamic-list').empty();
+    $('#form-languages-dynamic-list').empty();
+    $('#form-family-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-family-dynamic-list').empty();
     $('#form-notes').val('');
 
     populateModalRegionDropdowns('', '');
@@ -943,14 +1388,22 @@ function openPersonModalForEdit(personId) {
     $('#form-preview-avatar').attr('src', avatar || (DEFAULT_AVATARS[person.gender] || DEFAULT_AVATARS['男']));
 
     // 通訊子表
-    $('#form-contacts-dynamic-tbody').empty();
+    $('#form-contacts-dynamic-list').empty();
     const contacts = personContactsList.filter(c => c.person_id === personId);
     contacts.forEach(c => addContactTableRow(c));
 
     // 語言子表
-    $('#form-languages-dynamic-tbody').empty();
+    $('#form-languages-dynamic-list').empty();
     const langs = personLanguagesList.filter(l => l.person_id === personId);
     langs.forEach(l => addLanguageTableRow(l));
+
+    // 家庭關係子表（單筆儲存、雙向皆可直接編輯）
+    $('#form-family-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-family-dynamic-list').empty();
+    const relatedFamilies = personFamilyRelationsList.filter(
+        f => f.person_id === personId || f.related_person_id === personId
+    );
+    relatedFamilies.forEach(f => addFamilyRelationRow(f));
 
     // 學歷背景對齊 org-partners
     $('#form-highest-education').val(person.highest_education || '');
@@ -1054,6 +1507,52 @@ function openPersonModalForView(personId) {
         });
     } else {
         $lWrap.append('<span class="text-secondary small">暫無語言評級紀錄</span>');
+    }
+
+    // 2.5 家庭關係網絡（單筆儲存、雙向顯示）
+    const $fWrap = $('#view-family-relations-wrap');
+    $fWrap.empty();
+    const relatedFamilies = personFamilyRelationsList.filter(
+        f => f.person_id === personId || f.related_person_id === personId
+    );
+    if (relatedFamilies.length > 0) {
+        const symmetricTypes = new Set(['配偶', '夫妻', '兄弟', '姊妹', '親戚']);
+        relatedFamilies.forEach(f => {
+            const isOutgoing = (f.person_id === personId);
+            const otherPersonId = isOutgoing ? f.related_person_id : f.person_id;
+            const otherName = EntityResolver.person(otherPersonId, personMasterList, 1) || otherPersonId;
+            const relLabel = isOutgoing
+                ? (f.relation_type || '親屬')
+                : (symmetricTypes.has(f.relation_type) ? f.relation_type : `${f.relation_type || '親屬'}（由對方建立）`);
+
+            const flagBadges = [];
+            const headDisp = formatDecisionMakerDisplay(f.household_head_person_id);
+            if (headDisp) {
+                flagBadges.push(`<span class="badge badge-warning-subtle">戶長/主決策：${headDisp}</span>`);
+            }
+            const healthDmDisp = formatDecisionMakerDisplay(f.health_decision_person_id);
+            if (healthDmDisp) {
+                flagBadges.push(`<span class="badge badge-success-subtle">保健決策：${healthDmDisp}</span>`);
+            }
+            if (normalizeYesNoFlag(f.is_cohabiting) === 'Y') {
+                flagBadges.push('<span class="badge badge-info-subtle">同住</span>');
+            }
+
+            $fWrap.append(`
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 bg-black bg-opacity-30 rounded border border-secondary border-opacity-10">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge badge-outline-warning-subtle">${relLabel}</span>
+                        <a href="javascript:void(0)" class="text-info fw-bold text-decoration-none" onclick="openPersonModalForView('${otherPersonId}')">
+                            ${otherName} <span class="text-secondary small">(${otherPersonId})</span>
+                        </a>
+                        ${flagBadges.join('')}
+                    </div>
+                    ${f.notes ? `<span class="text-secondary small">${f.notes}</span>` : ''}
+                </div>
+            `);
+        });
+    } else {
+        $fWrap.append('<span class="text-secondary small">暫無家庭關係紀錄</span>');
     }
 
     // 3. 學經歷背景 (與 org-partners 完全一致)
@@ -1193,7 +1692,7 @@ async function savePersonRecord() {
     // 收集動態通訊資料
     const newContacts = [];
     const contactRowsForSheet = [];
-    $('#form-contacts-dynamic-tbody tr.dynamic-contact-row').each(function (idx) {
+    $('#form-contacts-dynamic-list .dynamic-contact-row').each(function (idx) {
         const val = $(this).find('.contact-input-value').val().trim();
         if (val) {
             const seq = String(idx + 1).padStart(2, '0');
@@ -1218,7 +1717,7 @@ async function savePersonRecord() {
     // 收集動態語言資料
     const newLanguages = [];
     const langRowsForSheet = [];
-    $('#form-languages-dynamic-tbody tr.dynamic-lang-row').each(function (idx) {
+    $('#form-languages-dynamic-list .dynamic-lang-row').each(function (idx) {
         const langName = $(this).find('.lang-input-name').val();
         if (langName) {
             const seq = String(idx + 1).padStart(2, '0');
@@ -1242,6 +1741,74 @@ async function savePersonRecord() {
         }
     });
 
+    // 收集動態家庭關係資料（單筆儲存、雙向皆可直接編輯）
+    const savedFamilyRelations = [];
+    const familyCreates = [];
+    const familyUpdates = [];
+    const keptFamilyIds = new Set();
+    const allocatedFamilyIds = [];
+
+    $('#form-family-dynamic-list .dynamic-family-row').each(function () {
+        const $tr = $(this);
+        const selectedOtherId = ($tr.find('.family-input-related-person').val() || '').trim();
+        if (selectedOtherId && selectedOtherId !== personId) {
+            let relId = ($tr.find('.family-input-id').val() || '').trim();
+            const isExisting = Boolean(relId);
+
+            if (!relId) {
+                relId = generateNextFamilyRelationId(allocatedFamilyIds);
+            }
+            allocatedFamilyIds.push(relId);
+            keptFamilyIds.add(relId);
+
+            const origPersonId = ($tr.attr('data-orig-person-id') || '').trim();
+            const origRelatedId = ($tr.attr('data-orig-related-id') || '').trim();
+            let rowPersonId = personId;
+            let rowRelatedId = selectedOtherId;
+
+            if (isExisting && origRelatedId === personId && origPersonId) {
+                rowPersonId = selectedOtherId;
+                rowRelatedId = personId;
+            }
+
+            const relType = ($tr.find('.family-input-type').val() || '').trim();
+            const headPersonId = ($tr.find('.family-input-head').val() || '').trim();
+            const healthDmPersonId = ($tr.find('.family-input-health-dm').val() || '').trim();
+            const isCohabiting = $tr.find('.family-input-cohabiting').val() || '';
+            const relNotes = ($tr.find('.family-input-notes').val() || '').trim();
+            const relCreatedBy = $tr.attr('data-created-by') || currentUser;
+            const relCreatedAt = $tr.attr('data-created-at') || nowStr;
+
+            const relObj = {
+                relation_id: relId,
+                person_id: rowPersonId,
+                related_person_id: rowRelatedId,
+                relation_type: relType,
+                household_head_person_id: headPersonId,
+                health_decision_person_id: healthDmPersonId,
+                is_cohabiting: isCohabiting,
+                notes: relNotes,
+                created_by: relCreatedBy,
+                created_at: relCreatedAt,
+                modified_by: currentUser,
+                modified_at: nowStr
+            };
+            savedFamilyRelations.push(relObj);
+
+            const rowArr = [
+                relId, rowPersonId, rowRelatedId, relType,
+                headPersonId, healthDmPersonId, isCohabiting, relNotes,
+                relCreatedBy, relCreatedAt, currentUser, nowStr
+            ];
+
+            if (isExisting) {
+                familyUpdates.push(rowArr);
+            } else {
+                familyCreates.push(rowArr);
+            }
+        }
+    });
+
     // 組裝個人主檔 37 欄位陣列（完全對齊 Sheet Schema，notes 放置於 consumption_notes 之後）
     const personRowArray = [
         updatedPerson.person_id, updatedPerson.name_zh, updatedPerson.name_en, updatedPerson.preferred_name,
@@ -1260,7 +1827,7 @@ async function savePersonRecord() {
         AppLoading.show('<i class="fa-solid fa-floppy-disk text-primary me-1"></i>正在寫入人員主檔與通訊資料...', '儲存中...');
         const silentOpt = { silent: true };
 
-        // 1. 清理舊有通訊與語言子表
+        // 1. 清理舊有通訊、語言子表，以及在介面上被移除的家庭關係紀錄
         const deletePromises = [];
         personContactsList.filter(c => c.person_id === personId).forEach(c => {
             if (c.contact_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.CONTACTS, c.contact_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
@@ -1268,6 +1835,11 @@ async function savePersonRecord() {
         personLanguagesList.filter(l => l.person_id === personId).forEach(l => {
             if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
         });
+        personFamilyRelationsList
+            .filter(f => (f.person_id === personId || f.related_person_id === personId) && !keptFamilyIds.has(f.relation_id))
+            .forEach(f => {
+                if (f.relation_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+            });
         if (deletePromises.length > 0) await Promise.all(deletePromises);
 
         // 2. 寫入個人主檔
@@ -1277,10 +1849,12 @@ async function savePersonRecord() {
             await SheetAdapter.updateRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt);
         }
 
-        // 3. 批次寫入新通訊與語言子表
+        // 3. 批次寫入新通訊、語言與家庭關係子表（既有家庭關係直接 updateRow）
         const subTableWrites = [];
         contactRowsForSheet.forEach(nc => subTableWrites.push(SheetAdapter.createRow(SHEET_NAMES.CONTACTS, nc[0], nc, GAS_DEPLOY_ID.PSN, silentOpt)));
         langRowsForSheet.forEach(nl => subTableWrites.push(SheetAdapter.createRow(SHEET_NAMES.LANGUAGES, nl[0], nl, GAS_DEPLOY_ID.PSN, silentOpt)));
+        familyCreates.forEach(nf => subTableWrites.push(SheetAdapter.createRow(SHEET_NAMES.FAMILY_RELATIONS, nf[0], nf, GAS_DEPLOY_ID.PSN, silentOpt)));
+        familyUpdates.forEach(uf => subTableWrites.push(SheetAdapter.updateRow(SHEET_NAMES.FAMILY_RELATIONS, uf[0], uf, GAS_DEPLOY_ID.PSN, silentOpt)));
         if (subTableWrites.length > 0) await Promise.all(subTableWrites);
 
         // 4. 前端記憶體樂觀更新
@@ -1293,6 +1867,9 @@ async function savePersonRecord() {
 
         personContactsList = personContactsList.filter(c => c.person_id !== personId).concat(newContacts);
         personLanguagesList = personLanguagesList.filter(l => l.person_id !== personId).concat(newLanguages);
+        personFamilyRelationsList = personFamilyRelationsList
+            .filter(f => f.person_id !== personId && f.related_person_id !== personId)
+            .concat(savedFamilyRelations);
 
         bootstrap.Modal.getInstance(document.getElementById('personEditModal'))?.hide();
         renderAllViews();
@@ -1344,12 +1921,18 @@ async function deletePersonRecord(personId) {
                     if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
                 });
 
+                // 4. 刪除家庭關係子表（包含主動建立與被關聯的紀錄，避免孤兒關聯）
+                personFamilyRelationsList.filter(f => f.person_id === personId || f.related_person_id === personId).forEach(f => {
+                    if (f.relation_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+                });
+
                 await Promise.all(deletePromises);
 
-                // 4. 前端記憶體樂觀清理
+                // 5. 前端記憶體樂觀清理
                 personMasterList = personMasterList.filter(p => p.person_id !== personId);
                 personContactsList = personContactsList.filter(c => c.person_id !== personId);
                 personLanguagesList = personLanguagesList.filter(l => l.person_id !== personId);
+                personFamilyRelationsList = personFamilyRelationsList.filter(f => f.person_id !== personId && f.related_person_id !== personId);
 
                 renderAllViews();
                 AppToast.success(`人員【${dispName}】檔案已成功刪除！`);

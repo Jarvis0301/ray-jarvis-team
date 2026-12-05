@@ -1,331 +1,275 @@
-// Google 試算表設定（改連 02_培訓 -> 榮譽獎項）
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
-    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.AWARDS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.AWARDS
-    : '榮譽獎項';
+// UVACO 公開版 - 公司榮譽獎章資料引擎與互動腳本
+window.addEventListener('AppReady', () => {
+    const SHEET_ID = APP_CONFIG.SHEETS.TRN;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.AWARDS || '榮譽獎項';
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
-// 當前狀態維護
-let currentRegion = '台灣';
-let currentSubCategory = '企業'; // 台灣預設『企業』，馬來西亞預設『Corporate』
-let searchText = '';
+    let allAwards = [];
+    let currentRegion = 'TW';
+    let currentYear = 'ALL';
+    let currentSubCat = 'ALL';
+    let currentKeyword = '';
 
-// 全域記憶體快取
-const awardsCache = {
-    '台灣': null,
-    '馬來西亞': null
-};
-let hasFetchedAllAwards = false;
+    const awardsGrid = document.getElementById('awards-grid');
+    const yearSelect = document.getElementById('awardYearSelect');
+    const searchInput = document.getElementById('award-search');
+    const regionRadios = document.querySelectorAll('input[name="region"]');
+    const subCatRadios = document.querySelectorAll('input[name="subCategory"]');
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function() {
-    UI.equalizeWidths('#region-tabs label');
-
-    // 初始化渲染子分類按鈕與數據載入
-    updateSubCategoryTabs();
-    loadRegionAwards(currentRegion);
-
-    bindFilterEvents();
-});
-
-// 通用錯誤提示對話框 (優先使用 AppDialog)
-function showErrorAlert(message, title = "資料連線失敗") {
-    if (typeof AppDialog !== 'undefined') {
-        AppDialog.alert(message, {
-            title: title,
-            icon: "fa-solid fa-circle-exclamation text-danger"
-        });
-    } else {
-        alert(message);
-    }
-}
-
-// 動態生成區域對應的子分類按鈕 (企業/產品 vs Corporate/Products)
-function updateSubCategoryTabs() {
-    const isTaiwan = currentRegion === '台灣';
-    const options = isTaiwan ? [
-        { val: '企業', label: '企業榮譽', icon: 'fa-building' },
-        { val: '產品', label: '產品榮譽', icon: 'fa-leaf' }
-    ] : [
-        { val: 'Corporate', label: 'Corporate', icon: 'fa-building' },
-        { val: 'Products', label: 'Products', icon: 'fa-leaf' }
-    ];
-
-    let html = '';
-    options.forEach((opt, idx) => {
-        const isChecked = currentSubCategory === opt.val ? 'checked' : '';
-        const inputId = `sub-tab-${idx}`;
-
-        html += `
-            <input type="radio" class="btn-check" name="sub-category" id="${inputId}" value="${opt.val}" autocomplete="off" ${isChecked}>
-            <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">
-                <i class="fa-solid ${opt.icon} me-1"></i>${opt.label}
-            </label>
-        `;
-    });
-
-    $('#sub-category-wrapper').html(html);
-
-    UI.equalizeWidths('#sub-category-wrapper label');
-}
-
-// 載入區域榮譽資料（單次拉取 02_培訓 榮譽獎項並依市場分流快取）
-function loadRegionAwards(regionName) {
-    if (hasFetchedAllAwards && awardsCache[regionName] !== null) {
-        renderAwards();
-        return;
-    }
-
-    showLoadingSpinner(regionName);
-
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
-
-    $.ajax({
-        url: gvizUrl,
-        dataType: 'text',
-        success: function(response) {
-            try {
-                const jsonMatch = response.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch) {
-                    throw new Error("回應格式不符合 GViz JSON 格式");
-                }
-
-                const data = JSON.parse(jsonMatch[1]);
-                const rows = data.table ? data.table.rows : [];
-
-                const twList = [];
-                const myList = [];
-                if (rows && rows.length > 0) {
-                    rows.forEach(row => {
-                        if (!row.c) return;
-                        const isActive = row.c[10] && row.c[10].v !== null ? String(row.c[10].v).trim().toUpperCase() : 'TRUE';
-                        if (isActive === 'FALSE' || isActive === '0' || isActive === 'N') return;
-
-                        const country = row.c[1] && row.c[1].v ? String(row.c[1].v).trim().toUpperCase() : 'TW';
-                        const detail = row.c[2] && row.c[2].v !== null ? String(row.c[2].v).trim() : '';
-                        const title  = row.c[3] && row.c[3].v !== null ? String(row.c[3].v).trim() : '';
-                        const year   = row.c[4] && row.c[4].v !== null ? String(row.c[4].v).trim() : '';
-                        const awdCat = row.c[6] && row.c[6].v !== null ? String(row.c[6].v).trim().toUpperCase() : 'BRAND';
-                        const desc   = row.c[8] && row.c[8].v !== null ? String(row.c[8].v).trim() : '';
-
-                        if (!(title || detail)) return;
-
-                        // 優先由描述前綴 [企業]/[產品]/[Corporate]/[Products] 還原原始分類，否則依 award_category 推斷
-                        const prefixMatch = desc.match(/^\[([^\]]+)\]/);
-                        let resolvedType = prefixMatch ? prefixMatch[1].trim() : '';
-                        if (!resolvedType) {
-                            if (country === 'MY') {
-                                resolvedType = (awdCat === 'SNQ' || awdCat === 'ITEX') ? 'Products' : 'Corporate';
-                            } else {
-                                resolvedType = (awdCat === 'SNQ' || awdCat === 'ITEX') ? '產品' : '企業';
-                            }
-                        }
-
-                        const itemObj = { type: resolvedType, year, title, detail };
-                        if (country === 'TW' || country === 'GLOBAL') twList.push(itemObj);
-                        if (country === 'MY' || country === 'GLOBAL') {
-                            const myType = (!prefixMatch && country === 'GLOBAL')
-                                ? ((awdCat === 'SNQ' || awdCat === 'ITEX') ? 'Products' : 'Corporate')
-                                : resolvedType;
-                            myList.push({ type: myType, year, title, detail });
-                        }
-                    });
-                }
-
-                awardsCache['台灣'] = twList;
-                awardsCache['馬來西亞'] = myList;
-                hasFetchedAllAwards = true;
-                renderAwards();
-
-                if ((awardsCache[regionName] || []).length === 0) {
-                    showErrorAlert(`試算表【${SHEET_NAME}】在【${regionName}】市場無任何榮譽紀錄。`, "查無資料");
-                }
-
-            } catch (e) {
-                console.error(`解析【${regionName}】試算表失敗:`, e);
-                awardsCache[regionName] = [];
-                renderAwards();
-                showErrorAlert(`解析【${regionName}】榮譽資料失敗，請檢查試算表欄位結構！`);
-            }
-        },
-        error: function(xhr, status, error) {
-            console.error(`無法連線【${regionName}】試算表:`, error);
-            awardsCache[regionName] = [];
-            renderAwards();
-            showErrorAlert(`無法連線至雲端試算表【${regionName}】，請確認網路連線或試算表共用權限！`);
-        }
-    });
-}
-
-// 判斷勳章 Icon 與 色彩類別 (雙語兼適)
-function getAwardBadge(detailText) {
-    const text = detailText || '';
-
-    // 金獎比對
-    if (text.includes('金牌') || text.includes('金獎') || text.includes('第一名') || 
-        text.includes('金鳳獎') || text.includes('金炬獎') || text.includes('特優獎') ||
-        text.includes('Gold Medal Award') || text.includes('Gold Award') || 
-        text.includes('Gold Medal') || text.includes('First Place')) {
-        return { 
-            class: 'gold-badge', 
-            icon: 'fa-solid fa-trophy', 
-            label: (currentRegion === '台灣') ? '金獎榮譽' : 'Gold Award' 
-        };
-    } 
-    // 銀獎比對
-    else if (text.includes('銀牌') || text.includes('銀獎') || text.includes('第二名') ||
-            text.includes('Silver Medal Award') || text.includes('Silver Award') || 
-            text.includes('Silver Medal') || text.includes('Second Place')) {
-        return { 
-            class: 'silver-badge', 
-            icon: 'fa-solid fa-award', 
-            label: (currentRegion === '台灣') ? '銀獎殊榮' : 'Silver Award' 
-        };
-    } 
-    // 銅獎比對
-    else if (text.includes('銅牌') || text.includes('銅獎') || text.includes('第三名') || 
-            text.includes('第四名') || text.includes('Bronze Medal Award') || 
-            text.includes('Bronze Award') || text.includes('Bronze Medal') || 
-            text.includes('Third Place')) {
-        return { 
-            class: 'bronze-badge', 
-            icon: 'fa-solid fa-medal', 
-            label: (currentRegion === '台灣') ? '銅獎肯定' : 'Bronze Award' 
-        };
-    }
-    // 預設權威認證
-    return { 
-        class: 'green-badge', 
-        icon: 'fa-solid fa-certificate', 
-        label: (currentRegion === '台灣') ? '權威認證' : 'Certification' 
+    const CAT_LABELS = {
+        SNQ: 'SNQ 國家品質標章',
+        ITEX: '國際發明展',
+        ESG: 'ESG 永續認證',
+        BRAND: '品牌／企業大獎'
     };
-}
 
-// 繪製卡片畫面
-function renderAwards() {
-    const allData = awardsCache[currentRegion];
-    if (!allData) return;
-
-    const $grid = $('#awards-grid');
-    $grid.empty();
-
-    // 多維度過濾：子類別 + 搜尋字串
-    const filtered = allData.filter(item => {
-        const matchType = (item.type.toLowerCase() === currentSubCategory.toLowerCase());
-        const matchSearch = (searchText === "") || 
-                            item.year.toLowerCase().includes(searchText) || 
-                            item.title.toLowerCase().includes(searchText) || 
-                            item.detail.toLowerCase().includes(searchText);
-        return matchType && matchSearch;
-    });
-
-    if (filtered.length === 0) {
-        $grid.html(`
-            <div class="text-center py-5 col-12">
-                <i class="fa-solid fa-magnifying-glass me-2 me-1"></i>目前無符合條件的榮譽紀錄
-            </div>
-        `);
-        return;
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    // 按年份降冪排列 (最新的年份在最上面)
-    const grouped = {};
-    filtered.forEach(item => {
-        const y = item.year || (currentRegion === '台灣' ? '歷史榮譽' : 'History');
-        if (!grouped[y]) grouped[y] = [];
-        grouped[y].push(item);
-    });
+    function getCellValue(cell) {
+        if (!cell) return '';
+        if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
+        if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
+        return '';
+    }
 
-    const sortedYears = Object.keys(grouped).sort((a, b) => {
-        const numA = parseInt(a, 10);
-        const numB = parseInt(b, 10);
-        if (!isNaN(numA) && !isNaN(numB)) return numB - numA;
-        return b.localeCompare(a);
-    });
+    function formatGvizDate(cell) {
+        if (!cell) return '';
+        const rawV = cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '';
+        const rawF = cell.f !== undefined && cell.f !== null ? String(cell.f).trim() : '';
+        const source = rawV.startsWith('Date(') && rawF ? rawF : (rawF || rawV);
 
-    sortedYears.forEach(year => {
-        let cardsHtml = '';
-        grouped[year].forEach(item => {
-            const badgeInfo = getAwardBadge(item.detail);
+        const gvizMatch = source.match(/^Date\((\d+),(\d+),(\d+)(?:,.*)?\)$/);
+        if (gvizMatch) {
+            const y = gvizMatch[1];
+            const m = String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0');
+            const d = String(parseInt(gvizMatch[3], 10)).padStart(2, '0');
+            return `${y}/${m}/${d}`;
+        }
 
-            cardsHtml += `
-                <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <div class="award-card">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="award-year-tag">${item.year}</span>
-                            <span class="award-badge ${badgeInfo.class}">
-                                <i class="${badgeInfo.icon} me-1"></i>${badgeInfo.label}
-                            </span>
-                        </div>
-                        <div class="award-title">${escapeHtml(item.title)}</div>
-                        <div class="award-detail">${escapeHtml(item.detail)}</div>
-                    </div>
+        const slashMatch = source.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (slashMatch) {
+            const y = slashMatch[1];
+            const m = slashMatch[2].padStart(2, '0');
+            const d = slashMatch[3].padStart(2, '0');
+            return `${y}/${m}/${d}`;
+        }
+
+        return source.replace(/-/g, '/');
+    }
+
+    function updateSubCatLabels() {
+        const isMY = currentRegion === 'MY';
+        const allEl = document.getElementById('label-sub-all');
+        const corpEl = document.getElementById('label-sub-corp');
+        const prodEl = document.getElementById('label-sub-prod');
+        if (allEl) allEl.textContent = isMY ? 'All' : '全部';
+        if (corpEl) corpEl.textContent = isMY ? 'Corporate' : '企業榮譽';
+        if (prodEl) prodEl.textContent = isMY ? 'Products' : '產品獎項';
+    }
+
+    function detectSubCategory(item) {
+        const desc = (item.desc || '').trim();
+        if (/^\[?(企業|Corporate)\]?/i.test(desc)) return 'CORP';
+        if (/^\[?(產品|Products?)\]?/i.test(desc)) return 'PROD';
+        if (item.category === 'ESG' || item.category === 'BRAND') return 'CORP';
+        return 'PROD';
+    }
+
+    function cleanDescription(desc) {
+        return String(desc || '').replace(/^\[?(企業|產品|Corporate|Products?)\]\s*/i, '').trim();
+    }
+
+    function getMedalBadge(item) {
+        const text = `${item.detail} ${item.title} ${item.desc}`.toLowerCase();
+        if (text.includes('金') || text.includes('gold') || text.includes('第一') || text.includes('特優')) {
+            return { cls: 'badge badge-yellow-subtle rounded-pill d-inline-flex align-items-center gap-1', icon: 'fa-medal', label: '金獎／殊榮' };
+        }
+        if (text.includes('銀') || text.includes('silver')) {
+            return { cls: 'badge badge-gray-subtle rounded-pill d-inline-flex align-items-center gap-1', icon: 'fa-medal', label: '銀獎肯定' };
+        }
+        if (text.includes('銅') || text.includes('bronze')) {
+            return { cls: 'badge badge-orange-subtle rounded-pill d-inline-flex align-items-center gap-1', icon: 'fa-medal', label: '銅獎肯定' };
+        }
+        return { cls: 'badge badge-success-subtle rounded-pill d-inline-flex align-items-center gap-1', icon: 'fa-award', label: CAT_LABELS[item.category] || '榮譽認證' };
+    }
+
+    function populateYearOptions() {
+        if (!yearSelect) return;
+        const yearsSet = new Set();
+        allAwards.forEach((item) => {
+            if (item.country === currentRegion || item.country === 'GLOBAL') {
+                yearsSet.add(item.year);
+            }
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+        const prev = currentYear;
+        yearSelect.innerHTML = '<option value="ALL">全部年份</option>' +
+            sortedYears.map((y) => `<option value="${y}">${y} 年</option>`).join('');
+        if (prev !== 'ALL' && yearsSet.has(Number(prev))) {
+            yearSelect.value = prev;
+        } else {
+            currentYear = 'ALL';
+            yearSelect.value = 'ALL';
+        }
+    }
+
+    async function fetchAwards() {
+        try {
+            const response = await fetch(GVIZ_URL);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const text = await response.text();
+            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
+            if (!match) throw new Error('資料格式解析失敗');
+
+            const jsonData = JSON.parse(match[1]);
+            const rows = (jsonData.table && jsonData.table.rows) || [];
+
+            allAwards = rows.map((row) => {
+                const c = row.c || [];
+                const activeStr = getCellValue(c[10]).toUpperCase();
+                const isActive = activeStr === '' ? true : (activeStr === 'TRUE' || activeStr === '1' || activeStr === '是');
+
+                return {
+                    id: getCellValue(c[0]),
+                    country: getCellValue(c[1]).toUpperCase() || 'TW',
+                    detail: getCellValue(c[2]),
+                    title: getCellValue(c[3]),
+                    year: parseInt(getCellValue(c[4]), 10) || 0,
+                    announcedDate: formatGvizDate(c[5]),
+                    category: getCellValue(c[6]).toUpperCase() || 'BRAND',
+                    badgeUrl: getCellValue(c[7]),
+                    desc: getCellValue(c[8]),
+                    order: parseInt(getCellValue(c[9]), 10) || 999,
+                    isActive
+                };
+            }).filter((a) => a.isActive && a.year > 0 && (a.detail || a.title));
+
+            populateYearOptions();
+            renderAwards();
+        } catch (err) {
+            console.error('[team-awards] 載入失敗:', err);
+            awardsGrid.innerHTML = `
+                <div class="alert alert-danger bg-dark border-danger text-light text-center my-4">
+                    <i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i>
+                    無法載入公司榮譽獎章資料，請稍後重新整理頁面。
                 </div>
             `;
+        }
+    }
+
+    function renderAwards() {
+        updateSubCatLabels();
+        const kw = currentKeyword.toLowerCase();
+
+        const filtered = allAwards.filter((item) => {
+            const matchRegion = item.country === currentRegion || item.country === 'GLOBAL';
+            if (!matchRegion) return false;
+
+            if (currentYear !== 'ALL' && String(item.year) !== String(currentYear)) return false;
+            if (currentSubCat !== 'ALL' && detectSubCategory(item) !== currentSubCat) return false;
+
+            if (!kw) return true;
+            const hay = `${item.year} ${item.title} ${item.detail} ${item.desc} ${item.category}`.toLowerCase();
+            return hay.includes(kw);
         });
 
-        $grid.append(`
-            <div class="col-12 mt-3 mb-2">
-                <div class="year-divider">
-                    <span class="year-divider-text">${year}</span>
+        if (filtered.length === 0) {
+            awardsGrid.innerHTML = `
+                <div class="text-center py-5 text-secondary">
+                    <i class="fa-solid fa-award fs-1 mb-3 text-success opacity-50"></i>
+                    <p class="mb-0">找不到符合條件的榮譽獎項，請嘗試調整篩選條件或關鍵字。</p>
                 </div>
-            </div>
-            ${cardsHtml}
-        `);
+            `;
+            return;
+        }
+
+        const grouped = {};
+        filtered.forEach((item) => {
+            if (!grouped[item.year]) grouped[item.year] = [];
+            grouped[item.year].push(item);
+        });
+
+        const sortedYears = Object.keys(grouped).map(Number).sort((a, b) => b - a);
+
+        const html = sortedYears.map((year) => {
+            const items = grouped[year].sort((a, b) => a.order - b.order);
+            const cardsHtml = items.map((item) => {
+                const badge = getMedalBadge(item);
+                const cleanDesc = cleanDescription(item.desc);
+                const catLabel = CAT_LABELS[item.category] || item.category;
+
+                return `
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="award-card">
+                            <div class="award-card-top">
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    <span class="${badge.cls}">
+                                        <i class="fa-solid ${badge.icon}"></i>${escapeHtml(badge.label)}
+                                    </span>
+                                    <span class="badge badge-secondary-subtle">${escapeHtml(catLabel)}</span>
+                                </div>
+                                ${item.badgeUrl ? `<img src="${escapeHtml(item.badgeUrl)}" alt="${escapeHtml(item.detail)}" class="award-thumb" loading="lazy">` : ''}
+                            </div>
+                            <h3 class="award-title">${escapeHtml(item.detail || item.title)}</h3>
+                            ${item.title && item.detail ? `<div class="small text-secondary mb-2"><i class="fa-solid fa-building-columns me-1"></i>${escapeHtml(item.title)}</div>` : ''}
+                            <p class="award-detail mb-0">${escapeHtml(cleanDesc || '榮獲國內外專業機構品質與創新肯定。')}</p>
+                            <div class="award-footer-meta">
+                                <span>${item.announcedDate ? escapeHtml(item.announcedDate) : `${item.year} 年度`}</span>
+                            </div>
+                        </article>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <section class="year-section">
+                    <div class="year-header">
+                        <span class="badge badge-outline-primary rounded-pill px-3 py-1 fs-5 fw-bold">${year}</span>
+                        <span class="year-count">共 ${items.length} 項榮譽肯定</span>
+                    </div>
+                    <div class="row g-3">${cardsHtml}</div>
+                </section>
+            `;
+        }).join('');
+
+        awardsGrid.innerHTML = html;
+    }
+
+    regionRadios.forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+            currentRegion = e.target.value;
+            populateYearOptions();
+            renderAwards();
+        });
     });
-}
 
-// 事件監聽綁定
-function bindFilterEvents() {
-    // 區域分頁切換事件
-    $(document).on('change', 'input[name="region-type"]', function () {
-        const selectedRegion = $(this).val();
-        if (selectedRegion === currentRegion) return;
+    if (yearSelect) {
+        yearSelect.addEventListener('change', (e) => {
+            currentYear = e.target.value;
+            renderAwards();
+        });
+    }
 
-        currentRegion = selectedRegion;
-        
-        // 重置子類別與搜尋字串
-        currentSubCategory = (currentRegion === '台灣') ? '企業' : 'Corporate';
-        searchText = '';
-        $('#award-search').val('');
-
-        updateSubCategoryTabs();
-        loadRegionAwards(currentRegion);
+    subCatRadios.forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+            currentSubCat = e.target.value;
+            renderAwards();
+        });
     });
 
-    // 子分類按鈕點擊切換事件
-    $(document).on('change', 'input[name="sub-category"]', function () {
-        currentSubCategory = $(this).val();
-        renderAwards();
-    });
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentKeyword = e.target.value.trim();
+            renderAwards();
+        });
+    }
 
-    // 即時搜尋輸入事件
-    $('#award-search').on('input', function() {
-        searchText = $(this).val().toLowerCase().trim();
-        renderAwards();
-    });
-}
-
-// 顯示 Loading Spinner
-function showLoadingSpinner(regionName) {
-    $('#awards-grid').html(`
-        <div class="loading-spinner text-center col-12">
-            <div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <div>【${regionName}】榮譽資料同步中...</div>
-        </div>
-    `);
-}
-
-// HTML 轉義防護 (XSS 防禦)
-function escapeHtml(str) {
-    if (!str) return '';
-    return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
+    fetchAwards();
+});

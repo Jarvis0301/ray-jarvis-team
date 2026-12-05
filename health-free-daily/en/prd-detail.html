@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-green">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Product Details | Ray's Team - Public Edition</title>
+
+        <!-- Auth Guard -->
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <!-- Vendor Loader -->
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <!-- Common Core & Styles -->
+        <script src="../../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <!-- Page Specific -->
+        <script src="./js/prd-detail.js" defer></script>
+        <link rel="stylesheet" href="./css/prd-detail.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+            <div id="productContainer" class="d-none">
+
+                <div class="mb-3 d-flex justify-content-start align-items-center">
+                    <button onclick="closeOrReturn()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back to Products
+                    </button>
+                </div>
+
+                <!-- Product Hero Card -->
+                <section class="card p-3 mb-3">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-5 text-center">
+                            <div class="img-container" id="productImgWrapper">
+                                <img id="productImg" src="" class="img-fluid rounded shadow img-detail" style="max-height: 300px;" alt="" loading="lazy">
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div class="product-header-info">
+                                <div id="productTypeBadge" class="mb-2 d-flex flex-wrap gap-1 align-items-center"></div>
+
+                                <h1 class="h3 fw-bold text-light mb-2">
+                                    <span id="productTitle"></span>
+                                    <small id="productShortName" class="text-muted fs-6 ms-2"></small>
+                                </h1>
+
+                                <div id="phraseTagsContainer" class="mb-3 d-flex flex-wrap gap-1 align-items-center d-none"></div>
+
+                                <div class="specs-list mb-4"></div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a id="officialBtn" href="#" target="_blank" class="btn btn-outline-primary fw-bold px-4 rounded-pill">
+                                        <i class="fa-solid fa-globe me-1"></i>Official Website
+                                    </a>
+                                    <a id="consultBtn" href="../ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 rounded-pill">
+                                        <i class="fa-solid fa-comments me-1"></i>Consult a Specialist
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Product Details Tabs -->
+                <section class="col-12 mb-4">
+                    <div class="card p-0 overflow-hidden">
+                        <div class="p-3 bg-dark border-bottom border-secondary-subtle">
+                            <ul class="nav nav-pills flex-wrap gap-2" id="detailInfoTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active btn-sm py-1 px-3" id="tab-description-btn" data-bs-toggle="pill" data-bs-target="#tabDescription" type="button" role="tab" aria-controls="tabDescription" aria-selected="true">
+                                        <i class="fa-solid fa-align-left text-primary me-1"></i>Introduction
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-features-btn" data-bs-toggle="pill" data-bs-target="#tabFeatures" type="button" role="tab" aria-controls="tabFeatures" aria-selected="false">
+                                        <i class="fa-solid fa-list-check text-success me-1"></i>Features & Benefits
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-ingredients-btn" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button" role="tab" aria-controls="tabIngredients" aria-selected="false">
+                                        <i class="fa-solid fa-flask text-warning me-1"></i>Key Ingredients
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-1 px-3" id="tab-usage-btn" data-bs-toggle="pill" data-bs-target="#tabUsage" type="button" role="tab" aria-controls="tabUsage" aria-selected="false">
+                                        <i class="fa-solid fa-heart text-danger me-1"></i>Usage Scenarios
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content p-4" id="detailInfoTabContent">
+                            <div class="tab-pane fade show active" id="tabDescription" role="tabpanel" aria-labelledby="tab-description-btn">
+                                <div class="text-light-subtle lh-lg" id="detailedDescription" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabFeatures" role="tabpanel" aria-labelledby="tab-features-btn">
+                                <div class="text-light-subtle lh-lg" id="featuresFunctions" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabIngredients" role="tabpanel" aria-labelledby="tab-ingredients-btn">
+                                <div class="text-light-subtle lh-lg" id="ingredients" style="white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="tab-pane fade" id="tabUsage" role="tabpanel" aria-labelledby="tab-usage-btn">
+                                <div class="text-light-subtle lh-lg" id="usageScenarios" style="white-space: pre-wrap;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Copywriting & FAQ Section -->
+                <section class="col-12 mb-4">
+                    <div id="copywritingContainer" class="card p-0 mb-3 overflow-hidden d-none">
+                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center collapsed" role="button" data-bs-toggle="collapse" data-bs-target="#collapseCopywriting" aria-expanded="false" aria-controls="collapseCopywriting">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-bullhorn text-warning me-1"></i>Promotional Copywriting
+                            </h5>
+                            <i class="fa-solid fa-chevron-down text-muted"></i>
+                        </div>
+                        <div id="collapseCopywriting" class="collapse">
+                            <div class="p-4">
+                                <ul class="nav nav-pills mb-3" id="copywritingTabs" role="tablist"></ul>
+                                <div class="tab-content" id="copywritingTabContent"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="faqContainer" class="card p-0 mb-3 overflow-hidden d-none">
+                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center collapsed" role="button" data-bs-toggle="collapse" data-bs-target="#collapseFAQ" aria-expanded="false" aria-controls="collapseFAQ">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-circle-question text-info me-1"></i>Frequently Asked Questions (FAQ)
+                            </h5>
+                            <i class="fa-solid fa-chevron-down text-muted"></i>
+                        </div>
+                        <div id="collapseFAQ" class="collapse">
+                            <div class="p-4">
+                                <div class="accordion accordion-custom" id="faqAccordion"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bottom Consultation Card -->
+                <section class="card p-4 text-center rounded-3">
+                    <h5 class="fw-bold mb-2 text-success">
+                        <i class="fa-solid fa-seedling me-1"></i>Want personalized product recommendations?
+                    </h5>
+                    <p class="small text-muted mb-3">Contact our professional advisory team for a one-on-one health & nutrition consultation.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button onclick="closeOrReturn()" class="btn btn-outline-secondary fw-bold px-4 rounded-pill">
+                            <i class="fa-solid fa-arrow-left me-1"></i>Back to Products
+                        </button>
+                        <a id="consultBtnBottom" href="../ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold px-4 rounded-pill">
+                            <i class="fa-solid fa-comments me-1"></i>Book 1-on-1 Consultation
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </body>
+</html>

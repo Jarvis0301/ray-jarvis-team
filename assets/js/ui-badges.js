@@ -72,11 +72,11 @@ const UIBadges = (function () {
             /**
              * 產品體系分類標籤 (主系列 / 次系列 / 型態)
              */
-            taxonomy(entity, regionCode = 'TW', extraClass = '') {
+            taxonomy(entity, lang = 'zh-TW', extraClass = '') {
                 if (!entity) return `<span class="badge badge-muted">未分類</span>`;
-                const isMY = clean(regionCode, 'TW').toUpperCase() === 'MY';
+                const isEN = String(lang).toLowerCase() === 'en';
                 
-                const label = entity.name || (isMY ? (entity.name_en || entity.name_zh) : (entity.name_zh || entity.name_en)) || '';
+                const label = entity.name || (isEN ? (entity.name_en || entity.name_zh) : (entity.name_zh || entity.name_en)) || '';
                 const color = entity.color || entity.text_color || '#8b5cf6';
                 const rawBg = entity.bg || entity.bg_color;
                 const bg = (rawBg && rawBg !== '#1a122d') ? rawBg : `${color}18`;
@@ -86,16 +86,16 @@ const UIBadges = (function () {
                 return `<span class="badge${classAttr}" style="color: ${color}; background-color: ${bg}; border: 1px solid ${color};"><i class="${icon} me-1"></i>${label}</span>`;
             },
 
-            category(entity, regionCode = 'TW') {
-                return UIBadges.product.taxonomy(entity, regionCode, '');
+            category(entity, lang = 'zh-TW') {
+                return UIBadges.product.taxonomy(entity, lang, '');
             },
 
-            subcategory(entity, regionCode = 'TW') {
-                return UIBadges.product.taxonomy(entity, regionCode, '');
+            subcategory(entity, lang = 'zh-TW') {
+                return UIBadges.product.taxonomy(entity, lang, '');
             },
 
-            type(entity, regionCode = 'TW') {
-                return UIBadges.product.taxonomy(entity, regionCode, '');
+            type(entity, lang = 'zh-TW') {
+                return UIBadges.product.taxonomy(entity, lang, '');
             },
 
             /**
@@ -590,6 +590,129 @@ const UIBadges = (function () {
                     case '爭議凍結': return '<span class="badge badge-outline-danger-subtle">爭議凍結</span>';
                     case '封存歸檔': return '<span class="badge badge-outline-muted-subtle">封存歸檔</span>';
                     default: return `<span class="badge badge-outline-gray-subtle">${clean(status, '未設定')}</span>`;
+                }
+            }
+        },
+
+        // ====================================================================
+        // 9. 馬來西亞專區領域 (UIBadges.my.*)
+        // ====================================================================
+        my: {
+            /**
+             * 出差任務狀態 (trip_status)
+             */
+            tripStatus(status) {
+                switch (clean(status)) {
+                    case '進行中':
+                    case '出差中':
+                        return '<span class="badge badge-success-subtle"><i class="fa-solid fa-plane-departure me-1"></i>進行中</span>';
+                    case '行前準備':
+                    case '籌備中':
+                        return '<span class="badge badge-warning-subtle"><i class="fa-solid fa-list-check me-1"></i>行前準備</span>';
+                    case '規劃中':
+                        return '<span class="badge badge-info-subtle"><i class="fa-solid fa-compass me-1"></i>規劃中</span>';
+                    case '結案':
+                    case '已結案':
+                        return '<span class="badge badge-secondary-subtle"><i class="fa-solid fa-flag-checkered me-1"></i>結案</span>';
+                    case '取消':
+                    case '已取消':
+                        return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-ban me-1"></i>取消</span>';
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(status, '未設定')}</span>`;
+                }
+            },
+
+            /**
+             * 行前準備檢核狀態
+             */
+            prepStatus(status) {
+                switch (clean(status)) {
+                    case '已完成':
+                        return '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>已完成</span>';
+                    case '進行中':
+                        return '<span class="badge badge-warning-subtle"><i class="fa-solid fa-spinner me-1"></i>進行中</span>';
+                    case '待辦':
+                        return '<span class="badge badge-info-subtle"><i class="fa-regular fa-clock me-1"></i>待辦</span>';
+                    case '略過':
+                    case '不適用':
+                        return '<span class="badge badge-gray-subtle">略過</span>';
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(status, '待辦')}</span>`;
+                }
+            },
+
+            /**
+             * 航段類型
+             */
+            flightType(type) {
+                switch (clean(type)) {
+                    case '去程':
+                        return '<span class="badge badge-cyan-subtle"><i class="fa-solid fa-plane-departure me-1"></i>去程</span>';
+                    case '回程':
+                        return '<span class="badge badge-accent-subtle"><i class="fa-solid fa-plane-arrival me-1"></i>回程</span>';
+                    case '國內段':
+                    case '轉機':
+                        return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-plane me-1"></i>${clean(type)}</span>`;
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(type, '未設定')}</span>`;
+                }
+            },
+
+            /**
+             * 住宿／費用付款狀態
+             */
+            paymentStatus(status) {
+                switch (clean(status)) {
+                    case '已預付':
+                    case '已結清':
+                    case '已付款':
+                        return `<span class="badge badge-success-subtle">${clean(status)}</span>`;
+                    case '現場付款':
+                        return '<span class="badge badge-info-subtle">現場付款</span>';
+                    case '待付款':
+                    case '未付款':
+                        return `<span class="badge badge-warning-subtle">${clean(status)}</span>`;
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(status, '未設定')}</span>`;
+                }
+            },
+
+            /**
+             * 行程排程狀態
+             */
+            scheduleStatus(status) {
+                switch (clean(status)) {
+                    case '已完成':
+                        return '<span class="badge badge-success-subtle">已完成</span>';
+                    case '進行中':
+                        return '<span class="badge badge-primary-subtle">進行中</span>';
+                    case '已排定':
+                        return '<span class="badge badge-info-subtle">已排定</span>';
+                    case '改期':
+                        return '<span class="badge badge-warning-subtle">改期</span>';
+                    case '已取消':
+                        return '<span class="badge badge-danger-subtle">已取消</span>';
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(status, '已排定')}</span>`;
+                }
+            },
+
+            /**
+             * 考察筆記商機品質評級
+             */
+            leadQuality(quality) {
+                switch (clean(quality).toUpperCase()) {
+                    case 'A':
+                    case '高潛力':
+                        return `<span class="badge badge-danger-subtle">${clean(quality)}</span>`;
+                    case 'B':
+                    case '一般':
+                        return `<span class="badge badge-warning-subtle">${clean(quality)}</span>`;
+                    case 'C':
+                    case '觀察中':
+                        return `<span class="badge badge-info-subtle">${clean(quality)}</span>`;
+                    default:
+                        return `<span class="badge badge-gray-subtle">${clean(quality, '未評級')}</span>`;
                 }
             }
         }

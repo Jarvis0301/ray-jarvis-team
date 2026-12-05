@@ -32,8 +32,7 @@ window.addEventListener('AppReady', () => {
     const canvasEl = document.getElementById('rankProgressChart');
     if (!canvasEl) return;
 
-    const ctx = canvasEl.getContext('2d');
-    const rankProgressChart = new Chart(ctx, {
+    const rankProgressChart = AppChart.render(canvasEl, {
         type: 'bar',
         data: {
             // Updated with official 11-Tier Rank Titles

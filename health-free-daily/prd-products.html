@@ -56,27 +56,50 @@
                     <div class="col-12 col-sm-6 col-lg-3">
                         <div class="form-group">
                             <label for="searchInput" class="form-label"><i class="fa-solid fa-search me-1"></i>關鍵字搜尋</label>
-                            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="輸入名稱、成分或編號...">
+                            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="輸入產品名稱、簡稱或編號...">
                         </div>
                     </div>
                 </div>
 
                 <div class="form-label"><i class="fa-solid fa-filter me-1"></i>產品型態快速篩選</div>
                 <div class="row row-cols-3 row-cols-md-auto g-2 mb-2" id="typeFilterContainer"></div>
+
+                <!-- 顯示模式切換控制 -->
+                <div class="d-flex justify-content-end align-items-center pt-3 mt-2 border-top border-secondary border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small text-muted"><i class="fa-solid fa-eye me-1"></i>顯示模式：</span>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary btn-sm active" id="btn-view-card">
+                                <i class="fa-solid fa-grip me-1"></i>卡片
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-view-table">
+                                <i class="fa-solid fa-table-list me-1"></i>清單
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- 狀態資訊列 -->
-            <section class="card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 p-3">
-                <div class="text-muted small" id="resultsCount">
-                    <i class="fa-solid fa-list-check me-1"></i>正在初始化產品資料...
-                </div>
-                <div class="text-secondary small">
-                    <i class="fa-solid fa-leaf text-success me-1"></i>葡眾草本生技天然專屬配方
-                </div>
-            </section>
-
-            <!-- 產品展示網格 -->
+            <!-- 產品展示區：卡片模式 -->
             <section class="row g-3" id="productGrid"></section>
+
+            <!-- 產品展示區：清單模式 -->
+            <section class="card d-none p-3" id="productTableCard">
+                <table id="productTable" class="table table-dark-custom w-100">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">縮圖</th>
+                            <th>地區/編號</th>
+                            <th>產品名稱</th>
+                            <th>主系列/次系列</th>
+                            <th>產品型態/包裝規格</th>
+                            <th>價格/全球 SV</th>
+                            <th>詳情</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
         </main>
     </body>
 </html>

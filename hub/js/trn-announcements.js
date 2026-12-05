@@ -36,29 +36,29 @@ const MARKET_CATEGORY_PRESETS = {
 };
 
 const CATEGORY_BADGE_MAP = {
-    '重要':     { label: '重要', cls: 'bg-danger-subtle text-danger border-danger' },
-    '活動':     { label: '活動', cls: 'bg-primary-subtle text-primary border-primary' },
-    '權益':     { label: '權益', cls: 'bg-info-subtle text-info border-info' },
-    '產品':     { label: '產品', cls: 'bg-success-subtle text-success border-success' },
-    '法務':     { label: '法務', cls: 'bg-warning-subtle text-warning border-warning' },
-    '其他':     { label: '其他', cls: 'bg-secondary-subtle text-secondary border-secondary' },
-    Important:  { label: 'Important', cls: 'bg-danger-subtle text-danger border-danger' },
-    Activity:   { label: 'Activity', cls: 'bg-primary-subtle text-primary border-primary' },
-    Benefit:    { label: 'Benefit', cls: 'bg-info-subtle text-info border-info' },
-    Product:    { label: 'Product', cls: 'bg-success-subtle text-success border-success' },
-    Legal:      { label: 'Legal', cls: 'bg-warning-subtle text-warning border-warning' },
-    Other:      { label: 'Other', cls: 'bg-secondary-subtle text-secondary border-secondary' },
-    PROMOTION:  { label: '促銷活動', cls: 'bg-primary-subtle text-primary border-primary' },
-    TEAM:       { label: '系統團隊', cls: 'bg-info-subtle text-info border-info' },
-    PRICE:      { label: '調價異動', cls: 'bg-danger-subtle text-danger border-danger' },
-    POLICY:     { label: '規章法務', cls: 'bg-warning-subtle text-warning border-warning' }
+    '重要':     { label: '重要', cls: 'badge-danger-subtle' },
+    '活動':     { label: '活動', cls: 'badge-primary-subtle' },
+    '權益':     { label: '權益', cls: 'badge-info-subtle' },
+    '產品':     { label: '產品', cls: 'badge-success-subtle' },
+    '法務':     { label: '法務', cls: 'badge-warning-subtle' },
+    '其他':     { label: '其他', cls: 'badge-secondary-subtle' },
+    Important:  { label: 'Important', cls: 'badge-danger-subtle' },
+    Activity:   { label: 'Activity', cls: 'badge-primary-subtle' },
+    Benefit:    { label: 'Benefit', cls: 'badge-info-subtle' },
+    Product:    { label: 'Product', cls: 'badge-success-subtle' },
+    Legal:      { label: 'Legal', cls: 'badge-warning-subtle' },
+    Other:      { label: 'Other', cls: 'badge-secondary-subtle' },
+    PROMOTION:  { label: '促銷活動', cls: 'badge-primary-subtle' },
+    TEAM:       { label: '系統團隊', cls: 'badge-info-subtle' },
+    PRICE:      { label: '調價異動', cls: 'badge-danger-subtle' },
+    POLICY:     { label: '規章法務', cls: 'badge-warning-subtle' }
 };
 
 const STATUS_BADGE_MAP = {
-    PUBLISHED: { label: '已發布', cls: 'bg-success-subtle text-success border-success' },
-    DRAFT:     { label: '草稿中', cls: 'bg-secondary-subtle text-secondary border-secondary' },
-    SCHEDULED: { label: '排程中', cls: 'bg-info-subtle text-info border-info' },
-    ARCHIVED:  { label: '已封存', cls: 'bg-dark text-muted border-secondary' }
+    PUBLISHED: { label: '已發布', cls: 'badge-success-subtle' },
+    DRAFT:     { label: '草稿中', cls: 'badge-secondary-subtle' },
+    SCHEDULED: { label: '排程中', cls: 'badge-info-subtle' },
+    ARCHIVED:  { label: '已封存', cls: 'badge-muted-subtle' }
 };
 
 // ==========================================================================
@@ -393,14 +393,14 @@ function renderStats(list) {
 }
 
 function getCategoryBadge(category) {
-    const cfg = CATEGORY_BADGE_MAP[category] || { label: category, cls: 'bg-secondary-subtle text-secondary border-secondary' };
-    return `<span class="badge border ${cfg.cls}">${escapeHtml(cfg.label)}</span>`;
+    const cfg = CATEGORY_BADGE_MAP[category] || { label: category, cls: 'badge-secondary-subtle' };
+    return `<span class="badge ${cfg.cls}">${escapeHtml(cfg.label)}</span>`;
 }
 
 function getStatusBadge(status, isExpired) {
-    const cfg = STATUS_BADGE_MAP[status] || { label: status, cls: 'bg-secondary-subtle text-secondary border-secondary' };
-    const expBadge = isExpired ? ' <span class="badge border bg-danger-subtle text-danger border-danger">已失效</span>' : '';
-    return `<span class="badge border ${cfg.cls}">${escapeHtml(cfg.label)}</span>${expBadge}`;
+    const cfg = STATUS_BADGE_MAP[status] || { label: status, cls: 'badge-secondary-subtle' };
+    const expBadge = isExpired ? ' <span class="badge badge-danger-subtle">已失效</span>' : '';
+    return `<span class="badge ${cfg.cls}">${escapeHtml(cfg.label)}</span>${expBadge}`;
 }
 
 function getCountryIconAndLabel(countryCode) {

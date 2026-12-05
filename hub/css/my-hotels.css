@@ -1,0 +1,23 @@
+/* ==========================================================================
+   my-hotels.css - 馬來西亞旅店住宿頁面專屬樣式
+   ========================================================================== */
+
+.hotel-wifi-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.6rem;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    font-size: 0.78rem;
+}
+
+.copy-chip {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.copy-chip:hover {
+    opacity: 0.8;
+}

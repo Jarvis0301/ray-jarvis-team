@@ -1,0 +1,11 @@
+/* ==========================================================================
+   my-notes.css - 馬來西亞考察筆記頁面專屬樣式
+   ========================================================================== */
+
+.note-summary-box {
+    background: rgba(139, 92, 246, 0.08);
+    border-left: 3px solid var(--uvaco-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.35rem;
+    font-size: 0.85rem;
+}

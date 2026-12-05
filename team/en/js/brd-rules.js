@@ -14,10 +14,10 @@ const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
 const CATEGORY_CONFIG = {
-    RULES: { text: 'Business Rules', badgeClass: 'badge-cat-rules', icon: 'fa-book-bookmark' },
-    CLAUSE: { text: 'System Clauses', badgeClass: 'badge-cat-clause', icon: 'fa-file-lines' },
-    NOTICE: { text: 'Official Notices', badgeClass: 'badge-cat-notice', icon: 'fa-bullhorn' },
-    PENALTY: { text: 'Penalties', badgeClass: 'badge-cat-penalty', icon: 'fa-triangle-exclamation' }
+    RULES: { text: 'Business Rules', badgeClass: 'badge-cyan-subtle', icon: 'fa-book-bookmark' },
+    CLAUSE: { text: 'System Clauses', badgeClass: 'badge-blue-subtle', icon: 'fa-file-lines' },
+    NOTICE: { text: 'Official Notices', badgeClass: 'badge-warning-subtle', icon: 'fa-bullhorn' },
+    PENALTY: { text: 'Penalties', badgeClass: 'badge-danger-subtle', icon: 'fa-triangle-exclamation' }
 };
 
 const RANK_CONFIG = {
@@ -206,7 +206,7 @@ function renderRulesTable(dataList) {
                 <td>
                     <div class="fw-semibold text-white">${escapeHtml(item.title)}</div>
                     <div class="d-flex align-items-center gap-2 mt-1">
-                        <span class="badge bg-dark border border-secondary text-info">${escapeHtml(item.version)}</span>
+                        <span class="badge badge-info-subtle">${escapeHtml(item.version)}</span>
                         ${sizeLabel}
                     </div>
                 </td>
@@ -272,7 +272,7 @@ function openRuleDetailDrawer(docId) {
         <div class="p-3 mb-3 rounded-3" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="font-monospace text-info fw-semibold">${escapeHtml(doc.doc_code)}</span>
-                <span class="badge bg-dark border border-secondary text-info">${escapeHtml(doc.version)}</span>
+                <span class="badge badge-info-subtle">${escapeHtml(doc.version)}</span>
             </div>
             <h6 class="text-white fw-bold mb-0">${escapeHtml(doc.title)}</h6>
         </div>

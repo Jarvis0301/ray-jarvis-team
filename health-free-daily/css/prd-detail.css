@@ -25,6 +25,20 @@
     
     .accordion-body {
         background-color: var(--uvaco-bg-card-inner, #0b1a15);
-        color: var(--uvaco-text-muted, #a7f3d0);
+        color: var(--uvaco-text-light, #ffffff);
     }
+}
+
+[data-bs-toggle="collapse"] .fa-chevron-down {
+    transition: transform 0.25s ease;
+}
+
+[data-bs-toggle="collapse"]:not(.collapsed) .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+.spec-chip {
+    background-color: var(--uvaco-bg-card-inner, #0b1a15);
+    border: 1px solid rgba(52, 211, 153, 0.18);
+    border-radius: 10px;
 }

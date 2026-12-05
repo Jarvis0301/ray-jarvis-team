@@ -42,10 +42,17 @@ erDiagram
     }
 
     psn_family_relations {
-        varchar relation_id PK "FAM-000001"
-        varchar person_id FK "主體人員"
-        varchar related_person_id FK "關聯親屬人員"
-        varchar relation_type "配偶 / 子女 / 父母 / 兄弟姊妹"
-        varchar notes "備註"
+        varchar relation_id PK "FAM-0001 (關係唯一識別代碼)"
+        varchar person_id FK "主要對象 Person ID"
+        varchar related_person_id FK "關聯親友 Person ID"
+        varchar relation_type "關係類型 (配偶/母子/父子/兄弟/姊妹等)"
+        varchar household_head_person_id "家庭戶長 / 主決策者 (PSN-ID 或 雙方共同)"
+        varchar health_decision_person_id "家庭保健品購買決策人 (PSN-ID 或 雙方共同)"
+        char is_cohabiting "是否同住 (Y/N)"
+        varchar notes "家庭互動與健康偏好備忘"
+        varchar created_by "資料建立人員 / Partner ID"
+        datetime created_at "資料建立時間戳記"
+        varchar modified_by "最後異動人員 / Partner ID"
+        datetime modified_at "最後異動時間戳記"
     }
 ```

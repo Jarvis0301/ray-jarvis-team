@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-TW" data-bs-theme="dark-green">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>UVACO 大事記 | 榮祥團隊 - 公開版</title>
-		
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>UVACO 公司大事記 | 榮祥團隊 - 公開版</title>
+
         <script src="../assets/js/auth-guard.js"></script>
-        
+
         <script src="../assets/js/vendor-loader.js"></script>
 
         <script src="../assets/js/common.js"></script>
@@ -16,40 +16,98 @@
         <script src="./js/team-milestones.js" defer></script>
 
         <link rel="stylesheet" href="./css/team-milestones.css">
-	</head>
+    </head>
 
-	<body>
-		<div class="timeline-container-wrapper">
-			<div class="control-toolbar d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
-				<!-- 區域分頁 -->
-				<div class="d-flex flex-wrap gap-2 w-100 w-md-auto" id="region-tabs">
-					<input type="radio" class="btn-check" name="region-type" id="tab-taiwan" value="台灣" autocomplete="off" checked>
-					<label class="btn btn-outline-primary btn-sm rounded-pill" for="tab-taiwan">
-						<i class="fa-solid fa-location-dot me-1"></i>台灣
-					</label>
+    <body>
 
-					<input type="radio" class="btn-check" name="region-type" id="tab-malaysia" value="馬來西亞" autocomplete="off">
-					<label class="btn btn-outline-primary btn-sm rounded-pill" for="tab-malaysia">
-						<i class="fa-solid fa-earth-americas me-1"></i>馬來西亞
-					</label>
-				</div>
+        <!-- Hero 總覽區塊 -->
+        <header class="hero-section">
+            <div class="container-fluid px-3 px-md-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10 text-center">
+                        <span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-3">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i>UVACO 葡眾企業發展里程碑
+                        </span>
+                        <h1 class="hero-title display-5 mb-3">
+                            公司大事記・穩健成長的每一步
+                        </h1>
+                        <p class="lead text-light opacity-75 mb-4">
+                            從 1993 年成立、1998 年轉型多層次傳銷，到 2025 年品牌升級「UVACO」與 2026 年吉隆坡營運中心啟動，完整見證台灣與馬來西亞市場的關鍵躍進。
+                        </p>
 
-				<div class="search-box-group input-group w-100 w-sm-auto" style="max-width: 320px;">
-					<span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-					<input type="text" id="timeline-search" class="form-control form-control-sm" placeholder="搜尋年份、月份或大事記內容..." aria-label="搜尋大事記">
-				</div>
-			</div>
+                        <div class="row g-3 justify-content-center">
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">1998</div>
+                                    <div class="stat-label">正式轉型多層次傳銷</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">NT$ 100 億+ <span class="fs-6 fw-normal text-secondary">(約 RM 14 億+)</span></div>
+                                    <div class="stat-label">年營業額規模</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">2025</div>
+                                    <div class="stat-label">品牌識別升級 UVACO</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">2026</div>
+                                    <div class="stat-label">吉隆坡營運中心啟動</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-			<div class="timeline-container">
-				<div id="timeline-wrapper">
-					<div class="loading-spinner text-center col-12">
-						<div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-							<span class="visually-hidden">Loading...</span>
-						</div>
-						<div>UVACO 大事記同步中...</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</body>
+        <!-- 搜尋與篩選列 -->
+        <section class="filter-section">
+            <div class="container-fluid px-3 px-md-5">
+                <div class="row g-3 align-items-center justify-content-between">
+                    <div class="col-12 col-lg-auto d-flex flex-wrap align-items-center gap-2">
+                        <div class="btn-group" role="group" id="region-tabs">
+                            <input type="radio" class="btn-check" name="region" id="region-tw" value="TW" checked>
+                            <label class="btn btn-outline-success" for="region-tw">
+                                <i class="fa-solid fa-location-dot me-1"></i>台灣
+                            </label>
+
+                            <input type="radio" class="btn-check" name="region" id="region-my" value="MY">
+                            <label class="btn btn-outline-success" for="region-my">
+                                <i class="fa-solid fa-earth-asia me-1"></i>馬來西亞
+                            </label>
+                        </div>
+
+                        <select id="yearFilterSelect" class="form-select form-select-sm w-auto bg-dark text-light border-success" aria-label="篩選年份">
+                            <option value="ALL">全部年份</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="input-group search-input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" id="timeline-search" class="form-control" placeholder="搜尋年份、月份或關鍵事件...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="container-fluid p-3 p-md-4">
+            <div class="timeline-container-wrapper">
+                <div id="timeline-wrapper">
+                    <div class="text-center py-5 text-secondary">
+                        <div class="spinner-border text-success mb-3" role="status"></div>
+                        <p class="mb-0">正在載入公司大事記雲端資料...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </body>
 </html>

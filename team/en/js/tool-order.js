@@ -243,11 +243,10 @@ function getProductStatus(launchDateVal, discontinueDateVal) {
 // ============================================================================
 // 5. Foreign Key & Badge Adapters (English Priority)
 // ============================================================================
-function getCategoryInfo(categoryCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getCategoryInfo(categoryCode) {
     const cat = appState.categories[categoryCode];
     if (cat) {
-        const name = (isMY && cat.name_en) ? cat.name_en : (cat.name_en || cat.name_zh || categoryCode);
+        const name = cat.name_en || cat.name_zh || categoryCode;
         return {
             code: cat.category_code,
             name: name,
@@ -275,11 +274,10 @@ function getCategoryInfo(categoryCode, country = appState.country) {
     };
 }
 
-function getSubcategoryInfo(subcategoryCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getSubcategoryInfo(subcategoryCode) {
     const sub = appState.subcategories[subcategoryCode];
     if (sub) {
-        const name = (isMY && sub.name_en) ? sub.name_en : (sub.name_en || sub.name_zh || subcategoryCode);
+        const name = sub.name_en || sub.name_zh || subcategoryCode;
         return {
             code: sub.subcategory_code,
             category_code: sub.category_code,
@@ -309,11 +307,10 @@ function getSubcategoryInfo(subcategoryCode, country = appState.country) {
     };
 }
 
-function getTypeInfo(typeCode, country = appState.country) {
-    const isMY = country === 'MY';
+function getTypeInfo(typeCode) {
     const typeObj = appState.types[typeCode];
     if (typeObj) {
-        const name = (isMY && typeObj.name_en) ? typeObj.name_en : (typeObj.name_en || typeObj.name_zh || typeCode);
+        const name = typeObj.name_en || typeObj.name_zh || typeCode;
         return {
             code: typeObj.type_code,
             name: name,
@@ -665,8 +662,8 @@ function renderProducts() {
             const typeInfo = getTypeInfo(item.type_code, item.region_code);
 
             const productCodeBadgeHtml = `<span class="badge badge-outline-secondary-subtle">${item.product_code}</span>`;
-            const subBadgeHtml = UIBadges.product.subcategory(subInfo, item.region_code);
-            const typeBadgeHtml = UIBadges.product.type(typeInfo, item.region_code);
+            const subBadgeHtml = UIBadges.product.subcategory(subInfo, 'en');
+            const typeBadgeHtml = UIBadges.product.type(typeInfo, 'en');
 
             let tagHtml = '';
             if (item.status === 'COMING_SOON') {
@@ -736,8 +733,8 @@ function renderProducts() {
                 const typeInfo = getTypeInfo(item.type_code, item.region_code);
 
                 const productCodeBadgeHtml = `<span class="badge badge-outline-secondary-subtle">${item.product_code}</span>`;
-                const subBadgeHtml = UIBadges.product.subcategory(subInfo, item.region_code);
-                const typeBadgeHtml = UIBadges.product.type(typeInfo, item.region_code);
+                const subBadgeHtml = UIBadges.product.subcategory(subInfo, 'en');
+                const typeBadgeHtml = UIBadges.product.type(typeInfo, 'en');
 
                 let nameTagHtml = '';
                 if (item.status === 'COMING_SOON') {

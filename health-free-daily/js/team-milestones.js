@@ -1,262 +1,233 @@
-// Google 試算表設定（改連 02_培訓 -> 公司大事記）
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
-    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.MILESTONES)
-    ? APP_CONFIG.SHEET_NAMES.TRN.MILESTONES
-    : '公司大事記';
+// UVACO 公開版 - 公司大事記資料引擎與互動腳本
+window.addEventListener('AppReady', () => {
+    const SHEET_ID = APP_CONFIG.SHEETS.TRN;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.MILESTONES || '公司大事記';
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
-// 當前選取區域與記憶體快取
-let currentRegion = '台灣';
-const historyCache = {
-    '台灣': null,
-    '馬來西亞': null
-};
-let hasFetchedAllMilestones = false;
+    let allMilestones = [];
+    let currentRegion = 'TW';
+    let currentYear = 'ALL';
+    let currentKeyword = '';
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function () {
-    UI.equalizeWidths('#region-tabs label');
+    const timelineWrapper = document.getElementById('timeline-wrapper');
+    const yearFilterSelect = document.getElementById('yearFilterSelect');
+    const searchInput = document.getElementById('timeline-search');
+    const regionRadios = document.querySelectorAll('input[name="region"]');
 
-    // 頁面初始化：載入預設區域（台灣）資料
-    loadRegionTimeline(currentRegion);
-
-    bindFilterEvents();
-});
-
-// 讀取指定區域的時間軸資料（單次拉取 02_培訓 公司大事記並依市場分流快取）
-function loadRegionTimeline(regionName) {
-    if (hasFetchedAllMilestones && historyCache[regionName] !== null) {
-        renderFilteredTimeline($('#timeline-search').val().trim().toLowerCase());
-        return;
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    showLoadingSpinner(regionName);
+    function getCellValue(cell) {
+        if (!cell) return '';
+        if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
+        if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
+        return '';
+    }
 
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    function formatGvizDate(cell) {
+        if (!cell) return '';
+        const rawV = cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '';
+        const rawF = cell.f !== undefined && cell.f !== null ? String(cell.f).trim() : '';
+        const source = rawV.startsWith('Date(') && rawF ? rawF : (rawF || rawV);
 
-    $.ajax({
-        url: gvizUrl,
-        dataType: 'text',
-        success: function (response) {
-            try {
-                const jsonMatch = response.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch || !jsonMatch[1]) {
-                    throw new Error('無效的資料格式');
-                }
-
-                const data = JSON.parse(jsonMatch[1]);
-                const rows = data.table ? data.table.rows : [];
-
-                if (!rows || rows.length === 0) {
-                    throw new Error('試算表內無資料列');
-                }
-
-                const twData = [];
-                const myData = [];
-                rows.forEach(row => {
-                    if (!row.c) return;
-                    const isActive = row.c[9] && row.c[9].v !== null ? String(row.c[9].v).trim().toUpperCase() : 'TRUE';
-                    if (isActive === 'FALSE' || isActive === '0' || isActive === 'N') return;
-
-                    const country = row.c[1] && row.c[1].v ? String(row.c[1].v).trim().toUpperCase() : 'TW';
-                    const year = row.c[2] && row.c[2].v !== null ? String(row.c[2].v).trim() : '';
-                    const exactDate = row.c[3] && (row.c[3].f || row.c[3].v) ? String(row.c[3].f || row.c[3].v).trim() : '';
-                    const tag = row.c[7] && row.c[7].v ? String(row.c[7].v).trim() : '';
-                    const content = row.c[5] && row.c[5].v ? String(row.c[5].v) : '';
-                    const photo = row.c[6] && row.c[6].v ? String(row.c[6].v) : '';
-
-                    const itemObj = {
-                        year: year,
-                        month: exactDate || tag,
-                        photo: photo,
-                        content: content
-                    };
-
-                    if (country === 'TW' || country === 'GLOBAL') twData.push(itemObj);
-                    if (country === 'MY' || country === 'GLOBAL') myData.push(itemObj);
-                });
-
-                historyCache['台灣'] = twData;
-                historyCache['馬來西亞'] = myData;
-                hasFetchedAllMilestones = true;
-                renderFilteredTimeline($('#timeline-search').val().trim().toLowerCase());
-
-            } catch (e) {
-                handleFetchError(regionName, e);
-            }
-        },
-        error: function (xhr, status, error) {
-            handleFetchError(regionName, error);
+        const gvizMatch = source.match(/^Date\((\d+),(\d+),(\d+)(?:,.*)?\)$/);
+        if (gvizMatch) {
+            const y = gvizMatch[1];
+            const m = String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0');
+            const d = String(parseInt(gvizMatch[3], 10)).padStart(2, '0');
+            return `${y}/${m}/${d}`;
         }
-    });
-}
 
-// 錯誤處理與提示視窗
-function handleFetchError(regionName, err) {
-    console.error(`無法連線【${regionName}】試算表:`, err);
+        const slashMatch = source.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (slashMatch) {
+            const y = slashMatch[1];
+            const m = slashMatch[2].padStart(2, '0');
+            const d = slashMatch[3].padStart(2, '0');
+            return `${y}/${m}/${d}`;
+        }
 
-    historyCache[regionName] = [];
-    renderFilteredTimeline($('#timeline-search').val().trim().toLowerCase());
+        return source.replace(/-/g, '/');
+    }
 
-    if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
-        AppDialog.alert(`無法載入【${regionName}】大事記資料，請確認網路連線或試算表讀取權限！`, {
-            title: "連線失敗",
-            icon: "fa-solid fa-circle-exclamation text-danger"
+    function isPerformanceMilestone(item) {
+        const tag = (item.tag || '').toLowerCase();
+        const title = (item.title || '').toLowerCase();
+        return tag.includes('業績') || tag.includes('突破') || tag.includes('performance') ||
+               tag.includes('sales') || tag.includes('revenue') || title.includes('業績');
+    }
+
+    function populateYearOptions() {
+        if (!yearFilterSelect) return;
+        const yearsSet = new Set();
+        allMilestones.forEach((item) => {
+            if (item.country === currentRegion || item.country === 'GLOBAL') {
+                yearsSet.add(item.year);
+            }
         });
-    }
-}
-
-// 依據搜尋關鍵字過濾並繪製時間軸
-function renderFilteredTimeline(keyword) {
-    const rawItems = historyCache[currentRegion];
-    if (!rawItems) return;
-
-    const $container = $('#timeline-wrapper');
-    $container.empty();
-
-    if (rawItems.length === 0) {
-        $container.html('<div class="text-center text-muted py-5"><i class="fa-regular fa-folder-open me-2 me-1"></i>目前尚無相關歷史大事記資料</div>');
-        return;
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+        const prev = currentYear;
+        yearFilterSelect.innerHTML = '<option value="ALL">全部年份</option>' +
+            sortedYears.map((y) => `<option value="${y}">${y} 年</option>`).join('');
+        if (prev !== 'ALL' && yearsSet.has(Number(prev))) {
+            yearFilterSelect.value = prev;
+        } else {
+            currentYear = 'ALL';
+            yearFilterSelect.value = 'ALL';
+        }
     }
 
-    // 多維度過濾（年份、月份/標籤、內容）
-    const filteredItems = rawItems.filter(item => {
-        if (!keyword) return true;
-        return (item.year && item.year.toLowerCase().includes(keyword)) ||
-            (item.month && item.month.toLowerCase().includes(keyword)) ||
-            (item.content && item.content.toLowerCase().includes(keyword));
-    });
+    async function fetchMilestones() {
+        try {
+            const response = await fetch(GVIZ_URL);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const text = await response.text();
+            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
+            if (!match) throw new Error('資料格式解析失敗');
 
-    if (filteredItems.length === 0) {
-        $container.html(`
-            <div class="text-center py-5">
-                <i class="fa-solid fa-magnifying-glass me-2 me-1"></i>查無符合條件的大事記記錄
-            </div>
-        `);
-        return;
-    }
+            const jsonData = JSON.parse(match[1]);
+            const rows = (jsonData.table && jsonData.table.rows) || [];
 
-    // 按年份分組
-    const groupedByYear = {};
-    filteredItems.forEach(item => {
-        const y = item.year || '歷史里程';
-        if (!groupedByYear[y]) groupedByYear[y] = [];
-        groupedByYear[y].push(item);
-    });
+            allMilestones = rows.map((row) => {
+                const c = row.c || [];
+                const activeStr = getCellValue(c[9]).toUpperCase();
+                const isActive = activeStr === '' ? true : (activeStr === 'TRUE' || activeStr === '1' || activeStr === '是');
 
-    // 按年份降冪排序 (最新的年份在最上面)
-    const sortedYears = Object.keys(groupedByYear).sort((a, b) => {
-        const numA = parseInt(a, 10);
-        const numB = parseInt(b, 10);
-        if (!isNaN(numA) && !isNaN(numB)) return numB - numA;
-        return b.localeCompare(a);
-    });
+                return {
+                    id: getCellValue(c[0]),
+                    country: getCellValue(c[1]).toUpperCase() || 'TW',
+                    year: parseInt(getCellValue(c[2]), 10) || 0,
+                    exactDate: formatGvizDate(c[3]),
+                    title: getCellValue(c[4]),
+                    content: getCellValue(c[5]),
+                    photo: getCellValue(c[6]),
+                    tag: getCellValue(c[7]),
+                    order: parseInt(getCellValue(c[8]), 10) || 999,
+                    isActive
+                };
+            }).filter((m) => m.isActive && m.year > 0 && (m.title || m.content));
 
-    sortedYears.forEach(year => {
-        let yearBlockHtml = `
-            <div class="timeline-year-block">
-                <div class="timeline-year-header">
-                    <div class="year-badge">
-                        <i class="fa-solid fa-flag-checkered me-2 text-warning me-1"></i>${escapeHtml(year)}
-                    </div>
+            populateYearOptions();
+            renderTimeline();
+        } catch (err) {
+            console.error('[team-milestones] 載入失敗:', err);
+            timelineWrapper.innerHTML = `
+                <div class="alert alert-danger bg-dark border-danger text-light text-center my-4">
+                    <i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i>
+                    無法載入公司大事記資料，請稍後重新整理頁面。
                 </div>
-        `;
+            `;
+        }
+    }
 
-        groupedByYear[year].forEach(item => {
-            const hasPhoto = item.photo && item.photo.trim() !== '';
-            const monthText = item.month || '';
+    function renderTimeline() {
+        const kw = currentKeyword.toLowerCase();
+        const filtered = allMilestones.filter((item) => {
+            const matchRegion = item.country === currentRegion || item.country === 'GLOBAL';
+            if (!matchRegion) return false;
+            if (currentYear !== 'ALL' && String(item.year) !== String(currentYear)) return false;
+            if (!kw) return true;
+            const hay = `${item.year} ${item.exactDate} ${item.title} ${item.content} ${item.tag}`.toLowerCase();
+            return hay.includes(kw);
+        });
 
-            // 動態判斷是否為「年度業績」關鍵字
-            const isPerformance = monthText.includes('業績') ||
-                monthText.includes('Performance') ||
-                monthText.includes('Sales') ||
-                monthText.includes('Revenue');
+        if (filtered.length === 0) {
+            timelineWrapper.innerHTML = `
+                <div class="text-center py-5 text-secondary">
+                    <i class="fa-regular fa-calendar-xmark fs-1 mb-3 text-success opacity-50"></i>
+                    <p class="mb-0">找不到符合條件的大事記資料，請嘗試調整關鍵字或切換區域。</p>
+                </div>
+            `;
+            return;
+        }
 
-            const nodeStyleClass = isPerformance ? 'performance-dot' : 'green-dot';
-            const pillIconClass = isPerformance ? 'fa-solid fa-trophy' : 'fa-regular fa-calendar-check';
-            const pillStyleClass = isPerformance ? 'badge-warning-subtle' : 'badge-primary-subtle';
-            const cardStyleClass = isPerformance ? 'performance-card' : 'green-card';
+        const grouped = {};
+        filtered.forEach((item) => {
+            if (!grouped[item.year]) grouped[item.year] = [];
+            grouped[item.year].push(item);
+        });
 
-            yearBlockHtml += `
-                <div class="timeline-item">
-                    <div class="timeline-node">
-                        <div class="node-dot ${nodeStyleClass}"></div>
-                    </div>
+        const sortedYears = Object.keys(grouped).map(Number).sort((a, b) => b - a);
 
-                    <div class="timeline-content-card ${cardStyleClass}">
-                        <div class="badge ${pillStyleClass} rounded-pill px-3 py-2 mb-2">
-                            <i class="${pillIconClass} me-1"></i>${escapeHtml(monthText)}
-                        </div>
-                        <div class="card-body-wrapper ${hasPhoto ? 'has-image' : ''}">
-                            ${hasPhoto ? `
-                                <div class="event-photo-container">
-                                    <img src="${escapeHtml(parseDriveImageUrl(item.photo))}" alt="UVACO History Image" class="event-photo" loading="lazy">
-                                </div>
-                            ` : ''}
-                            <div class="event-text">
-                                ${escapeHtml(item.content)}
+        const html = sortedYears.map((year) => {
+            const items = grouped[year].sort((a, b) => {
+                if (a.order !== b.order) return a.order - b.order;
+                return (b.exactDate || '').localeCompare(a.exactDate || '');
+            });
+
+            const cardsHtml = items.map((item) => {
+                const isPerf = isPerformanceMilestone(item);
+                const dotClass = isPerf ? 'timeline-dot performance-dot' : 'timeline-dot';
+                const cardClass = isPerf ? 'timeline-content-card green-card performance-card' : 'timeline-content-card green-card';
+                const dateLabel = item.exactDate || `${item.year}`;
+                const hasPhoto = Boolean(item.photo);
+
+                return `
+                    <div class="timeline-item">
+                        <div class="${dotClass}"></div>
+                        <div class="${cardClass}">
+                            <div class="card-meta-row">
+                                <span class="milestone-date-pill">
+                                    <i class="fa-regular fa-calendar me-1"></i>${escapeHtml(dateLabel)}
+                                </span>
+                                ${item.tag ? `<span class="milestone-tag-pill"><i class="fa-solid fa-star"></i>${escapeHtml(item.tag)}</span>` : ''}
+                                ${item.country === 'GLOBAL' ? `<span class="badge badge-success-subtle rounded-pill">GLOBAL</span>` : ''}
+                            </div>
+                            ${item.title ? `<h3 class="milestone-title">${escapeHtml(item.title)}</h3>` : ''}
+                            <div class="card-body-wrapper ${hasPhoto ? 'has-image' : ''}">
+                                ${hasPhoto ? `
+                                    <div class="event-photo-container">
+                                        <img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.title || dateLabel)}" class="event-photo" loading="lazy">
+                                    </div>
+                                ` : ''}
+                                <div class="event-text">${escapeHtml(item.content).replace(/\n/g, '<br>')}</div>
                             </div>
                         </div>
                     </div>
-                </div>
+                `;
+            }).join('');
+
+            return `
+                <section class="year-group" id="year-${year}">
+                    <div class="year-sticky-header">
+                        <i class="fa-solid fa-flag"></i>
+                        <span>${year}</span>
+                        <span class="badge badge-success-subtle rounded-pill">${items.length} 項里程碑</span>
+                    </div>
+                    <div class="timeline-items">${cardsHtml}</div>
+                </section>
             `;
-        });
+        }).join('');
 
-        yearBlockHtml += `</div>`;
-        $container.append(yearBlockHtml);
-    });
-}
-
-// 事件監聽綁定
-function bindFilterEvents() {
-    // 區域分頁切換事件（監聽 Radio 的 change 事件）
-    $(document).on('change', 'input[name="region-type"]', function () {
-        const selectedRegion = $(this).val();
-        if (selectedRegion === currentRegion) return;
-
-        currentRegion = selectedRegion;
-        $('#timeline-search').val('');
-
-        loadRegionTimeline(currentRegion);
-    });
-
-    // 即時搜尋輸入事件
-    $('#timeline-search').on('input', function () {
-        const keyword = $(this).val().trim().toLowerCase();
-        renderFilteredTimeline(keyword);
-    });
-}
-
-// 顯示載入動畫
-function showLoadingSpinner(regionName) {
-    $('#timeline-wrapper').html(`
-        <div class="loading-spinner text-center col-12">
-            <div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <div>【${regionName}】UVACO 大事記同步中...</div>
-        </div>
-    `);
-}
-
-// Google Drive 圖片網址轉換
-function parseDriveImageUrl(url) {
-    if (!url || String(url).trim() === '') return '';
-    const driveMatch = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
-    if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+        timelineWrapper.innerHTML = html;
     }
-    return String(url).trim();
-}
 
-// HTML 轉義安全性防護 (XSS 防禦)
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
+    regionRadios.forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+            currentRegion = e.target.value;
+            populateYearOptions();
+            renderTimeline();
+        });
+    });
+
+    if (yearFilterSelect) {
+        yearFilterSelect.addEventListener('change', (e) => {
+            currentYear = e.target.value;
+            renderTimeline();
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentKeyword = e.target.value.trim();
+            renderTimeline();
+        });
+    }
+
+    fetchMilestones();
+});

@@ -12,3 +12,26 @@
         background-color: var(--uvaco-bg-card-hover, #1e4738);
     }
 }
+
+.product-badge-bar {
+    min-height: 54px;
+}
+
+.product-summary-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+}
+
+.product-metrics {
+    background-color: var(--uvaco-bg-card-inner, #0b1a15);
+    border: 1px solid rgba(52, 211, 153, 0.16);
+}
+
+.product-metrics .metric-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.15rem;
+}

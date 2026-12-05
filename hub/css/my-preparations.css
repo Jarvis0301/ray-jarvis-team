@@ -1,0 +1,14 @@
+/* ==========================================================================
+   my-preparations.css - 馬來西亞行前準備檢核頁面專屬樣式
+   ========================================================================== */
+
+.prep-toggle-check {
+    width: 1.25rem;
+    height: 1.25rem;
+    cursor: pointer;
+}
+
+.prep-item-done {
+    text-decoration: line-through;
+    opacity: 0.6;
+}

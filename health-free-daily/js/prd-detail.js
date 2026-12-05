@@ -36,8 +36,12 @@ function parseImageUrl(url) {
 
 // 返回產品清單頁
 function closeOrReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const returnUrl = params.get('return');
     if (window.history.length > 1) {
         window.history.back();
+    } else if (returnUrl) {
+        window.location.href = returnUrl;
     } else {
         window.location.href = './prd-products.html';
     }
@@ -137,19 +141,18 @@ async function loadProductDetail(productCode, region) {
             official_site_url: getVal(matchedDetailRow, 8)
         };
 
-        const isMY = product.region_code === 'MY';
         const subCatRow = (subsData || []).find(r => getVal(r, 0) === product.subcategory_code);
         const typeRow = (typesData || []).find(r => getVal(r, 0) === product.type_code);
 
         const subInfo = {
-            name: subCatRow ? (isMY && getVal(subCatRow, 3) ? getVal(subCatRow, 3) : getVal(subCatRow, 2)) : (product.subcategory_code || '一般系列'),
+            name: subCatRow ? (getVal(subCatRow, 2) || getVal(subCatRow, 3)) : (product.subcategory_code || '一般系列'),
             icon: subCatRow ? getVal(subCatRow, 4, 'fa-solid fa-tag') : 'fa-solid fa-tag',
             color: subCatRow ? getVal(subCatRow, 5, '#52b788') : '#52b788',
             bg: subCatRow ? getVal(subCatRow, 6, 'rgba(10, 25, 19, 0.88)') : 'rgba(10, 25, 19, 0.88)'
         };
 
         const typeInfo = {
-            name: typeRow ? (isMY && getVal(typeRow, 2) ? getVal(typeRow, 2) : getVal(typeRow, 1)) : (product.type_code || '一般型態'),
+            name: typeRow ? (getVal(typeRow, 1) || getVal(typeRow, 2)) : (product.type_code || '一般型態'),
             icon: typeRow ? getVal(typeRow, 3, 'fa-solid fa-box') : 'fa-solid fa-box',
             color: typeRow ? getVal(typeRow, 4, '#34d399') : '#34d399',
             bg: typeRow ? getVal(typeRow, 5, 'rgba(10, 25, 19, 0.88)') : 'rgba(10, 25, 19, 0.88)'
@@ -249,17 +252,22 @@ function renderDetailPage({ product, detail, subInfo, typeInfo, relatedCopywriti
     $('#productShortName').text(product.short_name ? `(${product.short_name})` : '');
 
     $('#productTypeBadge').html(`
-        ${UIBadges.product.subcategory(subInfo, product.region_code)}
-        ${UIBadges.product.type(typeInfo, product.region_code)}
+        ${UIBadges.product.subcategory(subInfo)}
+        ${UIBadges.product.type(typeInfo)}
     `);
 
     if (detail.phrase_tags) {
-        const tagsHtml = detail.phrase_tags.split(',').map(tag => `
-            <span class="badge badge-info me-1">
-                <i class="fa-solid fa-hashtag me-1"></i>${tag.trim()}
-            </span>
-        `).join('');
-        $('#phraseTagsContainer').html(tagsHtml).removeClass('d-none');
+        const tagsHtml = detail.phrase_tags
+            .split(/[,，、;；#＃\n]+/)
+            .map(tag => tag.trim())
+            .filter(Boolean)
+            .map(tag => `<span class="badge badge-info me-1">${tag}</span>`)
+            .join('');
+        if (tagsHtml) {
+            $('#phraseTagsContainer').html(tagsHtml).removeClass('d-none');
+        } else {
+            $('#phraseTagsContainer').addClass('d-none');
+        }
     } else {
         $('#phraseTagsContainer').addClass('d-none');
     }
@@ -267,88 +275,105 @@ function renderDetailPage({ product, detail, subInfo, typeInfo, relatedCopywriti
     const specsHtml = [];
     const currencyPrefix = product.currency === 'MYR' ? 'RM ' : 'NT$ ';
 
-    if (product.price !== undefined && product.price !== null && product.price !== '') {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-tags text-warning me-1"></i>建議售價：<span class="text-price-unit fs-5">${currencyPrefix}${Number(product.price).toLocaleString()}</span>
-            </p>
-        `);
-    }
+    const priceHtml = (product.price !== undefined && product.price !== null && product.price !== '')
+        ? `<div>
+                <span class="text-muted small d-block">建議售價</span>
+                <span class="text-price-unit fs-4 fw-bold">${currencyPrefix}${Number(product.price).toLocaleString()}</span>
+           </div>`
+        : '';
 
-    if (product.sv_point !== undefined && product.sv_point !== null && product.sv_point !== '') {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-star text-info me-1"></i>全球積分：<span class="text-sv-unit fs-6">${Number(product.sv_point).toLocaleString()} SV</span>
-            </p>
-        `);
-    }
+    const svHtml = (product.sv_point !== undefined && product.sv_point !== null && product.sv_point !== '')
+        ? `<div>
+                <span class="text-muted small d-block">全球積分</span>
+                <span class="text-sv-unit fs-4 fw-bold">${Number(product.sv_point).toLocaleString()} SV</span>
+           </div>`
+        : '';
 
-    if (product.package_spec) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-box text-success me-1"></i>包裝規格：<span class="text-light">${product.package_spec}</span>
-            </p>
-        `);
-    }
-
-    if (product.product_weight) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-weight-scale text-secondary me-1"></i>產品淨重：<span class="text-light">${product.product_weight}</span>
-            </p>
-        `);
-    }
-
-    if (product.product_code) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-barcode text-secondary me-1"></i>產品編號：<span class="text-key">${product.product_code}</span>
-            </p>
-        `);
-    }
-
-    if (product.is_featured) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-crown text-warning me-1"></i>明星商品：${UIBadges.product.featured(true)}
-            </p>
-        `);
-    }
+    const statusBadgesHtml = `
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+            ${UIBadges.product.launchStatus(product.market_status.code)}
+            ${product.is_featured ? UIBadges.product.featured(true) : ''}
+        </div>
+    `;
 
     specsHtml.push(`
-        <p class="mb-2 text-muted">
-            <i class="fa-solid fa-signal text-info me-1"></i>上市狀態：${UIBadges.product.launchStatus(product.market_status.code)}
-        </p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex flex-wrap align-items-center gap-4">
+                ${priceHtml}
+                ${svHtml}
+            </div>
+            ${statusBadgesHtml}
+        </div>
     `);
 
+    const compactSpecs = [];
+    if (product.package_spec) {
+        compactSpecs.push({
+            icon: 'fa-solid fa-box text-success',
+            label: '包裝規格',
+            value: product.package_spec
+        });
+    }
+    if (product.product_code) {
+        compactSpecs.push({
+            icon: 'fa-solid fa-barcode text-secondary',
+            label: '產品編號',
+            value: product.product_code,
+            valueClass: 'text-key'
+        });
+    }
     if (product.launch_date) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-calendar-day text-primary me-1"></i>上市日期：<span class="text-light">${AppDate.toDisplay(product.launch_date)}</span>
-            </p>
-        `);
+        compactSpecs.push({
+            icon: 'fa-solid fa-calendar-day text-primary',
+            label: '上市日期',
+            value: AppDate.toDisplay(product.launch_date)
+        });
+    }
+    if (product.product_weight) {
+        const weightStr = String(product.product_weight).trim();
+        const formattedWeight = /[a-zA-Z]$/.test(weightStr) ? weightStr : `${weightStr} g`;
+        compactSpecs.push({
+            icon: 'fa-solid fa-weight-scale text-secondary',
+            label: '產品淨重',
+            value: formattedWeight
+        });
+    }
+    if (product.delist_date) {
+        compactSpecs.push({
+            icon: 'fa-solid fa-calendar-xmark text-danger',
+            label: '下市日期',
+            value: AppDate.toDisplay(product.delist_date),
+            valueClass: 'text-danger'
+        });
     }
 
-    if (product.delist_date) {
-        specsHtml.push(`
-            <p class="mb-2 text-muted">
-                <i class="fa-solid fa-calendar-xmark text-danger me-1"></i>下市日期：<span class="text-danger">${AppDate.toDisplay(product.delist_date)}</span>
-            </p>
-        `);
+    if (compactSpecs.length > 0) {
+        const gridItems = compactSpecs.map(spec => `
+            <div class="col-6 col-md-4">
+                <div class="spec-chip px-3 py-2 h-100">
+                    <div class="small text-muted mb-1">
+                        <i class="${spec.icon} me-1"></i>${spec.label}
+                    </div>
+                    <div class="small fw-semibold ${spec.valueClass || 'text-light'}">${spec.value}</div>
+                </div>
+            </div>
+        `).join('');
+        specsHtml.push(`<div class="row g-2 mb-3">${gridItems}</div>`);
     }
 
     if (detail.certifications) {
-        const certBadges = detail.certifications.split(',')
+        const certBadges = detail.certifications.split(/[,，、]+/)
             .map(c => c.trim())
             .filter(Boolean)
-            .map(c => `<span class="badge badge-info me-1">${c}</span>`)
+            .map(c => `<span class="badge badge-info me-1 mb-1">${c}</span>`)
             .join('');
 
         if (certBadges) {
             specsHtml.push(`
-                <p class="mb-0 text-muted">
-                    <i class="fa-solid fa-certificate text-danger me-1"></i>認證：${certBadges}
-                </p>
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="small text-muted me-1"><i class="fa-solid fa-certificate text-danger me-1"></i>認證：</span>
+                    ${certBadges}
+                </div>
             `);
         }
     }
@@ -407,7 +432,7 @@ function renderDetailPage({ product, detail, subInfo, typeInfo, relatedCopywriti
                         </button>
                     </h2>
                     <div id="${collapseId}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body small text-muted lh-base">
+                        <div class="accordion-body small text-white lh-base">
                             ${f.answer}
                         </div>
                     </div>

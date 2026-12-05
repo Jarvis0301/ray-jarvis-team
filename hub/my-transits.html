@@ -1,1954 +1,452 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-bs-theme="dark-purple">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>機票交通 HM3000 | 榮祥團隊數位戰術控制台 - 核心版</title>
+<html lang="zh-TW" data-bs-theme="dark-purple">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>機票與交通路線 | 榮祥團隊 - 核心版</title>
 
-    <!-- Bootstrap 5.3 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome 6.5 -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-    <!-- DataTables Bootstrap 5 CSS -->
-    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-    <!-- Google Fonts: JetBrains Mono & Noto Sans TC -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+        <!-- 認證守衛 -->
+        <script src="../assets/js/auth-guard.js"></script>
 
-    <style>
-        /* ==========================================================================
-           核心版《核心營運系統 Hub》：暗夜魅影紫 (dark-purple) 戰術主題變數
-           ========================================================================== */
-        :root,
-        [data-bs-theme="dark-purple"] {
-            --uvaco-primary: #8b5cf6;
-            --uvaco-primary-hover: #7c3aed;
-            --uvaco-primary-glow: rgba(139, 92, 246, 0.45);
-            --uvaco-secondary: #c084fc;
-            --uvaco-accent: #ec4899;
-            --uvaco-accent-glow: rgba(236, 72, 153, 0.4);
-            --uvaco-cyan: #38bdf8;
-            --uvaco-emerald: #10b981;
-            --uvaco-amber: #f59e0b;
-            --uvaco-muted: #9e8eb3;
+        <!-- 第三方函式庫載入器 -->
+        <script src="../assets/js/vendor-loader.js"></script>
 
-            --uvaco-bg-primary: #0a0518;
-            --uvaco-bg-secondary: #120824;
-            --uvaco-bg-card: #201042;
-            --uvaco-bg-card-hover: #2d165c;
-            --uvaco-bg-input: #170b30;
+        <!-- 共用核心模組 -->
+        <script src="../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../assets/css/common.css">
 
-            --bs-body-bg: #0a0518;
-            --bs-body-color: #faf5ff;
-            --bs-border-color: rgba(139, 92, 246, 0.24);
-            --bs-tertiary-bg: #201042;
-        }
+        <!-- 頁面專屬 -->
+        <script src="./js/my-transits.js" defer></script>
+        <link rel="stylesheet" href="./css/my-transits.css">
+    </head>
 
-        * {
-            box-sizing: border-box;
-        }
+    <body>
+        <main class="container-fluid p-3 p-md-4">
 
-        body {
-            background-color: var(--uvaco-bg-primary);
-            background-image:
-                radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.16) 0%, transparent 38%),
-                radial-gradient(circle at 88% 22%, rgba(236, 72, 153, 0.12) 0%, transparent 34%),
-                linear-gradient(180deg, #0a0518 0%, #0f0722 100%);
-            color: var(--bs-body-color);
-            font-family: 'Noto Sans TC', sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* ==========================================================================
-           頂部戰術懸浮指揮條 (非 header 標籤，純頁面內控制中樞)
-           ========================================================================== */
-        .tactical-command-bar {
-            background: rgba(18, 8, 36, 0.86);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(192, 132, 252, 0.25);
-            border-radius: 1.25rem;
-            box-shadow: 0 12px 32px rgba(5, 2, 15, 0.65);
-            padding: 1rem 1.25rem;
-        }
-
-        .module-badge-pill {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
-            border: 1px solid rgba(192, 132, 252, 0.45);
-            color: #e9d5ff;
-            font-size: 0.78rem;
-            letter-spacing: 0.06em;
-            padding: 0.32rem 0.75rem;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .trip-selector-select {
-            background-color: var(--uvaco-bg-input);
-            border: 1px solid rgba(139, 92, 246, 0.45);
-            color: #faf5ff;
-            border-radius: 0.75rem;
-            font-weight: 600;
-            padding: 0.5rem 2.25rem 0.5rem 0.9rem;
-        }
-
-        .trip-selector-select:focus {
-            background-color: #201042;
-            border-color: var(--uvaco-secondary);
-            box-shadow: 0 0 0 0.2rem var(--uvaco-primary-glow);
-            color: #ffffff;
-        }
-
-        /* 雙領導核心切換膠囊 (Ray / Jarvis) */
-        .leader-filter-group {
-            background: #120824;
-            border: 1px solid rgba(139, 92, 246, 0.28);
-            border-radius: 999px;
-            padding: 0.25rem;
-            display: inline-flex;
-            gap: 0.25rem;
-        }
-
-        .leader-filter-btn {
-            border: none;
-            background: transparent;
-            color: var(--uvaco-muted);
-            border-radius: 999px;
-            padding: 0.38rem 0.9rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.22s ease;
-            white-space: nowrap;
-        }
-
-        .leader-filter-btn:hover {
-            color: #faf5ff;
-        }
-
-        .leader-filter-btn.active {
-            background: linear-gradient(135deg, #8b5cf6, #ec4899);
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.45);
-        }
-
-        /* ==========================================================================
-           擬真打孔數位登機證 (Aero Holographic Boarding Pass)
-           ========================================================================== */
-        .boarding-pass-card {
-            position: relative;
-            background: linear-gradient(145deg, #221147 0%, #170b32 60%, #26124d 100%);
-            border: 1px solid rgba(192, 132, 252, 0.32);
-            border-radius: 1.35rem;
-            overflow: hidden;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
-            box-shadow: 0 14px 30px rgba(6, 2, 18, 0.55);
-        }
-
-        .boarding-pass-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(236, 72, 153, 0.65);
-            box-shadow: 0 18px 38px rgba(139, 92, 246, 0.28);
-        }
-
-        .boarding-pass-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #8b5cf6, #ec4899, #38bdf8);
-        }
-
-        /* 登機證左右打孔缺口 */
-        .bp-perforation {
-            position: relative;
-            border-top: 2px dashed rgba(192, 132, 252, 0.28);
-            margin: 0 1.25rem;
-        }
-
-        .bp-perforation::before,
-        .bp-perforation::after {
-            content: "";
-            position: absolute;
-            top: -12px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background-color: var(--uvaco-bg-primary);
-            border: 1px solid rgba(192, 132, 252, 0.28);
-        }
-
-        .bp-perforation::before {
-            left: -24px;
-        }
-
-        .bp-perforation::after {
-            right: -24px;
-        }
-
-        .iata-code-display {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: clamp(1.75rem, 3vw, 2.35rem);
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            line-height: 1.05;
-            background: linear-gradient(180deg, #ffffff 15%, #d8b4fe 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .flight-arc-track {
-            position: relative;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .flight-arc-line {
-            width: 100%;
-            height: 2px;
-            background: repeating-linear-gradient(
-                90deg,
-                rgba(192, 132, 252, 0.65) 0,
-                rgba(192, 132, 252, 0.65) 6px,
-                transparent 6px,
-                transparent 12px
-            );
-        }
-
-        .flight-plane-icon {
-            position: absolute;
-            background: #201042;
-            border: 1px solid rgba(236, 72, 153, 0.6);
-            color: #f472b6;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
-            animation: planePulse 2.8s infinite ease-in-out;
-        }
-
-        @keyframes planePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .terminal-chip {
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.38);
-            color: #7dd3fc;
-            font-size: 0.76rem;
-            font-weight: 700;
-            padding: 0.18rem 0.55rem;
-            border-radius: 0.45rem;
-        }
-
-        .pnr-copy-box {
-            background: rgba(10, 5, 24, 0.65);
-            border: 1px solid rgba(139, 92, 246, 0.4);
-            border-radius: 0.65rem;
-            padding: 0.35rem 0.65rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .pnr-copy-box:hover {
-            background: rgba(139, 92, 246, 0.25);
-            border-color: #ec4899;
-        }
-
-        /* ==========================================================================
-           右側：隨行樣品與行李載重計算艙 (Baggage & Payload Guard)
-           ========================================================================== */
-        .payload-panel {
-            background: linear-gradient(165deg, #1d0e3c 0%, #120824 100%);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 1.35rem;
-            padding: 1.35rem;
-            box-shadow: 0 14px 30px rgba(6, 2, 18, 0.5);
-        }
-
-        .cargo-item-row {
-            background: rgba(32, 16, 66, 0.68);
-            border: 1px solid rgba(139, 92, 246, 0.22);
-            border-radius: 0.85rem;
-            padding: 0.65rem 0.85rem;
-            transition: background 0.2s ease;
-        }
-
-        .cargo-item-row:hover {
-            background: rgba(45, 22, 92, 0.85);
-        }
-
-        .qty-stepper-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 0.5rem;
-            border: 1px solid rgba(192, 132, 252, 0.4);
-            background: #120824;
-            color: #e9d5ff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
-            transition: all 0.18s ease;
-        }
-
-        .qty-stepper-btn:hover {
-            background: var(--uvaco-primary);
-            color: #ffffff;
-        }
-
-        /* ==========================================================================
-           下半部：吉隆坡地面交通接駁動態軌道 & Bento 磁貼
-           ========================================================================== */
-        .tng-alert-banner {
-            background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(56, 189, 248, 0.14) 50%, rgba(139, 92, 246, 0.16) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 1rem;
-            padding: 0.85rem 1.15rem;
-        }
-
-        .transit-filter-pills {
-            display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 0.5rem;
-            padding-bottom: 0.35rem;
-            scrollbar-width: thin;
-        }
-
-        .transit-pill {
-            background: #180b33;
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            color: #d1c4e9;
-            border-radius: 999px;
-            padding: 0.42rem 0.95rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .transit-pill:hover,
-        .transit-pill.active {
-            background: linear-gradient(135deg, #7c3aed, #a855f7);
-            border-color: #e9d5ff;
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
-        }
-
-        .transit-bento-card {
-            background: var(--uvaco-bg-card);
-            border: 1px solid rgba(139, 92, 246, 0.26);
-            border-radius: 1.2rem;
-            padding: 1.2rem;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.25s ease;
-            position: relative;
-        }
-
-        .transit-bento-card:hover {
-            background: var(--uvaco-bg-card-hover);
-            border-color: rgba(192, 132, 252, 0.65);
-            transform: translateY(-3px);
-            box-shadow: 0 12px 26px rgba(10, 5, 24, 0.65);
-        }
-
-        .transit-bento-card.is-favorite-card {
-            border-left: 4px solid var(--uvaco-accent);
-        }
-
-        .grab-copy-strip {
-            background: rgba(10, 5, 24, 0.72);
-            border: 1px dashed rgba(16, 185, 129, 0.55);
-            border-radius: 0.75rem;
-            padding: 0.55rem 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .grab-copy-strip:hover {
-            background: rgba(16, 185, 129, 0.16);
-            border-style: solid;
-        }
-
-        /* ==========================================================================
-           DataTables.js 深色紫色客製化覆寫
-           ========================================================================== */
-        .table-dark-purple {
-            --bs-table-bg: #160a2e;
-            --bs-table-striped-bg: #1d0e3b;
-            --bs-table-hover-bg: #2a1554;
-            --bs-table-color: #f3e8ff;
-            --bs-table-border-color: rgba(139, 92, 246, 0.22);
-        }
-
-        .dataTables_wrapper .dataTables_filter input,
-        .dataTables_wrapper .dataTables_length select {
-            background-color: #120824 !important;
-            border: 1px solid rgba(139, 92, 246, 0.45) !important;
-            color: #faf5ff !important;
-            border-radius: 0.5rem;
-        }
-
-        .page-link {
-            background-color: #180b33;
-            border-color: rgba(139, 92, 246, 0.3);
-            color: #e9d5ff;
-        }
-
-        .page-item.active .page-link {
-            background-color: #8b5cf6;
-            border-color: #8b5cf6;
-        }
-
-        /* ==========================================================================
-           Modal 深色紫色樣式
-           ========================================================================== */
-        .modal-content-purple {
-            background: linear-gradient(160deg, #1f0f40 0%, #110722 100%);
-            border: 1px solid rgba(192, 132, 252, 0.4);
-            border-radius: 1.25rem;
-            color: #faf5ff;
-        }
-
-        .form-control-purple,
-        .form-select-purple {
-            background-color: #120824;
-            border: 1px solid rgba(139, 92, 246, 0.38);
-            color: #faf5ff;
-            border-radius: 0.65rem;
-        }
-
-        .form-control-purple:focus,
-        .form-select-purple:focus {
-            background-color: #1a0c33;
-            border-color: #c084fc;
-            color: #ffffff;
-            box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.35);
-        }
-
-        /* 浮動提示 Toast */
-        .tactical-toast {
-            position: fixed;
-            bottom: 1.5rem;
-            right: 1.5rem;
-            z-index: 1090;
-            background: linear-gradient(135deg, #2d165c, #180b33);
-            border: 1px solid #ec4899;
-            color: #faf5ff;
-            padding: 0.75rem 1.15rem;
-            border-radius: 0.9rem;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-            display: none;
-            align-items: center;
-            font-weight: 600;
-        }
-
-        @media (max-width: 767.98px) {
-            .tactical-command-bar {
-                padding: 0.85rem;
-            }
-            .bp-perforation::before,
-            .bp-perforation::after {
-                width: 18px;
-                height: 18px;
-                top: -10px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <main class="container-fluid px-3 px-md-4 py-4">
-        <!-- ========================================================================
-             1. 戰術懸浮指揮條 (任務切換、雙領導核心篩選、GViz 解耦設定與新增操作)
-             ======================================================================== -->
-        <section class="tactical-command-bar mb-4">
-            <div class="row g-3 align-items-center justify-content-between">
-                <div class="col-12 col-xl-5">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <span class="module-badge-pill">
-                            <i class="fa-solid fa-route"></i> HM3000 機票交通戰情艙
-                        </span>
-                        <span id="dataSourceBadge" class="badge rounded-pill text-bg-dark border border-secondary">
-                            <i class="fa-solid fa-database"></i> 離線戰術快取模式
-                        </span>
-                    </div>
-                    <h1 class="h4 fw-bold mb-0 text-white">
-                        跨境航段憑證與吉隆坡地面接駁中樞
-                    </h1>
+            <!-- ==========================================================================
+                 1. 頂部標題與操作列
+                 ========================================================================== -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-7 col-xl-8 d-flex align-items-center gap-2 flex-wrap">
+                    <h4 class="fw-bold text-light mb-0">
+                        <i class="fa-solid fa-plane-departure text-primary me-1"></i>機票與交通路線
+                    </h4>
+                    <a href="my-trips.html" class="btn btn-outline-secondary btn-xs rounded-pill py-0 px-2">
+                        <i class="fa-solid fa-arrow-left me-1"></i>任務總覽
+                    </a>
                 </div>
 
-                <div class="col-12 col-xl-7">
-                    <div class="d-flex flex-wrap align-items-center justify-content-xl-end gap-2">
-                        <!-- 出差任務切換器 (FK: trip_id) -->
-                        <div class="d-flex align-items-center gap-2">
-                            <label for="tripSelector" class="text-nowrap small text-secondary mb-0">
-                                <i class="fa-solid fa-earth-asia"></i> 任務
-                            </label>
-                            <select id="tripSelector" class="form-select form-select-sm trip-selector-select">
-                                <option value="TRP-20260819-0001">MY-202608-KL 吉隆坡市場拓荒</option>
-                                <option value="TRP-20261112-0002">MY-202611-PEN 檳城與吉隆坡雙城招商</option>
-                            </select>
-                        </div>
-
-                        <!-- 搭乘人員篩選 (Ray 翁榮祥 / Jarvis 林承志) -->
-                        <div class="leader-filter-group" role="group" aria-label="搭乘人員篩選">
-                            <button type="button" class="leader-filter-btn active" data-passenger="ALL">
-                                <i class="fa-solid fa-users"></i> 全員
-                            </button>
-                            <button type="button" class="leader-filter-btn" data-passenger="Ray">
-                                <i class="fa-solid fa-user-tie"></i> Ray 翁榮祥
-                            </button>
-                            <button type="button" class="leader-filter-btn" data-passenger="Jarvis">
-                                <i class="fa-solid fa-user-shield"></i> Jarvis 林承志
-                            </button>
-                        </div>
-
-                        <!-- 快速操作按鈕群 -->
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#flightModal">
-                                <i class="fa-solid fa-plane-circle-plus"></i> 新增航班
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#transitModal">
-                                <i class="fa-solid fa-location-dot"></i> 新增跳點
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#schemaConfigModal" title="Google 試算表與欄位解耦設定">
-                                <i class="fa-solid fa-sliders"></i> 資料源解耦
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================================
-             2. 上半部非對稱雙軌佈局：擬真數位登機證艙 (7欄) + 隨行樣品託運載重儀 (5欄)
-             ======================================================================== -->
-        <section class="row g-4 mb-4">
-            <!-- 左側：擬真數位登機證卡片流 (表 803 my_flights) -->
-            <div class="col-12 col-xl-7">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-primary bg-opacity-25 text-primary-emphasis border border-primary border-opacity-50 px-2 py-1">
-                            <i class="fa-solid fa-ticket"></i> 表 803 my_flights
-                        </span>
-                        <h2 class="h5 fw-bold mb-0">電子機票與登機憑證艙</h2>
-                    </div>
-                    <div class="small text-secondary">
-                        共 <span id="flightCountText" class="text-white fw-bold font-mono">0</span> 張航段憑證 ｜ 機票總支出 <span id="flightTotalTwdText" class="text-warning fw-bold font-mono">NT$ 0</span>
-                    </div>
-                </div>
-
-                <!-- 登機證動態渲染容器 -->
-                <div id="boardingPassContainer" class="row g-3"></div>
-            </div>
-
-            <!-- 右側：隨行樣品託運防呆計算艙 (連動 baggage_allowance_kg & carry_on_allowance_kg) -->
-            <div class="col-12 col-xl-5">
-                <div class="payload-panel h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <span class="badge bg-danger bg-opacity-25 text-danger-emphasis border border-danger border-opacity-50 mb-1">
-                                    <i class="fa-solid fa-scale-balanced"></i> 液態樣品託運防呆儀
-                                </span>
-                                <h2 class="h5 fw-bold mb-0">隨行物資與行李額度精算</h2>
-                            </div>
-                            <select id="baggageFlightSelect" class="form-select form-select-sm trip-selector-select w-auto">
-                                <!-- 動態填入目前任務之航段 -->
-                            </select>
-                        </div>
-
-                        <!-- Chart.js 載重儀表與額度摘要 -->
-                        <div class="row g-3 align-items-center mb-3">
-                            <div class="col-5 col-sm-4">
-                                <div style="position: relative; height: 125px; width: 100%;">
-                                    <canvas id="baggageChart"></canvas>
-                                </div>
-                            </div>
-                            <div class="col-7 col-sm-8">
-                                <div class="p-2.5 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2">
-                                    <div class="d-flex justify-content-between small mb-1">
-                                        <span class="text-info"><i class="fa-solid fa-suitcase-rolling"></i> 免費託運額度</span>
-                                        <span class="font-mono fw-bold"><span id="checkedUsedKg">0.0</span> / <span id="checkedLimitKg">23.0</span> kg</span>
-                                    </div>
-                                    <div class="progress" style="height: 6px; background-color: #120824;">
-                                        <div id="checkedProgressBar" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
-                                    </div>
-                                </div>
-
-                                <div class="p-2.5 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
-                                    <div class="d-flex justify-content-between small mb-1">
-                                        <span class="text-warning"><i class="fa-solid fa-briefcase"></i> 手提隨身額度</span>
-                                        <span class="font-mono fw-bold"><span id="carryOnUsedKg">0.0</span> / <span id="carryOnLimitKg">7.0</span> kg</span>
-                                    </div>
-                                    <div class="progress" style="height: 6px; background-color: #120824;">
-                                        <div id="carryOnProgressBar" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 榮祥團隊海外拓荒標準物資快速加減器 -->
-                        <div class="d-flex flex-column gap-2" id="cargoChecklistContainer">
-                            <div class="cargo-item-row d-flex justify-content-between align-items-center" data-weight="1.8" data-mode="checked">
-                                <div>
-                                    <div class="fw-semibold small text-white">
-                                        995 生技營養品（禮盒組）
-                                        <span class="badge text-bg-danger ms-1" style="font-size: 0.68rem;">液態 >100ml 必託運</span>
-                                    </div>
-                                    <div class="text-secondary" style="font-size: 0.75rem;">單盒約 1.8 kg ｜ 嚴禁放入手提登機箱</div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="qty-stepper-btn btn-cargo-minus"><i class="fa-solid fa-minus"></i></button>
-                                    <span class="font-mono fw-bold cargo-qty" style="min-width: 22px; text-align: center;">4</span>
-                                    <button type="button" class="qty-stepper-btn btn-cargo-plus"><i class="fa-solid fa-plus"></i></button>
-                                </div>
-                            </div>
-
-                            <div class="cargo-item-row d-flex justify-content-between align-items-center" data-weight="0.45" data-mode="carryon">
-                                <div>
-                                    <div class="fw-semibold small text-white">
-                                        康爾喜益生菌（粉劑體驗包組）
-                                        <span class="badge text-bg-success ms-1" style="font-size: 0.68rem;">可隨身登機</span>
-                                    </div>
-                                    <div class="text-secondary" style="font-size: 0.75rem;">單組約 0.45 kg ｜ 適合隨身攜帶現場派發</div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="qty-stepper-btn btn-cargo-minus"><i class="fa-solid fa-minus"></i></button>
-                                    <span class="font-mono fw-bold cargo-qty" style="min-width: 22px; text-align: center;">5</span>
-                                    <button type="button" class="qty-stepper-btn btn-cargo-plus"><i class="fa-solid fa-plus"></i></button>
-                                </div>
-                            </div>
-
-                            <div class="cargo-item-row d-flex justify-content-between align-items-center" data-weight="6.5" data-mode="checked">
-                                <div>
-                                    <div class="fw-semibold small text-white">
-                                        個人換洗衣物、西裝與商務簡報器材
-                                        <span class="badge text-bg-secondary ms-1" style="font-size: 0.68rem;">託運基礎重</span>
-                                    </div>
-                                    <div class="text-secondary" style="font-size: 0.75rem;">固定基礎箱重 6.5 kg / 單位</div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="qty-stepper-btn btn-cargo-minus"><i class="fa-solid fa-minus"></i></button>
-                                    <span class="font-mono fw-bold cargo-qty" style="min-width: 22px; text-align: center;">1</span>
-                                    <button type="button" class="qty-stepper-btn btn-cargo-plus"><i class="fa-solid fa-plus"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="baggageAlertFooter" class="mt-3 p-2.5 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-50 small text-success-emphasis">
-                        <i class="fa-solid fa-circle-check"></i> 目前行李配重安全，尚有充裕空間可攜帶拓荒樣品。
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================================
-             3. 下半部：吉隆坡地面接駁動態軌道 & Bento 磁貼矩陣 (表 804 my_transits)
-             ======================================================================== -->
-        <section class="mb-3">
-            <!-- Touch 'n Go 交通卡戰術提醒條 -->
-            <div class="tng-alert-banner d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge text-bg-info px-2 py-1">
-                        <i class="fa-solid fa-credit-card"></i> Touch 'n Go 戰備備忘
-                    </span>
-                    <span id="tngGlobalMemo" class="small text-white fw-medium">
-                        KLIA1 / KLIA2 入境大廳便利商店即可儲值實體卡；建議隨身維持至少 50 MYR 餘額供 MRT / LRT 與過路費使用。
-                    </span>
-                </div>
-                <div class="small text-info font-mono">
-                    參考匯率：1 MYR ≈ 7.25 TWD
-                </div>
-            </div>
-
-            <!-- 交通軌道標題列與分類過濾膠囊 + 視圖模式切換 -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-info bg-opacity-25 text-info-emphasis border border-info border-opacity-50 px-2 py-1">
-                        <i class="fa-solid fa-car-side"></i> 表 804 my_transits
-                    </span>
-                    <h2 class="h5 fw-bold mb-0">現地接駁路線與 Grab 一鍵叫車矩陣</h2>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <!-- 視圖切換 (Bento 磁貼流 vs DataTables 資料庫總表) -->
-                    <div class="btn-group btn-group-sm" role="group" aria-label="檢視模式切換">
-                        <button type="button" class="btn btn-outline-light active" id="btnViewBento">
-                            <i class="fa-solid fa-grip"></i> 戰術磁貼
+                <div class="col-12 col-md-5 col-xl-4 text-md-end">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                        <button class="btn btn-outline-info btn-sm rounded-pill" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
-                        <button type="button" class="btn btn-outline-light" id="btnViewTable">
-                            <i class="fa-solid fa-table"></i> 完整資料表
+                        <button class="btn btn-primary btn-sm rounded-pill" onclick="openAddFlightModal()">
+                            <i class="fa-solid fa-plane me-1"></i>新增航班
+                        </button>
+                        <button class="btn btn-secondary btn-sm rounded-pill" onclick="openAddTransitModal()">
+                            <i class="fa-solid fa-route me-1"></i>新增路線
                         </button>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <!-- 交通類型分類篩選膠囊 -->
-            <div class="transit-filter-pills mb-3" id="transitTypeFilters">
-                <button type="button" class="transit-pill active" data-type="ALL">
-                    <i class="fa-solid fa-layer-group"></i> 全部點位
-                </button>
-                <button type="button" class="transit-pill" data-type="FAVORITE">
-                    <i class="fa-solid fa-star"></i> 高頻收藏
-                </button>
-                <button type="button" class="transit-pill" data-type="Grab常用點">
-                    <i class="fa-solid fa-taxi"></i> Grab常用點
-                </button>
-                <button type="button" class="transit-pill" data-type="機場快線">
-                    <i class="fa-solid fa-train-subway"></i> 機場快線
-                </button>
-                <button type="button" class="transit-pill" data-type="捷運地鐵">
-                    <i class="fa-solid fa-train-tram"></i> 捷運地鐵
-                </button>
-                <button type="button" class="transit-pill" data-type="租車方案">
-                    <i class="fa-solid fa-car"></i> 租車方案
-                </button>
-                <button type="button" class="transit-pill" data-type="包車接送">
-                    <i class="fa-solid fa-van-shuttle"></i> 包車接送
-                </button>
-            </div>
-
-            <!-- 視圖 A：Bento 非制式化交通磁貼流 -->
-            <div id="transitBentoContainer" class="row g-3"></div>
-
-            <!-- 視圖 B：DataTables.js 完整資料表檢索 (預設隱藏，點擊切換) -->
-            <div id="transitTableContainer" class="card bg-dark bg-opacity-75 border border-secondary border-opacity-25 rounded-4 p-3 d-none">
-                <div class="table-responsive">
-                    <table id="transitMasterDataTable" class="table table-dark-purple table-hover align-middle w-100">
-                        <thead>
-                            <tr>
-                                <th>收藏</th>
-                                <th>交通類型</th>
-                                <th>常用點位名稱</th>
-                                <th>Grab 精準搜尋關鍵字</th>
-                                <th>預估車資</th>
-                                <th>預估耗時</th>
-                                <th>租車/合約資訊</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ========================================================================
-         Modal 1：高對比全螢幕機場登機證查驗票夾 (Pass Wallet Modal)
-         ======================================================================== -->
-    <div class="modal fade" id="boardingPassWalletModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content modal-content-purple">
-                <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold">
-                        <i class="fa-solid fa-qrcode"></i> 機場櫃檯報到憑證票夾
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
-                </div>
-                <div class="modal-body" id="walletModalBody">
-                    <!-- 動態填入登機證詳細資訊與模擬條碼 -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================
-         Modal 2：新增 / 編輯航班機票 (表 803 my_flights)
-         ======================================================================== -->
-    <div class="modal fade" id="flightModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content modal-content-purple">
-                <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold">
-                        <i class="fa-solid fa-plane-departure"></i> 新增航班機票憑證 (my_flights)
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="flightForm" class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label small">搭乘人員 (passenger_name)</label>
-                            <select class="form-select form-select-purple" name="passenger_name" required>
-                                <option value="Ray 翁榮祥">Ray 翁榮祥</option>
-                                <option value="Jarvis 林承志">Jarvis 林承志</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small">航段類型 (flight_type)</label>
-                            <select class="form-select form-select-purple" name="flight_type">
-                                <option value="去程">去程</option>
-                                <option value="回程">回程</option>
-                                <option value="中轉">中轉</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small">航空公司 (airline_name)</label>
-                            <input type="text" class="form-control form-control-purple" name="airline_name" placeholder="如：星宇航空 / 長榮航空" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">航司代碼 (airline_code)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="airline_code" placeholder="JX / BR / MH" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">班機編號 (flight_no)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="flight_no" placeholder="JX725" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">6 碼訂位代號 (pnr_code)</label>
-                            <input type="text" class="form-control form-control-purple font-mono text-uppercase" name="pnr_code" maxlength="8" placeholder="K8P9QW" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">座位號碼 (seat_no)</label>
-                            <input type="text" class="form-control form-control-purple font-mono text-uppercase" name="seat_no" placeholder="12A">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">13 碼電子票號 (ticket_no)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="ticket_no" placeholder="189-2410987654">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">機票金額 TWD (ticket_price_twd)</label>
-                            <input type="number" class="form-control form-control-purple font-mono" name="ticket_price_twd" value="12800">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">出發機場 (departure_airport)</label>
-                            <input type="text" class="form-control form-control-purple font-mono text-uppercase" name="departure_airport" value="TPE" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">出發航廈</label>
-                            <input type="text" class="form-control form-control-purple" name="departure_terminal" placeholder="T1 / T2">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">表定起飛時間 (當地時間)</label>
-                            <input type="datetime-local" class="form-control form-control-purple" name="departure_time" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">抵達機場 (arrival_airport)</label>
-                            <input type="text" class="form-control form-control-purple font-mono text-uppercase" name="arrival_airport" value="KUL" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">抵達航廈</label>
-                            <input type="text" class="form-control form-control-purple" name="arrival_terminal" placeholder="KLIA1 / KLIA2">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">表定抵達時間 (當地時間)</label>
-                            <input type="datetime-local" class="form-control form-control-purple" name="arrival_time" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">免費託運公斤 (baggage_allowance_kg)</label>
-                            <input type="number" step="0.5" class="form-control form-control-purple font-mono" name="baggage_allowance_kg" value="23">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">手提隨身公斤 (carry_on_allowance_kg)</label>
-                            <input type="number" step="0.5" class="form-control form-control-purple font-mono" name="carry_on_allowance_kg" value="7">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small">報到提醒與備註 (notes)</label>
-                            <input type="text" class="form-control form-control-purple" name="notes" placeholder="如：起飛前 48 小時開放線上預辦登機、需查驗 MDAC">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary fw-bold" id="btnSaveFlight">
-                        <i class="fa-solid fa-floppy-disk"></i> 寫入航班資料
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================
-         Modal 3：新增交通路線跳點 (表 804 my_transits)
-         ======================================================================== -->
-    <div class="modal fade" id="transitModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content modal-content-purple">
-                <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold">
-                        <i class="fa-solid fa-route"></i> 新增現地交通跳點 (my_transits)
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="transitForm" class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label small">交通類型 (point_type)</label>
-                            <select class="form-select form-select-purple" name="point_type">
-                                <option value="Grab常用點">Grab常用點</option>
-                                <option value="機場快線">機場快線</option>
-                                <option value="捷運地鐵">捷運地鐵</option>
-                                <option value="租車方案">租車方案</option>
-                                <option value="包車接送">包車接送</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">常用點位名稱 (point_name)</label>
-                            <input type="text" class="form-control form-control-purple" name="point_name" placeholder="如：葡眾馬來西亞 UVACO 營業處" required>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small">設為收藏</label>
-                            <select class="form-select form-select-purple" name="is_favorite">
-                                <option value="Y">Y (置頂)</option>
-                                <option value="N">N</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small text-success">
-                                <i class="fa-solid fa-taxi"></i> Grab App 精準搜尋關鍵字 (grab_search_keyword)
-                            </label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="grab_search_keyword" placeholder="直接複製貼上 Grab 叫車用的精準地標名稱">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small">完整英文地址 (full_address)</label>
-                            <input type="text" class="form-control form-control-purple" name="full_address" placeholder="完整門牌街道英文地址" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">緯度 (latitude)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="latitude" placeholder="3.148912">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">經度 (longitude)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="longitude" placeholder="101.713310">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">預估車資 MYR</label>
-                            <input type="number" step="0.5" class="form-control form-control-purple font-mono" name="estimated_fare_myr" value="18">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">預估耗時 (分鐘)</label>
-                            <input type="number" class="form-control form-control-purple font-mono" name="estimated_duration_mins" value="25">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">租車/包車窗口 (rental_company)</label>
-                            <input type="text" class="form-control form-control-purple" name="rental_company" placeholder="選填">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small">預約/合約編號 (rental_contract_no)</label>
-                            <input type="text" class="form-control form-control-purple font-mono" name="rental_contract_no" placeholder="選填">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small">路線指引 / 轉乘說明 (route_instructions)</label>
-                            <input type="text" class="form-control form-control-purple" name="route_instructions" placeholder="如：搭乘 MRT Kajang Line 至 Bukit Bintang 站 C 出口">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small">Touch 'n Go 或現場上下車備忘 (tng_card_notes / remarks)</label>
-                            <input type="text" class="form-control form-control-purple" name="remarks" placeholder="如：請設定 Main Entrance 柱子 3 號處上車">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-info text-dark fw-bold" id="btnSaveTransit">
-                        <i class="fa-solid fa-floppy-disk"></i> 儲存交通跳點
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================
-         Modal 4：Google 試算表 GViz / PapaParse 與欄位解耦引擎設定
-         ======================================================================== -->
-    <div class="modal fade" id="schemaConfigModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content modal-content-purple">
-                <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold">
-                        <i class="fa-solid fa-code-branch"></i> Google 試算表 GViz / PapaParse 欄位解耦配置
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="small text-secondary mb-3">
-                        系統透過 Google Visualization Query (GViz CSV) 與 PapaParse 解析試算表，並經由解耦字典（Field Mapping）自動對應欄位，即使試算表欄位名稱微調亦不影響前端功能。
-                    </p>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small">Google 試算表 ID (Spreadsheet ID)</label>
-                            <input type="text" id="inputSheetId" class="form-control form-control-purple font-mono" placeholder="貼上試算表網址中的 ID 字串">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">航班工作表名稱</label>
-                            <input type="text" id="inputFlightsSheet" class="form-control form-control-purple font-mono" value="my_flights">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small">交通工作表名稱</label>
-                            <input type="text" id="inputTransitsSheet" class="form-control form-control-purple font-mono" value="my_transits">
+            <!-- ==========================================================================
+                 2. 戰情 HUD 指標與多維度篩選塢
+                 ========================================================================== -->
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-12">
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-ticket text-primary me-1"></i>航班段數</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hud-total-flights">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-plane-departure text-cyan me-1"></i>去程 / 回程</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hud-outbound-inbound">0 / 0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-coins text-warning me-1"></i>機票總額</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hud-flight-cost">NT$ 0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-map-pin text-info me-1"></i>交通點位</span>
+                                    <span class="text-info fs-6 fw-bold" id="hud-total-transits">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-star text-success me-1"></i>常用點位</span>
+                                    <span class="text-success fs-6 fw-bold" id="hud-fav-transits">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-taxi text-yellow me-1"></i>預估車資合計</span>
+                                    <span class="text-yellow fs-6 fw-bold" id="hud-transit-fare">RM 0</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="p-3 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25">
-                        <div class="small fw-bold text-info mb-2">
-                            <i class="fa-solid fa-diagram-project"></i> 欄位解耦別名映射表 (支援英文實體欄位與試算表中文標題自動適配)
-                        </div>
-                        <pre class="small font-mono text-light mb-0" style="max-height: 180px; overflow-y: auto;">{
-    "my_flights": {
-        "flight_id": ["flight_id", "航班機票主鍵", "航班ID"],
-        "trip_id": ["trip_id", "所屬出差任務ID", "任務ID"],
-        "passenger_name": ["passenger_name", "搭乘人員姓名", "搭乘人"],
-        "flight_no": ["flight_no", "班機編號", "航班號"],
-        "pnr_code": ["pnr_code", "電子機票訂位代號", "訂位代號", "PNR"],
-        "baggage_allowance_kg": ["baggage_allowance_kg", "免費託運行李額度"]
-    },
-    "my_transits": {
-        "transit_id": ["transit_id", "交通點位主鍵", "交通ID"],
-        "point_type": ["point_type", "點位/交通類型", "交通類型"],
-        "point_name": ["point_name", "常用點位名稱", "點位名稱"],
-        "grab_search_keyword": ["grab_search_keyword", "Grab App 精準搜尋關鍵字", "Grab關鍵字"],
-        "estimated_fare_myr": ["estimated_fare_myr", "預估交通費用", "預估車資"]
-    }
-}</pre>
+                </div>
+
+                <!-- 篩選控制列 -->
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                    <div class="col-12 col-md-4 col-xl-3">
+                        <label class="form-label fw-bold mb-1" for="filterTrip">
+                            <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
+                        </label>
+                        <select class="form-select form-select-sm" id="filterTrip">
+                            <option value="ALL">全部出差任務</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filterFlightType">
+                            <i class="fa-solid fa-plane text-info me-1"></i>航段類型
+                        </label>
+                        <select class="form-select form-select-sm" id="filterFlightType">
+                            <option value="ALL">全部航段</option>
+                            <option value="去程">去程</option>
+                            <option value="回程">回程</option>
+                            <option value="國內段">國內段</option>
+                            <option value="轉機">轉機</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filterPassenger">
+                            <i class="fa-solid fa-user text-warning me-1"></i>搭乘人員
+                        </label>
+                        <select class="form-select form-select-sm" id="filterPassenger">
+                            <option value="ALL">全部人員</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-12 col-xl-5">
+                        <label class="form-label fw-bold mb-1" for="quick-search">
+                            <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
+                        </label>
+                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="航班號 / PNR / 搭乘人 / Grab 關鍵字 / 地址...">
                     </div>
                 </div>
-                <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-outline-warning btn-sm" id="btnResetDemoData">
-                        <i class="fa-solid fa-rotate-left"></i> 載入吉隆坡範例資料
+            </section>
+
+            <!-- ==========================================================================
+                 3. 雙表頁籤切換：航班機票 (表 803) / 當地交通路線 (表 809)
+                 ========================================================================== -->
+            <ul class="nav nav-pills mb-3 gap-2" id="transitTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-pill px-4" id="tab-flights-btn" data-bs-toggle="pill" data-bs-target="#tab-flights" type="button" role="tab">
+                        <i class="fa-solid fa-plane-up me-1"></i>航班機票 (<span id="count-flights-tab">0</span>)
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnSyncGoogleSheet">
-                        <i class="fa-solid fa-cloud-arrow-down"></i> 立即連線 GViz 同步
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-pill px-4" id="tab-transits-btn" data-bs-toggle="pill" data-bs-target="#tab-transits" type="button" role="tab">
+                        <i class="fa-solid fa-route me-1"></i>當地交通路線 (<span id="count-transits-tab">0</span>)
                     </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Tab 1: 航班機票 -->
+                <div class="tab-pane fade show active" id="tab-flights" role="tabpanel">
+                    <div id="flights-card-container" class="row g-3 mb-4"></div>
+
+                    <section class="glass-panel p-3 mb-4">
+                        <h5 class="mb-3 text-white fw-bold">
+                            <i class="fa-solid fa-table-cells text-secondary me-1"></i>航班機票總表
+                        </h5>
+                        <div class="table-responsive">
+                            <table id="flights-datatable" class="table table-dark-custom w-100">
+                                <thead>
+                                    <tr>
+                                        <th>航段 / 航班</th>
+                                        <th>搭乘人員</th>
+                                        <th>起訖機場</th>
+                                        <th>起飛 ～ 抵達</th>
+                                        <th>PNR / 座位</th>
+                                        <th>行李 / 票價</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 2: 當地交通路線 -->
+                <div class="tab-pane fade" id="tab-transits" role="tabpanel">
+                    <section class="glass-panel p-3 mb-4">
+                        <h5 class="mb-3 text-white fw-bold">
+                            <i class="fa-solid fa-taxi text-secondary me-1"></i>當地交通與常用點位清單
+                        </h5>
+                        <div class="table-responsive">
+                            <table id="transits-datatable" class="table table-dark-custom w-100">
+                                <thead>
+                                    <tr>
+                                        <th>出差任務</th>
+                                        <th>類型 / 點位名稱</th>
+                                        <th>Grab 搜尋關鍵字</th>
+                                        <th>地址 / 路線指引</th>
+                                        <th>預估車資 / 車程</th>
+                                        <th>Touch 'n Go / 備忘</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
             </div>
+
+        </main>
+
+        <!-- ==========================================================================
+             4. Modal 1：新增 / 編輯航班機票 (表 803 共 24 欄)
+             ========================================================================== -->
+        <div class="modal fade" id="flightModal" tabindex="-1" aria-labelledby="flightModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold text-white" id="flightModalLabel">
+                            <i class="fa-solid fa-plane text-primary me-1"></i>航班機票資料
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="flightForm" novalidate>
+                            <input type="hidden" id="fltFormMode" value="add">
+                            <input type="hidden" id="fltCreatedBy" value="">
+                            <input type="hidden" id="fltCreatedAt" value="">
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label" for="fltId">航班機票 ID</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltId" placeholder="自動產生 (FLT-YYYYMMDD-0001)" readonly>
+                                </div>
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label" for="fltTripId">所屬出差任務 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="fltTripId" required></select>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" for="fltPassenger">搭乘人員姓名 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="fltPassenger" placeholder="如：翁榮祥" required>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" for="fltType">航段類型</label>
+                                    <select class="form-select form-select-sm" id="fltType">
+                                        <option value="去程">去程</option>
+                                        <option value="回程">回程</option>
+                                        <option value="國內段">國內段</option>
+                                        <option value="轉機">轉機</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label" for="fltAirlineName">航空公司名稱</label>
+                                    <input type="text" class="form-control form-control-sm" id="fltAirlineName" placeholder="如：亞洲航空 / 長榮航空">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" for="fltAirlineIata">IATA 代碼</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltAirlineIata" placeholder="如：AK">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" for="fltFlightNo">班機編號 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltFlightNo" placeholder="如：AK 171" required>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" for="fltPnr">訂位代號 (PNR)</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltPnr" placeholder="如：S6HGYR">
+                                </div>
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label" for="fltTicketNo">電子機票號碼 (13碼)</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltTicketNo" placeholder="13碼票號">
+                                </div>
+
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label" for="fltDepAirport">出發機場 IATA</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltDepAirport" placeholder="TPE / KHH">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label" for="fltDepTerminal">出發航廈</label>
+                                    <input type="text" class="form-control form-control-sm" id="fltDepTerminal" placeholder="如：T1 / T2">
+                                </div>
+                                <div class="col-12 col-md-2">
+                                    <label class="form-label" for="fltDepTime">表定起飛時間</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltDepTime" placeholder="2026/05/26 13:45">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label" for="fltArrAirport">抵達機場 IATA</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltArrAirport" placeholder="KUL">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <label class="form-label" for="fltArrTerminal">抵達航廈</label>
+                                    <input type="text" class="form-control form-control-sm" id="fltArrTerminal" placeholder="如：KLIA1 / KLIA2">
+                                </div>
+                                <div class="col-12 col-md-2">
+                                    <label class="form-label" for="fltArrTime">表定抵達時間</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltArrTime" placeholder="2026/05/26 18:10">
+                                </div>
+
+                                <div class="col-4 col-md-3">
+                                    <label class="form-label" for="fltSeat">預選座位號碼</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltSeat" placeholder="如：18C">
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <label class="form-label" for="fltCheckedBag">免費託運行李 (kg)</label>
+                                    <input type="text" class="form-control form-control-sm" id="fltCheckedBag" placeholder="如：20">
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <label class="form-label" for="fltCarryBag">手提隨身行李 (kg)</label>
+                                    <input type="text" class="form-control form-control-sm" id="fltCarryBag" placeholder="如：7">
+                                </div>
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label" for="fltPrice">機票購入金額 (TWD)</label>
+                                    <input type="number" step="1" min="0" class="form-control form-control-sm" id="fltPrice" placeholder="0">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="fltRemarks">報到提醒或機票備註</label>
+                                    <textarea class="form-control form-control-sm" id="fltRemarks" rows="2" placeholder="購票平台、訂單編號、行李或報到提醒..."></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveFlight" onclick="saveFlightItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存航班
+                        </button>
+                    </footer>
+                </section>
+            </div>
         </div>
-    </div>
 
-    <!-- 複製成功提示 Toast -->
-    <div id="tacticalToast" class="tactical-toast">
-        <i class="fa-solid fa-circle-check text-success me-2"></i>
-        <span id="tacticalToastText">已複製到剪貼簿</span>
-    </div>
-
-    <!-- JavaScript 函式庫：jQuery, Bootstrap 5, PapaParse, Chart.js, DataTables -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-
-    <script>
-        $(document).ready(function () {
-            // =========================================================================
-            // 1. 試算表欄位解耦轉接層 (GViz + PapaParse Schema Decoupling Adapter)
-            // =========================================================================
-            const FIELD_ALIASES = {
-                my_flights: {
-                    flight_id: ['flight_id', '航班機票主鍵', '航班ID'],
-                    trip_id: ['trip_id', '所屬出差任務ID', '任務ID'],
-                    passenger_name: ['passenger_name', '搭乘人員姓名', '搭乘人'],
-                    flight_type: ['flight_type', '航段類型'],
-                    airline_name: ['airline_name', '航空公司名稱', '航空公司'],
-                    airline_code: ['airline_code', '航空公司 IATA 代碼', '航司代碼'],
-                    flight_no: ['flight_no', '班機編號', '航班號'],
-                    pnr_code: ['pnr_code', '電子機票訂位代號', '訂位代號', 'PNR'],
-                    ticket_no: ['ticket_no', '13 碼電子機票號碼', '電子票號'],
-                    departure_airport: ['departure_airport', '出發機場 IATA 代碼', '出發機場'],
-                    departure_terminal: ['departure_terminal', '出發航廈'],
-                    departure_time: ['departure_time', '表定起飛時間', '起飛時間'],
-                    arrival_airport: ['arrival_airport', '抵達機場 IATA 代碼', '抵達機場'],
-                    arrival_terminal: ['arrival_terminal', '抵達航廈'],
-                    arrival_time: ['arrival_time', '表定抵達時間', '抵達時間'],
-                    seat_no: ['seat_no', '預選座位號碼', '座位'],
-                    baggage_allowance_kg: ['baggage_allowance_kg', '免費託運行李額度'],
-                    carry_on_allowance_kg: ['carry_on_allowance_kg', '手提隨身行李額度'],
-                    ticket_price_twd: ['ticket_price_twd', '機票購入金額'],
-                    notes: ['notes', '報到提醒或機票備註', '備註']
-                },
-                my_transits: {
-                    transit_id: ['transit_id', '交通點位主鍵', '交通ID'],
-                    trip_id: ['trip_id', '所屬出差任務ID', '任務ID'],
-                    point_type: ['point_type', '點位/交通類型', '交通類型'],
-                    point_name: ['point_name', '常用點位名稱', '點位名稱'],
-                    grab_search_keyword: ['grab_search_keyword', 'Grab App 精準搜尋關鍵字', 'Grab關鍵字'],
-                    full_address: ['full_address', '完整英文地址', '完整地址'],
-                    latitude: ['latitude', '目的地經緯度-緯度', '緯度'],
-                    longitude: ['longitude', '目的地經緯度-經度', '經度'],
-                    route_instructions: ['route_instructions', '路線指引/捷運路線', '路線指引'],
-                    estimated_fare_myr: ['estimated_fare_myr', '預估交通費用', '預估車資'],
-                    estimated_duration_mins: ['estimated_duration_mins', '預估車程耗時', '車程耗時'],
-                    tng_card_notes: ['tng_card_notes', 'Touch \'n Go 使用與餘額提醒'],
-                    rental_contract_no: ['rental_contract_no', '租車合約編號或預約單號', '合約編號'],
-                    rental_company: ['rental_company', '租車公司或包車窗口名稱', '租車公司'],
-                    is_favorite: ['is_favorite', '是否設為常用收藏點', '收藏'],
-                    remarks: ['remarks', '交通備忘說明', '備忘']
-                }
-            };
-
-            function normalizeRowBySchema(rawRow, tableKey) {
-                const map = FIELD_ALIASES[tableKey];
-                const normalized = {};
-                Object.keys(map).forEach(function (canonicalKey) {
-                    const candidates = map[canonicalKey];
-                    let foundVal = '';
-                    for (let i = 0; i < candidates.length; i++) {
-                        const alias = candidates[i];
-                        if (rawRow[alias] !== undefined && rawRow[alias] !== null) {
-                            foundVal = String(rawRow[alias]).trim();
-                            break;
-                        }
-                    }
-                    normalized[canonicalKey] = foundVal;
-                });
-                return normalized;
-            }
-
-            function fetchGoogleSheetViaGviz(sheetId, sheetName, tableKey) {
-                const gvizUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) +
-                    '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(sheetName);
-                return new Promise(function (resolve, reject) {
-                    Papa.parse(gvizUrl, {
-                        download: true,
-                        header: true,
-                        skipEmptyLines: true,
-                        complete: function (results) {
-                            if (results && results.data && results.data.length > 0) {
-                                const cleaned = results.data.map(function (row) {
-                                    return normalizeRowBySchema(row, tableKey);
-                                });
-                                resolve(cleaned);
-                            } else {
-                                reject(new Error('試算表無資料或權限未開啟'));
-                            }
-                        },
-                        error: function (err) {
-                            reject(err);
-                        }
-                    });
-                });
-            }
-
-            // =========================================================================
-            // 2. 榮祥團隊吉隆坡拓荒實戰初始資料 (表 803 & 表 804)
-            // =========================================================================
-            const DEFAULT_FLIGHTS = [
-                {
-                    flight_id: 'FLT-20260819-0001',
-                    trip_id: 'TRP-20260819-0001',
-                    passenger_name: 'Ray 翁榮祥',
-                    flight_type: '去程',
-                    airline_name: '星宇航空',
-                    airline_code: 'JX',
-                    flight_no: 'JX725',
-                    pnr_code: 'K8P9QW',
-                    ticket_no: '189-2410987654',
-                    departure_airport: 'TPE',
-                    departure_terminal: 'T1',
-                    departure_time: '2026-08-19 08:20',
-                    arrival_airport: 'KUL',
-                    arrival_terminal: 'KLIA1',
-                    arrival_time: '2026-08-19 13:05',
-                    seat_no: '12A',
-                    baggage_allowance_kg: 30,
-                    carry_on_allowance_kg: 7,
-                    ticket_price_twd: 14200,
-                    notes: '降落 KLIA1 衛星航廈，需搭乘接駁電聯車前往主航廈通關；出發前 72 小時完成 MDAC 申報。'
-                },
-                {
-                    flight_id: 'FLT-20260819-0002',
-                    trip_id: 'TRP-20260819-0001',
-                    passenger_name: 'Jarvis 林承志',
-                    flight_type: '去程',
-                    airline_name: '星宇航空',
-                    airline_code: 'JX',
-                    flight_no: 'JX725',
-                    pnr_code: 'K8P9QW',
-                    ticket_no: '189-2410987655',
-                    departure_airport: 'TPE',
-                    departure_terminal: 'T1',
-                    departure_time: '2026-08-19 08:20',
-                    arrival_airport: 'KUL',
-                    arrival_terminal: 'KLIA1',
-                    arrival_time: '2026-08-19 13:05',
-                    seat_no: '12C',
-                    baggage_allowance_kg: 30,
-                    carry_on_allowance_kg: 7,
-                    ticket_price_twd: 14200,
-                    notes: '與 Ray 同張訂位代號 (K8P9QW)，共用 60kg 總託運池分配體驗品禮盒。'
-                },
-                {
-                    flight_id: 'FLT-20260824-0003',
-                    trip_id: 'TRP-20260819-0001',
-                    passenger_name: 'Ray 翁榮祥',
-                    flight_type: '回程',
-                    airline_name: '長榮航空',
-                    airline_code: 'BR',
-                    flight_no: 'BR228',
-                    pnr_code: 'M4R7TX',
-                    ticket_no: '695-2488123901',
-                    departure_airport: 'KUL',
-                    departure_terminal: 'KLIA1',
-                    departure_time: '2026-08-24 15:25',
-                    arrival_airport: 'TPE',
-                    arrival_terminal: 'T2',
-                    arrival_time: '2026-08-24 20:15',
-                    seat_no: '15K',
-                    baggage_allowance_kg: 23,
-                    carry_on_allowance_kg: 7,
-                    ticket_price_twd: 11800,
-                    notes: '建議 12:30 前抵達 KLIA1 辦理退稅與行李託運。'
-                },
-                {
-                    flight_id: 'FLT-20260824-0004',
-                    trip_id: 'TRP-20260819-0001',
-                    passenger_name: 'Jarvis 林承志',
-                    flight_type: '回程',
-                    airline_name: '長榮航空',
-                    airline_code: 'BR',
-                    flight_no: 'BR228',
-                    pnr_code: 'M4R7TX',
-                    ticket_no: '695-2488123902',
-                    departure_airport: 'KUL',
-                    departure_terminal: 'KLIA1',
-                    departure_time: '2026-08-24 15:25',
-                    arrival_airport: 'TPE',
-                    arrival_terminal: 'T2',
-                    arrival_time: '2026-08-24 20:15',
-                    seat_no: '15H',
-                    baggage_allowance_kg: 23,
-                    carry_on_allowance_kg: 7,
-                    ticket_price_twd: 11800,
-                    notes: '隨身攜帶未發放完畢之康爾喜粉劑體驗包返台點收。'
-                }
-            ];
-
-            const DEFAULT_TRANSITS = [
-                {
-                    transit_id: 'TRN-20260819-0001',
-                    trip_id: 'TRP-20260819-0001',
-                    point_type: 'Grab常用點',
-                    point_name: '葡眾馬來西亞 UVACO 營業處',
-                    grab_search_keyword: 'UVACO Malaysia Sdn Bhd Kuala Lumpur',
-                    full_address: 'Suite 12-01, Level 12, Menara Hap Seng, Jalan P. Ramlee, 50250 Kuala Lumpur',
-                    latitude: '3.1518200',
-                    longitude: '101.7073400',
-                    route_instructions: '距離 Bukit Nanas 單軌站步行 4 分鐘；一樓大廳需換領訪客證。',
-                    estimated_fare_myr: 14.00,
-                    estimated_duration_mins: 15,
-                    tng_card_notes: '',
-                    rental_contract_no: '',
-                    rental_company: '',
-                    is_favorite: 'Y',
-                    remarks: '請於大廈 Main Lobby Drop-off 處下車，避免停在後方單行道。'
-                },
-                {
-                    transit_id: 'TRN-20260819-0002',
-                    trip_id: 'TRP-20260819-0001',
-                    point_type: '機場快線',
-                    point_name: 'KLIA Ekspres 機場快線 (KLIA1 ➔ KL Sentral)',
-                    grab_search_keyword: 'KL Sentral Station Main Entrance',
-                    full_address: 'KL Sentral, 50470 Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur',
-                    latitude: '3.1342600',
-                    longitude: '101.6861200',
-                    route_instructions: 'KLIA1 Level 1 搭乘直達快線，28 分鐘直達 KL Sentral，無塞車風險，可刷 Visa/Mastercard 感應進站。',
-                    estimated_fare_myr: 55.00,
-                    estimated_duration_mins: 28,
-                    tng_card_notes: '亦可直接刷 Touch \'n Go 實體卡進閘門',
-                    rental_contract_no: '',
-                    rental_company: '',
-                    is_favorite: 'Y',
-                    remarks: '尖峰時段（16:30-19:30）進市區強烈建議搭機場快線再轉 Grab。'
-                },
-                {
-                    transit_id: 'TRN-20260819-0003',
-                    trip_id: 'TRP-20260819-0001',
-                    point_type: 'Grab常用點',
-                    point_name: 'Pavilion 柏威年廣場 (Couture Entrance)',
-                    grab_search_keyword: 'Pavilion Kuala Lumpur - Couture Entrance',
-                    full_address: '168, Jln Bukit Bintang, Bukit Bintang, 55100 Kuala Lumpur',
-                    latitude: '3.1489120',
-                    longitude: '101.7133100',
-                    route_instructions: '高頻招商咖啡會談據點，Starbucks Reserve 位於 3 樓連接橋旁。',
-                    estimated_fare_myr: 12.00,
-                    estimated_duration_mins: 12,
-                    tng_card_notes: '',
-                    rental_contract_no: '',
-                    rental_company: '',
-                    is_favorite: 'Y',
-                    remarks: '務必指定 Couture Entrance 或 Main Entrance，否則 Grab 司機容易開到後門貨運區。'
-                },
-                {
-                    transit_id: 'TRN-20260819-0004',
-                    trip_id: 'TRP-20260819-0001',
-                    point_type: '包車接送',
-                    point_name: '全天 8 小時商務七人座包車 (雙城巡迴)',
-                    grab_search_keyword: 'KLIA1 Arrival Hall Door 4',
-                    full_address: 'Kuala Lumpur International Airport Terminal 1, 64000 Sepang, Selangor',
-                    latitude: '2.7544700',
-                    longitude: '101.7032300',
-                    route_instructions: '司機舉牌「RAY & JARVIS UVACO」於入境大廳 4 號門接機，行李多箱體驗品首選。',
-                    estimated_fare_myr: 480.00,
-                    estimated_duration_mins: 480,
-                    tng_card_notes: '包車費用已含過路費 (Toll) 與油資',
-                    rental_contract_no: 'MY-VIP-20260819',
-                    rental_company: '大馬華語商務車隊 - 陳師傅 (+60 12-389 7741)',
-                    is_favorite: 'N',
-                    remarks: '載運 4 箱以上 995 禮盒拜訪團隊領袖時啟用。'
-                },
-                {
-                    transit_id: 'TRN-20260819-0005',
-                    trip_id: 'TRP-20260819-0001',
-                    point_type: '捷運地鐵',
-                    point_name: 'MRT Kajang Line (Bukit Bintang ➔ Merdeka)',
-                    grab_search_keyword: 'Bukit Bintang MRT Station Gate A',
-                    full_address: 'Jalan Bukit Bintang, 55100 Kuala Lumpur',
-                    latitude: '3.1466900',
-                    longitude: '101.7115800',
-                    route_instructions: '全冷氣高架與地下捷運，避開市中心晚間雷陣雨塞車。',
-                    estimated_fare_myr: 3.20,
-                    estimated_duration_mins: 10,
-                    tng_card_notes: '需使用 Touch \'n Go 卡感應進出站，餘額需大於 5 MYR',
-                    rental_contract_no: '',
-                    rental_company: '',
-                    is_favorite: 'N',
-                    remarks: '下雨天叫不到 Grab 時的最佳備援交通動線。'
-                }
-            ];
-
-            let flightsData = JSON.parse(JSON.stringify(DEFAULT_FLIGHTS));
-            let transitsData = JSON.parse(JSON.stringify(DEFAULT_TRANSITS));
-            let activePassenger = 'ALL';
-            let activeTransitFilter = 'ALL';
-            let transitDataTableInstance = null;
-            let baggageChartInstance = null;
-
-            // =========================================================================
-            // 3. 工具函式：Toast 通知與一鍵複製
-            // =========================================================================
-            function showToast(msg) {
-                $('#tacticalToastText').text(msg);
-                $('#tacticalToast').stop(true, true).fadeIn(180).css('display', 'flex');
-                clearTimeout(window.toastTimer);
-                window.toastTimer = setTimeout(function () {
-                    $('#tacticalToast').fadeOut(250);
-                }, 2200);
-            }
-
-            function copyTextToClipboard(text, label) {
-                if (!text) return;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function () {
-                        showToast('已複製 ' + label + '：' + text);
-                    });
-                } else {
-                    const $temp = $('<input>');
-                    $('body').append($temp);
-                    $temp.val(text).select();
-                    document.execCommand('copy');
-                    $temp.remove();
-                    showToast('已複製 ' + label + '：' + text);
-                }
-            }
-
-            // =========================================================================
-            // 4. 渲染擬真數位登機證卡片 (表 803 my_flights)
-            // =========================================================================
-            function renderBoardingPasses() {
-                const selectedTrip = $('#tripSelector').val();
-                const filtered = flightsData.filter(function (f) {
-                    const matchTrip = !f.trip_id || f.trip_id === selectedTrip;
-                    const matchPassenger = activePassenger === 'ALL' || f.passenger_name.indexOf(activePassenger) !== -1;
-                    return matchTrip && matchPassenger;
-                });
-
-                $('#flightCountText').text(filtered.length);
-                const totalTwd = filtered.reduce(function (sum, item) {
-                    return sum + (parseFloat(item.ticket_price_twd) || 0);
-                }, 0);
-                $('#flightTotalTwdText').text('NT$ ' + totalTwd.toLocaleString());
-
-                // 同步更新行李計算艙的航段下拉選單
-                const $baggageSelect = $('#baggageFlightSelect');
-                $baggageSelect.empty();
-                filtered.forEach(function (f, idx) {
-                    $baggageSelect.append(
-                        '<option value="' + idx + '">' + f.passenger_name.split(' ')[0] + ' · ' + f.flight_no + ' (' + f.flight_type + ')</option>'
-                    );
-                });
-
-                const $container = $('#boardingPassContainer');
-                $container.empty();
-
-                if (filtered.length === 0) {
-                    $container.html(
-                        '<div class="col-12"><div class="p-4 text-center rounded-4 border border-secondary border-opacity-25 bg-dark bg-opacity-50 text-secondary">' +
-                        '<i class="fa-solid fa-plane-slash fa-2x mb-2"></i><div>目前篩選條件下無航班憑證，請點擊右上角「新增航班」。</div>' +
-                        '</div></div>'
-                    );
-                    updateBaggageCalculator(null);
-                    return;
-                }
-
-                filtered.forEach(function (f, index) {
-                    const isOutbound = f.flight_type === '去程';
-                    const badgeClass = isOutbound ? 'text-bg-primary' : 'text-bg-info';
-                    const depParts = (f.departure_time || '').split(' ');
-                    const arrParts = (f.arrival_time || '').split(' ');
-
-                    const cardHtml =
-                        '<div class="col-12 col-md-6">' +
-                            '<div class="boarding-pass-card h-100 d-flex flex-column justify-content-between">' +
-                                '<div class="p-3 pb-2">' +
-                                    '<div class="d-flex justify-content-between align-items-center mb-2">' +
-                                        '<div class="d-flex align-items-center gap-2">' +
-                                            '<span class="badge ' + badgeClass + '">' + f.flight_type + '</span>' +
-                                            '<span class="fw-bold text-white small">' + f.airline_name + '</span>' +
-                                            '<span class="font-mono text-secondary small">' + f.flight_no + '</span>' +
-                                        '</div>' +
-                                        '<span class="badge rounded-pill bg-light bg-opacity-10 text-light border border-light border-opacity-25">' +
-                                            '<i class="fa-solid fa-user"></i> ' + f.passenger_name +
-                                        '</span>' +
-                                    '</div>' +
-
-                                    '<div class="row align-items-center my-2 text-center">' +
-                                        '<div class="col-4 text-start">' +
-                                            '<div class="iata-code-display">' + f.departure_airport + '</div>' +
-                                            '<div class="mt-1"><span class="terminal-chip">' + (f.departure_terminal || '主航廈') + '</span></div>' +
-                                            '<div class="font-mono small text-white mt-1 fw-bold">' + (depParts[1] || '--:--') + '</div>' +
-                                            '<div class="font-mono text-secondary" style="font-size: 0.72rem;">' + (depParts[0] || '') + '</div>' +
-                                        '</div>' +
-                                        '<div class="col-4 px-1">' +
-                                            '<div class="small text-secondary mb-1" style="font-size: 0.72rem;">直飛航段</div>' +
-                                            '<div class="flight-arc-track">' +
-                                                '<div class="flight-arc-line"></div>' +
-                                                '<div class="flight-plane-icon"><i class="fa-solid fa-plane"></i></div>' +
-                                            '</div>' +
-                                            '<div class="font-mono text-info mt-1" style="font-size: 0.72rem;">座位 ' + (f.seat_no || '未選位') + '</div>' +
-                                        '</div>' +
-                                        '<div class="col-4 text-end">' +
-                                            '<div class="iata-code-display">' + f.arrival_airport + '</div>' +
-                                            '<div class="mt-1"><span class="terminal-chip">' + (f.arrival_terminal || '主航廈') + '</span></div>' +
-                                            '<div class="font-mono small text-white mt-1 fw-bold">' + (arrParts[1] || '--:--') + '</div>' +
-                                            '<div class="font-mono text-secondary" style="font-size: 0.72rem;">' + (arrParts[0] || '') + '</div>' +
-                                        '</div>' +
-                                    '</div>' +
-                                '</div>' +
-
-                                '<div class="bp-perforation"></div>' +
-
-                                '<div class="p-3 pt-2">' +
-                                    '<div class="d-flex justify-content-between align-items-center gap-2 mb-2">' +
-                                        '<div class="pnr-copy-box flex-grow-1 btn-copy-pnr" data-pnr="' + f.pnr_code + '">' +
-                                            '<div class="text-secondary" style="font-size: 0.68rem;">PNR 訂位代號 (點擊複製)</div>' +
-                                            '<div class="font-mono fw-bold text-warning d-flex justify-content-between align-items-center">' +
-                                                '<span>' + f.pnr_code + '</span>' +
-                                                '<i class="fa-regular fa-copy small"></i>' +
-                                            '</div>' +
-                                        '</div>' +
-                                        '<div class="pnr-copy-box text-end">' +
-                                            '<div class="text-secondary" style="font-size: 0.68rem;">託運 / 手提</div>' +
-                                            '<div class="font-mono fw-bold text-info">' + f.baggage_allowance_kg + ' / ' + f.carry_on_allowance_kg + ' kg</div>' +
-                                        '</div>' +
-                                    '</div>' +
-
-                                    '<div class="d-flex justify-content-between align-items-center gap-2">' +
-                                        '<div class="small text-secondary text-truncate" title="' + (f.notes || '') + '">' +
-                                            '<i class="fa-solid fa-circle-info text-primary"></i> ' + (f.notes || '無特殊報到備註') +
-                                        '</div>' +
-                                        '<button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2.5 text-nowrap btn-open-wallet" data-flight-index="' + index + '">' +
-                                            '<i class="fa-solid fa-qrcode"></i> 票夾' +
-                                        '</button>' +
-                                    '</div>' +
-                                '</div>' +
-                            '</div>' +
-                        '</div>';
-
-                    $container.append(cardHtml);
-                });
-
-                // 預設綁定第一張機票至右側行李重量計算艙
-                window.currentFilteredFlights = filtered;
-                updateBaggageCalculator(filtered[0]);
-            }
-
-            // =========================================================================
-            // 5. 行李載重計算機與 Chart.js 環形儀表板
-            // =========================================================================
-            function updateBaggageCalculator(flightObj) {
-                const checkedLimit = flightObj ? (parseFloat(flightObj.baggage_allowance_kg) || 23) : 23;
-                const carryOnLimit = flightObj ? (parseFloat(flightObj.carry_on_allowance_kg) || 7) : 7;
-
-                let checkedUsed = 0;
-                let carryOnUsed = 0;
-
-                $('#cargoChecklistContainer .cargo-item-row').each(function () {
-                    const unitWeight = parseFloat($(this).data('weight')) || 0;
-                    const mode = $(this).data('mode');
-                    const qty = parseInt($(this).find('.cargo-qty').text(), 10) || 0;
-                    if (mode === 'checked') {
-                        checkedUsed += unitWeight * qty;
-                    } else {
-                        carryOnUsed += unitWeight * qty;
-                    }
-                });
-
-                $('#checkedLimitKg').text(checkedLimit.toFixed(1));
-                $('#carryOnLimitKg').text(carryOnLimit.toFixed(1));
-                $('#checkedUsedKg').text(checkedUsed.toFixed(1));
-                $('#carryOnUsedKg').text(carryOnUsed.toFixed(1));
-
-                const checkedPct = Math.min(100, Math.round((checkedUsed / checkedLimit) * 100));
-                const carryOnPct = Math.min(100, Math.round((carryOnUsed / carryOnLimit) * 100));
-
-                $('#checkedProgressBar').css('width', checkedPct + '%')
-                    .toggleClass('bg-danger', checkedUsed > checkedLimit)
-                    .toggleClass('bg-info', checkedUsed <= checkedLimit);
-
-                $('#carryOnProgressBar').css('width', carryOnPct + '%')
-                    .toggleClass('bg-danger', carryOnUsed > carryOnLimit)
-                    .toggleClass('bg-warning', carryOnUsed <= carryOnLimit);
-
-                const $alertFooter = $('#baggageAlertFooter');
-                if (checkedUsed > checkedLimit || carryOnUsed > carryOnLimit) {
-                    $alertFooter
-                        .removeClass('bg-success border-success text-success-emphasis')
-                        .addClass('bg-danger border-danger text-danger-emphasis')
-                        .html('<i class="fa-solid fa-triangle-exclamation"></i> 警告：目前樣品配重已超過航段免費額度，建議調整箱數或分攤至另一位夥伴額度！');
-                } else {
-                    const remain = (checkedLimit - checkedUsed).toFixed(1);
-                    $alertFooter
-                        .removeClass('bg-danger border-danger text-danger-emphasis')
-                        .addClass('bg-success border-success text-success-emphasis')
-                        .html('<i class="fa-solid fa-circle-check"></i> 配重安全合規！託運行李尚有 <strong>' + remain + ' kg</strong> 餘裕可加帶體驗品。');
-                }
-
-                renderBaggageChart(checkedUsed, Math.max(0, checkedLimit - checkedUsed), carryOnUsed);
-            }
-
-            function renderBaggageChart(checkedUsed, checkedRemain, carryOnUsed) {
-                const ctx = document.getElementById('baggageChart');
-                if (!ctx) return;
-
-                if (baggageChartInstance) {
-                    baggageChartInstance.destroy();
-                }
-
-                baggageChartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['託運已用 (kg)', '託運剩餘 (kg)', '手提隨身 (kg)'],
-                        datasets: [{
-                            data: [checkedUsed, checkedRemain, carryOnUsed],
-                            backgroundColor: ['#38bdf8', 'rgba(139, 92, 246, 0.22)', '#ec4899'],
-                            borderColor: '#120824',
-                            borderWidth: 2
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '68%',
-                        plugins: {
-                            legend: { display: false }
-                        }
-                    }
-                });
-            }
-
-            // =========================================================================
-            // 6. 渲染現地交通路線 (表 804 my_transits：Bento 磁貼 + DataTables.js)
-            // =========================================================================
-            function getTypeBadgeStyle(type) {
-                switch (type) {
-                    case 'Grab常用點':
-                        return { badge: 'text-bg-success', icon: 'fa-solid fa-taxi' };
-                    case '機場快線':
-                        return { badge: 'text-bg-info', icon: 'fa-solid fa-train-subway' };
-                    case '捷運地鐵':
-                        return { badge: 'text-bg-primary', icon: 'fa-solid fa-train-tram' };
-                    case '租車方案':
-                        return { badge: 'text-bg-warning', icon: 'fa-solid fa-car' };
-                    case '包車接送':
-                        return { badge: 'text-bg-danger', icon: 'fa-solid fa-van-shuttle' };
-                    default:
-                        return { badge: 'text-bg-secondary', icon: 'fa-solid fa-location-dot' };
-                }
-            }
-
-            function renderTransits() {
-                const selectedTrip = $('#tripSelector').val();
-                const filtered = transitsData.filter(function (t) {
-                    const matchTrip = !t.trip_id || t.trip_id === selectedTrip;
-                    if (!matchTrip) return false;
-                    if (activeTransitFilter === 'ALL') return true;
-                    if (activeTransitFilter === 'FAVORITE') return t.is_favorite === 'Y';
-                    return t.point_type === activeTransitFilter;
-                });
-
-                // 收藏點位優先排序
-                filtered.sort(function (a, b) {
-                    return (b.is_favorite === 'Y' ? 1 : 0) - (a.is_favorite === 'Y' ? 1 : 0);
-                });
-
-                const $bento = $('#transitBentoContainer');
-                $bento.empty();
-
-                filtered.forEach(function (t) {
-                    const style = getTypeBadgeStyle(t.point_type);
-                    const fareMyr = parseFloat(t.estimated_fare_myr) || 0;
-                    const fareTwd = Math.round(fareMyr * 7.25);
-                    const favClass = t.is_favorite === 'Y' ? 'is-favorite-card' : '';
-                    const starIcon = t.is_favorite === 'Y'
-                        ? '<i class="fa-solid fa-star text-warning"></i>'
-                        : '<i class="fa-regular fa-star text-secondary"></i>';
-
-                    const mapUrl = (t.latitude && t.longitude)
-                        ? 'https://www.google.com/maps/search/?api=1&query=' + t.latitude + ',' + t.longitude
-                        : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.full_address || t.point_name);
-
-                    const rentalBlock = (t.rental_company || t.rental_contract_no)
-                        ? '<div class="mt-2 p-2 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 small">' +
-                            '<i class="fa-solid fa-file-contract text-warning"></i> <strong>' + (t.rental_company || '專案車隊') + '</strong>' +
-                            (t.rental_contract_no ? ' ｜ 單號：<span class="font-mono">' + t.rental_contract_no + '</span>' : '') +
-                          '</div>'
-                        : '';
-
-                    const cardHtml =
-                        '<div class="col-12 col-md-6 col-xl-4">' +
-                            '<div class="transit-bento-card ' + favClass + '">' +
-                                '<div>' +
-                                    '<div class="d-flex justify-content-between align-items-start gap-2 mb-2">' +
-                                        '<span class="badge ' + style.badge + '">' +
-                                            '<i class="' + style.icon + '"></i> ' + t.point_type +
-                                        '</span>' +
-                                        '<div class="d-flex align-items-center gap-2">' +
-                                            '<span class="font-mono small text-info fw-bold">' + fareMyr.toFixed(1) + ' MYR <span class="text-secondary fw-normal">(≈$' + fareTwd + ')</span></span>' +
-                                            '<button type="button" class="btn btn-sm p-0 border-0 btn-toggle-fav" data-id="' + t.transit_id + '" title="切換常用收藏">' + starIcon + '</button>' +
-                                        '</div>' +
-                                    '</div>' +
-
-                                    '<h3 class="h6 fw-bold text-white mb-1">' + t.point_name + '</h3>' +
-                                    '<p class="small text-secondary mb-2">' + (t.full_address || '') + '</p>' +
-
-                                    (t.grab_search_keyword
-                                        ? '<div class="grab-copy-strip mb-2 btn-copy-grab" data-grab="' + t.grab_search_keyword + '">' +
-                                            '<div class="d-flex justify-content-between align-items-center">' +
-                                                '<span class="text-success fw-bold" style="font-size: 0.72rem;"><i class="fa-solid fa-taxi"></i> Grab 關鍵字 (點擊一鍵複製)</span>' +
-                                                '<i class="fa-regular fa-copy text-success small"></i>' +
-                                            '</div>' +
-                                            '<div class="font-mono small text-white text-truncate mt-0.5">' + t.grab_search_keyword + '</div>' +
-                                          '</div>'
-                                        : '') +
-
-                                    (t.route_instructions
-                                        ? '<div class="small text-light bg-dark bg-opacity-50 rounded-3 p-2 mb-2">' +
-                                            '<i class="fa-solid fa-signs-post text-secondary"></i> ' + t.route_instructions +
-                                          '</div>'
-                                        : '') +
-
-                                    rentalBlock +
-                                '</div>' +
-
-                                '<div class="pt-2 mt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">' +
-                                    '<span class="small text-secondary">' +
-                                        '<i class="fa-regular fa-clock"></i> 約 ' + (t.estimated_duration_mins || 0) + ' 分鐘' +
-                                    '</span>' +
-                                    '<div class="d-flex gap-2">' +
-                                        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info rounded-pill px-2.5">' +
-                                            '<i class="fa-solid fa-map-location-dot"></i> 導航' +
-                                        '</a>' +
-                                    '</div>' +
-                                '</div>' +
-                            '</div>' +
-                        '</div>';
-
-                    $bento.append(cardHtml);
-                });
-
-                renderTransitDataTable(filtered);
-            }
-
-            function renderTransitDataTable(rows) {
-                if (transitDataTableInstance) {
-                    transitDataTableInstance.destroy();
-                }
-                const $tbody = $('#transitMasterDataTable tbody');
-                $tbody.empty();
-
-                rows.forEach(function (t) {
-                    const mapUrl = (t.latitude && t.longitude)
-                        ? 'https://www.google.com/maps/search/?api=1&query=' + t.latitude + ',' + t.longitude
-                        : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.full_address || t.point_name);
-
-                    $tbody.append(
-                        '<tr>' +
-                            '<td>' + (t.is_favorite === 'Y' ? '<i class="fa-solid fa-star text-warning"></i>' : '-') + '</td>' +
-                            '<td><span class="badge bg-primary bg-opacity-50">' + t.point_type + '</span></td>' +
-                            '<td class="fw-bold">' + t.point_name + '</td>' +
-                            '<td><code class="text-success">' + (t.grab_search_keyword || '-') + '</code></td>' +
-                            '<td class="font-mono">' + (parseFloat(t.estimated_fare_myr) || 0).toFixed(2) + ' MYR</td>' +
-                            '<td class="font-mono">' + (t.estimated_duration_mins || 0) + ' min</td>' +
-                            '<td class="small">' + (t.rental_company || t.rental_contract_no || '-') + '</td>' +
-                            '<td>' +
-                                '<button type="button" class="btn btn-sm btn-outline-success me-1 btn-copy-grab" data-grab="' + (t.grab_search_keyword || t.point_name) + '"><i class="fa-regular fa-copy"></i></button>' +
-                                '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-location-arrow"></i></a>' +
-                            '</td>' +
-                        '</tr>'
-                    );
-                });
-
-                transitDataTableInstance = $('#transitMasterDataTable').DataTable({
-                    language: {
-                        search: '戰術檢索：',
-                        lengthMenu: '顯示 _MENU_ 筆',
-                        info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆跳點',
-                        paginate: { previous: '上一頁', next: '下一頁' },
-                        zeroRecords: '查無符合條件之交通路線'
-                    },
-                    pageLength: 10,
-                    responsive: true
-                });
-            }
-
-            // =========================================================================
-            // 7. 互動事件綁定
-            // =========================================================================
-            // 搭乘人員篩選切換
-            $('.leader-filter-btn').on('click', function () {
-                $('.leader-filter-btn').removeClass('active');
-                $(this).addClass('active');
-                activePassenger = $(this).data('passenger');
-                renderBoardingPasses();
-            });
-
-            // 任務切換
-            $('#tripSelector').on('change', function () {
-                renderBoardingPasses();
-                renderTransits();
-            });
-
-            // 一鍵複製 PNR
-            $(document).on('click', '.btn-copy-pnr', function () {
-                copyTextToClipboard($(this).data('pnr'), 'PNR 訂位代號');
-            });
-
-            // 一鍵複製 Grab 搜尋關鍵字
-            $(document).on('click', '.btn-copy-grab', function () {
-                copyTextToClipboard($(this).data('grab'), 'Grab 搜尋關鍵字');
-            });
-
-            // 切換交通點位收藏星號
-            $(document).on('click', '.btn-toggle-fav', function () {
-                const id = $(this).data('id');
-                const target = transitsData.find(function (item) { return item.transit_id === id; });
-                if (target) {
-                    target.is_favorite = target.is_favorite === 'Y' ? 'N' : 'Y';
-                    renderTransits();
-                    showToast(target.is_favorite === 'Y' ? '已加入高頻常用跳點' : '已取消收藏置頂');
-                }
-            });
-
-            // 開啟全螢幕登機證查驗票夾 Modal
-            $(document).on('click', '.btn-open-wallet', function () {
-                const idx = $(this).data('flight-index');
-                const f = (window.currentFilteredFlights || [])[idx];
-                if (!f) return;
-
-                const walletHtml =
-                    '<div class="p-3 rounded-4 border border-primary border-opacity-50" style="background: #0a0518;">' +
-                        '<div class="d-flex justify-content-between align-items-center mb-3">' +
-                            '<span class="badge text-bg-primary">' + f.airline_name + ' ' + f.flight_no + '</span>' +
-                            '<span class="font-mono text-warning fw-bold">PNR: ' + f.pnr_code + '</span>' +
-                        '</div>' +
-                        '<div class="d-flex justify-content-between align-items-center text-center my-3">' +
-                            '<div><div class="iata-code-display">' + f.departure_airport + '</div><div class="small text-info">' + (f.departure_terminal || '') + '</div></div>' +
-                            '<div><i class="fa-solid fa-plane fa-2x text-secondary"></i></div>' +
-                            '<div><div class="iata-code-display">' + f.arrival_airport + '</div><div class="small text-info">' + (f.arrival_terminal || '') + '</div></div>' +
-                        '</div>' +
-                        '<div class="row g-2 small border-top border-secondary border-opacity-25 pt-3">' +
-                            '<div class="col-6"><span class="text-secondary">搭乘人員：</span><strong class="text-white">' + f.passenger_name + '</strong></div>' +
-                            '<div class="col-6"><span class="text-secondary">座位號碼：</span><strong class="font-mono text-info">' + (f.seat_no || '未選位') + '</strong></div>' +
-                            '<div class="col-12"><span class="text-secondary">13 碼電子票號：</span><strong class="font-mono text-warning">' + (f.ticket_no || '尚未開票') + '</strong></div>' +
-                            '<div class="col-12"><span class="text-secondary">起飛時間：</span><span class="font-mono text-white">' + f.departure_time + '</span></div>' +
-                        '</div>' +
-                        '<div class="mt-3 p-3 bg-white rounded-3 text-center text-dark">' +
-                            '<i class="fa-solid fa-barcode fa-3x"></i>' +
-                            '<div class="font-mono fw-bold small mt-1">' + f.pnr_code + ' / ' + f.flight_no + ' / ' + f.departure_airport + '-' + f.arrival_airport + '</div>' +
-                        '</div>' +
-                    '</div>';
-
-                $('#walletModalBody').html(walletHtml);
-                const modal = new bootstrap.Modal(document.getElementById('boardingPassWalletModal'));
-                modal.show();
-            });
-
-            // 行李配重加減器
-            $(document).on('click', '.btn-cargo-plus, .btn-cargo-minus', function () {
-                const $qtyEl = $(this).siblings('.cargo-qty');
-                let current = parseInt($qtyEl.text(), 10) || 0;
-                if ($(this).hasClass('btn-cargo-plus')) {
-                    current += 1;
-                } else {
-                    current = Math.max(0, current - 1);
-                }
-                $qtyEl.text(current);
-                const idx = parseInt($('#baggageFlightSelect').val(), 10) || 0;
-                updateBaggageCalculator((window.currentFilteredFlights || [])[idx]);
-            });
-
-            $('#baggageFlightSelect').on('change', function () {
-                const idx = parseInt($(this).val(), 10) || 0;
-                updateBaggageCalculator((window.currentFilteredFlights || [])[idx]);
-            });
-
-            // 交通類型過濾膠囊
-            $('#transitTypeFilters .transit-pill').on('click', function () {
-                $('#transitTypeFilters .transit-pill').removeClass('active');
-                $(this).addClass('active');
-                activeTransitFilter = $(this).data('type');
-                renderTransits();
-            });
-
-            // 視圖切換 (磁貼 vs DataTables)
-            $('#btnViewBento').on('click', function () {
-                $(this).addClass('active');
-                $('#btnViewTable').removeClass('active');
-                $('#transitBentoContainer').removeClass('d-none');
-                $('#transitTableContainer').addClass('d-none');
-            });
-
-            $('#btnViewTable').on('click', function () {
-                $(this).addClass('active');
-                $('#btnViewBento').removeClass('active');
-                $('#transitBentoContainer').addClass('d-none');
-                $('#transitTableContainer').removeClass('d-none');
-            });
-
-            // 新增航班表單送出
-            $('#btnSaveFlight').on('click', function () {
-                const form = document.getElementById('flightForm');
-                if (!form.checkValidity()) {
-                    form.reportValidity();
-                    return;
-                }
-                const fd = new FormData(form);
-                const newFlight = {
-                    flight_id: 'FLT-' + Date.now(),
-                    trip_id: $('#tripSelector').val(),
-                    passenger_name: fd.get('passenger_name'),
-                    flight_type: fd.get('flight_type'),
-                    airline_name: fd.get('airline_name'),
-                    airline_code: fd.get('airline_code').toUpperCase(),
-                    flight_no: fd.get('flight_no').toUpperCase(),
-                    pnr_code: fd.get('pnr_code').toUpperCase(),
-                    ticket_no: fd.get('ticket_no'),
-                    departure_airport: fd.get('departure_airport').toUpperCase(),
-                    departure_terminal: fd.get('departure_terminal'),
-                    departure_time: (fd.get('departure_time') || '').replace('T', ' '),
-                    arrival_airport: fd.get('arrival_airport').toUpperCase(),
-                    arrival_terminal: fd.get('arrival_terminal'),
-                    arrival_time: (fd.get('arrival_time') || '').replace('T', ' '),
-                    seat_no: fd.get('seat_no').toUpperCase(),
-                    baggage_allowance_kg: parseFloat(fd.get('baggage_allowance_kg')) || 23,
-                    carry_on_allowance_kg: parseFloat(fd.get('carry_on_allowance_kg')) || 7,
-                    ticket_price_twd: parseFloat(fd.get('ticket_price_twd')) || 0,
-                    notes: fd.get('notes')
-                };
-                flightsData.unshift(newFlight);
-                renderBoardingPasses();
-                bootstrap.Modal.getInstance(document.getElementById('flightModal')).hide();
-                form.reset();
-                showToast('已成功新增航班憑證：' + newFlight.flight_no);
-            });
-
-            // 新增交通跳點表單送出
-            $('#btnSaveTransit').on('click', function () {
-                const form = document.getElementById('transitForm');
-                if (!form.checkValidity()) {
-                    form.reportValidity();
-                    return;
-                }
-                const fd = new FormData(form);
-                const newTransit = {
-                    transit_id: 'TRN-' + Date.now(),
-                    trip_id: $('#tripSelector').val(),
-                    point_type: fd.get('point_type'),
-                    point_name: fd.get('point_name'),
-                    grab_search_keyword: fd.get('grab_search_keyword'),
-                    full_address: fd.get('full_address'),
-                    latitude: fd.get('latitude'),
-                    longitude: fd.get('longitude'),
-                    route_instructions: fd.get('route_instructions'),
-                    estimated_fare_myr: parseFloat(fd.get('estimated_fare_myr')) || 0,
-                    estimated_duration_mins: parseInt(fd.get('estimated_duration_mins'), 10) || 0,
-                    rental_company: fd.get('rental_company'),
-                    rental_contract_no: fd.get('rental_contract_no'),
-                    is_favorite: fd.get('is_favorite'),
-                    remarks: fd.get('remarks')
-                };
-                transitsData.unshift(newTransit);
-                renderTransits();
-                bootstrap.Modal.getInstance(document.getElementById('transitModal')).hide();
-                form.reset();
-                showToast('已成功新增交通跳點：' + newTransit.point_name);
-            });
-
-            // 連線 Google 試算表 GViz 同步
-            $('#btnSyncGoogleSheet').on('click', function () {
-                const sheetId = $('#inputSheetId').val().trim();
-                const flightsTab = $('#inputFlightsSheet').val().trim() || 'my_flights';
-                const transitsTab = $('#inputTransitsSheet').val().trim() || 'my_transits';
-
-                if (!sheetId) {
-                    showToast('請先輸入 Google 試算表 ID');
-                    return;
-                }
-
-                Promise.all([
-                    fetchGoogleSheetViaGviz(sheetId, flightsTab, 'my_flights'),
-                    fetchGoogleSheetViaGviz(sheetId, transitsTab, 'my_transits')
-                ]).then(function (results) {
-                    flightsData = results[0];
-                    transitsData = results[1];
-                    renderBoardingPasses();
-                    renderTransits();
-                    $('#dataSourceBadge')
-                        .removeClass('text-bg-dark border-secondary')
-                        .addClass('text-bg-success')
-                        .html('<i class="fa-solid fa-cloud-check"></i> GViz 試算表即時連線中');
-                    bootstrap.Modal.getInstance(document.getElementById('schemaConfigModal')).hide();
-                    showToast('已透過 GViz + PapaParse 成功同步雲端試算表資料！');
-                }).catch(function (err) {
-                    showToast('連線失敗，請確認試算表已設為「知道連結者可檢視」：' + err.message);
-                });
-            });
-
-            // 還原吉隆坡範例資料
-            $('#btnResetDemoData').on('click', function () {
-                flightsData = JSON.parse(JSON.stringify(DEFAULT_FLIGHTS));
-                transitsData = JSON.parse(JSON.stringify(DEFAULT_TRANSITS));
-                renderBoardingPasses();
-                renderTransits();
-                $('#dataSourceBadge')
-                    .removeClass('text-bg-success')
-                    .addClass('text-bg-dark border-secondary')
-                    .html('<i class="fa-solid fa-database"></i> 離線戰術快取模式');
-                bootstrap.Modal.getInstance(document.getElementById('schemaConfigModal')).hide();
-                showToast('已還原吉隆坡拓荒範例資料');
-            });
-
-            // 初始化頁面渲染
-            renderBoardingPasses();
-            renderTransits();
-        });
-    </script>
-</body>
+        <!-- ==========================================================================
+             5. Modal 2：新增 / 編輯當地交通路線 (表 809 共 20 欄)
+             ========================================================================== -->
+        <div class="modal fade" id="transitModal" tabindex="-1" aria-labelledby="transitModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold text-white" id="transitModalLabel">
+                            <i class="fa-solid fa-route text-primary me-1"></i>當地交通路線設定
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="transitForm" novalidate>
+                            <input type="hidden" id="trnFormMode" value="add">
+                            <input type="hidden" id="trnCreatedBy" value="">
+                            <input type="hidden" id="trnCreatedAt" value="">
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="trnId">交通 ID</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnId" placeholder="自動產生 (TRN-YYYYMMDD-0001)" readonly>
+                                </div>
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label" for="trnTripId">所屬出差任務 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="trnTripId" required></select>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="trnPointType">點位 / 交通類型</label>
+                                    <select class="form-select form-select-sm" id="trnPointType">
+                                        <option value="Grab 接駁">Grab 接駁</option>
+                                        <option value="機場快線 / KLIA Ekspres">機場快線 / KLIA Ekspres</option>
+                                        <option value="MRT / LRT 捷運">MRT / LRT 捷運</option>
+                                        <option value="公司營業處 / 據點">公司營業處 / 據點</option>
+                                        <option value="租車 / 包車">租車 / 包車</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label" for="trnPointName">常用點位名稱 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="trnPointName" placeholder="如：葡眾吉隆坡營業處 / KL Sentral" required>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="trnGrabKeyword">Grab App 精準搜尋關鍵字</label>
+                                    <input type="text" class="form-control form-control-sm" id="trnGrabKeyword" placeholder="複製貼上至 Grab 搜尋之名稱">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label" for="trnFareMyr">預估車資 (MYR)</label>
+                                    <input type="number" step="0.5" min="0" class="form-control form-control-sm" id="trnFareMyr" placeholder="0">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label" for="trnDurationMin">預估車程 (分鐘)</label>
+                                    <input type="number" step="1" min="0" class="form-control form-control-sm" id="trnDurationMin" placeholder="0">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="trnAddress">完整地址</label>
+                                    <input type="text" class="form-control form-control-sm" id="trnAddress" placeholder="完整英文/馬來文地址">
+                                </div>
+
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label" for="trnLat">緯度 (Lat)</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnLat" placeholder="3.1390">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label" for="trnLng">經度 (Lng)</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnLng" placeholder="101.6869">
+                                </div>
+                                <div class="col-12 col-md-6 d-flex align-items-end pb-1">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="trnIsFav">
+                                        <label class="form-check-label" for="trnIsFav">設為常用點 (Y)</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="trnRouteGuide">路線指引 / 捷運路線</label>
+                                    <input type="text" class="form-control form-control-sm" id="trnRouteGuide" placeholder="如：LRT Kelana Jaya Line 至 Abdullah Hukum 站">
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="trnTngMemo">Touch 'n Go 使用提醒</label>
+                                    <input type="text" class="form-control form-control-sm" id="trnTngMemo" placeholder="過路費 / 餘額提醒">
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label" for="trnRentalRef">租車合約 / 預約單號</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnRentalRef" placeholder="選填">
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label" for="trnRentalVendor">租車公司 / 包車窗口</label>
+                                    <input type="text" class="form-control form-control-sm" id="trnRentalVendor" placeholder="選填">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="trnMemo">交通備忘說明</label>
+                                    <textarea class="form-control form-control-sm" id="trnMemo" rows="2" placeholder="上下車點、尖峰塞車時段等提醒..."></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveTransit" onclick="saveTransitItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存路線
+                        </button>
+                    </footer>
+                </section>
+            </div>
+        </div>
+    </body>
 </html>

@@ -31,27 +31,27 @@ const MARKET_CATEGORY_PRESETS = {
 };
 
 const CATEGORY_MAP = {
-    '重要':     { label: '重要',     badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
-    '活動':     { label: '活動',     badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
-    '權益':     { label: '權益',     badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
-    '產品':     { label: '產品',     badgeCls: 'bg-success-subtle text-success border border-success',    borderCls: 'cat-border-success' },
-    '法務':     { label: '法務',     badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' },
-    '其他':     { label: '其他',     badgeCls: 'bg-secondary-subtle text-secondary border border-secondary', borderCls: 'cat-border-secondary' },
-    Important:  { label: 'Important', badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
-    Activity:   { label: 'Activity',  badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
-    Benefit:    { label: 'Benefit',   badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
-    Product:    { label: 'Product',   badgeCls: 'bg-success-subtle text-success border border-success',    borderCls: 'cat-border-success' },
-    Legal:      { label: 'Legal',     badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' },
-    Other:      { label: 'Other',     badgeCls: 'bg-secondary-subtle text-secondary border border-secondary', borderCls: 'cat-border-secondary' },
-    PROMOTION:  { label: '活動促銷', badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
-    TEAM:       { label: '系統團隊', badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
-    PRICE:      { label: '調價異動', badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
-    POLICY:     { label: '規章法務', badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' }
+    '重要':     { label: '重要',     badgeCls: 'badge-danger-subtle',    borderCls: 'cat-border-danger' },
+    '活動':     { label: '活動',     badgeCls: 'badge-primary-subtle',   borderCls: 'cat-border-primary' },
+    '權益':     { label: '權益',     badgeCls: 'badge-info-subtle',      borderCls: 'cat-border-info' },
+    '產品':     { label: '產品',     badgeCls: 'badge-success-subtle',   borderCls: 'cat-border-success' },
+    '法務':     { label: '法務',     badgeCls: 'badge-warning-subtle',   borderCls: 'cat-border-warning' },
+    '其他':     { label: '其他',     badgeCls: 'badge-secondary-subtle', borderCls: 'cat-border-secondary' },
+    Important:  { label: 'Important', badgeCls: 'badge-danger-subtle',   borderCls: 'cat-border-danger' },
+    Activity:   { label: 'Activity',  badgeCls: 'badge-primary-subtle',  borderCls: 'cat-border-primary' },
+    Benefit:    { label: 'Benefit',   badgeCls: 'badge-info-subtle',     borderCls: 'cat-border-info' },
+    Product:    { label: 'Product',   badgeCls: 'badge-success-subtle',  borderCls: 'cat-border-success' },
+    Legal:      { label: 'Legal',     badgeCls: 'badge-warning-subtle',  borderCls: 'cat-border-warning' },
+    Other:      { label: 'Other',     badgeCls: 'badge-secondary-subtle', borderCls: 'cat-border-secondary' },
+    PROMOTION:  { label: '活動促銷', badgeCls: 'badge-primary-subtle',   borderCls: 'cat-border-primary' },
+    TEAM:       { label: '系統團隊', badgeCls: 'badge-info-subtle',      borderCls: 'cat-border-info' },
+    PRICE:      { label: '調價異動', badgeCls: 'badge-danger-subtle',    borderCls: 'cat-border-danger' },
+    POLICY:     { label: '規章法務', badgeCls: 'badge-warning-subtle',   borderCls: 'cat-border-warning' }
 };
 
 const PUBLISHER_MAP = {
-    COMPANY: { label: '葡眾官方', icon: 'fa-solid fa-building', cls: 'bg-primary-subtle text-primary border border-primary' },
-    TEAM:    { label: '團隊自營', icon: 'fa-solid fa-users-gear', cls: 'bg-info-subtle text-info border border-info' }
+    COMPANY: { label: '葡眾官方', icon: 'fa-solid fa-building', cls: 'badge-primary-subtle' },
+    TEAM:    { label: '團隊自營', icon: 'fa-solid fa-users-gear', cls: 'badge-info-subtle' }
 };
 
 // ==========================================================================
@@ -208,7 +208,7 @@ function isSafeExternalUrl(url) {
 function getCategoryConfig(rawCat) {
     return CATEGORY_MAP[rawCat] || {
         label: rawCat || '其他',
-        badgeCls: 'bg-secondary-subtle text-secondary border border-secondary',
+        badgeCls: 'badge-secondary-subtle',
         borderCls: 'cat-border-secondary'
     };
 }
@@ -219,12 +219,12 @@ function getPublisherConfig(unit) {
 
 function getMarketBadgeHtml(countryCode) {
     if (countryCode === 'TW') {
-        return '<span class="badge bg-secondary-subtle text-light border border-secondary border-opacity-50"><i class="flag-icon flag-tw me-1"></i>台灣</span>';
+        return '<span class="badge badge-secondary-subtle"><i class="flag-icon flag-tw me-1"></i>台灣</span>';
     }
     if (countryCode === 'MY') {
-        return '<span class="badge bg-secondary-subtle text-light border border-secondary border-opacity-50"><i class="flag-icon flag-my me-1"></i>馬來西亞</span>';
+        return '<span class="badge badge-secondary-subtle"><i class="flag-icon flag-my me-1"></i>馬來西亞</span>';
     }
-    return '<span class="badge bg-secondary-subtle text-info border border-info border-opacity-50"><i class="fa-solid fa-globe me-1"></i>全區通用</span>';
+    return '<span class="badge badge-info-subtle"><i class="fa-solid fa-globe me-1"></i>全區通用</span>';
 }
 
 function getCategoriesForMarket(marketFilter) {
@@ -371,7 +371,7 @@ function renderListView(items, $container) {
         const catCfg = getCategoryConfig(item.category);
         const pubCfg = getPublisherConfig(item.publisher_unit);
         const pinnedBadge = item.is_pinned
-            ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+            ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
             : '';
         const summaryHtml = item.summary
             ? `<div class="text-muted small mt-1 text-truncate">${escapeHtml(item.summary)}</div>`
@@ -408,7 +408,7 @@ function renderGridView(items, $container) {
         const pubCfg = getPublisherConfig(item.publisher_unit);
         const coverUrl = parseDriveImageUrl(item.cover_image_url);
         const pinnedBadge = item.is_pinned
-            ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+            ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
             : '';
         const coverHtml = coverUrl
             ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(item.title)}" class="announcement-cover-thumb" loading="lazy">`
@@ -467,7 +467,7 @@ function handleAnnouncementClick(announcementId) {
     const catCfg = getCategoryConfig(item.category);
     const pubCfg = getPublisherConfig(item.publisher_unit);
     const pinnedBadge = item.is_pinned
-        ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+        ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
         : '';
 
     $('#detailModalBadges').html(`

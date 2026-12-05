@@ -443,6 +443,11 @@
                                         <i class="fa-solid fa-clipboard-list me-1"></i>4. 願景備忘
                                     </button>
                                 </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="tab-btn-family" data-bs-toggle="tab" data-bs-target="#pane-edit-family" type="button" role="tab">
+                                        <i class="fa-solid fa-people-roof me-1"></i>5. 家庭關係
+                                    </button>
+                                </li>
                             </ul>
                         </div>
                     </header>
@@ -621,22 +626,7 @@
                                         </button>
                                     </div>
 
-                                    <div class="table-responsive">
-                                        <table class="table table-dark-custom table-sm">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width: 15%;">識別碼</th>
-                                                    <th style="width: 20%;">平台名稱</th>
-                                                    <th style="width: 15%;">分類</th>
-                                                    <th>通訊內容 / 帳號 / 連結</th>
-                                                    <th style="width: 12%;">主要通訊</th>
-                                                    <th style="width: 18%;">備註</th>
-                                                    <th style="width: 50px;" class="text-center">操作</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="form-contacts-dynamic-tbody"></tbody>
-                                        </table>
-                                    </div>
+                                    <div id="form-contacts-dynamic-list" class="d-flex flex-column gap-3"></div>
                                 </div>
 
                                 <!-- 分頁 3：語言矩陣 -->
@@ -648,23 +638,7 @@
                                         </button>
                                     </div>
 
-                                    <div class="table-responsive">
-                                        <table class="table table-dark-custom table-sm">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width: 15%;">識別碼</th>
-                                                    <th style="width: 18%;">使用語言</th>
-                                                    <th style="width: 13%;">聽</th>
-                                                    <th style="width: 13%;">說</th>
-                                                    <th style="width: 13%;">讀</th>
-                                                    <th style="width: 13%;">寫</th>
-                                                    <th>特殊備註</th>
-                                                    <th style="width: 50px;" class="text-center">操作</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="form-languages-dynamic-tbody"></tbody>
-                                        </table>
-                                    </div>
+                                    <div id="form-languages-dynamic-list" class="d-flex flex-column gap-3"></div>
                                 </div>
 
                                 <!-- 分頁 4：願景備忘 (學歷職業對齊 org-partners，財務/消費備註下方新增「備註」) -->
@@ -735,6 +709,20 @@
                                             <textarea class="form-control form-control-sm" id="form-notes" rows="2" placeholder="記錄個人通用備註..."></textarea>
                                         </div>
                                     </div>
+                                </div>
+
+                                <!-- 分頁 5：家庭關係 (單筆儲存、雙向皆可直接編輯與檢視) -->
+                                <div class="tab-pane fade" id="pane-edit-family" role="tabpanel">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <span class="fw-bold text-light small"><i class="fa-solid fa-people-roof text-warning me-1"></i>家庭與親屬關聯（單筆儲存，雙方皆可直接編輯與檢視）</span>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill" onclick="addFamilyRelationRow()">
+                                            <i class="fa-solid fa-plus me-1"></i>新增關係
+                                        </button>
+                                    </div>
+
+                                    <div id="form-family-dynamic-list" class="d-flex flex-column gap-3"></div>
                                 </div>
                             </div>
                         </form>
@@ -831,6 +819,12 @@
                                     <div id="view-languages-list-wrap" class="d-flex flex-column gap-2"></div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- 2.5 家庭關係網絡 (雙向顯示) -->
+                        <div class="dossier-sub-card p-3 mb-3">
+                            <div class="dossier-card-header mb-2"><i class="fa-solid fa-people-roof text-warning me-1"></i>家庭關係網絡</div>
+                            <div id="view-family-relations-wrap" class="d-flex flex-column gap-2"></div>
                         </div>
 
                         <!-- 3. 學經歷背景 (與 org-partners 完全對齊) -->

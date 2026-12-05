@@ -100,6 +100,20 @@ const EntityResolver = (function () {
             const name = this.person(personId, persons, 1) || c.customer_name || c.name || cid;
 
             return displayMode === 2 ? `${name} [${cid}]` : name;
+        },
+
+        // ====================================================================
+        // 6. 馬來西亞出差任務領域 (Malaysia Trip)
+        // displayMode: 1 ->「trip_name」 | 2 ->「trip_name [trip_code]」
+        // ====================================================================
+        trip(tripId, trips = [], displayMode = 1) {
+            if (!tripId) return '-';
+            const list = Array.isArray(trips) ? trips : Object.values(trips || {});
+            const t = list.find(item => (item.trip_id || item.id) === tripId || item.trip_code === tripId);
+            if (!t) return tripId;
+            const name = t.trip_name || t.trip_code || tripId;
+            const code = t.trip_code || t.trip_id || tripId;
+            return displayMode === 2 ? `${name} [${code}]` : name;
         }
     };
 })();

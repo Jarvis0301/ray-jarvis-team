@@ -67,8 +67,8 @@ window.addEventListener('AppReady', async function () {
     populateNationalityDropdown('中華民國');
     populateEthnicityDropdown('華人');
     bindEvents();
-    initDynamicTableDragAndDrop('#form-contacts-dynamic-tbody');
-    initDynamicTableDragAndDrop('#form-languages-dynamic-tbody');
+    initDynamicTableDragAndDrop('#form-contacts-dynamic-list', '.dynamic-contact-row');
+    initDynamicTableDragAndDrop('#form-languages-dynamic-list', '.dynamic-lang-row');
 
     // 讀取遠端雲端試算表資料
     await fetchGoogleSheetsData();
@@ -424,30 +424,38 @@ function populateDynamicSelects() {
     });
 }
 
-function initDynamicTableDragAndDrop(tbodySelector) {
-    const $tbody = $(tbodySelector);
+function initDynamicTableDragAndDrop(containerSelector, itemSelector = 'tr') {
+    const $container = $(containerSelector);
     let draggingRow = null;
 
-    $tbody.off('dragstart', 'tr').on('dragstart', 'tr', function (e) {
+    $container.off('mousedown', '.row-drag-handle').on('mousedown', '.row-drag-handle', function () {
+        $(this).closest(itemSelector).attr('draggable', 'true');
+    });
+
+    $container.off('mouseup', '.row-drag-handle').on('mouseup', '.row-drag-handle', function () {
+        $(this).closest(itemSelector).removeAttr('draggable');
+    });
+
+    $container.off('dragstart', itemSelector).on('dragstart', itemSelector, function (e) {
         draggingRow = this;
         $(this).addClass('is-dragging-row');
         e.originalEvent.dataTransfer.effectAllowed = 'move';
         e.originalEvent.dataTransfer.setData('text/plain', '');
     });
 
-    $tbody.off('dragover', 'tr').on('dragover', 'tr', function (e) {
+    $container.off('dragover', itemSelector).on('dragover', itemSelector, function (e) {
         e.preventDefault();
         e.originalEvent.dataTransfer.dropEffect = 'move';
         const targetRow = this;
-        if (targetRow && targetRow !== draggingRow) {
+        if (targetRow && draggingRow && targetRow !== draggingRow) {
             const rect = targetRow.getBoundingClientRect();
             const isAfter = (e.originalEvent.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
-            $tbody[0].insertBefore(draggingRow, isAfter ? targetRow.nextSibling : targetRow);
+            $container[0].insertBefore(draggingRow, isAfter ? targetRow.nextSibling : targetRow);
         }
     });
 
-    $tbody.off('dragend', 'tr').on('dragend', 'tr', function () {
-        $(this).removeClass('is-dragging-row');
+    $container.off('dragend', itemSelector).on('dragend', itemSelector, function () {
+        $(this).removeClass('is-dragging-row').removeAttr('draggable');
         draggingRow = null;
     });
 }
@@ -923,43 +931,61 @@ function reloadConversionsDataTable(conversionsList) {
 // 8. 動態子表控制器 (Dynamic Tables: 通訊與語言)
 // ============================================================================
 function addContactTableRow(contact = {}) {
-    const $tbody = $('#form-contacts-dynamic-tbody');
+    const $container = $('#form-contacts-dynamic-list');
     const categories = ['ID', '顯示名稱', '連結'];
     const currentPlatform = contact.platform_name || 'LINE';
     const categoryOptions = categories.map(c => `<option value="${c}" ${c === (contact.category || 'ID') ? 'selected' : ''}>${c}</option>`).join('');
 
-    const $row = $(`
-        <tr class="dynamic-contact-row" draggable="true">
-            <td class="text-center align-middle" style="width: 40px;">
-                <div class="row-drag-handle" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></div>
-            </td>
-            <td style="width: 22%;">
-                <select class="form-select form-select-sm contact-input-platform select2-dynamic-platform"></select>
-            </td>
-            <td style="width: 18%;"><select class="form-select form-select-sm contact-input-category">${categoryOptions}</select></td>
-            <td><input type="text" class="form-control form-control-sm contact-input-value" value="${contact.contact_value || ''}" placeholder="帳號 / 連結..."></td>
-            <td style="width: 12%;">
-                <select class="form-select form-select-sm contact-input-primary">
-                    <option value="N" ${contact.is_primary !== 'Y' ? 'selected' : ''}>N</option>
-                    <option value="Y" ${contact.is_primary === 'Y' ? 'selected' : ''}>Y (主要)</option>
-                </select>
-            </td>
-            <td style="width: 18%;"><input type="text" class="form-control form-control-sm contact-input-notes" value="${contact.notes || ''}" placeholder="備註..."></td>
-            <td class="text-center align-middle" style="width: 45px;">
-                <button type="button" class="btn btn-outline-danger table-dynamic-action-btn" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-        </tr>
+    const $card = $(`
+        <div class="dynamic-contact-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle">${contact.contact_id || '通訊管道'}</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 table-dynamic-action-btn" title="刪除">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-secondary mb-1">平台名稱</label>
+                    <select class="form-select form-select-sm contact-input-platform select2-dynamic-platform"></select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">分類類別</label>
+                    <select class="form-select form-select-sm contact-input-category">${categoryOptions}</select>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label small text-secondary mb-1">通訊內容 / 帳號 / 網址</label>
+                    <input type="text" class="form-control form-control-sm contact-input-value" value="${contact.contact_value || ''}" placeholder="帳號 / 連結...">
+                </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label small text-secondary mb-1">主要通訊</label>
+                    <select class="form-select form-select-sm contact-input-primary">
+                        <option value="N" ${contact.is_primary !== 'Y' ? 'selected' : ''}>N</option>
+                        <option value="Y" ${contact.is_primary === 'Y' ? 'selected' : ''}>Y (主要)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">備註</label>
+                    <input type="text" class="form-control form-control-sm contact-input-notes" value="${contact.notes || ''}" placeholder="聯繫偏好或帳號備註...">
+                </div>
+            </div>
+        </div>
     `);
 
-    $row.find('.table-dynamic-action-btn').on('click', function () {
-        $row.find('select.select2-hidden-accessible').select2('destroy');
-        $row.remove();
+    $card.find('.table-dynamic-action-btn').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
+        $card.remove();
     });
 
-    $tbody.append($row);
+    $container.append($card);
 
     UISelectOptions.core.render({
-        target: $row.find('.select2-dynamic-platform'),
+        target: $card.find('.select2-dynamic-platform'),
         data: ['LINE', 'WhatsApp', 'Discord', 'WeChat', 'Facebook', 'Instagram', 'Telegram'],
         placeholder: '平台...',
         selectedValue: currentPlatform,
@@ -971,39 +997,62 @@ function addContactTableRow(contact = {}) {
 }
 
 function addLanguageTableRow(lang = {}) {
-    const $tbody = $('#form-languages-dynamic-tbody');
+    const $container = $('#form-languages-dynamic-list');
     const currentLang = lang.language_name || '中文';
     const levels = ['精通', '流利', '普通', '略懂', '不會'];
     const buildLevelOptions = (selectedVal) => levels.map(lv => `<option value="${lv}" ${lv === (selectedVal || '普通') ? 'selected' : ''}>${lv}</option>`).join('');
 
-    const $row = $(`
-        <tr class="dynamic-lang-row" draggable="true">
-            <td class="text-center align-middle" style="width: 40px;">
-                <div class="row-drag-handle" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></div>
-            </td>
-            <td style="width: 20%;">
-                <select class="form-select form-select-sm lang-input-name select2-dynamic-lang"></select>
-            </td>
-            <td style="width: 14%;"><select class="form-select form-select-sm lang-input-listening">${buildLevelOptions(lang.listening_level)}</select></td>
-            <td style="width: 14%;"><select class="form-select form-select-sm lang-input-speaking">${buildLevelOptions(lang.speaking_level)}</select></td>
-            <td style="width: 14%;"><select class="form-select form-select-sm lang-input-reading">${buildLevelOptions(lang.reading_level)}</select></td>
-            <td style="width: 14%;"><select class="form-select form-select-sm lang-input-writing">${buildLevelOptions(lang.writing_level)}</select></td>
-            <td><input type="text" class="form-control form-control-sm lang-input-notes" value="${lang.notes || ''}" placeholder="特殊備註..."></td>
-            <td class="text-center align-middle" style="width: 45px;">
-                <button type="button" class="btn btn-outline-danger table-dynamic-action-btn" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-        </tr>
+    const $card = $(`
+        <div class="dynamic-lang-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
+                    <span class="badge badge-outline-secondary-subtle">${lang.lang_id || '語言項目'}</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 table-dynamic-action-btn" title="刪除">
+                    <i class="fa-solid fa-trash-can me-1"></i>移除
+                </button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small text-secondary mb-1">使用語言</label>
+                    <select class="form-select form-select-sm lang-input-name select2-dynamic-lang"></select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">聽</label>
+                    <select class="form-select form-select-sm lang-input-listening">${buildLevelOptions(lang.listening_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">說</label>
+                    <select class="form-select form-select-sm lang-input-speaking">${buildLevelOptions(lang.speaking_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">讀</label>
+                    <select class="form-select form-select-sm lang-input-reading">${buildLevelOptions(lang.reading_level)}</select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">寫</label>
+                    <select class="form-select form-select-sm lang-input-writing">${buildLevelOptions(lang.writing_level)}</select>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small text-secondary mb-1">特殊備註</label>
+                    <input type="text" class="form-control form-control-sm lang-input-notes" value="${lang.notes || ''}" placeholder="口音、溝通習慣或特殊備註...">
+                </div>
+            </div>
+        </div>
     `);
 
-    $row.find('.table-dynamic-action-btn').on('click', function () {
-        $row.find('select.select2-hidden-accessible').select2('destroy');
-        $row.remove();
+    $card.find('.table-dynamic-action-btn').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
+        $card.remove();
     });
 
-    $tbody.append($row);
+    $container.append($card);
 
     UISelectOptions.core.render({
-        target: $row.find('.select2-dynamic-lang'),
+        target: $card.find('.select2-dynamic-lang'),
         data: ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '泰文', '印尼文', '越南文'],
         placeholder: '語言...',
         selectedValue: currentLang,
@@ -1059,8 +1108,10 @@ function openCustomerModalForCreate() {
     $('#form-notes').val('');
     $('#form-customer-notes').val('');
 
-    $('#form-contacts-dynamic-tbody').empty();
-    $('#form-languages-dynamic-tbody').empty();
+    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-contacts-dynamic-list').empty();
+    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-languages-dynamic-list').empty();
 
     $('#customerEditTabs button:first').tab('show');
     bootstrap.Modal.getOrCreateInstance(document.getElementById('customerDetailModal')).show();
@@ -1134,12 +1185,14 @@ function openCustomerModalForEdit(customerId) {
     // 通訊表
     $('#form-phone').val(person.phone || '');
     $('#form-email').val(person.email || '');
-    const $contactTbody = $('#form-contacts-dynamic-tbody').empty();
+    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    const $contactTbody = $('#form-contacts-dynamic-list').empty();
     const contacts = personContactsList.filter(c => c.person_id === person.person_id);
     contacts.forEach(c => addContactTableRow(c));
 
     // 語言表
-    const $langTbody = $('#form-languages-dynamic-tbody').empty();
+    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    const $langTbody = $('#form-languages-dynamic-list').empty();
     const langs = personLanguagesList.filter(l => l.person_id === person.person_id);
     langs.forEach(l => addLanguageTableRow(l));
 
@@ -1446,7 +1499,7 @@ async function submitCustomerForm(e) {
     // 3. 收集動態通訊資料
     const contactRows = [];
     const newContactsObjects = [];
-    $('#form-contacts-dynamic-tbody tr.dynamic-contact-row').each(function (idx) {
+    $('#form-contacts-dynamic-list .dynamic-contact-row').each(function (idx) {
         const val = $(this).find('.contact-input-value').val().trim();
         if (val) {
             const seq = String(idx + 1).padStart(2, '0');
@@ -1470,7 +1523,7 @@ async function submitCustomerForm(e) {
     // 4. 收集動態語言資料
     const languageRows = [];
     const newLanguagesObjects = [];
-    $('#form-languages-dynamic-tbody tr.dynamic-lang-row').each(function (idx) {
+    $('#form-languages-dynamic-list .dynamic-lang-row').each(function (idx) {
         const langName = $(this).find('.lang-input-name').val();
         if (langName) {
             const seq = String(idx + 1).padStart(2, '0');

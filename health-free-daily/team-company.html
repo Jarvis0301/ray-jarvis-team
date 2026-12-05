@@ -4,9 +4,9 @@
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>UVACO 公司簡介 | 榮祥團隊 - 公開版</title>
-		
+
         <script src="../assets/js/auth-guard.js"></script>
-        
+
         <script src="../assets/js/vendor-loader.js"></script>
 
         <script src="../assets/js/common.js"></script>
@@ -16,327 +16,401 @@
         <script src="./js/team-company.js" defer></script>
 
         <link rel="stylesheet" href="./css/team-company.css">
-	</head>	
-	
+	</head>
+
 	<body>
 
-		<main class="container-fluid p-3 p-md-4">
+		<!-- Hero 總覽區塊 -->
+		<header class="hero-section">
+			<div class="container-fluid px-3 px-md-5">
+				<div class="row justify-content-center">
+					<div class="col-lg-10 text-center">
+						<span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-3">
+							<i class="fa-solid fa-building me-1"></i>UVACO 葡眾企業實力總覽
+						</span>
+						<h1 class="hero-title display-5 mb-3">
+							深耕半世紀生技底蘊，領航台灣與馬來西亞健康事業
+						</h1>
+						<p class="lead text-light opacity-75 mb-4">
+							承襲葡萄王生技 1969 年至今的生物科技實力，1998 年起深耕多層次傳銷，2025 年品牌識別升級為 <strong>UVACO</strong>、2026 年吉隆坡營運中心正式啟動，持續以科學實證守護日常健康。
+						</p>
 
-			<div class="section-block">
-				<div class="row align-items-center g-4">
-					<div class="col-lg-5">
-						<div class="img-container">
-							<i class="fa-solid fa-building-user img-placeholder-icon"></i>
+						<!-- 核心 KPI 統計列 -->
+						<div class="row g-3 justify-content-center mb-4">
+							<div class="col-6 col-md-3">
+								<div class="stat-card">
+									<div class="stat-number">TOP 1</div>
+									<div class="stat-label">台灣本土直銷排名</div>
+								</div>
+							</div>
+							<div class="col-6 col-md-3">
+								<div class="stat-card">
+									<div class="stat-number">TOP 27</div>
+									<div class="stat-label">2026 DSN 全球百大直銷</div>
+								</div>
+							</div>
+							<div class="col-6 col-md-3">
+								<div class="stat-card">
+									<div class="stat-number">350+ 面</div>
+									<div class="stat-label">國際發明展獎牌肯定</div>
+								</div>
+							</div>
+							<div class="col-6 col-md-3">
+								<div class="stat-card">
+									<div class="stat-number">200+ 項</div>
+									<div class="stat-label">全球核心專利認證</div>
+								</div>
+							</div>
 						</div>
-					</div>
-					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-leaf me-1"></i>公司背景
+
+						<!-- 快速章節導覽 -->
+						<div class="d-flex flex-wrap justify-content-center gap-2">
+							<a href="#background" class="anchor-nav-btn"><i class="fa-solid fa-landmark"></i>公司背景</a>
+							<a href="#scale" class="anchor-nav-btn"><i class="fa-solid fa-chart-line"></i>公司規模與 ESG</a>
+							<a href="#research" class="anchor-nav-btn"><i class="fa-solid fa-flask-vial"></i>研發中心</a>
+							<a href="#patents" class="anchor-nav-btn"><i class="fa-solid fa-certificate"></i>研發成果</a>
+							<a href="#awards" class="anchor-nav-btn"><i class="fa-solid fa-trophy"></i>獎項標章</a>
+							<a href="#certifications" class="anchor-nav-btn"><i class="fa-solid fa-shield-halved"></i>專業認證</a>
+							<a href="#locations" class="anchor-nav-btn"><i class="fa-solid fa-map-location-dot"></i>營運據點</a>
 						</div>
-						<div class="block-text">
-							葡眾為葡萄王生技投資之子公司，專營生物科技營養食品市場，1998年正式轉型為多層次傳銷公司，並向行政院公平交易委員會報備，以合法多層次行銷方式推廣業務，奠定葡萄王生技多角化經營的重要里程碑。<br>
-							<br>
-								在執行長曾美菁女士與六大顧問的卓越領導下，葡眾營業額逐年穩定成長，穩坐本土第一大直銷公司寶座。成立至今二十餘年，企業形象與產品皆獲得極佳口碑。自2022年起，葡眾年度業績連年突破百億，展現強勁的躍升動能。展望未來，2025年起葡眾邁向國際市場，以嶄新形象「UVACO葡眾」面世，帶來「美滿生活
-								就此展開」的品牌信念，期許共創豐盈美好的生活面貌。我們相信，健康不僅是一個目標，更是一種生活方式。 
-						</div>
-						<a href="./team-milestones.html" class="btn btn-primary">
-							<i class="fa-solid fa-clock-rotate-left me-1"></i>公司大事記
-						</a>
 					</div>
 				</div>
 			</div>
+		</header>
 
-			<div class="section-block">
+		<main class="container-fluid p-3 p-md-4">
+
+			<!-- 1. 公司背景 -->
+			<section id="background" class="section-block">
+				<div class="row align-items-center g-4">
+					<div class="col-lg-5">
+						<div class="img-container">
+							<img src="../assets/images/company/bg-vision.svg" alt="UVACO 公司背景與品牌願景" class="cover-photo">
+						</div>
+					</div>
+					<div class="col-lg-7">
+						<h2 class="block-title"><i class="fa-solid fa-landmark"></i>公司背景與品牌願景</h2>
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-landmark me-2"></i>1993 成立 ・ 1998 轉型 ・ 2025 品牌升級 UVACO
+						</div>
+						<p class="block-text">
+							UVACO 葡眾（葡眾企業股份有限公司）為台灣生物科技領導品牌 <strong>葡萄王生技（股票代號 1707）</strong> 旗下唯一多層次傳銷子公司。母公司創立於 <strong>1969 年</strong>、1991 年成立生物工程中心；葡眾於 <strong>1993 年</strong> 成立並於 <strong>1998 年</strong> 正式轉型多層次傳銷，承襲「健康、希望、快樂」初心，結合直銷組織優勢與尖端生技研發，奠定台灣本土直銷龍頭地位。
+						</p>
+						<p class="block-text mb-3">
+							由創辦人曾水照奠基、全球董事長曾張月、全球執行長曾美菁及母公司董事長曾盛麟共同領航，於 <strong>2025 年全面啟動「UVACO」品牌升級</strong>，並於 <strong>2026 年正式啟用馬來西亞吉隆坡營運中心</strong>，跨足國際保健市場。
+						</p>
+						<a href="./team-milestones.html" class="btn btn-green-subtle rounded-pill px-4 py-2">
+							<i class="fa-solid fa-clock-rotate-left me-1"></i>查看完整公司大事記
+						</a>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. 公司規模與 ESG -->
+			<section id="scale" class="section-block">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-chart-line me-1"></i>公司規模
-						</div>
-						<div class="row g-3">
+						<h2 class="block-title"><i class="fa-solid fa-chart-line"></i>公司規模與 ESG 永續經營</h2>
+						<div class="row g-3 mb-3">
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
-									<div class="stat-number gold">TOP 1</div>
-									<div class="stat-label">全台第一名直銷企業</div>
+									<div class="stat-number">TOP 1</div>
+									<div class="stat-label">台灣本土直銷第一</div>
 								</div>
 							</div>
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
-									<div class="stat-number">TOP 26</div>
-									<div class="stat-label">全球第26名直銷企業</div>
+									<div class="stat-number">TOP 27</div>
+									<div class="stat-label">2026 DSN 全球百大</div>
 								</div>
 							</div>
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
-									<div class="stat-number gold">100 億+</div>
-									<div class="stat-label">年營業額 (新台幣)</div>
+									<div class="stat-number">NT$ 100 億+ <span class="rm-inline">(約 RM 14 億+)</span></div>
+									<div class="stat-label">年營業額規模</div>
 								</div>
 							</div>
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
 									<div class="stat-number">前 5%</div>
-									<div class="stat-label">ESG全台評鑑排名</div>
+									<div class="stat-label">上市櫃公司治理評鑑</div>
 								</div>
 							</div>
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
 									<div class="stat-number">30 萬+</div>
-									<div class="stat-label">全球會員總數</div>
+									<div class="stat-label">跨市場會員規模</div>
 								</div>
 							</div>
 							<div class="col-6 col-md-4">
 								<div class="stat-card">
 									<div class="stat-number">1707</div>
-									<div class="stat-label">台股上市公司代碼</div>
+									<div class="stat-label">母公司台股上市代號</div>
 								</div>
 							</div>
 						</div>
-						<div class="mt-3 fs-6 fw-bold text-info">
-							<i class="fa-solid fa-arrows-spin me-1"></i>一條龍整合：研發 / 採購 / 生產 / 品管 / 銷售
+
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-diagram-project me-2"></i>
+							<strong>一條龍整合：</strong>研發 / 採購 / 生產 / 品管 / 銷售 — 全程自主掌控，無委外代工斷層，確保產品品質穩定與高性價比。
 						</div>
+
+						<p class="block-text mb-0">
+							<strong>ESG 淨零領航：</strong>2019 年加入 <strong>RE100</strong>（台灣第 4 家）、2023 年導入 ISO 14064 溫室氣體盤查與 SBTi 承諾，並於 <strong>2024 年成為台灣唯一通過 SBTi 淨零目標驗證的生技企業</strong>。
+						</p>
 						<div class="note-box">
+							<i class="fa-solid fa-circle-info me-1 text-warning"></i>
 							<strong>市場參考對照：</strong><br>
-							<ul class="mb-0">
-								<li>台灣 GDP：全球經濟體排名第 21 名</li>
-								<li>台北證券交易所市值：全球排名第 4 名 </li>
-							</ul>
+							台灣 GDP：全球經濟體排名第 21 名<br>
+							台北證券交易所市值：全球排名第 4 名
 						</div>
 					</div>
 					<div class="col-lg-5 mobile-order-first">
 						<div class="img-container">
-							<i class="fa-solid fa-building-circle-check img-placeholder-icon"></i>
+							<img src="../assets/images/company/scale-esg.svg" alt="UVACO 企業總部與永續規模" class="cover-photo">
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 
-			<div class="section-block">
+			<!-- 3. 研究中心 -->
+			<section id="research" class="section-block">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-5">
 						<div class="img-container">
-							<i class="fa-solid fa-flask-vial img-placeholder-icon"></i>
+							<img src="../assets/images/company/research-hub.svg" alt="生物科技研究所與發酵研發中心" class="cover-photo">
 						</div>
 					</div>
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-microscope me-1"></i>研究中心
+						<h2 class="block-title"><i class="fa-solid fa-flask-vial"></i>四大生技基地與研發中心</h2>
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-microscope me-2"></i><strong>四大生技基地：</strong>中壢廠 / 平鎮總部 / 龍潭生物科技研究所 / 健康活力生技園區
 						</div>
-						<div class="row g-3">
-							<div class="col-md-6">
+						<p class="block-text">
+							擁有中壢廠、平鎮總部、龍潭生物科技研究所及健康活力生技園區四大基地，母公司 <strong>500 位員工中就有 215 位研發、品管與品保專業人員</strong>，打造亞洲指標性的益生菌與真菌液態發酵重鎮。
+						</p>
+						<div class="row g-3 mt-1">
+							<div class="col-sm-6">
 								<div class="cert-card">
-									<div class="cert-card-title">
-										<i class="fa-solid fa-calendar-check me-1"></i>1991 年
-									</div>
-									<div>建立全台第一家生物工程中心</div>
+									<div class="cert-card-title"><i class="fa-solid fa-dna"></i>1991 / 2019 研發里程碑</div>
+									<div class="small text-light opacity-75">1991 年成立「生物工程中心」；2019 年斥資約 NT$ 16 億元（約 RM 2.3 億元）落成「龍潭生物科技研究所」。</div>
 								</div>
 							</div>
-							<div class="col-md-6">
+							<div class="col-sm-6">
 								<div class="cert-card">
-									<div class="cert-card-title">
-										<i class="fa-solid fa-vial-circle-check me-1"></i>2019 年
-									</div>
-									<div>成立龍潭生物科技研究所</div>
+									<div class="cert-card-title"><i class="fa-solid fa-user-doctor"></i>215+ 研發人員</div>
+									<div class="small text-light opacity-75">母公司 500 員工就有 215 位研發與品管品保人員，研發團隊佔比高達四成以上。</div>
 								</div>
 							</div>
-							<div class="col-md-6">
+							<div class="col-sm-6">
 								<div class="cert-card">
-									<div class="cert-card-title">
-										<i class="fa-solid fa-industry me-1"></i>80 座 / 506 噸
-									</div>
-									<div>發酵槽總座數與總產能容量</div>
+									<div class="cert-card-title"><i class="fa-solid fa-industry"></i>80+ 座 / 506 噸</div>
+									<div class="small text-light opacity-75">大型高階發酵槽總產能，支援台灣益生菌產量第一、全球第七。</div>
 								</div>
 							</div>
-							<div class="col-md-6">
+							<div class="col-sm-6">
 								<div class="cert-card">
-									<div class="cert-card-title">
-										<i class="fa-solid fa-hand-holding-dollar me-1"></i>1.6 億元+
-									</div>
-									<div>每年投入之研發費用 (新台幣)</div>
+									<div class="cert-card-title"><i class="fa-solid fa-coins"></i>NT$ 1.6 億元+（約 RM 2,300 萬元+）</div>
+									<div class="small text-light opacity-75">年度研發經費投入，持續精進專利菌株與製程。</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 
-			<div class="section-block">
+			<!-- 4. 研發成果 -->
+			<section id="patents" class="section-block">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-dna me-1"></i>研發成果
+						<h2 class="block-title"><i class="fa-solid fa-certificate"></i>研發成果與專利技術</h2>
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-dna me-2"></i><strong>九大核心研究：</strong>益生菌 / 猴頭菇 / 樟芝 / 靈芝 / 蟬花 / 桑黃 / 冬蟲夏草 / 茯苓 / 益生元後生元
 						</div>
-						<div class="block-text mb-3">
-							目前已取得全球多國共 <strong class="text-warning fs-5">224 件</strong> 核心專利權，展現強勁的生物科技研發底蘊：
-						</div>
-						<div class="mb-3">
-							<strong class="text-white d-block mb-2">
-								<i class="fa-solid fa-earth-americas text-success me-1"></i>專利布局國家：
-							</strong>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">加拿大</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">美國</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">日本</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">中國</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">韓國</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">新加坡</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">馬來西亞</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">台灣</span>
-						</div>
-						<div>
-							<strong class="text-white d-block mb-2">
-								<i class="fa-solid fa-capsules text-success me-1"></i>專利研發領域：
-							</strong>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">樟芝</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">香杉芝</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">乳酸菌</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">抗生素</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">猴頭菇</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">紫丁香蘑</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">蟬花</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">虎乳靈芝</span>
-							<span class="badge badge-primary-subtle rounded-pill px-3 py-2 m-1">桑黃</span>
-						</div>
+						<p class="block-text">
+							長期深耕微生物發酵與機能性素材，累積超過 <span class="highlight-accent">200+ 項</span> 全球發明專利，佈局台灣、中國、美國、日本、韓國、英國、歐盟及東南亞等主要市場。
+						</p>
+						<p class="block-text">
+							研究涵蓋九大核心領域：<strong>益生菌、猴頭菇、樟芝、靈芝、蟬花、桑黃、冬蟲夏草、茯苓與益生元後生元發酵技術</strong>，堅持「科學實證、臨床數據、安心有效」，多項關鍵菌株發表於國際期刊並獲台大醫院等醫療機構合作驗證。
+						</p>
+						<a href="./prd-patents.html" class="btn btn-green-subtle rounded-pill px-4 py-2 mt-2">
+							<i class="fa-solid fa-flask me-1"></i>探索產品專利與實驗數據
+						</a>
 					</div>
 					<div class="col-lg-5 mobile-order-first">
 						<div class="img-container">
-							<i class="fa-solid fa-file-contract img-placeholder-icon"></i>
+							<img src="../assets/images/company/patents-tech.jpg" alt="生技專利技術與微生物研究" class="cover-photo">
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 
-			<div class="section-block">
+			<!-- 5. 獎項標章 -->
+			<section id="awards" class="section-block">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-5">
 						<div class="img-container">
-							<i class="fa-solid fa-trophy img-placeholder-icon"
-								style="color: #F59E0B;"></i>
+							<img src="../assets/images/company/awards-honor.svg" alt="國際發明展與品質大獎" class="cover-photo">
 						</div>
 					</div>
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-award me-1"></i>獎項標章
+						<h2 class="block-title"><i class="fa-solid fa-trophy"></i>國際獎項與品質標章</h2>
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-trophy me-2"></i><strong>品牌肯定：</strong>連續 16 年榮獲《康健雜誌》讀者票選理想品牌 ・ 14 國 350+ 面國際獎牌
 						</div>
-						<div class="row g-3 text-center my-2">
+						<div class="row g-3 mb-3">
 							<div class="col-4">
 								<div class="stat-card">
-									<div class="stat-number gold">14 國</div>
-									<div class="stat-label">全球獲獎範圍</div>
+									<div class="stat-number">14 國</div>
+									<div class="stat-label">國際展會肯定</div>
 								</div>
 							</div>
 							<div class="col-4">
 								<div class="stat-card">
-									<div class="stat-number gold">356 面</div>
-									<div class="stat-label">國際發明獎項</div>
+									<div class="stat-number">350+ 面</div>
+									<div class="stat-label">國際發明展獎牌</div>
 								</div>
 							</div>
 							<div class="col-4">
 								<div class="stat-card">
-									<div class="stat-number gold">234 項</div>
-									<div class="stat-label">專利研發技術</div>
+									<div class="stat-number">200+ 項</div>
+									<div class="stat-label">專利認證佈局</div>
 								</div>
 							</div>
 						</div>
-						<a href="./team-awards.html" class="btn btn-accent">
-							<i class="fa-solid fa-medal me-1"></i>榮譽獎項及標章
+						<p class="block-text">
+							自 2015 年起橫掃日內瓦、紐倫堡、匹茲堡、日本、韓國、馬來西亞 ITEX 等 14 國國際發明展，累計摘下 <strong>350+ 面獎牌</strong>；連續 <strong>16 年</strong> 蟬聯《康健雜誌》讀者票選理想品牌，多項主力產品更連續獲得 <strong>SNQ 國家品質標章</strong> 與企業永續大獎肯定。
+						</p>
+						<a href="./team-awards.html" class="btn btn-green-subtle rounded-pill px-4 py-2">
+							<i class="fa-solid fa-medal me-1"></i>探索完整榮譽獎章牆
 						</a>
 					</div>
 				</div>
-			</div>
+			</section>
 
-			<div class="section-block">
+			<!-- 6. 專業認證 -->
+			<section id="certifications" class="section-block">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-shield-halved me-1"></i>專業認證
+						<h2 class="block-title"><i class="fa-solid fa-shield-halved"></i>雙國與國際級專業認證</h2>
+
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-award me-2"></i>
+							<strong>國際高標準：</strong>PIC/S 國際認證 GDP、GMP 優良藥廠
 						</div>
-						<div class="mb-3 text-info fw-bold">
-							<i class="fa-solid fa-certificate me-1"></i>國際高標準：PIC/S 國際認證 GDP、GMP 優良藥廠
-						</div>
+
+						<p class="block-text">
+							以「製藥級規範」製造日常保健食品，母公司葡萄王生技通過國際最高規格 <strong>PIC/S GMP 與 GDP</strong> 醫藥優良製造及運銷認證，並於台灣、馬來西亞取得完整法規、品質與清真認證：
+						</p>
 						<div class="row g-3">
 							<div class="col-md-6">
 								<div class="cert-card">
 									<div class="cert-card-title">
-										<i class="fa-solid fa-flag me-1"></i>台灣認證
+										<img src="../assets/images/flag/Flag_of_the_Republic_of_China.svg" alt="台灣" class="flag-icon">
+										台灣權威認證
 									</div>
-									<ul class="mb-0 fs-7">
-										<li>衛生福利部食品藥物管理署 (FDA)：健康食品標章 (小綠人)</li>
-										<li>國家生技醫療產業策進會：SNQ 國家品質標章</li>
-										<li>衛生福利部：PIF 化粧品產品資訊檔案</li>
+									<ul class="small text-light opacity-75 ps-3 mb-0">
+										<li>衛生福利部「健康食品」小綠人認證</li>
+										<li>SNQ 國家品質標章（企業與產品雙軌）</li>
+										<li>TAF 國際實驗室認證、ISO 22000 / HACCP</li>
+										<li>ISO 14064 溫室氣體盤查 &amp; SBTi 淨零驗證</li>
 									</ul>
 								</div>
 							</div>
 							<div class="col-md-6">
 								<div class="cert-card">
 									<div class="cert-card-title">
-										<i class="fa-solid fa-globe me-1"></i>馬來西亞認證
+										<img src="../assets/images/flag/Flag_of_Malaysia.svg" alt="馬來西亞" class="flag-icon">
+										馬來西亞合法合規
 									</div>
-									<ul class="mb-0 fs-7">
-										<li>國家藥劑監理局 (NPRA)：MAL 認證</li>
-										<li>伊斯蘭發展部 (JAKIM)：HALAL 清真認證</li>
+									<ul class="small text-light opacity-75 ps-3 mb-0">
+										<li>AJL 直銷執照（合法永續經營保障）</li>
+										<li>MOH 衛生部註冊、NPRA 國家藥品監管認證</li>
+										<li>JAKIM Halal 清真認證</li>
+										<li>符合東協與跨國食品安全檢驗標準</li>
 									</ul>
 								</div>
 							</div>
 						</div>
+
 						<div class="note-box">
-							註：因產品種類、特性不同，並非所有產品皆獲得上述所有認證，請以各產品外包裝標示為準。</div>
+							<i class="fa-solid fa-circle-info me-1 text-warning"></i>
+							註：因產品種類、特性不同，並非所有產品皆獲得上述所有認證，請以各產品外包裝標示為準。
+						</div>
 					</div>
 					<div class="col-lg-5 mobile-order-first">
 						<div class="img-container">
-							<i class="fa-solid fa-stamp img-placeholder-icon"></i>
+							<div class="cert-logo-grid">
+								<div class="cert-logo-tile">
+									<img src="../assets/images/logo/PICS_GMP_logo.png" alt="PIC/S GMP 認證">
+									<span>PIC/S GMP 製藥級規範</span>
+								</div>
+								<div class="cert-logo-tile">
+									<img src="../assets/images/logo/健康食品_logo.png" alt="衛生福利部健康食品認證">
+									<span>衛生福利部健康食品認證</span>
+								</div>
+								<div class="cert-logo-tile">
+									<img src="../assets/images/logo/SNQ_logo.png" alt="SNQ 國家品質標章">
+									<span>SNQ 國家品質標章</span>
+								</div>
+								<div class="cert-logo-tile">
+									<img src="../assets/images/logo/Malaysia_Halah.png" alt="Malaysia Halal">
+									<span>Malaysia JAKIM Halal</span>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 
-			<div class="section-block">
+			<!-- 7. 營運據點 -->
+			<section id="locations" class="section-block mb-0">
 				<div class="row align-items-center g-4">
 					<div class="col-lg-5">
 						<div class="img-container">
-							<i class="fa-solid fa-map-location-dot img-placeholder-icon"></i>
+							<img src="../assets/images/company/global-network.jpg" alt="台灣出發連結馬來西亞、東協與歐美的全球營運版圖" class="cover-photo">
 						</div>
 					</div>
 					<div class="col-lg-7">
-						<div class="block-title">
-							<i class="fa-solid fa-location-dot me-1"></i>營運據點
+						<h2 class="block-title"><i class="fa-solid fa-map-location-dot"></i>跨國營運據點</h2>
+						<div class="info-callout-blue">
+							<i class="fa-solid fa-earth-asia me-2"></i>台灣出發 ・ 連結馬來西亞、東協、歐美
 						</div>
-						<div class="cert-card mb-3">
-							<div class="cert-card-title">
-								<i class="fa-solid fa-building me-1"></i>全球總部
-							</div>
-							<div class="text-white">中華民國（台灣）台北市內湖區金莊路18號</div>
-						</div>
+						<p class="block-text">
+							UVACO 葡眾以台灣為全球研發與營運核心，建構綿密的在地服務網絡，並於 2026 年正式展開馬來西亞吉隆坡營運中心，逐步串聯東協與歐美跨國市場。
+						</p>
 						<div class="row g-3">
-							<div class="col-md-8">
+							<div class="col-md-6">
 								<div class="cert-card">
 									<div class="cert-card-title">
-										<i class="fa-solid fa-map-pin me-1"></i>台灣
+										<img src="../assets/images/flag/Flag_of_the_Republic_of_China.svg" alt="台灣" class="flag-icon">
+										台灣總部與 7 大營運中心
 									</div>
-									<div class="d-flex flex-wrap gap-2 mt-2">
-										<span class="badge badge-secondary">台北</span>
-										<span class="badge badge-secondary">桃園</span>
-										<span class="badge badge-secondary">新竹</span>
-										<span class="badge badge-secondary">台中</span>
-										<span class="badge badge-secondary">台南</span>
-										<span class="badge badge-secondary">高雄</span>
-										<span class="badge badge-secondary">花蓮</span>
+									<p class="small text-light opacity-75 mb-2">
+										<strong>全球總部：</strong>台北市內湖區金莊路 18 號
+									</p>
+									<div class="small text-secondary">
+										營運據點：台北、桃園、新竹、台中、台南、高雄、花蓮
 									</div>
 								</div>
 							</div>
-							<div class="col-md-4">
+							<div class="col-md-6">
 								<div class="cert-card">
 									<div class="cert-card-title">
-										<i class="fa-solid fa-plane-departure me-1"></i>馬來西亞
+										<img src="../assets/images/flag/Flag_of_Malaysia.svg" alt="馬來西亞" class="flag-icon">
+										馬來西亞營運中心
 									</div>
-									<div class="d-flex flex-wrap gap-2 mt-2">
-										<span class="badge badge-secondary">吉隆坡</span>
-									</div>
+									<p class="small text-light opacity-75 mb-0">
+										<strong>吉隆坡營運中心：</strong><br>
+										Level 2, Avenue 3, Tower 7, The Horizon, Bangsar South, No.8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia
+									</p>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 
 		</main>
-
 	</body>
 </html>

@@ -1,0 +1,41 @@
+/* ==========================================================================
+   my-itinerary.css - 馬來西亞行程排程頁面專屬樣式
+   ========================================================================== */
+
+.date-scrubber {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem;
+}
+
+.date-pill {
+    flex: 0 0 auto;
+    min-width: 96px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.75rem;
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    color: var(--uvaco-text-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.date-pill:hover {
+    border-color: var(--uvaco-primary);
+    color: #fff;
+}
+
+.date-pill.active {
+    background: var(--uvaco-primary);
+    border-color: var(--uvaco-primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+.timeline-day-group {
+    border-left: 2px solid rgba(139, 92, 246, 0.35);
+    padding-left: 1rem;
+    margin-left: 0.5rem;
+}

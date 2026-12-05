@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05100c"/>
+      <stop offset="60%" stop-color="#0b221b"/>
+      <stop offset="100%" stop-color="#103127"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#062820" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1f5242" stroke-width="0.6" stroke-opacity="0.32"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+
+  <!-- City skyline backdrop -->
+  <g fill="#081c16" stroke="#1f5242" stroke-width="1">
+    <rect x="420" y="210" width="55" height="190"/>
+    <rect x="485" y="165" width="60" height="235"/>
+    <rect x="650" y="195" width="65" height="205"/>
+    <rect x="720" y="235" width="50" height="165"/>
+  </g>
+
+  <!-- Main Corporate HQ Glass Tower -->
+  <g filter="url(#glow)">
+    <polygon points="555,75 635,105 635,400 555,400" fill="url(#tower)" stroke="#34d399" stroke-width="2"/>
+    <polygon points="635,105 675,125 675,400 635,400" fill="#062820" stroke="#10b981" stroke-width="1.5"/>
+    <!-- Illuminated floor windows -->
+    <g stroke="#6ee7b7" stroke-width="1.2" stroke-opacity="0.55">
+      <line x1="567" y1="120" x2="623" y2="132"/><line x1="567" y1="145" x2="623" y2="155"/>
+      <line x1="567" y1="170" x2="623" y2="178"/><line x1="567" y1="195" x2="623" y2="201"/>
+      <line x1="567" y1="220" x2="623" y2="225"/><line x1="567" y1="245" x2="623" y2="249"/>
+      <line x1="567" y1="270" x2="623" y2="273"/><line x1="567" y1="295" x2="623" y2="297"/>
+      <line x1="567" y1="320" x2="623" y2="321"/><line x1="567" y1="345" x2="623" y2="345"/>
+    </g>
+    <!-- Rooftop beacon -->
+    <line x1="595" y1="45" x2="595" y2="85" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="595" cy="45" r="4.5" fill="#fef3c7"/>
+  </g>
+
+  <!-- Ground horizon -->
+  <line x1="40" y1="400" x2="760" y2="400" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.6"/>
+
+  <!-- Heritage Growth Timeline Arc -->
+  <path d="M 75 340 C 175 330, 260 270, 345 205 C 415 150, 485 125, 555 110" fill="none" stroke="url(#goldLine)" stroke-width="3.5" filter="url(#glow)"/>
+
+  <!-- Milestone Nodes with Year Badges -->
+  <g font-family="'Noto Sans TC', 'Roboto', sans-serif" font-weight="700" text-anchor="middle">
+    <circle cx="95" cy="336" r="8" fill="#10b981" stroke="#d1fae5" stroke-width="2" filter="url(#glow)"/>
+    <rect x="55" y="292" width="80" height="28" rx="14" fill="#0f2922" stroke="#34d399" stroke-width="1.2"/>
+    <text x="95" y="311" font-size="13" fill="#6ee7b7">1969</text>
+
+    <circle cx="215" cy="292" r="8" fill="#10b981" stroke="#d1fae5" stroke-width="2" filter="url(#glow)"/>
+    <rect x="175" y="248" width="80" height="28" rx="14" fill="#0f2922" stroke="#34d399" stroke-width="1.2"/>
+    <text x="215" y="267" font-size="13" fill="#6ee7b7">1993</text>
+
+    <circle cx="335" cy="212" r="9" fill="#34d399" stroke="#ecfdf5" stroke-width="2" filter="url(#glow)"/>
+    <rect x="295" y="168" width="80" height="28" rx="14" fill="#0f2922" stroke="#34d399" stroke-width="1.2"/>
+    <text x="335" y="187" font-size="13" fill="#a7f3d0">1998</text>
+
+    <circle cx="465" cy="135" r="10" fill="#fbbf24" stroke="#fef3c7" stroke-width="2.5" filter="url(#glow)"/>
+    <rect x="405" y="86" width="120" height="32" rx="16" fill="#1f291c" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="465" y="107" font-size="14" fill="#fde68a">2025 UVACO</text>
+  </g>
+</svg>

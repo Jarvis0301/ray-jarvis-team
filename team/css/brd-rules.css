@@ -36,15 +36,6 @@
     background: linear-gradient(90deg, var(--rules-accent-blue), var(--rules-accent-sky));
 }
 
-.badge-blue {
-    background-color: rgba(56, 189, 248, 0.15);
-    color: var(--rules-accent-sky);
-    border: 1px solid var(--rules-accent-blue);
-    padding: 0.45rem 0.9rem;
-    font-weight: 500;
-    border-radius: 50px;
-}
-
 /* 合規紅線警示盒 */
 .alert-danger-box {
     background-color: var(--rules-danger-bg);
@@ -188,31 +179,6 @@
     color: #ffffff;
     border-color: var(--rules-accent-blue);
     box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
-}
-
-/* 規章分類與職級 Badge */
-.badge-cat-rules {
-    background-color: rgba(56, 189, 248, 0.15);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-}
-
-.badge-cat-clause {
-    background-color: rgba(59, 130, 246, 0.18);
-    color: #93c5fd;
-    border: 1px solid rgba(59, 130, 246, 0.4);
-}
-
-.badge-cat-notice {
-    background-color: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-}
-
-.badge-cat-penalty {
-    background-color: rgba(239, 68, 68, 0.15);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
 .rank-pill {

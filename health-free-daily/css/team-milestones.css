@@ -1,207 +1,305 @@
-/* 全域品牌綠色系環境適應 */
-/* html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    background-color: transparent;
-    font-family: 'Noto Sans TC', 'Roboto', sans-serif;
-    color: #F1F5F9;
-} */
+/* ==========================================================================
+   UVACO 公開版 - 公司大事記專屬樣式 (Design System Tokens)
+   ========================================================================== */
 
-/* 載入中 Spinner */
-/* #loading-spinner {
-    text-align: center;
-    padding: 40px 0;
-    color: #10B981;
-} */
-
-.timeline-container-wrapper {
+/* Hero 區塊 */
+.hero-section {
+    background: linear-gradient(135deg, rgba(8, 22, 18, 0.94) 0%, rgba(15, 41, 34, 0.90) 100%),
+                url('https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    border-bottom: 1px solid var(--uvaco-border-color);
+    padding: 3.5rem 0 2.75rem 0;
     position: relative;
-    padding: 20px 10px;
-    max-width: 900px;
+}
+
+.hero-title {
+    color: var(--uvaco-secondary);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* 統計卡片 */
+.stat-card {
+    background: rgba(19, 55, 44, 0.62);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: 12px;
+    padding: 1.1rem 0.9rem;
+    text-align: center;
+    height: 100%;
+    transition: var(--uvaco-transition-base);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--uvaco-primary);
+    background: rgba(25, 70, 56, 0.8);
+}
+
+.stat-number {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--uvaco-accent);
+    line-height: 1.25;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--uvaco-text-muted, #94a3b8);
+    margin-top: 4px;
+}
+
+/* 搜尋與篩選列 */
+.filter-section {
+    background-color: var(--uvaco-bg-secondary);
+    border-top: 1px solid var(--uvaco-border-color);
+    border-bottom: 1px solid var(--uvaco-border-color);
+    padding: 1.15rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.search-input-group .input-group-text {
+    background: var(--uvaco-bg-primary);
+    border-color: var(--uvaco-border-color);
+    color: var(--uvaco-secondary);
+}
+
+.search-input-group .form-control {
+    background: var(--uvaco-bg-primary);
+    border-color: var(--uvaco-border-color);
+    color: var(--uvaco-text-primary);
+}
+
+.search-input-group .form-control:focus {
+    border-color: var(--uvaco-primary);
+    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.2);
+}
+
+.year-jump-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(15, 41, 34, 0.75);
+    border: 1px solid var(--uvaco-border-color);
+    color: var(--uvaco-text-primary);
+    cursor: pointer;
+    transition: var(--uvaco-transition-fast);
+    text-decoration: none;
+}
+
+.year-jump-chip:hover {
+    border-color: var(--uvaco-primary);
+    color: var(--uvaco-secondary);
+    background: var(--uvaco-bg-card-hover);
+}
+
+/* 主時間軸外層 */
+.timeline-container-wrapper {
+    max-width: 1080px;
     margin: 0 auto;
 }
 
-/* 頂部控制列容器 */
-.control-toolbar {
-    background: #0B1E19;
-    border: 1px solid #133E32;
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+/* 隱藏滾動條 (年份跳轉列) */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 年份群組容器 */
+.year-group {
+    margin-bottom: 2.25rem;
+    scroll-margin-top: 140px;
 }
 
-/* Nav Pills 綠色系膠囊標籤 */
-/* .nav-pills-custom .nav-link {
-    color: #A7F3D0;
-    background-color: transparent;
-    border: 1px solid #133E32;
-    border-radius: 8px;
-    padding: 6px 18px;
-    font-weight: 500;
-    font-size: 0.95rem;
-    transition: all 0.25s ease-in-out;
-}
-
-.nav-pills-custom .nav-link:hover {
-    color: #FFFFFF;
-    border-color: #10B981;
-    background-color: rgba(16, 185, 129, 0.15);
-}
-
-.nav-pills-custom .nav-link.active {
-    color: #FFFFFF;
-    background-color: #10B981;
-    border-color: #10B981;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
-} */
-
-/* 搜尋輸入框樣式 */
-.search-box-group .input-group-text {
-    background-color: #062820;
-    border-color: #133E32;
-    color: #34D399;
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
-}
-
-.search-box-group .form-control {
-    background-color: #062820;
-    border-color: #133E32;
-    color: #F1F5F9;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
-    font-size: 0.9rem;
-}
-
-.search-box-group .form-control::placeholder {
-    color: #059669;
-}
-
-.search-box-group .form-control:focus {
-    background-color: #062820;
-    color: #FFFFFF;
-    border-color: #10B981;
-    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
-}
-
-.timeline-container {
-    position: relative;
-}
-
-/* 時間軸中央翡翠綠光軌 */
-.timeline-container::before {
-    content: '';
-    position: absolute;
-    top: 40px;
-    bottom: 20px;
-    left: 28px;
-    width: 3px;
-    background: linear-gradient(180deg, #10B981 0%, #047857 50%, rgba(4, 120, 87, 0.1) 100%);
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
-    border-radius: 2px;
-}
-
-.timeline-year-block { position: relative; margin-bottom: 35px; }
-.timeline-year-header { position: relative; margin-bottom: 20px; z-index: 2; }
-
-/* 年份標籤：翡翠漸層與金黃文字 */
-.year-badge {
+.year-sticky-header {
     display: inline-flex;
     align-items: center;
-    background: linear-gradient(135deg, #064E3B 0%, #022C22 100%);
-    border: 1px solid #10B981;
-    color: #FACC15;
-    font-family: 'Montserrat', sans-serif;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--uvaco-bg-card) 0%, var(--uvaco-bg-secondary) 100%);
+    border: 1px solid var(--uvaco-primary);
+    color: var(--uvaco-secondary);
+    padding: 0.45rem 1.2rem;
+    border-radius: 50rem;
     font-weight: 800;
-    font-size: 1.35rem;
-    padding: 6px 20px;
-    border-radius: 30px;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    font-size: 1.15rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--uvaco-shadow-sm);
 }
 
-.timeline-item { position: relative; padding-left: 60px; margin-bottom: 25px; }
-.timeline-node { position: absolute; left: 20px; top: 12px; transform: translateX(-50%); z-index: 3; }
+/* 垂直時間軸線 */
+.timeline-items {
+    position: relative;
+    padding-left: 32px;
+    border-left: 2px solid var(--uvaco-border-color);
+    margin-left: 14px;
+}
 
-/* 綠色標準節點 */
-.node-dot.green-dot {
-    width: 17px;
-    height: 17px;
-    background-color: #10B981;
-    border: 3px solid #064E3B;
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+/* 時間軸節點圓點 */
+.timeline-dot {
+    position: absolute;
+    left: -41px;
+    top: 18px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    box-shadow: 0 0 10px #10B981;
-    transition: all 0.3s ease;
+    background: var(--uvaco-primary);
+    border: 3px solid var(--uvaco-bg-primary);
+    box-shadow: 0 0 0 2px var(--uvaco-primary);
 }
 
-/* 業績尊爵金色節點 */
-.node-dot.performance-dot {
-    width: 18px;
-    height: 18px;
-    background-color: #FACC15;
-    border: 3px solid #967903;
-    border-radius: 50%;
-    box-shadow: 0 0 12px #FACC15, 0 0 20px #FACC15;
+.timeline-dot.performance-dot {
+    background: var(--uvaco-accent);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.75), 0 0 0 2px var(--uvaco-accent);
 }
 
-/* 卡片本體：深綠質感懸浮層 */
-.timeline-content-card {
-    background: #0B1E19;
-    border: 1px solid #133E32;
-    border-radius: 12px;
+/* 時間軸內容卡片 */
+.timeline-content-card.green-card {
+    background: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: 14px;
     padding: 18px 22px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    transition: all 0.3s ease;
+    box-shadow: var(--uvaco-shadow-base);
+    transition: var(--uvaco-transition-base);
 }
 
 .timeline-content-card.green-card:hover {
     transform: translateY(-3px) translateX(3px);
-    background: #102B24;
-    border-color: #10B981;
-    box-shadow: 0 12px 24px -5px rgba(16, 185, 129, 0.3);
+    background: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-primary);
 }
 
 .timeline-content-card.performance-card {
-    border-color: rgba(250, 204, 21, 0.4);
-    background: linear-gradient(145deg, #0B1E19 0%, #182C22 100%);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: linear-gradient(145deg, var(--uvaco-bg-card) 0%, rgba(245, 158, 11, 0.08) 100%);
 }
 
 .timeline-content-card.performance-card:hover {
-    border-color: #FACC15;
-    box-shadow: 0 12px 24px -5px rgba(250, 204, 21, 0.35);
+    border-color: var(--uvaco-accent);
+    box-shadow: 0 12px 24px -6px rgba(245, 158, 11, 0.25);
 }
 
-/* 公開版品牌綠標籤 */
-/* .month-pill {
-    display: inline-block;
-    background: rgba(16, 185, 129, 0.15);
-    color: #34D399;
-    border: 1px solid rgba(16, 185, 129, 0.4);
+.card-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.milestone-date-pill {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--uvaco-secondary);
+    border: 1px solid rgba(16, 185, 129, 0.35);
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     padding: 3px 12px;
-    border-radius: 20px;
-} */
+    border-radius: 50rem;
+}
 
-/* 業績尊爵金標籤 */
-/* .performance-pill {
-    display: inline-block;
-    background: rgba(250, 204, 21, 0.15);
-    color: #FACC15;
-    border: 1px solid rgba(250, 204, 21, 0.5);
+.milestone-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--uvaco-accent);
+    border: 1px solid rgba(245, 158, 11, 0.45);
     font-weight: 700;
-    font-size: 0.88rem;
-    padding: 3px 12px;
-    border-radius: 20px;
-    box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
-} */
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 50rem;
+}
 
-.card-body-wrapper { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
-@media (min-width: 768px) { .card-body-wrapper.has-image { flex-direction: row; align-items: flex-start; } }
+.milestone-title {
+    color: var(--uvaco-text-primary);
+    font-weight: 700;
+    font-size: 1.08rem;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
 
-.event-photo-container { flex-shrink: 0; max-width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid #133E32; }
-@media (min-width: 768px) { .event-photo-container { width: 220px; } }
+.card-body-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 8px;
+}
 
-.event-photo { width: 100%; height: auto; display: block; object-fit: cover; }
-.event-text { color: #ECFDF5; font-size: 0.98rem; line-height: 1.7; }
+@media (min-width: 768px) {
+    .card-body-wrapper.has-image {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+}
+
+.event-photo-container {
+    flex-shrink: 0;
+    max-width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--uvaco-border-color);
+    position: relative;
+}
+
+@media (min-width: 768px) {
+    .event-photo-container {
+        width: 220px;
+    }
+}
+
+.event-photo {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.event-photo-container:hover .event-photo {
+    transform: scale(1.04);
+}
+
+.event-photo-zoom-hint {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: rgba(8, 22, 18, 0.8);
+    color: var(--uvaco-text-primary);
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 50rem;
+}
+
+.event-text {
+    color: var(--uvaco-text-primary);
+    opacity: 0.92;
+    font-size: 0.96rem;
+    line-height: 1.75;
+}
+
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding: 2.5rem 0 2rem 0;
+    }
+    .timeline-items {
+        padding-left: 22px;
+        margin-left: 8px;
+    }
+    .timeline-dot {
+        left: -31px;
+    }
+    .timeline-content-card.green-card {
+        padding: 15px 16px;
+    }
+}

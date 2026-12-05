@@ -1,0 +1,44 @@
+.accordion-custom{
+    .accordion-item {
+        border: 1px solid rgba(52, 211, 153, 0.2);
+        border-radius: 12px !important;
+        margin-bottom: 0.75rem;
+        background-color: var(--uvaco-bg-card-inner, #0b1a15);
+        overflow: hidden;
+    }
+
+    .accordion-button {
+        background-color: var(--uvaco-bg-card-inner, #0b1a15);
+        color: var(--uvaco-secondary, #34d399);
+        font-weight: 600;
+
+        &:not(.collapsed) {
+            background-color: rgba(52, 211, 153, 0.15);
+            color: var(--uvaco-text-primary, #f0fdf4);
+            box-shadow: none;
+        }
+
+        &::after {
+            filter: invert(70%) sepia(50%) saturate(500%) hue-rotate(100deg);
+        }
+    }
+
+    .accordion-body {
+        background-color: var(--uvaco-bg-card-inner, #0b1a15);
+        color: var(--uvaco-text-light, #ffffff);
+    }
+}
+
+[data-bs-toggle="collapse"] .fa-chevron-down {
+    transition: transform 0.25s ease;
+}
+
+[data-bs-toggle="collapse"]:not(.collapsed) .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+.spec-chip {
+    background-color: var(--uvaco-bg-card-inner, #0b1a15);
+    border: 1px solid rgba(52, 211, 153, 0.18);
+    border-radius: 10px;
+}
