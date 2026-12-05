@@ -197,7 +197,8 @@ function parseAllData(data) {
         partner_id: getVal(r, 0),
         person_id: getVal(r, 1),
         member_no: getVal(r, 2),
-        name_zh: getVal(r, 4)
+        account_holder_type: getVal(r, 4),
+        name_zh: ''
     })).filter(p => p.partner_id !== '');
 
     // 5. 產品主檔 (表 101，對齊雙軌包裝 Schema)

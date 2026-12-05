@@ -451,8 +451,8 @@ function runSimulation() {
     // 5. 尊爵購車基金 (3.5% 提撥)：需藍鑽門檻且總業績達標
     let rawCarFund = (isPearlTierQualified && currentRank.has_car_fund && totalOrgSv >= currentRank.month_total_org_sv_req) ? 27000 : 0;
 
-    // 依匯率折算當前幣別
-    const leadershipBonusIncome = isMYR ? Math.round(rawLeadership * currencyRate) : rawLeadership;
+    // 依匯率折算當前幣別（註：rawLeadership 已乘以當地幣別之 PV 點值，無須再乘匯率）
+    const leadershipBonusIncome = Math.round(rawLeadership);
     const pearlDividendIncome = isMYR ? Math.round(rawPearlDiv * currencyRate) : rawPearlDiv;
     const excellenceIncome = isMYR ? Math.round(rawExcellence * currencyRate) : rawExcellence;
     const travelIncome = isMYR ? Math.round(rawTravel * currencyRate) : rawTravel;

@@ -1,5 +1,10 @@
-// Google 試算表 ID
-const SPREADSHEET_ID = '1bufPMYTaMInbvI9IuJyNYBn58cQIqywqJ8tW-56yvnY';
+// Google 試算表設定（改連 02_培訓 -> 公司大事記）
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
+    ? APP_CONFIG.SHEETS.TRN
+    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.MILESTONES)
+    ? APP_CONFIG.SHEET_NAMES.TRN.MILESTONES
+    : '公司大事記';
 
 // 當前選取區域與記憶體快取
 let currentRegion = '台灣';
@@ -7,6 +12,7 @@ const historyCache = {
     '台灣': null,
     '馬來西亞': null
 };
+let hasFetchedAllMilestones = false;
 
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function () {
@@ -18,19 +24,16 @@ window.addEventListener('AppReady', function () {
     bindFilterEvents();
 });
 
-// 讀取指定區域的時間軸資料（快取優先）
+// 讀取指定區域的時間軸資料（單次拉取 02_培訓 公司大事記並依市場分流快取）
 function loadRegionTimeline(regionName) {
-    // 若快取中已存在資料，直接繪製
-    if (historyCache[regionName] !== null) {
+    if (hasFetchedAllMilestones && historyCache[regionName] !== null) {
         renderFilteredTimeline($('#timeline-search').val().trim().toLowerCase());
         return;
     }
 
-    // 顯示載入動畫
     showLoadingSpinner(regionName);
 
-    // Google Visualization API Endpoint
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(regionName)}`;
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
     $.ajax({
         url: gvizUrl,
@@ -49,18 +52,34 @@ function loadRegionTimeline(regionName) {
                     throw new Error('試算表內無資料列');
                 }
 
-                let parsedData = [];
+                const twData = [];
+                const myData = [];
                 rows.forEach(row => {
                     if (!row.c) return;
-                    parsedData.push({
-                        year: row.c[0] && row.c[0].v ? String(row.c[0].v) : '',
-                        month: row.c[1] && row.c[1].v ? String(row.c[1].v) : '',
-                        photo: row.c[2] && row.c[2].v ? String(row.c[2].v) : '',
-                        content: row.c[3] && row.c[3].v ? String(row.c[3].v) : ''
-                    });
+                    const isActive = row.c[9] && row.c[9].v !== null ? String(row.c[9].v).trim().toUpperCase() : 'TRUE';
+                    if (isActive === 'FALSE' || isActive === '0' || isActive === 'N') return;
+
+                    const country = row.c[1] && row.c[1].v ? String(row.c[1].v).trim().toUpperCase() : 'TW';
+                    const year = row.c[2] && row.c[2].v !== null ? String(row.c[2].v).trim() : '';
+                    const exactDate = row.c[3] && (row.c[3].f || row.c[3].v) ? String(row.c[3].f || row.c[3].v).trim() : '';
+                    const tag = row.c[7] && row.c[7].v ? String(row.c[7].v).trim() : '';
+                    const content = row.c[5] && row.c[5].v ? String(row.c[5].v) : '';
+                    const photo = row.c[6] && row.c[6].v ? String(row.c[6].v) : '';
+
+                    const itemObj = {
+                        year: year,
+                        month: exactDate || tag,
+                        photo: photo,
+                        content: content
+                    };
+
+                    if (country === 'TW' || country === 'GLOBAL') twData.push(itemObj);
+                    if (country === 'MY' || country === 'GLOBAL') myData.push(itemObj);
                 });
 
-                historyCache[regionName] = parsedData;
+                historyCache['台灣'] = twData;
+                historyCache['馬來西亞'] = myData;
+                hasFetchedAllMilestones = true;
                 renderFilteredTimeline($('#timeline-search').val().trim().toLowerCase());
 
             } catch (e) {

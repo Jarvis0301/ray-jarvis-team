@@ -78,6 +78,7 @@ async function fetchGoogleSheetCsv(spreadsheetId, sheetName) {
 async function manualSyncSheetsData(btnElement) {
     const $btn = btnElement ? $(btnElement) : $('#btn-manual-sync');
     const originalHtml = $btn.html();
+    const isEn = (document.documentElement.lang === 'en' || window.location.pathname.includes('/en/') || localStorage.getItem('ray_team_lang_pref') === 'en');
     const syncText = isEn ? 'Syncing...' : '同步中...';
 
     try {

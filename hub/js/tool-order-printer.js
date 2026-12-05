@@ -2,6 +2,43 @@
 // 全域列印與手機版 PDF/明細下載模組 (order-printer.js)
 // ==========================================
 
+/**
+ * 安全複製文字到剪貼簿（含非 HTTPS / LINE / FB 內建瀏覽器降級機制）
+ */
+function safeCopyTextToClipboard(text, successMsg, failMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (typeof AppToast !== 'undefined') AppToast.success(successMsg);
+        }).catch(() => {
+            fallbackCopyText(text, successMsg, failMsg);
+        });
+    } else {
+        fallbackCopyText(text, successMsg, failMsg);
+    }
+}
+
+function fallbackCopyText(text, successMsg, failMsg) {
+    try {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+            if (typeof AppToast !== 'undefined') AppToast.success(successMsg);
+        } else {
+            throw new Error('Copy command failed');
+        }
+    } catch (err) {
+        if (typeof AppToast !== 'undefined') AppToast.error(failMsg);
+    }
+}
+
 function printOrderReceipt(orderData) {
     const { items, subtotal, shipping, grandTotal, totalSV, rebate, currencySymbol, dateStr } = orderData;
 
@@ -202,11 +239,7 @@ function showMobileReceiptModal(orderData) {
     };
 
     document.getElementById('btnCopyReceiptText').onclick = function () {
-        navigator.clipboard.writeText(textSummary).then(() => {
-            AppToast.success("訂購明細已複製到剪貼簿！");
-        }).catch(() => {
-            AppToast.error("複製失敗，請手動複製");
-        });
+        safeCopyTextToClipboard(textSummary, "訂購明細已複製到剪貼簿！", "複製失敗，請手動複製");
     };
 
     document.getElementById('btnTryMobilePrint').onclick = function () {

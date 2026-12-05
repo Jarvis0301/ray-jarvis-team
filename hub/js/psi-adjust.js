@@ -449,9 +449,15 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
         const piecesGained = AppCalc.multiply(absQty, piecesPerBox, 0);
 
         if (!isReversal) {
+            if (stock.quantity < absQty) {
+                throw new Error(`庫存不足：批號【${stock.batch_no}】僅剩 ${stock.quantity} 盒，無法拆盒 ${absQty} 盒！`);
+            }
             stock.quantity = AppCalc.sub(stock.quantity, absQty);
             stock.pieces_qty = AppCalc.add(stock.pieces_qty, piecesGained);
         } else {
+            if (stock.pieces_qty < piecesGained) {
+                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${stock.pieces_qty} 散件，無法回滾拆盒 ${piecesGained} 散件！`);
+            }
             stock.quantity = AppCalc.add(stock.quantity, absQty);
             stock.pieces_qty = AppCalc.sub(stock.pieces_qty, piecesGained);
         }
@@ -472,6 +478,14 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
                         appState.stocks.find(s => s.warehouse_id === adj.from_warehouse_id && s.product_id === adj.product_id && s.batch_no === adj.batch_no);
 
         if (fromStock) {
+            if (!isReversal) {
+                if (isBox && fromStock.quantity < absQty) {
+                    throw new Error(`調出倉整盒庫存不足：批號【${fromStock.batch_no}】僅剩 ${fromStock.quantity} 盒，無法調撥 ${absQty} 盒！`);
+                }
+                if (!isBox && fromStock.pieces_qty < absQty) {
+                    throw new Error(`調出倉散裝庫存不足：批號【${fromStock.batch_no}】僅剩 ${fromStock.pieces_qty} 散件，無法調撥 ${absQty} 散件！`);
+                }
+            }
             if (isBox) {
                 fromStock.quantity = !isReversal ? AppCalc.sub(fromStock.quantity, absQty) : AppCalc.add(fromStock.quantity, absQty);
             } else {
@@ -504,6 +518,9 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
             const boxEquivalentCost = (!isBox && piecesPerBox > 1)
                 ? AppCalc.multiply(adj.unit_cost, piecesPerBox, 2)
                 : (adj.unit_cost || 0);
+            const boxEquivalentSv = (!isBox && piecesPerBox > 1)
+                ? AppCalc.multiply(adj.unit_sv, piecesPerBox, 2)
+                : (adj.unit_sv || 0);
             const newStockId = generateNextStockId(adj.adj_date);
             const newStockObj = {
                 id: newStockId,
@@ -519,7 +536,7 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
                 available_pieces_qty: !isBox ? absQty : 0,
                 currency_code: adj.currency_code || 'TWD',
                 cost_price: boxEquivalentCost, // ★ 確保寫入表 302 的 cost_price 永遠對齊整盒成本
-                sv_point: adj.unit_sv || 0,
+                sv_point: boxEquivalentSv,     // ★ 確保寫入表 302 的 sv_point 永遠對齊整盒 SV
                 is_locked: 'N',
                 remarks: `源自調撥單【${adj.id}】調入據點`,
                 created_by: currentUser,
@@ -552,6 +569,12 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
 
             await SheetAdapter.updateRow(SHEET_NAMES.STOCKS, stock.id, formatStockRowData(stock), GAS_DEPLOY_ID.PSI);
         } else if (!isReversal) {
+            const boxEquivalentCost = (!isBox && piecesPerBox > 1)
+                ? AppCalc.multiply(adj.unit_cost, piecesPerBox, 2)
+                : (adj.unit_cost || 0);
+            const boxEquivalentSv = (!isBox && piecesPerBox > 1)
+                ? AppCalc.multiply(adj.unit_sv, piecesPerBox, 2)
+                : (adj.unit_sv || 0);
             const newStockId = generateNextStockId(adj.adj_date);
             const newStockObj = {
                 id: newStockId,
@@ -566,8 +589,8 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
                 available_qty: isBox ? absQty : 0,
                 available_pieces_qty: !isBox ? absQty : 0,
                 currency_code: adj.currency_code || 'TWD',
-                cost_price: adj.unit_cost || 0,
-                sv_point: adj.unit_sv || 0,
+                cost_price: boxEquivalentCost,
+                sv_point: boxEquivalentSv,
                 is_locked: 'N',
                 remarks: `源自盤盈單【${adj.id}】建立現貨`,
                 created_by: currentUser,
@@ -587,6 +610,14 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
                 appState.stocks.find(s => s.warehouse_id === adj.from_warehouse_id && s.product_id === adj.product_id && s.batch_no === adj.batch_no);
 
     if (stock) {
+        if (!isReversal) {
+            if (isBox && stock.quantity < absQty) {
+                throw new Error(`庫存不足：批號【${stock.batch_no}】僅剩 ${stock.quantity} 盒，無法扣除 ${absQty} 盒！`);
+            }
+            if (!isBox && stock.pieces_qty < absQty) {
+                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${stock.pieces_qty} 散件，無法扣除 ${absQty} 散件！`);
+            }
+        }
         if (isBox) {
             stock.quantity = !isReversal ? AppCalc.sub(stock.quantity, absQty) : AppCalc.add(stock.quantity, absQty);
         } else {

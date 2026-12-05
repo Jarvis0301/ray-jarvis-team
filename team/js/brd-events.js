@@ -4,12 +4,23 @@
 const PREFERRED_TYPE_ORDER = ['線上講座', '創業說明會', '表揚大會', '暖性活動', '其他'];
 const PREFERRED_REGION_ORDER = ['線上', '台北', '台中', '高雄', '吉隆坡', '其他'];
 
-// Google 試算表 ID
-const SPREADSHEET_ID = '16jsmQdMRYXTJpl6ZVOsE6WnP7eqz-Y8MpgN7t37z9tE';
+// Google 試算表設定（改連 02_培訓 -> 活動講座）
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
+    ? APP_CONFIG.SHEETS.TRN
+    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 // 試算表工作表名稱
-const SHEET_NAME = '活動';
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+    : '活動講座';
 // Google Visualization API Endpoint
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+const EVENT_TYPE_LABELS = {
+    'ONLINE_MEET': '線上講座',
+    'OFFLINE_OP': '創業說明會',
+    'RALLY': '表揚大會',
+    'TRAINING': '教育訓練'
+};
 
 let rawEventsData = [];
 let selectedType = 'ALL';
@@ -107,16 +118,17 @@ function parseRawData(rows) {
     rows.forEach((row) => {
         if (!row.c || row.c.length === 0) return;
 
-        const startTime = row.c[0] ? (row.c[0].f || row.c[0].v) : '';
-        const endTime = row.c[1] ? (row.c[1].f || row.c[1].v) : '';
-        const location = row.c[2] ? row.c[2].v : '其他';
-        const venue = row.c[3] ? row.c[3].v : '';
-        const address = row.c[4] ? row.c[4].v : '';
-        const type = row.c[5] ? row.c[5].v : '公開活動';
-        const title = row.c[6] ? row.c[6].v : '未命名活動';
-        const regUrl = row.c[7] ? row.c[7].v : '';
-        const rawImgUrl = row.c[8] ? row.c[8].v : '';
-        const performer = row.c[9] ? row.c[9].v : '';
+        const location = row.c[1] && row.c[1].v ? String(row.c[1].v) : '其他';
+        const title = row.c[4] && row.c[4].v ? String(row.c[4].v) : '未命名活動';
+        const rawType = row.c[5] && row.c[5].v ? String(row.c[5].v).trim() : '公開活動';
+        const type = EVENT_TYPE_LABELS[rawType] || rawType;
+        const performer = row.c[11] && row.c[11].v ? String(row.c[11].v) : '';
+        const startTime = row.c[12] ? String(row.c[12].f || row.c[12].v || '') : '';
+        const endTime = row.c[13] ? String(row.c[13].f || row.c[13].v || '') : '';
+        const venue = row.c[14] && row.c[14].v ? String(row.c[14].v) : '';
+        const address = row.c[15] && row.c[15].v ? String(row.c[15].v) : '';
+        const regUrl = row.c[16] && row.c[16].v ? String(row.c[16].v) : '';
+        const rawImgUrl = row.c[19] && row.c[19].v ? String(row.c[19].v) : '';
 
         if (type) typeSet.add(type);
         if (location) regionSet.add(location);

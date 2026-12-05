@@ -1040,6 +1040,13 @@ async function saveRankHistoryItem() {
     const recognitionDateVal = formatDateToSlash($('#fieldRecognitionDate').val());
     const notesVal = $('#fieldNotes').val().trim() || '';
 
+    const monthGroupSvSnapshot = (mode === 'edit' && existing && existing.month_group_sv_snapshot !== null && existing.month_group_sv_snapshot !== undefined)
+        ? existing.month_group_sv_snapshot
+        : null;
+    const monthTotalOrgSvSnapshot = (mode === 'edit' && existing && existing.month_total_org_sv_snapshot !== null && existing.month_total_org_sv_snapshot !== undefined)
+        ? existing.month_total_org_sv_snapshot
+        : null;
+
     // 5. 封裝 19 欄位職級歷程 (org_rank_history) 資料列
     const rowDataArray = [
         historyId,
@@ -1051,10 +1058,10 @@ async function saveRankHistoryItem() {
         coolingStartDateVal || '',
         consecutiveVal !== null ? consecutiveVal : '',
         cumSvVal !== null ? cumSvVal : '',
-        '',
+        monthGroupSvSnapshot !== null ? monthGroupSvSnapshot : '',
         mgrLegsVal !== null ? mgrLegsVal : '',
         pearlLegsVal !== null ? pearlLegsVal : '',
-        '',
+        monthTotalOrgSvSnapshot !== null ? monthTotalOrgSvSnapshot : '',
         recognitionDateVal || '',
         notesVal || '',
         createdBy,
@@ -1073,10 +1080,10 @@ async function saveRankHistoryItem() {
         cooling_start_date: coolingStartDateVal || null,
         consecutive_qualified_months: consecutiveVal,
         cum_group_sv_snapshot: cumSvVal,
-        month_group_sv_snapshot: null,
+        month_group_sv_snapshot: monthGroupSvSnapshot,
         active_manager_legs_count: mgrLegsVal,
         active_pearl_legs_count: pearlLegsVal,
-        month_total_org_sv_snapshot: null,
+        month_total_org_sv_snapshot: monthTotalOrgSvSnapshot,
         company_recognition_date: recognitionDateVal || null,
         notes: notesVal || null,
         created_by: createdBy,

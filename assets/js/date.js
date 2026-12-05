@@ -406,6 +406,36 @@ const AppDate = (function () {
             const age = this.calculateAge(val, deceasedVal);
             if (age === null) return fallback;
             return deceasedVal ? `享年 ${age} 歲` : `${age} 歲`;
+        },
+
+        /**
+         * 日期加減年份（支援 Date 物件與 AppDate 可解析字串，並自動處理閏年 2/29）
+         * @param {string|Date} val 基準日期
+         * @param {number} [years=0] 增減年數（正數為加、負數為減）
+         * @returns {Date|null} 計算後之新 Date 物件（無法解析時回傳 null）
+         */
+        addYears: function (val, years = 0) {
+            const offset = parseInt(years, 10) || 0;
+            let baseDate = null;
+
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                baseDate = new Date(val.getTime());
+            } else {
+                const p = parseParts(val);
+                if (!p || !p.year) return null;
+                const y = parseInt(p.year, 10);
+                const m = p.month ? parseInt(p.month, 10) - 1 : 0;
+                const d = p.day ? parseInt(p.day, 10) : 1;
+                baseDate = new Date(y, m, d);
+            }
+
+            const origMonth = baseDate.getMonth();
+            baseDate.setFullYear(baseDate.getFullYear() + offset);
+            // 若原為 2/29 且目標年份非閏年，setFullYear 會溢位至 3/1，修正回 2/28
+            if (baseDate.getMonth() !== origMonth) {
+                baseDate.setDate(0);
+            }
+            return baseDate;
         }
     };
 })();

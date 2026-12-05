@@ -576,7 +576,10 @@ function parsePartnerMasterTable(rows) {
         account_holder_type: getVal(r, 4, '個人經營者'),
         official_account_partner_id: getVal(r, 5, ''),
         operation_mode: getVal(r, 6, '個人經營'),
-        spouse_partner_id: getVal(r, 7, '')
+        spouse_partner_id: getVal(r, 7, ''),
+        node_nature: getVal(r, 8, '常態夥伴'),
+        sponsor_id: getVal(r, 9, ''),
+        placement_id: getVal(r, 10, '')
     })).filter(pt => pt.partner_id);
 }
 
@@ -722,6 +725,7 @@ function renderCardsView(dataList) {
         const person = getPersonMaster(c.person_id);
         const gender = person.gender || '男';
         const avatarUrl = person.avatar_url || getDefaultAvatar(gender);
+        const dispName = EntityResolver.customer(c, customersList, personMasterList, 1) || '（未具名客戶）';
         const partnerNameOnly = EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1);
         const borderClass = c.customer_type === '事業種子' ? 'is-seed' : (c.customer_type === 'VIP顧客' ? 'is-vip' : (c.customer_type === '已轉夥伴' ? 'is-converted' : ''));
         const tagsHtml = (c.customer_tags || '').split(',').filter(Boolean).map(t => `<span class="badge badge-secondary-subtle">${t.trim()}</span>`).join(' ');
@@ -742,11 +746,11 @@ function renderCardsView(dataList) {
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="partner-avatar-wrap" style="width: 48px; height: 48px;">
-                                    <img src="${avatarUrl}" class="rounded-circle border border-primary border-opacity-50" width="48" height="48" alt="${person.name_zh || '客戶'}" onerror="this.src='${getDefaultAvatar(gender)}'">
+                                    <img src="${avatarUrl}" class="rounded-circle border border-primary border-opacity-50" width="48" height="48" alt="${dispName}" onerror="this.src='${getDefaultAvatar(gender)}'">
                                 </div>
                                 <div>
                                     <div class="d-flex align-items-center gap-2">
-                                        <h6 class="mb-0 fw-bold text-white fs-5">${person.name_zh || person.name_en || '（未具名客戶）'}</h6>
+                                        <h6 class="mb-0 fw-bold text-white fs-5">${dispName}</h6>
                                         ${UIBadges.customer.type(c.customer_type)}
                                     </div>
                                 </div>
@@ -810,6 +814,7 @@ function formatCustomerTableRow(c) {
     const person = getPersonMaster(c.person_id);
     const gender = person.gender || '男';
     const avatarUrl = person.avatar_url || getDefaultAvatar(gender);
+    const dispName = EntityResolver.customer(c, customersList, personMasterList, 1) || '未具名';
     const partnerName = EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1);
     const referrerDisplay = EntityResolver.customer(c.source_referrer_id, customersList, personMasterList, 1);
 
@@ -818,7 +823,7 @@ function formatCustomerTableRow(c) {
             <div class="d-flex align-items-center gap-2">
                 <img src="${avatarUrl}" class="rounded-circle border border-primary border-opacity-50 flex-shrink-0" width="32" height="32" onerror="this.src='${getDefaultAvatar(gender)}'">
                 <div class="overflow-hidden">
-                    <strong class="text-white text-truncate">${person.name_zh || person.name_en || '未具名'}</strong>
+                    <strong class="text-white text-truncate">${dispName}</strong>
                 </div>
             </div>
         `,
@@ -1070,7 +1075,8 @@ function openCustomerModalForEdit(customerId) {
     const person = getPersonMaster(customer.person_id);
     populateDynamicSelects();
 
-    $('#customerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${person.name_zh || customer.customer_id}`);
+    const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
+    $('#customerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
     $('#form-submit-btn').show();
     $('#form-mode').val('UPDATE');
 
@@ -1164,7 +1170,7 @@ function openCustomerModalForView(customerId) {
     
     // 預設頭貼與名稱
     $('#view-avatar').attr('src', avatarUrl);
-    $('#view-name').text(person.name_zh || person.name_en || '（未具名客戶）');
+    $('#view-name').text(EntityResolver.customer(customer, customersList, personMasterList, 1) || '（未具名客戶）');
     $('#view-name-zh').html(formatEmpty(person.name_zh));
     $('#view-name-en').html(formatEmpty(person.name_en));
     $('#view-name-pref').html(formatEmpty(person.preferred_name));
@@ -1530,7 +1536,7 @@ async function submitCustomerForm(e) {
         bootstrap.Modal.getInstance(document.getElementById('customerDetailModal'))?.hide();
         populateDynamicSelects();
         refreshView();
-        const disp = nameZh || nameEn || preferredName || customerId;
+        const disp = EntityResolver.person(patchedPerson, personMasterList, 1) || customerId;
         AppToast.success(`客戶【${disp}】與自然人主檔已成功同步儲存！`);
     } catch (err) {
         console.error('[CRM] 寫入失敗:', err);
@@ -1544,8 +1550,7 @@ async function submitCustomerForm(e) {
 async function deleteCustomerRecord(customerId) {
     const customer = customersList.find(c => c.customer_id === customerId);
     if (!customer) return;
-    const person = getPersonMaster(customer.person_id);
-    const dispName = person.name_zh || customer.customer_id;
+    const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
 
     AppDialog.confirm(
         `確定要自雲端試算表中移除客戶【${dispName} (${customerId})】嗎？`,
@@ -1884,13 +1889,20 @@ async function saveCustomerConversion() {
             person_id: customer.person_id,
             member_no: $('#convert-member-no').val().trim(),
             leader_title: $('#convert-leader-title').val().trim(),
-            display_name: person.name_zh || newPartnerId
+            account_holder_type: $('#convert-account-holder-type').val(),
+            official_account_partner_id: newPartnerId,
+            operation_mode: $('#convert-operation-mode').val(),
+            spouse_partner_id: $('#convert-spouse-partner-id').val(),
+            node_nature: nodeNat,
+            sponsor_id: sponsorId,
+            placement_id: plcId
         });
 
         AppLoading.hide();
         bootstrap.Modal.getInstance(document.getElementById('customerConvertModal')).hide();
         refreshView();
-        AppToast.success(`客戶【${person.name_zh || custId}】已順利簽約並成功建立夥伴主檔【${newPartnerId}】與組織血緣關係！`);
+        const dispCustName = EntityResolver.customer(customer, customersList, personMasterList, 1);
+        AppToast.success(`客戶【${dispCustName}】已順利簽約並成功建立夥伴主檔【${newPartnerId}】與組織血緣關係！`);
     } catch (err) {
         console.error('[CRM] 轉化寫入失敗:', err);
         AppLoading.hide();
@@ -2346,8 +2358,9 @@ function renderChartsView(filteredDataset = null) {
     const firstOrderMonthCounts = {};
     for (let i = 1; i <= 12; i++) { firstOrderMonthCounts[`${i}月`] = 0; }
     dataset.forEach(c => {
-        if (c.first_order_date && c.first_order_date.includes('-')) {
-            const m = parseInt(c.first_order_date.split('-')[1], 10);
+        const parsedOrder = AppDate.parse(c.first_order_date);
+        if (parsedOrder && parsedOrder.month) {
+            const m = parseInt(parsedOrder.month, 10);
             if (m >= 1 && m <= 12) firstOrderMonthCounts[`${m}月`]++;
         }
     });
@@ -2364,8 +2377,9 @@ function renderChartsView(filteredDataset = null) {
     const contactMonthCounts = {};
     for (let i = 1; i <= 12; i++) { contactMonthCounts[`${i}月`] = 0; }
     dataset.forEach(c => {
-        if (c.last_contact_date && c.last_contact_date.includes('-')) {
-            const m = parseInt(c.last_contact_date.split('-')[1], 10);
+        const parsedContact = AppDate.parse(c.last_contact_date);
+        if (parsedContact && parsedContact.month) {
+            const m = parseInt(parsedContact.month, 10);
             if (m >= 1 && m <= 12) contactMonthCounts[`${m}月`]++;
         }
     });

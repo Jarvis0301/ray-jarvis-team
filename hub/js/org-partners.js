@@ -2007,8 +2007,9 @@ function renderChartsView(filteredDataset = null) {
     const dueMonthCounts = {};
     for (let i = 1; i <= 12; i++) { dueMonthCounts[`${i}月`] = 0; }
     dataset.forEach(p => {
-        if (p.renewal_due_date && p.renewal_due_date.includes('-')) {
-            const m = parseInt(p.renewal_due_date.split('-')[1], 10);
+        const parsedDue = AppDate.parse(p.renewal_due_date);
+        if (parsedDue && parsedDue.month) {
+            const m = parseInt(parsedDue.month, 10);
             if (m >= 1 && m <= 12) dueMonthCounts[`${m}月`]++;
         }
     });
@@ -2025,8 +2026,9 @@ function renderChartsView(filteredDataset = null) {
     const renewalMonthCounts = {};
     for (let i = 1; i <= 12; i++) { renewalMonthCounts[`${i}月`] = 0; }
     dataset.forEach(p => {
-        if (p.join_date && p.join_date.includes('-')) {
-            const m = parseInt(p.join_date.split('-')[1], 10);
+        const parsedJoin = AppDate.parse(p.join_date);
+        if (parsedJoin && parsedJoin.month) {
+            const m = parseInt(parsedJoin.month, 10);
             if (m >= 1 && m <= 12) renewalMonthCounts[`${m}月`]++;
         }
     });

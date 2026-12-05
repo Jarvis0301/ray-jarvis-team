@@ -464,8 +464,8 @@ function runSimulation() {
     // 5. Dream Car Purchase Fund (3.5% Pool): Blue Diamond & Total Org SV Met
     let rawCarFund = (isPearlTierQualified && currentRank.has_car_fund && totalOrgSv >= currentRank.month_total_org_sv_req) ? 27000 : 0;
 
-    // Currency Conversion
-    const leadershipBonusIncome = isMYR ? Math.round(rawLeadership * currencyRate) : rawLeadership;
+    // Currency Conversion (Note: rawLeadership already uses local-currency PV rate, so do not multiply by currencyRate again)
+    const leadershipBonusIncome = Math.round(rawLeadership);
     const pearlDividendIncome = isMYR ? Math.round(rawPearlDiv * currencyRate) : rawPearlDiv;
     const excellenceIncome = isMYR ? Math.round(rawExcellence * currencyRate) : rawExcellence;
     const travelIncome = isMYR ? Math.round(rawTravel * currencyRate) : rawTravel;

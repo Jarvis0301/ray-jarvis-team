@@ -10,11 +10,11 @@ const APP_CONFIG = {
     // Google 試算表 ID (Spreadsheets)
     SHEETS: {
         PRD: "18KTIC_dG1KIGdwmaUqzuJzeYnpGyTxCJqbF9DJuCQ3I",        // 01_產品 (prd)
-        TRN: "",        // 02_培訓 (trn)
+        TRN: "1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc",        // 02_培訓 (trn)
         PSI: "1_plHUdfzIublSv1apN5qQ5reO6YxqBkI1MdnQeDbAxo",        // 03_進銷存 (psi)
         ORG: "1N-HniBDo7wJHidfsKyG-dr7kh0-UTNtFpM7nyFDL3eg",        // 04_組織 (org)
         CRM: "1AWPJNZd3d8MstqtwG8OI5RaDWku5a1wK3XV3GORhRyk",        // 05_客戶 (crm)
-        FIN: "",        // 06_財務 (fin)
+        FIN: "1UvCd-xcIbwgK5bK_WR3g-yIofkFs0OfPT8F0Fv5GTcU",        // 06_財務 (fin)
         SYS: "1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw",        // 07_系統 (sys)
         MY: "1ggHPMcA3OFTnN62LPl3khTckpaOtHlwnjHKmOHRyTnM",         // 08_馬來西亞 (my)
         PSN: "1RB0czTwlWP1021OUVYHc__-0vtqOcE9ltSPxrY8jH_4"         // 09_人員 (psn)
@@ -22,11 +22,11 @@ const APP_CONFIG = {
     // Google Apps Script 部署 ID
     GAS: {
         PRD: "AKfycbwWirZHIj1JrwJqipOsfNXpPo-GWVi9ia6faEhLNH5ewPdy-xepBZmHnqTmF5dBLY3H",        // 01_產品 (prd)
-        TRN: "",        // 02_培訓 (trn)
+        TRN: "AKfycbxBLIEzQyl7xHofdTIUe_u-QIyGMXN76btj2rZ_ccXyuj-WEbCKCr0vGhUjMH3OUfM-Xw",      // 02_培訓 (trn)
         PSI: "AKfycbx3vDysJBLkmscZG8Jonv6EMyHLzmb-AjxfDqzjOSiGD-8oInz8UowbLLJRKVbbxPVt",        // 03_進銷存 (psi)
         ORG: "AKfycbwCHIswVrVHuvEusFZrg2KjTCCwYhlf-3h-QbWhro8YVekUt1wNa4oDxxBxzPc_z6cd",        // 04_組織 (org)
         CRM: "AKfycbw_7r40UQSTCBCGqZC5IbmPMgSmpVOWKUOjSLyQAsX62Z1p5D-2sR45Jvy2Nc-jz5zYXw",      // 05_客戶 (crm)
-        FIN: "",        // 06_財務 (fin)
+        FIN: "AKfycbwb-U04K5dY0H2nKtHEfZODp6KvwbsTbsqpEIS5CpHXy3N6sca4SIj3KIdrsYzOUB0jzQ",      // 06_財務 (fin)
         SYS: "AKfycbyJ5FLoBXSHQsKRLF6UovYqulT7uBDPwmybRZ1Up2VN12nT4KnvkUELLC3N8pZK73A7cA",      // 07_系統 (sys)
         MY: "AKfycbw-nz2V9YrTsglhaO-subIDuTjFPLJvXyOb6lcuu8i6Y5SeK85Utaz8_MNbngvRa6EJ",         // 08_馬來西亞 (my)
         PSN: "AKfycbyoUx9tLPkTaUIk7KZOD7ab2aqmTPQrOTvFxLrxi4w8DNLkX_DpLginxvW-SdS99ExB4w"       // 09_人員 (psn)
@@ -42,10 +42,10 @@ const APP_CONFIG = {
             COPYWRITINGS: "行銷文案",
             FAQS: "產品問答",
             TESTIMONIALS: "見證主檔",
-            TESTIMONIAL_RELS: "見證關聯",
+            TESTIMONIAL_RELS: "見證關連",
             TESTIMONIAL_IMAGES: "見證圖片",
             PATENTS: "專利主檔",
-            PATENT_RELS: "專利關聯",
+            PATENT_RELS: "專利關連",
             BUNDLES: "產品組合",
             BUNDLE_ITEMS: "產品組合明細"
         },
@@ -117,6 +117,7 @@ const APP_CONFIG = {
         },
         MY: {
             TRIPS: "出差任務",
+            PREPARATIONS: "行前準備",
             FLIGHTS: "航班機票",
             ACCOMMODATIONS: "旅店住宿",
             ITINERARIES: "行程排程",

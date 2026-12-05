@@ -371,8 +371,8 @@ function recalculateCartTotals() {
         const itemSV = prod.sv_point * item.qty;
         // 台灣出貨成本必須優先取用台灣實際售價
         const itemTWD = (twProd ? twProd.price : (prod.price * (prod.currency === 'TWD' ? 1 : rate))) * item.qty;
-        // 大馬下單金額必須優先取用大馬實際售價
-        const itemMYR = (myProd ? myProd.price : Math.round(itemTWD / rate)) * item.qty;
+        // 大馬下單金額必須優先取用大馬實際售價（若無大馬售價則由已含數量的 itemTWD 折算，避免重複乘以 item.qty）
+        const itemMYR = myProd ? (myProd.price * item.qty) : Math.round(itemTWD / rate);
 
         totalSV += itemSV;
         totalTWD += itemTWD;

@@ -134,12 +134,30 @@ async function syncOutboundOrderToStocks(orderId, actionType, forceReleaseHold =
                     }
                     remainingQty = AppCalc.sub(remainingQty, deductBox);
                 } else {
-                    const deductPiece = Math.min(targetStock.pieces_qty, remainingQty);
-                    targetStock.pieces_qty = Math.max(0, AppCalc.sub(targetStock.pieces_qty, deductPiece));
-                    if (shouldRelease) {
-                        targetStock.reserved_pieces_qty = Math.max(0, AppCalc.sub(targetStock.reserved_pieces_qty || 0, deductPiece));
+                    const prod = appState.products.find(p => p.product_code === it.product_id || p.official_product_code === it.official_product_code);
+                    const piecesPerBox = prod ? (parseInt(prod.pieces_per_box, 10) || 1) : 1;
+                    const availableBoxes = shouldRelease ? targetStock.quantity : Math.max(0, AppCalc.sub(targetStock.quantity, targetStock.reserved_qty || 0));
+                    const decantPlan = AppCalc.calcDecantRequirement(remainingQty, targetStock.pieces_qty, piecesPerBox, availableBoxes);
+
+                    if (decantPlan.isStockSufficient) {
+                        targetStock.quantity = decantPlan.finalBoxes;
+                        targetStock.pieces_qty = decantPlan.finalLoose;
+                        if (shouldRelease) {
+                            targetStock.reserved_pieces_qty = Math.max(0, AppCalc.sub(targetStock.reserved_pieces_qty || 0, remainingQty));
+                        }
+                        remainingQty = 0;
+                    } else {
+                        // 本批號不足時，先扣盡本批號所有可用散裝與可拆整盒，剩餘數量交由下一批號 FIFO 接手
+                        const maxPiecesFromThisBatch = AppCalc.add(targetStock.pieces_qty, AppCalc.multiply(availableBoxes, piecesPerBox, 0));
+                        const deductFromBatch = Math.min(maxPiecesFromThisBatch, remainingQty);
+                        const partialPlan = AppCalc.calcDecantRequirement(deductFromBatch, targetStock.pieces_qty, piecesPerBox, availableBoxes);
+                        targetStock.quantity = partialPlan.finalBoxes;
+                        targetStock.pieces_qty = partialPlan.finalLoose;
+                        if (shouldRelease) {
+                            targetStock.reserved_pieces_qty = Math.max(0, AppCalc.sub(targetStock.reserved_pieces_qty || 0, deductFromBatch));
+                        }
+                        remainingQty = AppCalc.sub(remainingQty, deductFromBatch);
                     }
-                    remainingQty = AppCalc.sub(remainingQty, deductPiece);
                 }
             } else if (actionType === 'HOLD') {
                 if (isBox) {
@@ -207,6 +225,13 @@ async function syncOutboundOrderToStocks(orderId, actionType, forceReleaseHold =
 
             await SheetAdapter.updateRow(SHEET_NAMES.STOCKS, targetStock.id, stockRowData, GAS_DEPLOY_ID.PSI);
             affectedStockCount++;
+        }
+
+        if (actionType === 'DELIVER' && remainingQty > 0) {
+            console.warn(`品項【${it.product_name_snapshot}】庫存不足，尚有 ${remainingQty} 單位未能扣足。`);
+            if (typeof AppToast !== 'undefined') {
+                AppToast.warning(`提醒：【${it.product_name_snapshot}】庫存不足，尚缺 ${remainingQty} 單位未扣足，請核對庫存。`);
+            }
         }
     }
 
@@ -296,7 +321,8 @@ function parseAllData(data) {
         partner_id: getVal(r, 0),
         person_id: getVal(r, 1),
         member_no: getVal(r, 2),
-        name_zh: getVal(r, 4)
+        account_holder_type: getVal(r, 4),
+        name_zh: ''
     })).filter(p => p.partner_id !== '');
 
     // 4. 解析客戶主檔 (表 401: crm_customers)

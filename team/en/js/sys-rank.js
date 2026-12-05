@@ -6,12 +6,12 @@ window.addEventListener('AppReady', () => {
         const grpTwd = cfgFixedBonus.GROUP?.TWD ? `NT$ ${cfgFixedBonus.GROUP.TWD.toLocaleString()}` : '10%';
         const mgrTwd = cfgFixedBonus.MANAGER?.TWD ? `NT$ ${cfgFixedBonus.MANAGER.TWD.toLocaleString()}` : '5%';
 
-        // 尋找經理列並更新其權益亮點說明文字
+        // 尋找 Master 列並更新其權益亮點說明文字
         $('#rankAdvancementTable tbody tr').each(function () {
-            const rankText = $(this).find('td:first').text();
-            if (rankText.includes('經理') && !rankText.includes('松柏') && !rankText.includes('長青') && !rankText.includes('珍珠') && !rankText.includes('翡翠') && !rankText.includes('藍鑽')) {
+            const rankText = $(this).find('td:first').text().trim();
+            if (rankText === 'Master' || (rankText.includes('Master') && !rankText.includes('Silver') && !rankText.includes('Gold') && !rankText.includes('Pearl') && !rankText.includes('Emerald') && !rankText.includes('Diamond'))) {
                 $(this).find('td:last').html(`
-                    <span class="text-info fw-bold">20%</span> 階差 + 小組 10% (${grpTwd}) + 經理 5% (${mgrTwd})
+                    <span class="text-info fw-bold">20%</span> Tiered + Team 10% (${grpTwd}) + Master 5% (${mgrTwd})
                 `);
             }
         });

@@ -257,7 +257,11 @@ async function fetchGoogleSheetsData() {
             health_notes: getVal(r, 29),
             financial_notes: getVal(r, 30),
             consumption_notes: getVal(r, 31),
-            notes: getVal(r, 32, '')
+            notes: getVal(r, 32, ''),
+            created_by: getVal(r, 33, ''),
+            created_at: getVal(r, 34, ''),
+            modified_by: getVal(r, 35, ''),
+            modified_at: getVal(r, 36, '')
         })).filter(p => p.person_id);
 
         // 解析通訊資料 (表 902)
@@ -1181,7 +1185,11 @@ async function savePersonRecord() {
         health_notes: $('#form-health-notes').val().trim(),
         financial_notes: $('#form-financial-notes').val().trim(),
         consumption_notes: $('#form-consumption-notes').val().trim(),
-        notes: $('#form-notes').val().trim()
+        notes: $('#form-notes').val().trim(),
+        created_by: personCreatedBy,
+        created_at: personCreatedAt,
+        modified_by: currentUser,
+        modified_at: nowStr
     };
 
     // 收集動態通訊資料
@@ -1290,7 +1298,7 @@ async function savePersonRecord() {
 
         bootstrap.Modal.getInstance(document.getElementById('personEditModal'))?.hide();
         renderAllViews();
-        AppToast.success(`人員【${updatedPerson.name_zh || updatedPerson.preferred_name || personId}】檔案已成功儲存！`);
+        AppToast.success(`人員【${EntityResolver.person(updatedPerson, personMasterList, 1)}】檔案已成功儲存！`);
     } catch (err) {
         console.error('儲存人員失敗:', err);
         AppToast.error('儲存失敗: ' + err.message);

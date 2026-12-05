@@ -1,5 +1,10 @@
-// Google 試算表 ID
-const SPREADSHEET_ID = '1bs8fVTroG3vTN6vjlPw6rtgelNYlJ6XIK9tYI9o4yOE';
+// Google 試算表設定（改連 02_培訓 -> 榮譽獎項）
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
+    ? APP_CONFIG.SHEETS.TRN
+    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.AWARDS)
+    ? APP_CONFIG.SHEET_NAMES.TRN.AWARDS
+    : '榮譽獎項';
 
 // 當前狀態維護
 let currentRegion = '台灣';
@@ -11,6 +16,7 @@ const awardsCache = {
     '台灣': null,
     '馬來西亞': null
 };
+let hasFetchedAllAwards = false;
 
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function() {
@@ -64,16 +70,16 @@ function updateSubCategoryTabs() {
     UI.equalizeWidths('#sub-category-wrapper label');
 }
 
-// 載入區域榮譽資料 (快取優先，失敗時顯示 AppDialog 提示)
+// 載入區域榮譽資料（單次拉取 02_培訓 榮譽獎項並依市場分流快取）
 function loadRegionAwards(regionName) {
-    if (awardsCache[regionName] !== null) {
+    if (hasFetchedAllAwards && awardsCache[regionName] !== null) {
         renderAwards();
         return;
     }
 
     showLoadingSpinner(regionName);
 
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(regionName)}`;
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
     $.ajax({
         url: gvizUrl,
@@ -88,27 +94,47 @@ function loadRegionAwards(regionName) {
                 const data = JSON.parse(jsonMatch[1]);
                 const rows = data.table ? data.table.rows : [];
 
-                const parsedList = [];
+                const twList = [];
+                const myList = [];
                 if (rows && rows.length > 0) {
                     rows.forEach(row => {
                         if (!row.c) return;
-                        const defaultType = (regionName === '台灣') ? '企業' : 'Corporate';
-                        const type   = row.c[0] && row.c[0].v !== null ? String(row.c[0].v).trim() : defaultType;
-                        const year   = row.c[1] && row.c[1].v !== null ? String(row.c[1].v).trim() : '';
-                        const title  = row.c[2] && row.c[2].v !== null ? String(row.c[2].v).trim() : '';
-                        const detail = row.c[3] && row.c[3].v !== null ? String(row.c[3].v).trim() : '';
+                        const isActive = row.c[10] && row.c[10].v !== null ? String(row.c[10].v).trim().toUpperCase() : 'TRUE';
+                        if (isActive === 'FALSE' || isActive === '0' || isActive === 'N') return;
 
-                        if (title || detail) {
-                            parsedList.push({ type, year, title, detail });
+                        const country = row.c[1] && row.c[1].v ? String(row.c[1].v).trim().toUpperCase() : 'TW';
+                        const detail = row.c[2] && row.c[2].v !== null ? String(row.c[2].v).trim() : '';
+                        const title  = row.c[3] && row.c[3].v !== null ? String(row.c[3].v).trim() : '';
+                        const year   = row.c[4] && row.c[4].v !== null ? String(row.c[4].v).trim() : '';
+                        const awdCat = row.c[6] && row.c[6].v !== null ? String(row.c[6].v).trim().toUpperCase() : 'BRAND';
+                        const desc   = row.c[8] && row.c[8].v !== null ? String(row.c[8].v).trim() : '';
+
+                        if (!(title || detail)) return;
+
+                        // 優先由描述前綴 [企業]/[產品]/[Corporate]/[Products] 還原原始分類，否則依 award_category 推斷
+                        const prefixMatch = desc.match(/^\[([^\]]+)\]/);
+                        let resolvedType = prefixMatch ? prefixMatch[1].trim() : '';
+                        if (!resolvedType) {
+                            if (country === 'MY') {
+                                resolvedType = (awdCat === 'SNQ' || awdCat === 'ITEX') ? 'Products' : 'Corporate';
+                            } else {
+                                resolvedType = (awdCat === 'SNQ' || awdCat === 'ITEX') ? '產品' : '企業';
+                            }
                         }
+
+                        const itemObj = { type: resolvedType, year, title, detail };
+                        if (country === 'TW' || country === 'GLOBAL') twList.push(itemObj);
+                        if (country === 'MY' || country === 'GLOBAL') myList.push(itemObj);
                     });
                 }
 
-                awardsCache[regionName] = parsedList;
+                awardsCache['台灣'] = twList;
+                awardsCache['馬來西亞'] = myList;
+                hasFetchedAllAwards = true;
                 renderAwards();
 
-                if (parsedList.length === 0) {
-                    showErrorAlert(`試算表頁籤【${regionName}】無任何榮譽紀錄或資料欄位空白。`, "查無資料");
+                if ((awardsCache[regionName] || []).length === 0) {
+                    showErrorAlert(`試算表【${SHEET_NAME}】在【${regionName}】市場無任何榮譽紀錄。`, "查無資料");
                 }
 
             } catch (e) {
