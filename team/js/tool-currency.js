@@ -220,7 +220,7 @@ function bindUIEvents() {
     });
 
     // 清單數量手動輸入（離開焦點或確認後校正）
-    $(document).off('change blur', '.cart-qty-input').on('change blur', function () {
+    $(document).off('change blur', '.cart-qty-input').on('change blur', '.cart-qty-input', function () {
         const index = parseInt($(this).data('index'), 10);
         let qty = parseInt($(this).val(), 10);
         if (isNaN(qty) || qty <= 0) {
@@ -297,6 +297,7 @@ function renderCart() {
         const prod = appState.products.ALL.find(p => p.product_code === item.product_code);
         if (!prod) return;
 
+        const currSymbol = (prod.currency === 'MYR' || prod.region_code === 'MY') ? 'RM' : 'NT$';
         $container.append(`
             <div class="sku-card-item p-2 px-3 d-flex justify-content-between align-items-center">
                 <div>
@@ -306,7 +307,7 @@ function renderCart() {
                         <span class="text-secondary-emphasis small">(${prod.package_spec})</span>
                     </div>
                     <div class="text-light-emphasis" style="font-size: 0.75rem;">
-                        品號：${prod.product_code} ‧ 單價：<span class="text-price-unit">NT$ ${prod.price.toLocaleString()}</span> ‧ 單品 SV：<span class="text-sv-unit">${prod.sv_point} SV</span>
+                        品號：${prod.product_code} ‧ 單價：<span class="text-price-unit">${currSymbol} ${prod.price.toLocaleString()}</span> ‧ 單品 SV：<span class="text-sv-unit">${prod.sv_point} SV</span>
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-2">

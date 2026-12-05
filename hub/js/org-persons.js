@@ -375,8 +375,6 @@ function getFilteredPersons() {
             const cleanTarget = (p.current_residence || '').trim().replace(/台/g, '臺').toLowerCase();
             if (!cleanTarget.includes(cleanFilter)) return false;
         }
-        
-        if (fResidence && fResidence !== 'ALL' && !(p.current_residence || '').toLowerCase().includes(fResidence)) return false;
         if (fGender && fGender !== 'ALL' && p.gender !== fGender) return false;
         if (fMarital && fMarital !== 'ALL' && p.marital_status !== fMarital) return false;
         if (fEducation && fEducation !== 'ALL' && p.highest_education !== fEducation) return false;

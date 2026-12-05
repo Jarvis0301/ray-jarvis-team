@@ -1005,7 +1005,7 @@ async function saveRankHistoryItem() {
     if (targetPtn && (targetPtn.account_holder_type === '共同經營者' || targetPtn.operation_mode === '共同經營')) {
         const primaryId = targetPtn.official_account_partner_id || targetPtn.spouse_partner_id;
         if (primaryId && primaryId !== partnerId) {
-            AppToast.info(`已自動將晉升紀錄重導向登記於主要經營者【${getPartnerDisplayName(primaryId)}】`);
+            AppToast.info(`已自動將晉升紀錄重導向登記於主要經營者【${EntityResolver.partner(primaryId, appState.partners, appState.persons, 2)}】`);
             partnerId = primaryId;
         }
     }

@@ -53,7 +53,7 @@ window.addEventListener('AppReady', async () => {
         AppDialog.alert("未指定產品編號，即將返回產品目錄！", {
             title: "參數錯誤",
             icon: "fa-solid fa-circle-exclamation text-warning",
-            onClose: () => closeOrReturn()
+            onConfirm: () => closeOrReturn()
         });
         return;
     }
@@ -188,7 +188,7 @@ async function loadProductDetail(productCode, region) {
         AppDialog.alert(err.message || "載入產品詳細資料失敗，請確認網路連線！", {
             title: "資料載入失敗",
             icon: "fa-solid fa-circle-exclamation text-danger",
-            onClose: () => closeOrReturn()
+            onConfirm: () => closeOrReturn()
         });
     } finally {
         AppLoading.hide();

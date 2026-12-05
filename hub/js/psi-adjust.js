@@ -1820,7 +1820,7 @@ async function commitTransferOrder() {
     const prodName = prod ? prod.name : '';
     const unitCost = parseFloat($('#trInputUnitCost').val()) || 0;
     const unitSv = parseFloat($('#trInputUnitSv').val()) || 0;
-    const currency = $('#trCurrencySelect').val() || 'TWD';
+    const currency = $('#trInputCurrency').val() || 'TWD';
     const totalCost = AppCalc.multiply(qty, unitCost, 2);
     const totalSv = AppCalc.multiply(qty, unitSv, 2);
 

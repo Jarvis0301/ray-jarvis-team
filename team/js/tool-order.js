@@ -843,7 +843,7 @@ function bindQtyEvents() {
         }
     });
 
-    $(document).off("change blur", ".qty-input").on("change blur", function () {
+    $(document).off("change blur", ".qty-input").on("change blur", ".qty-input", function () {
         const id = String($(this).attr("data-id") || $(this).data("id")).trim();
         const rawVal = $(this).val().trim();
         let val = parseInt(rawVal, 10);

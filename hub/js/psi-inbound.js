@@ -801,7 +801,7 @@ function openEditModal(orderId) {
     $('#fieldInboundDate').val(item.inbound_date ? AppDate.toInput(item.inbound_date) : '');
     $('#fieldOfficialShippingNo').val(item.official_shipping_no);
     $('#fieldShippingDate').val(item.shipping_date ? AppDate.toInput(item.shipping_date) : '');
-    $('#fieldStatus').val(item.status);
+    $('#fieldStatus').val(item.status).prop('disabled', false);
 
     const curr = item.currency_code || 'TWD';
 

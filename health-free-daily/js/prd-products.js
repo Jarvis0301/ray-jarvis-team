@@ -526,7 +526,7 @@ function renderProducts() {
                     ${topRightTag}
                 </div>
                 <div class="img-container" style="height: 220px;">
-                    <img src="${item.primary_image_url}" class="img-detail" alt="${item.name}" loading="lazy" onerror="window.imgError(this, 'product', 220, 220)">
+                    <img src="${item.primary_image_url}" class="img-detail" alt="${item.name}" loading="lazy" onerror="window.imgError(this, 'fa-solid fa-boxes-stacked', 220, 220)">
                 </div>
                 <div class="card-body d-flex flex-column p-3">
                     <h5 class="fw-bold text-light mb-2">${item.name}</h5>

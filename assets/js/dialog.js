@@ -178,7 +178,7 @@ class AppDialog {
             onConfirm = onConfirmOrOptions;
         } else if (typeof onConfirmOrOptions === 'object') {
             options = onConfirmOrOptions;
-            onConfirm = options.onConfirm || null;
+            onConfirm = options.onConfirm || options.onClose || null;
         }
 
         return new Promise((resolve) => {
@@ -229,7 +229,7 @@ class AppDialog {
             onConfirm = onConfirmOrOptions;
         } else if (typeof onConfirmOrOptions === 'object') {
             options = onConfirmOrOptions;
-            onConfirm = options.onConfirm || null;
+            onConfirm = options.onConfirm || options.onClose || null;
         }
 
         return new Promise((resolve) => {

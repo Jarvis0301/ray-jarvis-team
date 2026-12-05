@@ -158,7 +158,7 @@ function renderFilteredTimeline(keyword) {
             <div class="timeline-year-block">
                 <div class="timeline-year-header">
                     <div class="year-badge">
-                        <i class="fa-solid fa-flag-checkered me-2 text-warning me-1"></i>${year}
+                        <i class="fa-solid fa-flag-checkered me-2 text-warning me-1"></i>${escapeHtml(year)}
                     </div>
                 </div>
         `;
@@ -186,16 +186,16 @@ function renderFilteredTimeline(keyword) {
 
                     <div class="timeline-content-card ${cardStyleClass}">
                         <div class="badge ${pillStyleClass} rounded-pill px-3 py-2 mb-2">
-                            <i class="${pillIconClass} me-1"></i>${monthText}
+                            <i class="${pillIconClass} me-1"></i>${escapeHtml(monthText)}
                         </div>
                         <div class="card-body-wrapper ${hasPhoto ? 'has-image' : ''}">
                             ${hasPhoto ? `
                                 <div class="event-photo-container">
-                                    <img src="${item.photo}" alt="UVACO History Image" class="event-photo" loading="lazy">
+                                    <img src="${escapeHtml(parseDriveImageUrl(item.photo))}" alt="UVACO History Image" class="event-photo" loading="lazy">
                                 </div>
                             ` : ''}
                             <div class="event-text">
-                                ${item.content}
+                                ${escapeHtml(item.content)}
                             </div>
                         </div>
                     </div>
@@ -240,9 +240,20 @@ function showLoadingSpinner(regionName) {
     `);
 }
 
+// Google Drive 圖片網址轉換
+function parseDriveImageUrl(url) {
+    if (!url || String(url).trim() === '') return '';
+    const driveMatch = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    return String(url).trim();
+}
+
 // HTML 轉義安全性防護 (XSS 防禦)
 function escapeHtml(str) {
-    return str
+    if (str === null || str === undefined) return '';
+    return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")

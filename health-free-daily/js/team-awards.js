@@ -124,7 +124,12 @@ function loadRegionAwards(regionName) {
 
                         const itemObj = { type: resolvedType, year, title, detail };
                         if (country === 'TW' || country === 'GLOBAL') twList.push(itemObj);
-                        if (country === 'MY' || country === 'GLOBAL') myList.push(itemObj);
+                        if (country === 'MY' || country === 'GLOBAL') {
+                            const myType = (!prefixMatch && country === 'GLOBAL')
+                                ? ((awdCat === 'SNQ' || awdCat === 'ITEX') ? 'Products' : 'Corporate')
+                                : resolvedType;
+                            myList.push({ type: myType, year, title, detail });
+                        }
                     });
                 }
 

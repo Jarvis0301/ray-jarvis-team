@@ -26,6 +26,7 @@ const I18N_SHELL = {
         versionHub: '核心版',
         versionCurrentBadge: '當前',
         sidebarLangBtn: 'English',
+        logout: '登出',
         sitemap: '網站地圖 (Site Map)',
         disclaimer: '網站聲明',
         copyright: "© 2026 榮祥團隊 Ray's Team | 本網站由榮祥團隊獨立運營，非葡眾官方網站 | ",
@@ -39,6 +40,7 @@ const I18N_SHELL = {
         versionHub: 'Core',
         versionCurrentBadge: 'Current',
         sidebarLangBtn: '繁體中文',
+        logout: 'Logout',
         sitemap: 'Site Map',
         disclaimer: 'Disclaimer',
         copyright: "© 2026 Ray's Team | Independently operated by Ray's Team, not the official UVACO website | ",
@@ -105,12 +107,12 @@ window.addEventListener('AppReady', async () => {
 
 // 監聽瀏覽器上一頁 / 下一頁（Hash 變更）事件
 window.addEventListener('hashchange', function () {
-    const hashPage = sessionStorage.getItem(SESSION_NAME) + '.html';
-    if (hashPage) {
-        const currentIframeSrc = $('#portal-subpage-frame').attr('src');
-        if (currentIframeSrc !== hashPage) {
-            loadPage(hashPage);
-        }
+    const savedPage = sessionStorage.getItem(SESSION_NAME);
+    if (!savedPage) return;
+    const hashPage = getResolvedPageUrl(savedPage + '.html');
+    const currentIframeSrc = $('#portal-subpage-frame').attr('src');
+    if (currentIframeSrc !== hashPage) {
+        loadPage(hashPage);
     }
 });
 
@@ -438,14 +440,13 @@ function autoResizeIframe(frame) {
         const win = frame.contentWindow;
 
         const calculateRealContentHeight = () => {
-            // 1. 若頁面具備語意化 <main> 容器，優先以 <main> 幾何高度為基準
+            // 1. 若頁面具備語意化 <main> 容器，以 <main> 底部座標為基準（含上方 <header> 偏移）
             const mainEl = doc.querySelector('main');
             if (mainEl) {
                 const rect = mainEl.getBoundingClientRect();
                 const style = win.getComputedStyle(mainEl);
-                const mt = parseFloat(style.marginTop) || 0;
                 const mb = parseFloat(style.marginBottom) || 0;
-                return Math.ceil(rect.height + mt + mb + 20);
+                return Math.ceil(mainEl.offsetTop + rect.height + mb + 20);
             }
 
             // 2. 若頁面無 <main>（直接使用多個 <section>）：遍歷計算所有非 Modal 元素的真實底部 (Max Bottom)
@@ -788,34 +789,6 @@ function switchLanguage() {
 
     // 4. 原頁使用現有 loadPage 加載對應語系之子頁面
     loadPage(currentPageUrl);
-}
-
-/**
- * 即時更新外框所有靜態文字節點 (保持圖示與半形空格)
- */
-function updatePortalShellI18n() {
-    const t = I18N_SHELL[currentLang] || I18N_SHELL['zh-TW'];
-
-    // 1. 網頁標題與品牌 Logo
-    document.title = t.brand;
-    $('#brandLogoText').text(t.brand);
-
-    // 2. 側邊欄切換語言與登出按鈕
-    $('#sidebarLangText').text(t.sidebarLangBtn);
-    $('#sidebarLogoutText').text(t.logout);
-
-    // 3. 網站地圖標題與頁尾聲明文字
-    $('#sitemapTitleText').text(t.sitemap);
-    $('#copyrightNoticeText').text(t.copyright);
-    $('#disclaimerLinkText').text(t.disclaimer);
-
-    // 4. 版本切換下拉選單各按鈕文字
-    $('#publicButton .version-btn-text').text(t.versionPublic);
-    $('#teamButton .version-btn-text').text(t.versionTeam);
-    $('#hubButton .version-btn-text').text(t.versionHub);
-
-    // 5. 重新校準當前版本按鈕外觀與徽章
-    refreshVersionDropdownLabel();
 }
 
 /**

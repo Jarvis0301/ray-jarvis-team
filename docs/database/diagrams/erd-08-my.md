@@ -7,7 +7,8 @@ erDiagram
     prd_items ||--o{ my_supplies_checklist : "樣品規格 (product_id)"
     fin_reconciliations ||--o{ my_expenses : "平帳單據 (recon_id)"
 
-    %% 馬來西亞模組核心實體
+    %% 馬來西亞模組核心實體 (9 表)
+    my_trips ||--o{ my_preparations : "1:N 包含行前準備"
     my_trips ||--o{ my_flights : "1:N 包含航段機票"
     my_trips ||--o{ my_accommodations : "1:N 包含下榻飯店"
     my_trips ||--o{ my_itineraries : "1:N 包含每日排程"
