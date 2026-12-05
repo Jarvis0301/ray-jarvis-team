@@ -1,108 +1,165 @@
-:root {
-    --bg-primary: #0b1329;
-    --bg-secondary: #0f172a;
-    --bg-card: #1e293b;
-    --border-color: #334155;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --accent-blue: #38bdf8;
-    --accent-blue-hover: #0284c7;
-    --accent-navy: #1e3a8a;
-    --accent-gold: #facc15;
-    --accent-green: #34d399;
+/* ==========================================================================
+   榮祥團隊版 - 團隊行事曆專用樣式 (brd-calendar.css)
+   收斂至全域標準變數 --uvaco-* 與 Bootstrap 5.3 dark-blue 主題系統
+   ========================================================================== */
+
+/* 1. 當月業績日曆摘要條 */
+.perf-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.22));
+    font-size: 0.82rem;
 }
 
-/* 頂部 Header 區塊 */
-.page-header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border-bottom: 1px solid var(--border-color);
-    padding: 2.5rem 0;
-    margin-bottom: 2rem;
+/* 1.5 月曆右上角圖例標籤放大 */
+.cal-legend-badge {
+    font-size: 0.85rem;
+    padding: 0.45em 0.75em;
+    font-weight: 600;
 }
 
-.page-title {
-    color: var(--text-primary);
-    font-weight: 700;
-    font-size: 1.8rem;
-    margin-bottom: 0.5rem;
-}
-
-.page-subtitle {
-    color: var(--text-secondary);
+.cal-legend-badge i {
     font-size: 0.95rem;
 }
 
-/* KPI 指標卡片 */
-.kpi-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 1.25rem;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.kpi-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent-blue);
-}
-
-.kpi-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-    background-color: rgba(56, 189, 248, 0.1);
-    color: var(--accent-blue);
+/* 2. 活動卡片視圖 */
+.event-card {
+    background: var(--uvaco-bg-card, rgba(15, 23, 42, 0.75));
+    border: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.18));
+    border-radius: var(--uvaco-border-radius-xl, 1rem);
+    overflow: hidden;
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+    height: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
+    flex-direction: column;
 }
 
-.kpi-value {
-    font-size: 1.5rem;
+.event-card:hover {
+    border-color: var(--uvaco-primary, #38bdf8);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(56, 189, 248, 0.2);
+}
+
+.event-card.is-rally {
+    border-top: 3px solid #ec4899;
+}
+
+.event-card.is-online {
+    border-top: 3px solid #38bdf8;
+}
+
+.event-card.is-offline {
+    border-top: 3px solid #34d399;
+}
+
+.event-card.is-training {
+    border-top: 3px solid #fbbf24;
+}
+
+.event-card.is-ended {
+    opacity: 0.72;
+}
+
+.event-card .event-card-cover-wrap {
+    height: 148px;
+    border-bottom: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.16));
+}
+
+/* 2. 月曆排程視圖 */
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.calendar-weekday-cell {
+    text-align: center;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 0.2rem;
+    color: var(--bs-secondary-color, #94a3b8);
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.16));
 }
 
-.kpi-label {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+.calendar-day-cell {
+    min-height: 112px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.16));
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    padding: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    transition: var(--uvaco-transition-fast, all 0.15s ease);
 }
 
-/* 主內容卡片 */
-.content-card {
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 1.5rem;
-    margin-bottom: 2rem;
+.calendar-day-cell:hover {
+    border-color: var(--uvaco-border-glow, rgba(56, 189, 248, 0.45));
+    background: rgba(30, 41, 59, 0.7);
 }
 
-.card-header-custom {
+.calendar-day-cell.is-other-month {
+    opacity: 0.4;
+}
+
+.calendar-day-cell.is-today {
+    border-color: var(--uvaco-primary, #38bdf8);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.1);
+}
+
+.calendar-day-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 1rem;
-    margin-bottom: 1.25rem;
+    font-size: 0.78rem;
+    margin-bottom: 0.15rem;
 }
 
-.card-title-custom {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--accent-blue);
-    margin: 0;
+.calendar-event-pill {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-radius: 0.35rem;
+    padding: 0.22rem 0.4rem;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-/* Google Calendar 嵌入容器與深色濾鏡 */
+.calendar-event-pill:hover {
+    transform: translateX(2px);
+    opacity: 0.92;
+}
+
+.calendar-perf-tag {
+    font-size: 0.68rem;
+    padding: 0.12rem 0.35rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 3. Google Calendar 嵌入容器與深色濾鏡 */
 .calendar-wrapper {
     position: relative;
     width: 100%;
-    height: 680px;
-    border-radius: 10px;
+    height: 660px;
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
     overflow: hidden;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--uvaco-border, #334155);
     background-color: #ffffff;
 }
 
@@ -118,120 +175,50 @@
     filter: none;
 }
 
-/* 按鈕樣式 */
-.btn-custom-blue {
-    background-color: var(--accent-blue);
-    color: #0f172a;
-    font-weight: 600;
-    border: none;
-    padding: 0.5rem 1.25rem;
-    border-radius: 8px;
-    transition: background-color 0.2s ease;
-}
-
-.btn-custom-blue:hover {
-    background-color: var(--accent-blue-hover);
-    color: #ffffff;
-}
-
-.btn-outline-custom {
-    border: 1px solid var(--border-color);
-    color: var(--text-secondary);
-    background-color: transparent;
-    border-radius: 8px;
-    padding: 0.4rem 1rem;
-    transition: all 0.2s ease;
-}
-
-.btn-outline-custom:hover, .btn-outline-custom.active {
-    border-color: var(--accent-blue);
-    color: var(--accent-blue);
-    background-color: rgba(56, 189, 248, 0.1);
-}
-
-/* DataTable 深色主題微調 */
-.dataTables_wrapper {
-    color: var(--text-secondary);
-}
-
-table.dataTable {
-    color: var(--text-primary) !important;
-    background-color: var(--bg-card) !important;
-    border-color: var(--border-color) !important;
-    border-radius: 8px;
+/* 4. 活動詳情彈窗海報與資訊盒 */
+.event-card-cover-wrap {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.85));
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
 }
 
-table.dataTable thead th {
-    background-color: #1e293b !important;
-    color: var(--accent-blue) !important;
-    border-bottom: 2px solid var(--border-color) !important;
+.event-card-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-table.dataTable tbody td {
-    background-color: var(--bg-secondary) !important;
-    border-bottom: 1px solid var(--border-color) !important;
-    vertical-align: middle;
+.event-cover-placeholder-icon {
+    font-size: 2.75rem;
+    color: var(--uvaco-primary, #38bdf8);
+    opacity: 0.45;
 }
 
-.page-item.active .page-link {
-    background-color: var(--accent-blue) !important;
-    border-color: var(--accent-blue) !important;
-    color: #0f172a !important;
-    font-weight: bold;
+.event-meta-box {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--uvaco-border, rgba(56, 189, 248, 0.18));
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    padding: 0.65rem 0.85rem;
 }
 
-.page-link {
-    background-color: var(--bg-card) !important;
-    border-color: var(--border-color) !important;
-    color: var(--text-secondary) !important;
-}
-
-.dataTables_filter input, .dataTables_length select {
-    background-color: var(--bg-card) !important;
-    border: 1px solid var(--border-color) !important;
-    color: var(--text-primary) !important;
-    border-radius: 6px;
-    padding: 0.3rem 0.6rem;
-}
-
-/* 標籤 Badge */
-.badge-online {
-    background-color: rgba(56, 189, 248, 0.15);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    padding: 0.35em 0.65em;
-}
-
-.badge-offline {
-    background-color: rgba(52, 211, 153, 0.15);
-    color: #34d399;
-    border: 1px solid rgba(52, 211, 153, 0.3);
-    padding: 0.35em 0.65em;
-}
-
-.badge-leadership {
-    background-color: rgba(250, 204, 21, 0.15);
-    color: #facc15;
-    border: 1px solid rgba(250, 204, 21, 0.3);
-    padding: 0.35em 0.65em;
-}
-
-/* 圖表容器 */
+/* 5. 圖表容器 */
 .chart-container {
     position: relative;
-    height: 260px;
+    height: 240px;
     width: 100%;
 }
 
-/* RWD 響應式調整 */
+/* 6. RWD 響應式調整 */
 @media (max-width: 767.98px) {
+    .calendar-day-cell {
+        min-height: 84px;
+        padding: 0.3rem;
+    }
     .calendar-wrapper {
         height: 480px;
-    }
-    .card-header-custom {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.75rem;
     }
 }

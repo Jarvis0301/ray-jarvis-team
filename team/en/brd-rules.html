@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-blue">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Company Rules | Ray's Team - Team Edition</title>
+
+        <!-- Authentication Guard -->
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <!-- Vendor Libraries Loader -->
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <!-- Common Core Module -->
+        <script src="../../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <!-- Page Specific Assets -->
+        <script src="./js/brd-rules.js" defer></script>
+        <link rel="stylesheet" href="./css/brd-rules.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- ================================================================= -->
+            <!-- SECTION 1: HEADER & COMPLIANCE TOOLS                              -->
+            <!-- ================================================================= -->
+            <header class="header-section mb-4">
+                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+                    <div>
+                        <span class="badge badge-blue mb-2">
+                            <i class="fa-solid fa-scale-balanced me-1"></i>Ray's Team Compliance Governance
+                        </span>
+                        <h1 class="h2 fw-bold text-white mb-2">
+                            <i class="fa-solid fa-gavel text-info me-1"></i>Company Rules &amp; Compliance Guide
+                        </h1>
+                        <p class="text-secondary mb-0">
+                            Official UVACO Distributor Business Terms, social media compliance boundaries, return &amp; tax policies, synced in real time with the cloud policy registry.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="../tool-compliance.html" class="btn btn-outline-info rounded-pill px-3">
+                            <i class="fa-solid fa-shield-halved me-1"></i>Copy Compliance Checker
+                        </a>
+                        <button type="button" id="btnRefreshRules" class="btn btn-outline-light rounded-pill px-3">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i>Sync Policy Docs
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ================================================================= -->
+            <!-- SECTION 2: COMPLIANCE ALERT                                       -->
+            <!-- ================================================================= -->
+            <section class="alert-danger-box mb-4" role="alert">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="fa-solid fa-triangle-exclamation fa-2x text-danger mt-1 flex-shrink-0"></i>
+                    <div>
+                        <h2 class="h5 fw-bold mb-1 text-white">Critical Compliance Alert</h2>
+                        <p class="mb-0 small">
+                            Under applicable food safety regulations and UVACO Distributor Business Terms and Conditions, claiming medical efficacy, disease treatment, or "get-rich-quick" promises on public platforms (FB, IG, Shopee, marketplaces, or personal websites) is strictly prohibited, as is price undercutting. Always follow official guidelines for business cards and promotional copy, and run the Copy Compliance Checker before publishing.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- SECTION 3: CLOUD POLICY REPOSITORY                                -->
+            <!-- ================================================================= -->
+            <section class="mb-5">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h2 class="h4 fw-bold text-white mb-0">
+                        <i class="fa-solid fa-folder-open text-info me-1"></i>Official Cloud Policy Folders
+                    </h2>
+                    <span class="text-secondary small">Quick access to categorized official guidelines and cloud documents</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="rule-card">
+                            <div class="card-body">
+                                <div class="icon-wrapper">
+                                    <i class="fa-solid fa-book-bookmark"></i>
+                                </div>
+                                <h3 class="card-title">Distributor Business Terms</h3>
+                                <p class="card-text">
+                                    Includes the 2026 Opportunity &amp; Rights Handbook (2nd Ed.), revision comparison tables, renewal rules, sponsor duties, inheritance, and auto-relief policies.
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="btn-drive">
+                                    <i class="fa-solid fa-folder-open me-1"></i>Open Business Terms Folder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="rule-card">
+                            <div class="card-body">
+                                <div class="icon-wrapper">
+                                    <i class="fa-solid fa-address-card"></i>
+                                </div>
+                                <h3 class="card-title">Business Cards &amp; Branding</h3>
+                                <p class="card-text">
+                                    Authorized business card templates, brand trademark usage rules, social media naming conventions, QR code guidance, and personal bio standards.
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="btn-drive">
+                                    <i class="fa-solid fa-folder-open me-1"></i>Open Branding Folder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="rule-card">
+                            <div class="card-body">
+                                <div class="icon-wrapper">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <h3 class="card-title">Product Claims &amp; Advertising</h3>
+                                <p class="card-text">
+                                    Restricted keyword lists under food safety laws, supplement claim boundaries, officially approved product advantages, and presentation material rules.
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="btn-drive">
+                                    <i class="fa-solid fa-folder-open me-1"></i>Open Ad Compliance Folder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="rule-card">
+                            <div class="card-body">
+                                <div class="icon-wrapper">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+                                <h3 class="card-title">Orders, Returns &amp; Tax</h3>
+                                <p class="card-text">
+                                    Distributor ordering procedures, contract cancellation and product return policies, handling fees, invoice voiding, withholding statements, and tax filing guides.
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="btn-drive">
+                                    <i class="fa-solid fa-folder-open me-1"></i>Open Tax &amp; Returns Folder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- SECTION 4: OFFICIAL POLICY DOCUMENTS INDEX                        -->
+            <!-- ================================================================= -->
+            <section>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h2 class="h4 fw-bold text-white mb-0">
+                        <i class="fa-solid fa-list-check text-info me-1"></i>Official Policy &amp; Document Index
+                    </h2>
+                    <span class="text-secondary small">
+                        <i class="fa-solid fa-database me-1"></i>Source: Cloud Policy Registry (<span id="rulesTotalCount">0</span> active)
+                    </span>
+                </div>
+
+                <!-- Filter Toolbar -->
+                <div class="control-toolbar d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-3">
+                    <ul class="nav nav-pills nav-pills-custom gap-2 flex-wrap mb-0" id="ruleCategoryTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-category="ALL" type="button" role="tab">
+                                <i class="fa-solid fa-layer-group me-1"></i>All Policies
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-category="RULES" type="button" role="tab">
+                                <i class="fa-solid fa-book-bookmark me-1"></i>Business Rules
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-category="CLAUSE" type="button" role="tab">
+                                <i class="fa-solid fa-file-lines me-1"></i>System Clauses
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-category="NOTICE" type="button" role="tab">
+                                <i class="fa-solid fa-bullhorn me-1"></i>Official Notices
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-category="PENALTY" type="button" role="tab">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i>Penalties
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="search-box-group input-group" style="max-width: 340px;">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="rules-search" class="form-control form-control-sm" placeholder="Search doc code, title, or version..." aria-label="Search company rules">
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="loading-spinner text-center py-5">
+                    <div class="spinner-border text-info mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <div class="fs-6 text-secondary">Syncing official policy documents...</div>
+                </div>
+
+                <!-- DataTable Wrapper -->
+                <div id="rules-table-wrapper" class="table-custom-wrapper d-none">
+                    <div class="table-responsive">
+                        <table id="rulesDataTable" class="table table-hover align-middle w-100">
+                            <thead>
+                                <tr>
+                                    <th style="width: 15%;">Doc Code</th>
+                                    <th style="width: 13%;">Category</th>
+                                    <th style="width: 36%;">Document Title</th>
+                                    <th style="width: 14%;">Access Rank</th>
+                                    <th style="width: 12%;">Effective Date</th>
+                                    <th style="width: 10%;" class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rulesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty / Error State -->
+                <div id="rules-empty-state" class="table-custom-wrapper text-center py-5 d-none"></div>
+            </section>
+
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- OFFCANVAS: DOCUMENT DETAILS                                       -->
+        <!-- ================================================================= -->
+        <div class="offcanvas offcanvas-end rule-offcanvas" tabindex="-1" id="ruleDetailOffcanvas" aria-labelledby="ruleDetailLabel">
+            <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+                <h5 class="offcanvas-title text-white fw-bold" id="ruleDetailLabel">
+                    <i class="fa-solid fa-file-shield text-info me-1"></i>Policy Document Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body" id="ruleDetailBody"></div>
+        </div>
+    </body>
+</html>

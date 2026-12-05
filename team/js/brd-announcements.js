@@ -1,228 +1,519 @@
-// Google 試算表設定（改連 02_培訓 -> 公告主檔）
+// ==========================================================================
+// 1. Google 試算表設定（02_培訓 -> 公告主檔）
+// ==========================================================================
 const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
     ? APP_CONFIG.SHEETS.TRN
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
+
 const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.ANNOUNCEMENTS)
     ? APP_CONFIG.SHEET_NAMES.TRN.ANNOUNCEMENTS
     : '公告主檔';
 
-// 當前選取區域狀態與快取記憶體
-let currentRegion = '台灣';
-const announcementCache = {
-    '台灣': null,
-    '馬來西亞': null
-};
-let hasFetchedAllAnnouncements = false;
-
-// 分類色彩配置對照表（同時相容舊中文標籤與新版代碼）
-const categoryMap = {
-    '重要': { itemClass: 'announcement-important', badgeClass: 'bg-danger', label: '重要' },
-    '活動': { itemClass: 'announcement-activity', badgeClass: 'bg-primary', label: '活動' },
-    '權益': { itemClass: 'announcement-benefit', badgeClass: 'bg-info text-dark', label: '權益' },
-    '產品': { itemClass: 'announcement-product', badgeClass: 'bg-success', label: '產品' },
-    '法務': { itemClass: 'announcement-legal', badgeClass: 'bg-warning text-dark', label: '法務' },
-    '其他': { itemClass: 'announcement-other', badgeClass: 'bg-secondary', label: '其他' },
-    'PROMOTION': { itemClass: 'announcement-activity', badgeClass: 'bg-primary', label: '活動促銷' },
-    'TEAM': { itemClass: 'announcement-benefit', badgeClass: 'bg-info text-dark', label: '系統團隊' },
-    'PRICE': { itemClass: 'announcement-important', badgeClass: 'bg-danger', label: '調價異動' },
-    'POLICY': { itemClass: 'announcement-legal', badgeClass: 'bg-warning text-dark', label: '規章法務' },
-    'Important': { itemClass: 'announcement-important', badgeClass: 'bg-danger', label: 'Important' },
-    'Activity': { itemClass: 'announcement-activity', badgeClass: 'bg-primary', label: 'Activity' },
-    'Benefit': { itemClass: 'announcement-benefit', badgeClass: 'bg-info text-dark', label: 'Benefit' },
-    'Product': { itemClass: 'announcement-product', badgeClass: 'bg-success', label: 'Product' },
-    'Legal': { itemClass: 'announcement-legal', badgeClass: 'bg-warning text-dark', label: 'Legal' },
-    'Other': { itemClass: 'announcement-other', badgeClass: 'bg-secondary', label: 'Other' }
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
+const appState = {
+    announcements: [],
+    filterCountry: 'TW',
+    filterCategory: 'ALL',
+    filterPublisher: 'ALL',
+    searchKeyword: '',
+    viewMode: 'list'
 };
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function () {
-    // 頁面初始化：自動載入預設區域（台灣）資料
-    loadRegionData(currentRegion);
+// ==========================================================================
+// 3. 分類與單位對照字典（對齊公告主檔與核心版）
+// ==========================================================================
+const MARKET_CATEGORY_PRESETS = {
+    TW: ['重要', '活動', '權益', '產品', '法務', '其他'],
+    MY: ['Important', 'Activity', 'Benefit', 'Product', 'Legal', 'Other'],
+    ALL: ['重要', '活動', '權益', '產品', '法務', '其他', 'Important', 'Activity', 'Benefit', 'Product', 'Legal', 'Other']
+};
 
-    // 標籤切換事件監聽
-    $('#region-tabs .nav-link').on('click', function () {
-        const selectedRegion = $(this).data('region');
+const CATEGORY_MAP = {
+    '重要':     { label: '重要',     badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
+    '活動':     { label: '活動',     badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
+    '權益':     { label: '權益',     badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
+    '產品':     { label: '產品',     badgeCls: 'bg-success-subtle text-success border border-success',    borderCls: 'cat-border-success' },
+    '法務':     { label: '法務',     badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' },
+    '其他':     { label: '其他',     badgeCls: 'bg-secondary-subtle text-secondary border border-secondary', borderCls: 'cat-border-secondary' },
+    Important:  { label: 'Important', badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
+    Activity:   { label: 'Activity',  badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
+    Benefit:    { label: 'Benefit',   badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
+    Product:    { label: 'Product',   badgeCls: 'bg-success-subtle text-success border border-success',    borderCls: 'cat-border-success' },
+    Legal:      { label: 'Legal',     badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' },
+    Other:      { label: 'Other',     badgeCls: 'bg-secondary-subtle text-secondary border border-secondary', borderCls: 'cat-border-secondary' },
+    PROMOTION:  { label: '活動促銷', badgeCls: 'bg-primary-subtle text-primary border border-primary',    borderCls: 'cat-border-primary' },
+    TEAM:       { label: '系統團隊', badgeCls: 'bg-info-subtle text-info border border-info',             borderCls: 'cat-border-info' },
+    PRICE:      { label: '調價異動', badgeCls: 'bg-danger-subtle text-danger border border-danger',       borderCls: 'cat-border-danger' },
+    POLICY:     { label: '規章法務', badgeCls: 'bg-warning-subtle text-warning border border-warning',    borderCls: 'cat-border-warning' }
+};
 
-        if (selectedRegion === currentRegion) return;
+const PUBLISHER_MAP = {
+    COMPANY: { label: '葡眾官方', icon: 'fa-solid fa-building', cls: 'bg-primary-subtle text-primary border border-primary' },
+    TEAM:    { label: '團隊自營', icon: 'fa-solid fa-users-gear', cls: 'bg-info-subtle text-info border border-info' }
+};
 
-        // 更新標籤高亮樣式
-        $('#region-tabs .nav-link').removeClass('active');
-        $(this).addClass('active');
-
-        // 切換當前區域並重置搜尋框
-        currentRegion = selectedRegion;
-        $('#announcement-search').val('');
-
-        // 載入資料
-        loadRegionData(currentRegion);
-    });
-
-    // 搜尋框即時輸入監聽 (Live Search)
-    $('#announcement-search').on('input', function () {
-        const keyword = $(this).val().trim().toLowerCase();
-        renderFilteredAnnouncements(keyword);
-    });
+// ==========================================================================
+// 4. 生命週期初始化
+// ==========================================================================
+window.addEventListener('AppReady', async () => {
+    bindUIEvents();
+    syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
+    await fetchGoogleSheetsData();
 });
 
-// 載入指定區域資料（單次拉取 02_培訓 公告主檔並依市場分流快取）
-function loadRegionData(regionName) {
-    if (hasFetchedAllAnnouncements && announcementCache[regionName] !== null) {
-        renderFilteredAnnouncements($('#announcement-search').val().trim().toLowerCase());
-        return;
+// ==========================================================================
+// 5. 資料讀取與解析引擎
+// ==========================================================================
+async function fetchGoogleSheetsData() {
+    if (typeof AppLoading !== 'undefined') {
+        AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-secondary me-1"></i>最新公告同步中...', '載入中...');
     }
 
-    showLoadingSpinner();
+    try {
+        const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+        appState.announcements = parseActiveAnnouncements(rawRows);
+        syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
+        updateStatsBar();
+        refreshView();
 
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+        if (typeof AppToast !== 'undefined') {
+            AppToast.success(`已同步 ${appState.announcements.length} 則有效公告`);
+        }
+    } catch (err) {
+        console.error('無法連線公告試算表:', err);
+        appState.announcements = [];
+        updateStatsBar();
+        renderErrorState();
 
-    $.ajax({
-        url: gvizUrl,
-        dataType: 'text',
-        success: function (response) {
-            try {
-                const jsonMatch = response.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch || !jsonMatch[1]) {
-                    throw new Error('無效的資料格式');
-                }
+        if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
+            AppDialog.alert('無法載入最新公告，請確認網路連線或試算表讀取權限！', {
+                title: '連線失敗',
+                icon: 'fa-solid fa-circle-exclamation text-danger'
+            });
+        }
+    } finally {
+        if (typeof AppLoading !== 'undefined') {
+            AppLoading.hide();
+        }
+    }
+}
 
-                const data = JSON.parse(jsonMatch[1]);
-                const rows = data.table ? data.table.rows : [];
+function parseActiveAnnouncements(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return [];
 
-                const twItems = [];
-                const myItems = [];
+    const now = Date.now();
 
-                if (rows && rows.length > 0) {
-                    rows.forEach(function (row) {
-                        if (!row.c) return;
-                        const status = row.c[11] && row.c[11].v ? String(row.c[11].v).trim().toUpperCase() : 'PUBLISHED';
-                        if (status !== 'PUBLISHED') return;
+    return rows.map((r, idx) => {
+        const rawPinned = getVal(r, 10, 'FALSE').toUpperCase();
+        const isPinned = (rawPinned === 'TRUE' || rawPinned === 'Y' || rawPinned === '1' || rawPinned === '是');
 
-                        const country = row.c[2] && row.c[2].v ? String(row.c[2].v).trim().toUpperCase() : 'TW';
-                        const rawCat = row.c[3] && row.c[3].v ? String(row.c[3].v).trim() : '其他';
-                        const catCfg = categoryMap[rawCat];
-                        const category = catCfg ? (catCfg.label || rawCat) : rawCat;
-                        const title = row.c[4] && row.c[4].v ? String(row.c[4].v) : '無標題';
-                        const linkUrl = row.c[8] && row.c[8].v ? String(row.c[8].v) : '#';
+        return {
+            announcement_id:  getVal(r, 0, `ANN-ROW-${idx + 1}`),
+            publisher_unit:   getVal(r, 1, 'TEAM').toUpperCase(),
+            country_code:     getVal(r, 2, 'TW').toUpperCase(),
+            category:         getVal(r, 3, '其他'),
+            title:            getVal(r, 4, ''),
+            summary:          getVal(r, 5, ''),
+            content_html:     getVal(r, 6, ''),
+            cover_image_url:  getVal(r, 7, ''),
+            link_url:         getVal(r, 8, '#') || '#',
+            target_scope:     getVal(r, 9, 'ALL').toUpperCase(),
+            is_pinned:        isPinned,
+            status:           getVal(r, 11, 'PUBLISHED').toUpperCase(),
+            publish_start_at: getVal(r, 12, ''),
+            publish_end_at:   getVal(r, 13, ''),
+            view_count:       parseInt(getVal(r, 14, '0'), 10) || 0,
+            created_at:       getVal(r, 16, ''),
+            modified_at:      getVal(r, 18, '')
+        };
+    }).filter(item => {
+        if (!item.title || item.status !== 'PUBLISHED') return false;
 
-                        let dateStr = '';
-                        if (row.c[12] && (row.c[12].f || row.c[12].v)) {
-                            dateStr = String(row.c[12].f || row.c[12].v).split(' ')[0];
-                        } else {
-                            dateStr = '最新公告';
-                        }
+        // 檢查上架生效時間
+        if (item.publish_start_at) {
+            const startMs = parseFlexibleDate(item.publish_start_at);
+            if (!isNaN(startMs) && startMs > now) return false;
+        }
 
-                        const itemObj = {
-                            rawCategory: rawCat,
-                            category: category,
-                            title: title,
-                            linkUrl: linkUrl,
-                            dateStr: dateStr
-                        };
+        // 檢查下架失效時間
+        if (item.publish_end_at) {
+            const endMs = parseFlexibleDate(item.publish_end_at);
+            if (!isNaN(endMs) && endMs < now) return false;
+        }
 
-                        if (country === 'TW' || country === 'ALL') twItems.push(itemObj);
-                        if (country === 'MY' || country === 'ALL') myItems.push(itemObj);
-                    });
-                }
+        return true;
+    }).sort((a, b) => {
+        if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
+        const timeA = getAnnouncementTimestamp(a);
+        const timeB = getAnnouncementTimestamp(b);
+        if (timeB !== timeA) return timeB - timeA;
+        return String(b.announcement_id).localeCompare(String(a.announcement_id));
+    });
+}
 
-                announcementCache['台灣'] = twItems;
-                announcementCache['馬來西亞'] = myItems;
-                hasFetchedAllAnnouncements = true;
+// ==========================================================================
+// 6. 工具函式
+// ==========================================================================
+function parseFlexibleDate(str) {
+    if (!str) return NaN;
+    const raw = String(str).trim().replace(/\//g, '-');
+    const match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (match) {
+        const [, y, m, d, hh = '00', mm = '00', ss = '00'] = match;
+        const iso = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm.padStart(2, '0')}:${ss.padStart(2, '0')}`;
+        return new Date(iso).getTime();
+    }
+    return new Date(raw.replace(' ', 'T')).getTime();
+}
 
-                renderFilteredAnnouncements($('#announcement-search').val().trim().toLowerCase());
+function getAnnouncementTimestamp(item) {
+    const candidates = [item.publish_start_at, item.created_at, item.modified_at];
+    for (const c of candidates) {
+        const ms = parseFlexibleDate(c);
+        if (!isNaN(ms)) return ms;
+    }
+    return 0;
+}
 
-            } catch (e) {
-                handleFetchError(regionName, e);
-            }
-        },
-        error: function (xhr, status, error) {
-            handleFetchError(regionName, error);
+function formatShortDate(str) {
+    if (!str) return '最新公告';
+    return String(str).trim().split(/[T ]/)[0];
+}
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function parseDriveImageUrl(url) {
+    if (!url || !url.trim()) return '';
+    const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    return url.trim();
+}
+
+function isSafeExternalUrl(url) {
+    return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
+function getCategoryConfig(rawCat) {
+    return CATEGORY_MAP[rawCat] || {
+        label: rawCat || '其他',
+        badgeCls: 'bg-secondary-subtle text-secondary border border-secondary',
+        borderCls: 'cat-border-secondary'
+    };
+}
+
+function getPublisherConfig(unit) {
+    return PUBLISHER_MAP[unit] || PUBLISHER_MAP.TEAM;
+}
+
+function getMarketBadgeHtml(countryCode) {
+    if (countryCode === 'TW') {
+        return '<span class="badge bg-secondary-subtle text-light border border-secondary border-opacity-50"><i class="flag-icon flag-tw me-1"></i>台灣</span>';
+    }
+    if (countryCode === 'MY') {
+        return '<span class="badge bg-secondary-subtle text-light border border-secondary border-opacity-50"><i class="flag-icon flag-my me-1"></i>馬來西亞</span>';
+    }
+    return '<span class="badge bg-secondary-subtle text-info border border-info border-opacity-50"><i class="fa-solid fa-globe me-1"></i>全區通用</span>';
+}
+
+function getCategoriesForMarket(marketFilter) {
+    const normalized = marketFilter === 'GLOBAL' ? 'ALL' : (marketFilter || 'ALL');
+    const baseList = MARKET_CATEGORY_PRESETS[normalized] || MARKET_CATEGORY_PRESETS.ALL;
+    const merged = [...baseList];
+
+    appState.announcements.forEach(a => {
+        if (!a.category) return;
+        const matchesMarket = (normalized === 'ALL') || (a.country_code === normalized) || (a.country_code === 'ALL');
+        if (matchesMarket && !merged.includes(a.category)) {
+            merged.push(a.category);
         }
     });
+
+    return merged;
 }
 
-// 錯誤處理與提示視窗
-function handleFetchError(regionName, err) {
-    console.error(`無法連線【${regionName}】公告試算表:`, err);
+function syncCategoryFilterOptions(marketFilter, desiredValue = 'ALL') {
+    const categories = getCategoriesForMarket(marketFilter);
+    const $select = $('#filter-category').empty();
+    $select.append('<option value="ALL">全部類型</option>');
 
-    announcementCache[regionName] = [];
-    $('#announcement-container').html(`
-        <div class="text-center text-danger py-4">
-            <i class="fa-solid fa-circle-exclamation me-1"></i>無法載入【${regionName}】公告，請檢查網路連線或試算表權限。
-        </div>
-    `);
-
-    if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
-        AppDialog.alert(`無法載入【${regionName}】最新公告，請確認網路連線或試算表讀取權限！`, {
-            title: "連線失敗",
-            icon: "fa-solid fa-circle-exclamation text-danger"
-        });
-    }
-}
-
-// 依據關鍵字過濾並繪製公告清單 HTML
-function renderFilteredAnnouncements(keyword) {
-    const rawData = announcementCache[currentRegion];
-
-    if (!rawData) return;
-
-    const $container = $('#announcement-container');
-    $container.empty();
-
-    if (rawData.length === 0) {
-        $container.html('<div class="text-center text-muted py-4"><i class="fa-regular fa-folder-open me-1"></i>目前尚無最新公告資料</div>');
-        return;
-    }
-
-    // 比對標題與分類
-    const filteredData = rawData.filter(item => {
-        if (!keyword) return true;
-        return item.title.toLowerCase().includes(keyword) ||
-            item.category.toLowerCase().includes(keyword);
+    categories.forEach(cat => {
+        const cfg = getCategoryConfig(cat);
+        const text = (cfg.label && cfg.label !== cat) ? `${cfg.label} (${cat})` : cat;
+        $select.append(`<option value="${escapeHtml(cat)}">${escapeHtml(text)}</option>`);
     });
 
-    if (filteredData.length === 0) {
-        $container.html(`
-            <div class="text-center py-4">
-                <i class="fa-solid fa-magnifying-glass me-1"></i>查無符合條件的公告內容
-            </div>
+    if (desiredValue !== 'ALL' && categories.includes(desiredValue)) {
+        $select.val(desiredValue);
+        appState.filterCategory = desiredValue;
+    } else {
+        $select.val('ALL');
+        appState.filterCategory = 'ALL';
+    }
+}
+
+// ==========================================================================
+// 7. 介面事件綁定與視圖渲染
+// ==========================================================================
+function bindUIEvents() {
+    $('#filter-country').on('change', function () {
+        appState.filterCountry = $(this).val();
+        syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
+        refreshView();
+    });
+
+    $('#filter-category').on('change', function () {
+        appState.filterCategory = $(this).val();
+        refreshView();
+    });
+
+    $('#filter-publisher').on('change', function () {
+        appState.filterPublisher = $(this).val();
+        refreshView();
+    });
+
+    $('#announcement-search').on('input', function () {
+        appState.searchKeyword = $(this).val().trim().toLowerCase();
+        refreshView();
+    });
+
+    $('#view-list-btn').on('click', function () {
+        appState.viewMode = 'list';
+        $('#view-list-btn').addClass('active');
+        $('#view-grid-btn').removeClass('active');
+        refreshView();
+    });
+
+    $('#view-grid-btn').on('click', function () {
+        appState.viewMode = 'grid';
+        $('#view-grid-btn').addClass('active');
+        $('#view-list-btn').removeClass('active');
+        refreshView();
+    });
+}
+
+function updateStatsBar() {
+    const list = appState.announcements;
+    const twCount = list.filter(a => a.country_code === 'TW' || a.country_code === 'ALL').length;
+    const myCount = list.filter(a => a.country_code === 'MY' || a.country_code === 'ALL').length;
+    const allCount = list.filter(a => a.country_code === 'ALL').length;
+    const pinnedCount = list.filter(a => a.is_pinned).length;
+    const companyCount = list.filter(a => a.publisher_unit === 'COMPANY').length;
+
+    $('#stat-tw-count').text(twCount);
+    $('#stat-my-count').text(myCount);
+    $('#stat-all-count').text(allCount);
+    $('#stat-pinned-count').text(pinnedCount);
+    $('#stat-company-count').text(companyCount);
+    $('#stat-active-count').text(list.length);
+}
+
+function getFilteredAnnouncements() {
+    return appState.announcements.filter(item => {
+        if (appState.filterCountry === 'TW' && item.country_code !== 'TW' && item.country_code !== 'ALL') return false;
+        if (appState.filterCountry === 'MY' && item.country_code !== 'MY' && item.country_code !== 'ALL') return false;
+        if (appState.filterCountry === 'GLOBAL' && item.country_code !== 'ALL') return false;
+
+        if (appState.filterCategory !== 'ALL' && item.category !== appState.filterCategory) return false;
+        if (appState.filterPublisher !== 'ALL' && item.publisher_unit !== appState.filterPublisher) return false;
+
+        if (appState.searchKeyword) {
+            const kw = appState.searchKeyword;
+            const hay = `${item.title} ${item.summary} ${item.category} ${item.announcement_id}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+        }
+        return true;
+    });
+}
+
+function refreshView() {
+    const filtered = getFilteredAnnouncements();
+    const $list = $('#announcement-list-container').empty();
+    const $grid = $('#announcement-grid-container').empty();
+    const $empty = $('#announcement-empty-state');
+
+    if (filtered.length === 0) {
+        $list.addClass('d-none');
+        $grid.addClass('d-none');
+        $empty.removeClass('d-none').html(`
+            <i class="fa-regular fa-folder-open fa-2x text-muted mb-2"></i>
+            <div class="text-muted">查無符合條件的公告內容，請嘗試調整篩選條件</div>
         `);
         return;
     }
 
-    // 遍歷繪製卡片
-    filteredData.forEach(item => {
-        const config = categoryMap[item.rawCategory] || categoryMap[item.category] || { itemClass: 'announcement-other', badgeClass: 'bg-secondary' };
+    $empty.addClass('d-none');
 
-        const cardHtml = `
-            <a href="${item.linkUrl}" target="_blank" rel="noopener noreferrer" class="announcement-title">
-                <div class="announcement-item ${config.itemClass}">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge ${config.badgeClass}">${item.category}</span>
-                            <span class="fs-6">
-                                ${item.title}
-                            </span>
+    if (appState.viewMode === 'list') {
+        $grid.addClass('d-none');
+        $list.removeClass('d-none');
+        renderListView(filtered, $list);
+    } else {
+        $list.addClass('d-none');
+        $grid.removeClass('d-none');
+        renderGridView(filtered, $grid);
+    }
+}
+
+function renderListView(items, $container) {
+    items.forEach(item => {
+        const catCfg = getCategoryConfig(item.category);
+        const pubCfg = getPublisherConfig(item.publisher_unit);
+        const pinnedBadge = item.is_pinned
+            ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+            : '';
+        const summaryHtml = item.summary
+            ? `<div class="text-muted small mt-1 text-truncate">${escapeHtml(item.summary)}</div>`
+            : '';
+
+        const html = `
+            <article class="announcement-row-card ${catCfg.borderCls} ${item.is_pinned ? 'is-pinned' : ''}"
+                     role="button" tabindex="0" onclick="handleAnnouncementClick('${escapeHtml(item.announcement_id)}')">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            ${pinnedBadge}
+                            <span class="badge ${catCfg.badgeCls}">${escapeHtml(catCfg.label)}</span>
+                            <span class="badge ${pubCfg.cls}"><i class="${pubCfg.icon} me-1"></i>${escapeHtml(pubCfg.label)}</span>
+                            ${getMarketBadgeHtml(item.country_code)}
+                            <span class="fw-semibold text-light fs-6">${escapeHtml(item.title)}</span>
                         </div>
-                        <div class="announcement-date">
-                            <i class="fa-regular fa-calendar-days me-1"></i>${item.dateStr}
-                        </div>
+                        ${summaryHtml}
+                    </div>
+                    <div class="d-flex align-items-center gap-3 text-muted small text-nowrap">
+                        <span><i class="fa-regular fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
+                        <span class="text-secondary"><i class="fa-solid fa-chevron-right"></i></span>
                     </div>
                 </div>
-            </a>
+            </article>
         `;
-
-        $container.append(cardHtml);
+        $container.append(html);
     });
 }
 
-// 顯示 Loading Spinner
-function showLoadingSpinner() {
-    $('#announcement-container').html(`
-        <div id="loading-spinner" class="loading-spinner text-center col-12">
-            <div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-                <span class="visually-hidden">Loading...</span>
+function renderGridView(items, $container) {
+    items.forEach(item => {
+        const catCfg = getCategoryConfig(item.category);
+        const pubCfg = getPublisherConfig(item.publisher_unit);
+        const coverUrl = parseDriveImageUrl(item.cover_image_url);
+        const pinnedBadge = item.is_pinned
+            ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+            : '';
+        const coverHtml = coverUrl
+            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(item.title)}" class="announcement-cover-thumb" loading="lazy">`
+            : '';
+
+        const html = `
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="announcement-grid-card h-100 d-flex flex-column ${item.is_pinned ? 'is-pinned' : ''}"
+                         role="button" tabindex="0" onclick="handleAnnouncementClick('${escapeHtml(item.announcement_id)}')">
+                    ${coverHtml}
+                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center flex-wrap gap-1 mb-2">
+                                ${pinnedBadge}
+                                <span class="badge ${catCfg.badgeCls}">${escapeHtml(catCfg.label)}</span>
+                                <span class="badge ${pubCfg.cls}">${escapeHtml(pubCfg.label)}</span>
+                                ${getMarketBadgeHtml(item.country_code)}
+                            </div>
+                            <h6 class="fw-bold text-light mb-2">${escapeHtml(item.title)}</h6>
+                            ${item.summary ? `<p class="text-muted small mb-0 announcement-summary-clamp">${escapeHtml(item.summary)}</p>` : ''}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top border-secondary border-opacity-25 text-muted small">
+                            <span><i class="fa-regular fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
+                            <span class="text-secondary fw-medium">查看詳情 <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                        </div>
+                    </div>
+                </article>
             </div>
-            <div class="fs-6">【${currentRegion}】最新公告同步中...</div>
-        </div>
+        `;
+        $container.append(html);
+    });
+}
+
+function renderErrorState() {
+    $('#announcement-list-container').addClass('d-none');
+    $('#announcement-grid-container').addClass('d-none');
+    $('#announcement-empty-state').removeClass('d-none').html(`
+        <i class="fa-solid fa-circle-exclamation fa-2x text-danger mb-2"></i>
+        <div class="text-danger">無法載入最新公告，請檢查網路連線或試算表權限</div>
     `);
+}
+
+// ==========================================================================
+// 8. 公告詳情檢視 Modal
+// ==========================================================================
+function handleAnnouncementClick(announcementId) {
+    const item = appState.announcements.find(a => a.announcement_id === announcementId);
+    if (!item) return;
+
+    const hasBody = Boolean(item.content_html.trim() || item.summary.trim() || item.cover_image_url.trim());
+    if (!hasBody && isSafeExternalUrl(item.link_url)) {
+        window.open(item.link_url, '_blank', 'noopener,noreferrer');
+        return;
+    }
+
+    const catCfg = getCategoryConfig(item.category);
+    const pubCfg = getPublisherConfig(item.publisher_unit);
+    const pinnedBadge = item.is_pinned
+        ? '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>'
+        : '';
+
+    $('#detailModalBadges').html(`
+        ${pinnedBadge}
+        <span class="badge ${catCfg.badgeCls}">${escapeHtml(catCfg.label)}</span>
+        <span class="badge ${pubCfg.cls}"><i class="${pubCfg.icon} me-1"></i>${escapeHtml(pubCfg.label)}</span>
+        ${getMarketBadgeHtml(item.country_code)}
+    `);
+    $('#detailModalTitle').text(item.title);
+    $('#detailModalId').text(item.announcement_id);
+
+    const coverUrl = parseDriveImageUrl(item.cover_image_url);
+    if (coverUrl) {
+        $('#detailModalCover').attr('src', coverUrl);
+        $('#detailModalCoverWrap').removeClass('d-none');
+    } else {
+        $('#detailModalCover').attr('src', '');
+        $('#detailModalCoverWrap').addClass('d-none');
+    }
+
+    const endText = item.publish_end_at ? ` ～ ${escapeHtml(formatShortDate(item.publish_end_at))}` : '（永久有效）';
+    $('#detailModalMeta').html(`
+        <span><i class="fa-regular fa-calendar-days me-1"></i>發布期間：${escapeHtml(formatShortDate(item.publish_start_at))}${endText}</span>
+    `);
+
+    if (item.summary) {
+        $('#detailModalSummary').text(item.summary).removeClass('d-none');
+    } else {
+        $('#detailModalSummary').text('').addClass('d-none');
+    }
+
+    if (item.content_html && item.content_html.trim()) {
+        $('#detailModalContent').html(item.content_html);
+    } else {
+        $('#detailModalContent').html('<p class="text-muted mb-0">本公告無額外詳細內文，請點擊下方相關連結查看。</p>');
+    }
+
+    const $extBtn = $('#detailModalExternalBtn');
+    if (isSafeExternalUrl(item.link_url)) {
+        $extBtn.attr('href', item.link_url).removeClass('d-none');
+    } else {
+        $extBtn.attr('href', '#').addClass('d-none');
+    }
+
+    const modalEl = document.getElementById('announcementDetailModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
 }

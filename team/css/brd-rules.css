@@ -1,33 +1,66 @@
+/* ==========================================================================
+   team/brd-rules.css
+   公司規定與合規指南專屬樣式（對齊團隊版 dark-blue 主題規範）
+   ========================================================================== */
+
 :root {
-    --bg-main: #0f172a;
-    --bg-card: #1e293b;
-    --bg-card-hover: #334155;
-    --border-color: #334155;
-    --text-primary: #f8fafc;
-    --text-muted: #94a3b8;
-    --accent-blue: #38bdf8;
-    --accent-blue-hover: #0284c7;
-    --accent-gold: #facc15;
-    --accent-red: #f87171;
+    --rules-bg-surface: #131b2e;
+    --rules-bg-elevated: #1c2541;
+    --rules-border: #2a385b;
+    --rules-accent-blue: #3b82f6;
+    --rules-accent-sky: #38bdf8;
+    --rules-text-primary: #f8fafc;
+    --rules-text-muted: #94a3b8;
+    --rules-danger-bg: rgba(239, 68, 68, 0.12);
+    --rules-danger-border: #ef4444;
 }
 
-/* 標題頭頁卡片 */
-.header-card {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    border: 1px solid var(--border-color);
-    border-left: 5px solid var(--accent-blue);
-    border-radius: 12px;
+/* 頁首標題卡片 */
+.header-section {
+    background: linear-gradient(135deg, var(--rules-bg-elevated) 0%, #0b132b 100%);
+    border: 1px solid var(--rules-border);
+    border-radius: 16px;
     padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    position: relative;
+    overflow: hidden;
 }
 
-/* 分類卡片 */
-.rule-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
+.header-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--rules-accent-blue), var(--rules-accent-sky));
+}
+
+.badge-blue {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: var(--rules-accent-sky);
+    border: 1px solid var(--rules-accent-blue);
+    padding: 0.45rem 0.9rem;
+    font-weight: 500;
+    border-radius: 50px;
+}
+
+/* 合規紅線警示盒 */
+.alert-danger-box {
+    background-color: var(--rules-danger-bg);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-left: 4px solid var(--rules-danger-border);
+    color: #fca5a5;
+    padding: 1.25rem 1.5rem;
     border-radius: 12px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 官方規定雲端分類卡片 */
+.rule-card {
+    background-color: var(--rules-bg-surface);
+    border: 1px solid var(--rules-border);
+    border-radius: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -36,8 +69,8 @@
 
 .rule-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 20px -5px rgba(56, 189, 248, 0.15);
-    border-color: var(--accent-blue);
+    box-shadow: 0 12px 24px -6px rgba(56, 189, 248, 0.18);
+    border-color: var(--rules-accent-sky);
 }
 
 .rule-card .card-body {
@@ -45,128 +78,219 @@
 }
 
 .rule-card .icon-wrapper {
-    width: 50px;
-    height: 50px;
-    border-radius: 10px;
-    background-color: rgba(56, 189, 248, 0.1);
-    color: var(--accent-blue);
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(56, 189, 248, 0.12);
+    color: var(--rules-accent-sky);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     margin-bottom: 1rem;
 }
 
 .rule-card .card-title {
-    color: var(--text-primary);
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
+    color: var(--rules-text-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
 }
 
 .rule-card .card-text {
-    color: var(--text-muted);
-    font-size: 0.95rem;
+    color: var(--rules-text-muted);
+    font-size: 0.92rem;
     line-height: 1.6;
+    margin-bottom: 0;
 }
 
 .rule-card .card-footer {
     background-color: transparent;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--rules-border);
     padding: 1rem 1.5rem;
 }
 
-/* 雲端資料夾按鈕 */
 .btn-drive {
-    background-color: var(--accent-blue);
-    color: #0f172a;
+    background-color: var(--rules-accent-sky);
+    color: #0b132b;
     font-weight: 600;
     border: none;
     border-radius: 8px;
-    padding: 0.6rem 1.2rem;
+    padding: 0.55rem 1rem;
     width: 100%;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    font-size: 0.92rem;
 }
 
 .btn-drive:hover {
-    background-color: var(--accent-blue-hover);
+    background-color: #0284c7;
     color: #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
 }
 
-/* 警告聲明盒 */
-.warning-box {
-    background-color: rgba(248, 113, 113, 0.1);
-    border: 1px solid var(--accent-red);
-    border-radius: 10px;
-    padding: 1.25rem;
-    margin-bottom: 2rem;
-    color: #fca5a5;
-}
-
-/* DataTables 深色主題客製化 */
-.table-custom-wrapper {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
+/* 篩選工具列 */
+.control-toolbar {
+    background: var(--rules-bg-surface);
+    border: 1px solid var(--rules-border);
     border-radius: 12px;
-    padding: 1.5rem;
+    padding: 0.85rem 1.15rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-table.dataTable {
-    color: var(--text-primary) !important;
-    border-color: var(--border-color) !important;
+.nav-pills-custom .nav-link {
+    color: #7dd3fc;
+    background-color: transparent;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.4rem 0.95rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
 }
 
-table.dataTable thead th {
-    background-color: #0f172a !important;
-    color: var(--accent-blue) !important;
-    border-bottom: 2px solid var(--border-color) !important;
+.nav-pills-custom .nav-link:hover {
+    color: #f1f5f9;
+    border-color: #60a5fa;
+    background-color: rgba(96, 165, 250, 0.12);
 }
 
-table.dataTable tbody td {
-    background-color: var(--bg-card) !important;
-    border-color: var(--border-color) !important;
-    color: var(--text-primary) !important;
+.nav-pills-custom .nav-link.active {
+    color: #ffffff;
+    background-color: var(--rules-accent-blue);
+    border-color: var(--rules-accent-blue);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+}
+
+.search-box-group .input-group-text {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+.search-box-group .form-control {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+    font-size: 0.9rem;
+}
+
+.search-box-group .form-control::placeholder {
+    color: #64748b;
+}
+
+.search-box-group .form-control:focus {
+    background-color: #1e293b;
+    color: #ffffff;
+    border-color: var(--rules-accent-blue);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+}
+
+/* 規章分類與職級 Badge */
+.badge-cat-rules {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.badge-cat-clause {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.badge-cat-notice {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.badge-cat-penalty {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.rank-pill {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border: 1px solid;
+    background-color: rgba(15, 23, 42, 0.5);
+}
+
+/* DataTables 深色主題容器 */
+.table-custom-wrapper {
+    background-color: var(--rules-bg-surface);
+    border: 1px solid var(--rules-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+#rulesDataTable {
+    color: var(--rules-text-primary) !important;
+    border-color: var(--rules-border) !important;
+    margin-bottom: 0 !important;
+}
+
+#rulesDataTable thead th {
+    background-color: #0b132b !important;
+    color: var(--rules-accent-sky) !important;
+    border-bottom: 2px solid var(--rules-border) !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#rulesDataTable tbody td {
+    background-color: var(--rules-bg-surface) !important;
+    border-color: rgba(42, 56, 91, 0.65) !important;
+    color: var(--rules-text-primary) !important;
     vertical-align: middle;
 }
 
-.dataTables_wrapper .dataTables_length, 
-.dataTables_wrapper .dataTables_filter, 
-.dataTables_wrapper .dataTables_info, 
-.dataTables_wrapper .dataTables_paginate {
-    color: var(--text-muted) !important;
-    margin-bottom: 1rem;
+#rulesDataTable tbody tr:hover td {
+    background-color: rgba(56, 189, 248, 0.06) !important;
 }
 
-.dataTables_wrapper .dataTables_filter input {
-    background-color: var(--bg-main) !important;
-    border: 1px solid var(--border-color) !important;
-    color: var(--text-primary) !important;
-    border-radius: 6px;
-    padding: 0.375rem 0.75rem;
-    margin-left: 0.5rem;
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    color: var(--rules-text-muted) !important;
 }
 
 .page-item.active .page-link {
-    background-color: var(--accent-blue) !important;
-    border-color: var(--accent-blue) !important;
-    color: #0f172a !important;
-    font-weight: bold;
+    background-color: var(--rules-accent-blue) !important;
+    border-color: var(--rules-accent-blue) !important;
+    color: #ffffff !important;
+    font-weight: 600;
 }
 
 .page-link {
-    background-color: var(--bg-main) !important;
-    border-color: var(--border-color) !important;
-    color: var(--text-primary) !important;
+    background-color: #0b132b !important;
+    border-color: var(--rules-border) !important;
+    color: var(--rules-text-primary) !important;
 }
 
-.badge-rule {
-    background-color: rgba(56, 189, 248, 0.15);
-    color: var(--accent-blue);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    font-weight: 500;
+/* 右側公文詳情 Offcanvas */
+.rule-offcanvas {
+    width: 460px !important;
+    max-width: 100vw;
+    background-color: #0f172a;
+    color: var(--rules-text-primary);
+    border-left: 1px solid var(--rules-border);
+}
+
+@media (max-width: 767.98px) {
+    .header-section {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .search-box-group {
+        max-width: 100% !important;
+    }
 }

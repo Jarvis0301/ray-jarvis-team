@@ -1,50 +1,16 @@
-:root {
-    /* 私域內部軍備庫品牌戰略藍色系 */
-    --uvaco-blue: #38BDF8;
-    --uvaco-blue-bright: #0EA5E9;
-    --uvaco-blue-hover: #0284C7;
-    --uvaco-blue-dark: #0C2340;
-    --uvaco-gold: #FACC15;
-    
-    --uvaco-dark-bg: #0A1120;
-    --uvaco-card-bg: #132238;
-    --uvaco-card-hover: #1E2E4A;
-    --uvaco-border: #1E3A5F;
-    
-    --text-main: #F8FAFC;
-    --text-muted: #7DD3FC;
-    --text-sub: #94A3B8;
-}
+/* ==========================================================================
+   榮祥團隊 - 團隊版「活動資訊」頁面專屬樣式 (brd-events.css)
+   完全收斂至全域標準變數 --uvaco-* (data-bs-theme="dark-blue") 與 common.css
+   ========================================================================== */
 
-/* 頂部控制面板 (戰略藍色系搜尋與動態膠囊) */
-.filter-panel {
-    background: var(--uvaco-card-bg);
-    border: 1px solid var(--uvaco-border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
+/* 搜尋框容器 */
 .search-box {
     position: relative;
     margin-bottom: 14px;
 }
 
-.search-box input {
-    background-color: var(--uvaco-blue-dark);
-    border: 1px solid var(--uvaco-border);
-    color: var(--text-main);
-    border-radius: 8px;
-    padding: 10px 16px 10px 42px;
-    width: 100%;
-    transition: all 0.25s ease;
-}
-
-.search-box input:focus {
-    outline: none;
-    border-color: var(--uvaco-blue);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+.search-box input.form-control {
+    padding-left: 42px;
 }
 
 .search-box i {
@@ -52,89 +18,44 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--uvaco-blue);
+    color: var(--uvaco-secondary);
+    pointer-events: none;
 }
 
 .filter-group-title {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: var(--uvaco-secondary);
     font-weight: 600;
-}
-
-.pill-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.filter-pill {
-    background: rgba(12, 35, 64, 0.7);
-    border: 1px solid var(--uvaco-border);
-    color: var(--text-muted);
-    font-size: 0.82rem;
-    padding: 5px 14px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    user-select: none;
-}
-
-.filter-pill:hover {
-    color: var(--text-main);
-    border-color: var(--uvaco-blue);
-    background: rgba(56, 189, 248, 0.15);
-}
-
-.filter-pill.active {
-    background-color: var(--uvaco-blue);
-    border-color: var(--uvaco-blue);
-    color: #000000;
-    font-weight: 700;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
-}
-
-/* 區塊標題 */
-.section-title {
-    color: var(--text-main);
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-left: 4px solid var(--uvaco-blue);
-    padding-left: 12px;
 }
 
 /* 活動卡片主體 */
 .event-card {
-    background: var(--uvaco-card-bg);
-    border: 1px solid var(--uvaco-border);
-    border-radius: 12px;
+    background: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--uvaco-border-radius-lg, 12px);
     overflow: hidden;
     margin-bottom: 20px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+    box-shadow: var(--uvaco-shadow-base, 0 4px 12px rgba(0, 0, 0, 0.35));
 }
 
 .event-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.2);
-    border-color: var(--uvaco-blue);
+    background: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-secondary);
+    box-shadow: 0 8px 24px var(--uvaco-primary-glow);
 }
 
 /* 過期卡片視覺收合樣式 */
 .event-card.expired {
     opacity: 0.65;
-    border-color: rgba(30, 58, 95, 0.4);
-    background: rgba(12, 35, 64, 0.5);
+    border-color: var(--uvaco-border-color);
+    background: var(--uvaco-bg-card-secondary);
 }
 
 .event-card.expired:hover {
     opacity: 0.95;
-    border-color: var(--text-sub);
+    border-color: var(--uvaco-muted);
     box-shadow: none;
 }
 
@@ -144,7 +65,7 @@
     width: 100%;
     height: 100%;
     min-height: 220px;
-    background-color: var(--uvaco-blue-dark);
+    background-color: var(--uvaco-dark);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -164,7 +85,7 @@
 
 .img-placeholder-icon {
     font-size: 3rem;
-    color: #1E3A5F;
+    color: var(--uvaco-border-color);
 }
 
 /* 卡片右側內容區 */
@@ -184,75 +105,10 @@
     margin-bottom: 12px;
 }
 
-.status-badge {
-    background: rgba(10, 17, 32, 0.8);
-    border: 1px solid var(--uvaco-blue);
-    color: var(--uvaco-blue);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.status-badge.expired-badge {
-    border-color: var(--text-sub);
-    color: var(--text-sub);
-}
-
-.status-dot {
-    width: 7px;
-    height: 7px;
-    background-color: var(--uvaco-blue);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--uvaco-blue);
-    animation: pulse 1.8s infinite;
-}
-
-.status-dot.expired-dot {
-    background-color: var(--text-sub);
-    box-shadow: none;
-    animation: none;
-}
-
-@keyframes pulse {
-    0% { transform: scale(0.95); opacity: 0.8; }
-    50% { transform: scale(1.2); opacity: 1; }
-    100% { transform: scale(0.95); opacity: 0.8; }
-}
-
-.type-badge {
-    background: rgba(12, 35, 64, 0.9);
-    border: 1px solid var(--uvaco-blue);
-    color: #FFFFFF;
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.performer-badge {
-    background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%);
-    color: #000000;
-    font-weight: 700;
-    font-size: 0.78rem;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    box-shadow: 0 2px 8px rgba(250, 204, 21, 0.3);
-}
-
 .event-title {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--text-main);
+    color: var(--uvaco-text-primary);
     margin-bottom: 14px;
     line-height: 1.4;
 }
@@ -266,19 +122,19 @@
 }
 
 .info-item {
-    background: rgba(12, 35, 64, 0.5);
-    border: 1px solid rgba(30, 58, 95, 0.6);
-    border-radius: 8px;
+    background: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--uvaco-border-radius-md, 8px);
     padding: 8px 12px;
     display: flex;
     align-items: flex-start;
     gap: 10px;
     font-size: 0.88rem;
-    color: var(--text-muted);
+    color: var(--uvaco-text-secondary);
 }
 
 .info-item i {
-    color: var(--uvaco-blue);
+    color: var(--uvaco-secondary);
     font-size: 1rem;
     width: 18px;
     margin-top: 2px;
@@ -286,11 +142,11 @@
 }
 
 .event-card.expired .info-item i {
-    color: var(--text-sub);
+    color: var(--uvaco-text-muted);
 }
 
 .info-item span.highlight {
-    color: var(--text-main);
+    color: var(--uvaco-text-primary);
     font-weight: 500;
 }
 
@@ -301,75 +157,31 @@
     align-items: center;
 }
 
-.btn-uvaco-primary {
-    background-color: var(--uvaco-blue);
-    color: #000000;
-    font-weight: 700;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    transition: all 0.2s ease;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex: 1;
-}
-
-.btn-uvaco-primary:hover {
-    background-color: #7DD3FC;
-    color: #000000;
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
-}
-
-.btn-uvaco-secondary {
-    background-color: rgba(12, 35, 64, 0.8);
-    color: var(--text-main);
-    border: 1px solid var(--uvaco-border);
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 10px 20px;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex: 1;
-}
-
-.btn-uvaco-disabled {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: var(--text-sub);
-    border: 1px solid transparent;
-    cursor: not-allowed;
-    pointer-events: none;
-    flex: 1;
-    text-align: center;
-    padding: 10px 20px;
-    border-radius: 8px;
+.btn-copy-event {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 /* 折疊選單 (Accordion) 鋼鐵科技藍風格 */
 .custom-accordion .accordion-item {
     background-color: transparent;
-    border: 1px solid var(--uvaco-border);
-    border-radius: 12px;
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--uvaco-border-radius-lg, 12px);
     overflow: hidden;
 }
 
 .custom-accordion .accordion-button {
-    background-color: var(--uvaco-card-bg);
-    color: var(--text-muted);
+    background-color: var(--uvaco-bg-card);
+    color: var(--uvaco-text-secondary);
     font-weight: 600;
     box-shadow: none;
     padding: 16px 20px;
 }
 
 .custom-accordion .accordion-button:not(.collapsed) {
-    background-color: var(--uvaco-card-hover);
-    color: var(--text-main);
-    border-bottom: 1px solid var(--uvaco-border);
+    background-color: var(--uvaco-bg-card-hover);
+    color: var(--uvaco-text-primary);
+    border-bottom: 1px solid var(--uvaco-border-color);
 }
 
 .custom-accordion .accordion-button::after {
@@ -377,7 +189,7 @@
 }
 
 .custom-accordion .accordion-body {
-    background-color: rgba(10, 17, 32, 0.6);
+    background-color: var(--uvaco-bg-secondary);
     padding: 20px 12px 0 12px;
 }
 
@@ -388,5 +200,11 @@
     }
     .event-content {
         padding: 16px;
+    }
+    .action-group {
+        flex-direction: column;
+    }
+    .btn-copy-event {
+        width: 100%;
     }
 }

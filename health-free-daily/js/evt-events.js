@@ -151,6 +151,13 @@ function parseRawData(rows) {
         });
     });
 
+    // 預設依日期倒序排序（由近至遠）
+    rawEventsData.sort((a, b) => {
+        const msA = new Date(String(a.startTime || a.endTime || '').replace(/-/g, '/')).getTime() || 0;
+        const msB = new Date(String(b.startTime || b.endTime || '').replace(/-/g, '/')).getTime() || 0;
+        return msB - msA;
+    });
+
     // 進行智慧權重排序
     const sortedTypes = sortSetItems(typeSet, PREFERRED_TYPE_ORDER);
     const sortedRegions = sortSetItems(regionSet, PREFERRED_REGION_ORDER);
@@ -280,8 +287,8 @@ function filterAndRender() {
 function createEventCardHtml(item) {
     // 狀態標籤
     const statusBadge = item.isExpired
-        ? `<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-dot me-1"></i>活動已結束</span>`
-        : `<span class="badge badge-muted-subtle"><i class="fa-solid fa-circle-dot me-1"></i>開放報名中</span>`;
+        ? `<span class="badge badge-muted-subtle"><i class="fa-solid fa-circle-dot me-1"></i>活動已結束</span>`
+        : `<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-dot me-1"></i>開放報名中</span>`;
 
     // 類型標籤
     const typeBadge = `<span class="badge badge-primary-subtle"><i class="fa-solid fa-tag me-1"></i>${item.type}</span>`;

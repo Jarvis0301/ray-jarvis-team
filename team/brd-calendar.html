@@ -4,225 +4,398 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>團隊行事曆 | 榮祥團隊 - 團隊版</title>
-        
+
+        <!-- 認證守衛 -->
         <script src="../assets/js/auth-guard.js"></script>
-        
+
+        <!-- 第三方函式庫載入器 -->
         <script src="../assets/js/vendor-loader.js"></script>
 
+        <!-- 共用核心模組 -->
         <script src="../assets/js/common.js"></script>
-
         <link rel="stylesheet" href="../assets/css/common.css">
 
+        <!-- 頁面專屬 -->
         <script src="./js/brd-calendar.js" defer></script>
-
         <link rel="stylesheet" href="./css/brd-calendar.css">
-	</head>	
-	
-	<body>
+    </head>
 
-        <header class="page-header">
-            <div class="container-fluid px-4">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <h1 class="page-title">
-                            <i class="fa-solid fa-calendar-days me-1"></i>榮祥團隊行事曆
-                        </h1>
-                        <p class="page-subtitle mb-0">
-                            <i class="fa-solid fa-circle-info me-1"></i>即時掌握線上培訓、線下研討會與公司重大活動日程（團隊專屬內部版）
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                        <button class="btn btn-custom-blue" data-bs-toggle="modal" data-bs-target="#syncCalendarModal">
-                            <i class="fa-solid fa-plus me-1"></i>同步至個人日曆
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- 頂部頁面標題區 -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-7 col-xl-8">
+                    <h4 class="fw-bold text-light mb-1">
+                        <i class="fa-solid fa-calendar-days text-info me-2"></i>榮祥團隊行事曆
+                    </h4>
+                    <p class="text-secondary small mb-0">
+                        即時掌握線上培訓、線下研討會、公司重大活動與每月業績結算／補單重要日程
+                    </p>
+                </div>
+
+                <div class="col-12 col-md-5 col-xl-4 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#syncCalendarModal">
+                            <i class="fa-solid fa-calendar-plus me-1"></i>同步至個人日曆
                         </button>
                     </div>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <main class="container-fluid p-3 p-md-4">
-            
-            <div class="row g-3 mb-4">
-                <div class="col-6 col-lg-3">
-                    <div class="kpi-card d-flex align-items-center gap-3">
-                        <div class="kpi-icon">
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </div>
-                        <div>
-                            <div class="kpi-value" id="kpiTotalEvents">28</div>
-                            <div class="kpi-label">本月排定活動</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="kpi-card d-flex align-items-center gap-3">
-                        <div class="kpi-icon" style="color: #38bdf8; background: rgba(56,189,248,0.1);">
-                            <i class="fa-solid fa-video"></i>
-                        </div>
-                        <div>
-                            <div class="kpi-value" id="kpiOnlineEvents">16</div>
-                            <div class="kpi-label">線上直播研討</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="kpi-card d-flex align-items-center gap-3">
-                        <div class="kpi-icon" style="color: #34d399; background: rgba(52,211,153,0.1);">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                        <div>
-                            <div class="kpi-value" id="kpiOfflineEvents">9</div>
-                            <div class="kpi-label">線下表揚/聚會</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="kpi-card d-flex align-items-center gap-3">
-                        <div class="kpi-icon" style="color: #facc15; background: rgba(250,204,21,0.1);">
-                            <i class="fa-solid fa-crown"></i>
-                        </div>
-                        <div>
-                            <div class="kpi-value" id="kpiCoreEvents">3</div>
-                            <div class="kpi-label">高階領導會議</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row g-4">
-                
-                <div class="col-lg-8">
-                    <div class="content-card">
-                        <div class="card-header-custom">
-                            <h2 class="card-title-custom">
-                                <i class="fa-solid fa-calendar-week me-1"></i>互動行事曆視圖
-                            </h2>
-                            <div class="d-flex align-items-center gap-2">
-                                <button id="toggleThemeBtn" class="btn btn-outline-custom btn-sm">
-                                    <i class="fa-solid fa-circle-half-stroke me-1"></i>切換深/淺模式
-                                </button>
-                                <a href="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei" target="_blank" class="btn btn-outline-custom btn-sm">
-                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>開啟 Google Calendar
-                                </a>
+            <!-- HUD 戰況指標列與多維度篩選器 -->
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="row align-items-center g-2 mb-3">
+                    <div class="col-12">
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-calendar-check text-primary me-1"></i>活動總數</span>
+                                    <span class="fw-bold text-primary fs-6" id="hud-total-events">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-hourglass-half text-warning me-1"></i>即將舉行</span>
+                                    <span class="fw-bold text-warning fs-6" id="hud-upcoming-events">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-video text-info me-1"></i>線上講座</span>
+                                    <span class="fw-bold text-info fs-6" id="hud-online-events">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-location-dot text-success me-1"></i>實體場次</span>
+                                    <span class="fw-bold text-success fs-6" id="hud-offline-events">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-crown text-accent me-1"></i>表揚盛典</span>
+                                    <span class="fw-bold text-accent fs-6" id="hud-rally-events">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-clock-rotate-left text-secondary me-1"></i>已結束</span>
+                                    <span class="fw-bold text-secondary fs-6" id="hud-ended-events">0</span>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="calendar-wrapper" id="calendarContainer">
-                            <iframe 
-                                id="gcalendarIframe"
-                                src="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei" 
-                                style="border: 0;" 
-                                width="100%" 
-                                height="100%" 
-                                frameborder="0" 
-                                scrolling="no">
-                            </iframe>
-                        </div>
                     </div>
                 </div>
 
-                <div class="col-lg-4">
-                    
-                    <div class="content-card mb-4">
-                        <div class="card-header-custom">
-                            <h2 class="card-title-custom">
-                                <i class="fa-solid fa-chart-pie me-1"></i>本月活動型態佔比
-                            </h2>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="eventDistributionChart"></canvas>
-                        </div>
+                <!-- 篩選器導航列 -->
+                <div class="row align-items-end g-2 pt-2 border-top border-secondary border-opacity-25" id="filter-controls-dock">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="filter-event-region" class="form-label small text-secondary mb-1">
+                            <i class="fa-solid fa-map-location-dot me-1"></i>舉辦地區
+                        </label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-event-region">
+                            <option value="ALL">全部地區</option>
+                            <option value="線上">線上 Meet</option>
+                            <option value="台北">台北</option>
+                            <option value="台中">台中</option>
+                            <option value="高雄">高雄</option>
+                            <option value="吉隆坡">吉隆坡 (MY)</option>
+                        </select>
                     </div>
-
-                    <div class="content-card">
-                        <div class="card-header-custom">
-                            <h2 class="card-title-custom">
-                                <i class="fa-solid fa-bullhorn me-1"></i>參與活動注意事項
-                            </h2>
-                        </div>
-                        <ul class="list-unstyled mb-0 text-secondary small">
-                            <li class="mb-2 d-flex align-items-start gap-2">
-                                <i class="fa-solid fa-check text-info mt-1"></i>
-                                <span>線上 Zoom 研討會請於開始前 **10 分鐘** 入座，並修改暱稱為「地區-姓名」。</span>
-                            </li>
-                            <li class="mb-2 d-flex align-items-start gap-2">
-                                <i class="fa-solid fa-check text-info mt-1"></i>
-                                <span>參加線下事業說明會請穿著正式商務休閒服裝，展現團隊專業形象。</span>
-                            </li>
-                            <li class="mb-2 d-flex align-items-start gap-2">
-                                <i class="fa-solid fa-check text-info mt-1"></i>
-                                <span>若遇颱風或不可抗力因素，實體會議將自動轉為線上 Zoom 進行。</span>
-                            </li>
-                        </ul>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="filter-event-type" class="form-label small text-secondary mb-1">
+                            <i class="fa-solid fa-layer-group me-1"></i>活動型態
+                        </label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-event-type">
+                            <option value="ALL">全部型態</option>
+                            <option value="ONLINE_MEET">線上講座</option>
+                            <option value="OFFLINE_OP">實體招商</option>
+                            <option value="RALLY">表揚大會</option>
+                            <option value="TRAINING">領袖內訓</option>
+                        </select>
                     </div>
-
-                </div>
-            </div>
-
-            <div class="row mt-2">
-                <div class="col-12">
-                    <div class="content-card">
-                        <div class="card-header-custom">
-                            <h2 class="card-title-custom">
-                                <i class="fa-solid fa-list-check me-1"></i>近期活動明細清單 (動態同步)
-                            </h2>
-                            <span class="badge badge-secondary">
-                                <i class="fa-solid fa-arrows-rotate me-1"></i>每 5 分鐘自動更新
-                            </span>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table id="eventsDataTable" class="table table-hover align-middle w-100">
-                                <thead>
-                                    <tr>
-                                        <th><i class="fa-solid fa-clock me-1"></i>日期時間</th>
-                                        <th><i class="fa-solid fa-bookmark me-1"></i>活動類別</th>
-                                        <th><i class="fa-solid fa-heading me-1"></i>活動名稱 / 主題</th>
-                                        <th><i class="fa-solid fa-user-tie me-1"></i>主講人 / 負責人</th>
-                                        <th><i class="fa-solid fa-location-dot me-1"></i>地點 / 連結</th>
-                                        <th><i class="fa-solid fa-gear me-1"></i>操作選項</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="eventsTableBody">
-                                    </tbody>
-                            </table>
-                        </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="filter-event-rank" class="form-label small text-secondary mb-1">
+                            <i class="fa-solid fa-shield-halved me-1"></i>最低職級
+                        </label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-event-rank">
+                            <option value="ALL">全部門檻</option>
+                            <option value="MEM">全員開放 (MEM)</option>
+                            <option value="MGR">主任以上 (MGR)</option>
+                            <option value="DIR">總監以上 (DIR)</option>
+                            <option value="DIA">藍鑽限定 (DIA)</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="filter-event-status" class="form-label small text-secondary mb-1">
+                            <i class="fa-solid fa-signal me-1"></i>活動狀態
+                        </label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-event-status">
+                            <option value="ALL">全部狀態</option>
+                            <option value="UPCOMING">即將舉行</option>
+                            <option value="ONGOING">進行中</option>
+                            <option value="ENDED">已結束</option>
+                        </select>
+                    </div>
+                    <div class="col-9 col-md-6 col-lg-3">
+                        <label for="filter-event-keyword" class="form-label small text-secondary mb-1">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字搜尋
+                        </label>
+                        <input type="text" class="form-control form-control-sm" id="filter-event-keyword" placeholder="搜尋主題、主講人、地點...">
+                    </div>
+                    <div class="col-3 col-md-2 col-lg-1">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btn-reset-filters" title="重設所有篩選條件">
+                            <i class="fa-solid fa-rotate-left me-1"></i>重設
+                        </button>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- 頁籤導覽區 -->
+            <nav aria-label="團隊行事曆檢視模式" class="mb-3">
+                <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-calendar-link" data-bs-toggle="tab" data-bs-target="#tab-calendar-view" type="button" role="tab">
+                            <i class="fa-solid fa-calendar-week me-1"></i>月曆
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards-view" type="button" role="tab">
+                            <i class="fa-solid fa-grip me-1"></i>卡片
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-table-link" data-bs-toggle="tab" data-bs-target="#tab-table-view" type="button" role="tab">
+                            <i class="fa-solid fa-list-check me-1"></i>清單
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-gcal-link" data-bs-toggle="tab" data-bs-target="#tab-gcal-view" type="button" role="tab">
+                            <i class="fa-brands fa-google me-1"></i>Google日曆
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 頁籤內容主區塊 -->
+            <section class="tab-content mb-4" id="viewModeTabsContent">
+
+                <!-- Tab 1: 月曆 -->
+                <section class="tab-pane fade show active" id="tab-calendar-view" role="tabpanel" aria-labelledby="tab-calendar-link">
+                    <article class="card">
+                        <div class="card-body p-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-cal-prev" aria-label="上個月">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <h5 class="mb-0 fw-bold text-light px-2" id="calendar-month-label">-</h5>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-cal-next" aria-label="下個月">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info btn-sm ms-1" id="btn-cal-today">今天</button>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="badge badge-info-subtle cal-legend-badge"><i class="fa-solid fa-video me-1"></i>線上講座</span>
+                                    <span class="badge badge-primary-subtle cal-legend-badge"><i class="fa-solid fa-briefcase me-1"></i>實體招商</span>
+                                    <span class="badge badge-accent-subtle cal-legend-badge"><i class="fa-solid fa-crown me-1"></i>表揚大會</span>
+                                    <span class="badge badge-warning-subtle cal-legend-badge"><i class="fa-solid fa-graduation-cap me-1"></i>領袖內訓</span>
+                                    <span class="badge badge-success-subtle cal-legend-badge"><i class="fa-solid fa-flag-checkered me-1"></i>業績結算 / 補單日</span>
+                                </div>
+                            </div>
+
+                            <!-- 當月業績日曆摘要條 -->
+                            <div id="perf-calendar-banner" class="perf-banner d-none mb-3"></div>
+
+                            <div class="calendar-weekdays mb-1">
+                                <div class="calendar-weekday-cell text-danger">日</div>
+                                <div class="calendar-weekday-cell">一</div>
+                                <div class="calendar-weekday-cell">二</div>
+                                <div class="calendar-weekday-cell">三</div>
+                                <div class="calendar-weekday-cell">四</div>
+                                <div class="calendar-weekday-cell">五</div>
+                                <div class="calendar-weekday-cell text-info">六</div>
+                            </div>
+                            <div class="calendar-grid" id="calendarGridBody"></div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Tab 2: 卡片 -->
+                <section class="tab-pane fade" id="tab-cards-view" role="tabpanel" aria-labelledby="tab-cards-link">
+                    <div class="row g-3" id="eventCardContainer"></div>
+                </section>
+
+                <!-- Tab 3: 清單 (DataTables) -->
+                <section class="tab-pane fade" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
+                    <article class="card">
+                        <div class="card-body p-3">
+                            <div class="table-responsive">
+                                <table id="eventsDataTable" class="table table-hover align-middle w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>日期時間</th>
+                                            <th>地區</th>
+                                            <th>型態</th>
+                                            <th>活動主題</th>
+                                            <th>主講人</th>
+                                            <th>地點 / 連結</th>
+                                            <th>門檻</th>
+                                            <th>狀態</th>
+                                            <th class="text-end">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Tab 3: Google 行事曆嵌入 -->
+                <section class="tab-pane fade" id="tab-gcal-view" role="tabpanel" aria-labelledby="tab-gcal-link">
+                    <article class="card">
+                        <div class="card-body p-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div class="text-secondary small">
+                                    <i class="fa-solid fa-circle-info text-info me-1"></i>同步顯示團隊 Google Calendar 公開日曆，可切換深/淺濾鏡或開啟完整頁面
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" id="toggleThemeBtn" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fa-solid fa-circle-half-stroke me-1"></i>切換深/淺模式
+                                    </button>
+                                    <a href="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm">
+                                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>開啟 Google Calendar
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="calendar-wrapper" id="calendarContainer">
+                                <iframe
+                                    id="gcalendarIframe"
+                                    src="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei"
+                                    title="榮祥團隊 Google 行事曆"
+                                    loading="lazy">
+                                </iframe>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+            </section>
+
+            <!-- 底部輔助分析與注意事項 -->
+            <section class="row g-3">
+                <div class="col-12 col-lg-5">
+                    <article class="card h-100">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold text-light mb-0">
+                                    <i class="fa-solid fa-chart-pie text-info me-1"></i>當月活動型態佔比
+                                </h6>
+                                <span class="badge badge-secondary-subtle" id="chart-month-badge">-</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="eventDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <article class="card h-100">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold text-light mb-3">
+                                <i class="fa-solid fa-bullhorn text-warning me-1"></i>參與活動注意事項
+                            </h6>
+                            <ul class="list-unstyled mb-0 text-secondary small d-flex flex-column gap-2">
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="fa-solid fa-check text-info mt-1"></i>
+                                    <span>線上視訊研討會請於開始前 <strong class="text-light">10 分鐘</strong> 入座，並修改暱稱為「地區-姓名」以利主持人辨識與分組交流。</span>
+                                </li>
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="fa-solid fa-check text-info mt-1"></i>
+                                    <span>參加線下事業說明會與表揚大會請穿著商務休閒或正式服裝，展現榮祥團隊專業形象。</span>
+                                </li>
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="fa-solid fa-check text-info mt-1"></i>
+                                    <span>每月「業績結算日」與「補單截止日」依公司公告為準，請留意月曆綠色／黃色標記並提前完成單據確認。</span>
+                                </li>
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="fa-solid fa-check text-info mt-1"></i>
+                                    <span>若遇颱風或不可抗力因素，實體會議異動將同步更新於本行事曆與「公司公告」頁面。</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </article>
+                </div>
+            </section>
 
         </main>
 
-        <div class="modal fade" id="syncCalendarModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content style-dark-modal" style="background-color: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color);">
-                    <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
-                        <h5 class="modal-title" style="color: var(--accent-blue);">
-                            <i class="fa-solid fa-calendar-plus me-1"></i>同步行事曆至您的手機/電腦
+        <!-- Modal 1: 活動詳情與邀請文案 -->
+        <div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold text-light" id="detailModalTitle">
+                            <i class="fa-solid fa-circle-info text-info me-1"></i>活動講座詳細資訊
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-secondary small mb-3">選擇適合您的訂閱方式，將榮祥團隊行事曆直接匯入至您的 Google Calendar 或 Apple Calendar：</p>
-                        
+                    </header>
+                    <div class="modal-body p-4" id="detailModalBody"></div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark me-1"></i>關閉
+                        </button>
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill px-3 d-none" id="modalRegLinkBtn">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>前往報名 / 進房
+                        </a>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" id="modalCopyBtn" onclick="executeCopyText()">
+                            <i class="fa-solid fa-copy me-1"></i>複製專屬邀請文案
+                        </button>
+                    </footer>
+                </section>
+            </div>
+        </div>
+
+        <!-- Modal 2: 同步至個人日曆 -->
+        <div class="modal fade" id="syncCalendarModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold text-light">
+                            <i class="fa-solid fa-calendar-plus text-info me-1"></i>同步行事曆至手機 / 電腦
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+                    <div class="modal-body p-4">
+                        <p class="text-secondary small mb-3">
+                            選擇適合您的訂閱方式，將榮祥團隊行事曆直接匯入至您的 Google Calendar 或 Apple Calendar：
+                        </p>
+
                         <div class="d-grid gap-2">
-                            <a href="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei" target="_blank" class="btn btn-outline-custom text-start py-2">
-                                <i class="fa-brands fa-google text-danger me-1"></i>訂閱至 Google Calendar (Android / Web)
+                            <a href="https://calendar.google.com/calendar/embed?src=f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com&ctz=Asia%2FTaipei" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary text-start py-2">
+                                <i class="fa-brands fa-google text-danger me-2"></i>訂閱至 Google Calendar (Android / Web)
                             </a>
-                            <a href="webcal://calendar.google.com/calendar/ical/f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com/public/basic.ics" class="btn btn-outline-custom text-start py-2">
-                                <i class="fa-brands fa-apple text-light me-1"></i>訂閱至 Apple Calendar (iPhone / Mac)
+                            <a href="webcal://calendar.google.com/calendar/ical/f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com/public/basic.ics" class="btn btn-outline-secondary text-start py-2">
+                                <i class="fa-brands fa-apple text-light me-2"></i>訂閱至 Apple Calendar (iPhone / Mac)
                             </a>
-                            <button class="btn btn-outline-custom text-start py-2" onclick="copyIcalLink()">
-                                <i class="fa-solid fa-copy text-info me-1"></i>複製 iCal 訂閱連結 URL
+                            <button type="button" class="btn btn-outline-info text-start py-2" onclick="copyIcalLink()">
+                                <i class="fa-solid fa-copy me-2"></i>複製 iCal 訂閱連結 URL
                             </button>
                         </div>
                     </div>
-                    <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
-                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">關閉</button>
-                    </div>
-                </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 p-3">
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">關閉</button>
+                    </footer>
+                </section>
             </div>
         </div>
-        
+
     </body>
 </html>

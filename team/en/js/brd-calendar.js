@@ -1,0 +1,833 @@
+/**
+ * ============================================================================
+ * Ray's Team - Team Calendar Module (brd-calendar.js)
+ * Data Source: 02_培訓 -> 活動講座 (TRN_EVENTS, 22 columns)
+ * Integration: 07_系統 -> 業績日曆 (via AppDate.getPerfCalendar)
+ * ============================================================================
+ */
+
+// ============================================================================
+// 1. Google Sheets Config & Constants
+// ============================================================================
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
+    ? APP_CONFIG.SHEETS.TRN
+    : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
+
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+    : '活動講座';
+
+const ICAL_PUBLIC_URL = 'https://calendar.google.com/calendar/ical/f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com/public/basic.ics';
+
+const EVENT_TYPE_META = {
+    ONLINE_MEET: { label: 'Online Seminar', icon: 'fa-video', badgeClass: 'badge-info-subtle', cardClass: 'is-online', calClass: 'badge-info-subtle' },
+    OFFLINE_OP:  { label: 'Offline Seminar', icon: 'fa-briefcase', badgeClass: 'badge-primary-subtle', cardClass: 'is-offline', calClass: 'badge-primary-subtle' },
+    RALLY:       { label: 'Rally', icon: 'fa-crown', badgeClass: 'badge-accent-subtle', cardClass: 'is-rally', calClass: 'badge-accent-subtle' },
+    TRAINING:    { label: 'Leadership Training', icon: 'fa-graduation-cap', badgeClass: 'badge-warning-subtle', cardClass: 'is-training', calClass: 'badge-warning-subtle' }
+};
+
+const RANK_META = {
+    MEM: { label: 'Open to All', badgeClass: 'badge-gray-subtle' },
+    MGR: { label: 'Manager+', badgeClass: 'badge-info-subtle' },
+    DIR: { label: 'Director+', badgeClass: 'badge-warning-subtle' },
+    DIA: { label: 'Diamond Only', badgeClass: 'badge-danger-subtle' }
+};
+
+const STATUS_META = {
+    UPCOMING: { label: 'Upcoming', badgeClass: 'badge-primary-subtle' },
+    ONGOING:  { label: 'Ongoing',  badgeClass: 'badge-success-subtle' },
+    ENDED:    { label: 'Ended',    badgeClass: 'badge-muted-subtle' }
+};
+
+const REGION_DISPLAY_MAP = {
+    '線上': 'Online Meet',
+    '台北': 'Taipei',
+    '台中': 'Taichung',
+    '高雄': 'Kaohsiung',
+    '吉隆坡': 'Kuala Lumpur (MY)',
+    '其他': 'Other'
+};
+
+const MONTH_NAMES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// ============================================================================
+// 2. State Management
+// ============================================================================
+let eventsList = [];
+let eventsDataTable = null;
+let distributionChart = null;
+let tempCopyText = '';
+
+const nowInit = new Date();
+let calendarCursor = {
+    year: nowInit.getFullYear(),
+    month: nowInit.getMonth() // 0-indexed
+};
+
+// ============================================================================
+// 3. Lifecycle & Initialization
+// ============================================================================
+window.addEventListener('AppReady', async function () {
+    bindUIEvents();
+    initCalendarThemeToggle();
+    await fetchGoogleSheetsData();
+});
+
+function bindUIEvents() {
+    $('.form-filter-control').on('change', function () {
+        refreshAllViews();
+    });
+
+    $('#filter-event-keyword').on('input', function () {
+        refreshAllViews();
+    });
+
+    $('#btn-reset-filters').on('click', function () {
+        $('#filter-event-region').val('ALL');
+        $('#filter-event-type').val('ALL');
+        $('#filter-event-rank').val('ALL');
+        $('#filter-event-status').val('ALL');
+        $('#filter-event-keyword').val('');
+        refreshAllViews();
+    });
+
+    $('#btn-manual-sync').on('click', async function () {
+        const $icon = $(this).find('i');
+        $icon.addClass('fa-spin');
+        await fetchGoogleSheetsData();
+        $icon.removeClass('fa-spin');
+        AppToast.success('Team calendar synced with latest data!');
+    });
+
+    $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        const target = $(e.target).attr('data-bs-target');
+        if (target === '#tab-table-view' && eventsDataTable) {
+            eventsDataTable.columns.adjust().draw(false);
+        } else if (target === '#tab-calendar-view') {
+            renderCalendarView();
+        }
+    });
+
+    $('#btn-cal-prev').on('click', function () {
+        calendarCursor.month -= 1;
+        if (calendarCursor.month < 0) {
+            calendarCursor.month = 11;
+            calendarCursor.year -= 1;
+        }
+        refreshMonthScopedViews();
+    });
+
+    $('#btn-cal-next').on('click', function () {
+        calendarCursor.month += 1;
+        if (calendarCursor.month > 11) {
+            calendarCursor.month = 0;
+            calendarCursor.year += 1;
+        }
+        refreshMonthScopedViews();
+    });
+
+    $('#btn-cal-today').on('click', function () {
+        const today = new Date();
+        calendarCursor.year = today.getFullYear();
+        calendarCursor.month = today.getMonth();
+        refreshMonthScopedViews();
+    });
+}
+
+// ============================================================================
+// 4. Data Fetching & Parsing (02_培訓 -> 活動講座 22 columns)
+// ============================================================================
+async function fetchGoogleSheetsData() {
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-info me-1"></i>Syncing Team Calendar...', 'Loading...');
+
+    try {
+        const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+        eventsList = parseEventsTable(rawRows);
+        populateDynamicRegionFilter();
+        refreshAllViews();
+    } catch (err) {
+        console.error('Failed to load team calendar data:', err);
+        eventsList = [];
+        refreshAllViews();
+        if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
+            AppDialog.alert('Unable to load team calendar data. Please check your network connection or spreadsheet permissions.', {
+                title: 'Connection Failed',
+                icon: 'fa-solid fa-circle-exclamation text-danger'
+            });
+        }
+    } finally {
+        AppLoading.hide();
+    }
+}
+
+function parseEventsTable(rawRows) {
+    if (!Array.isArray(rawRows)) return [];
+
+    return rawRows
+        .map(row => {
+            const c = (idx) => String((row && row[idx]) ?? '').trim();
+            const evtId = c(0);
+            const evtTitle = c(4);
+            if (!evtId && !evtTitle) return null;
+
+            const rawStatus = c(21).toUpperCase() || 'UPCOMING';
+            if (rawStatus === 'DRAFT' || rawStatus === 'CANCELLED') return null;
+
+            const rawType = normalizeEventType(c(5));
+            const startStr = c(12);
+            const endStr = c(13);
+
+            return {
+                evt_id: evtId || `EVT-${Date.now()}`,
+                evt_region: c(1) || '其他',
+                evt_org_name: c(2),
+                evt_org_title: c(3),
+                evt_title: evtTitle || 'Untitled Event',
+                evt_type: rawType,
+                evt_host: c(6),
+                evt_host_title: c(7),
+                evt_speaker: c(8),
+                evt_speaker_title: c(9),
+                evt_guests: c(10),
+                evt_performers: c(11),
+                evt_start: startStr,
+                evt_end: endStr,
+                evt_location: c(14),
+                evt_addr: c(15),
+                evt_reg_url: c(16),
+                evt_max_pax: parseInt(c(17), 10) || 0,
+                evt_deadline: c(18),
+                evt_cover: c(19),
+                evt_min_rank: (c(20) || 'MEM').toUpperCase(),
+                evt_status: rawStatus,
+                effective_status: resolveEffectiveStatus(rawStatus, startStr, endStr)
+            };
+        })
+        .filter(Boolean)
+        .sort((a, b) => parseDateTimeMs(b.evt_start) - parseDateTimeMs(a.evt_start));
+}
+
+function normalizeEventType(val) {
+    const upper = String(val || '').trim().toUpperCase();
+    if (EVENT_TYPE_META[upper]) return upper;
+    if (val.includes('線上')) return 'ONLINE_MEET';
+    if (val.includes('表揚')) return 'RALLY';
+    if (val.includes('訓')) return 'TRAINING';
+    if (val.includes('說明') || val.includes('招商')) return 'OFFLINE_OP';
+    return 'ONLINE_MEET';
+}
+
+function resolveEffectiveStatus(rawStatus, startStr, endStr) {
+    const nowMs = Date.now();
+    const startMs = parseDateTimeMs(startStr);
+    const endMs = parseDateTimeMs(endStr) || startMs;
+
+    if (endMs > 0 && endMs < nowMs) return 'ENDED';
+    if (startMs > 0 && startMs <= nowMs && endMs >= nowMs) return 'ONGOING';
+    if (rawStatus === 'ENDED') return 'ENDED';
+    return 'UPCOMING';
+}
+
+function populateDynamicRegionFilter() {
+    const $select = $('#filter-event-region');
+    const currentVal = $select.val() || 'ALL';
+    const baseRegions = ['線上', '台北', '台中', '高雄', '吉隆坡'];
+    const extraRegions = new Set();
+
+    eventsList.forEach(item => {
+        if (item.evt_region && !baseRegions.includes(item.evt_region)) {
+            extraRegions.add(item.evt_region);
+        }
+    });
+
+    $select.empty();
+    $select.append('<option value="ALL">All Regions</option>');
+    baseRegions.forEach(r => {
+        const label = REGION_DISPLAY_MAP[r] || r;
+        $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(label)}</option>`);
+    });
+    extraRegions.forEach(r => {
+        const label = REGION_DISPLAY_MAP[r] || r;
+        $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(label)}</option>`);
+    });
+
+    $select.val($select.find(`option[value="${CSS.escape(currentVal)}"]`).length ? currentVal : 'ALL');
+}
+
+// ============================================================================
+// 5. Filtering & Refresh Engine
+// ============================================================================
+function getFilteredEvents() {
+    const region = $('#filter-event-region').val() || 'ALL';
+    const type = $('#filter-event-type').val() || 'ALL';
+    const rank = $('#filter-event-rank').val() || 'ALL';
+    const status = $('#filter-event-status').val() || 'ALL';
+    const keyword = ($('#filter-event-keyword').val() || '').trim().toLowerCase();
+
+    return eventsList.filter(item => {
+        if (region !== 'ALL' && item.evt_region !== region) return false;
+        if (type !== 'ALL' && item.evt_type !== type) return false;
+        if (rank !== 'ALL' && item.evt_min_rank !== rank) return false;
+        if (status !== 'ALL' && item.effective_status !== status) return false;
+
+        if (keyword) {
+            const haystack = [
+                item.evt_title,
+                item.evt_speaker,
+                item.evt_host,
+                item.evt_performers,
+                item.evt_location,
+                item.evt_addr,
+                item.evt_region
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+    });
+}
+
+function getMonthScopedEvents(filtered) {
+    const ymPrefix = `${calendarCursor.year}-${String(calendarCursor.month + 1).padStart(2, '0')}`;
+    return filtered.filter(item => extractDateOnly(item.evt_start).startsWith(ymPrefix));
+}
+
+function refreshAllViews() {
+    const filtered = getFilteredEvents();
+    const monthEvents = getMonthScopedEvents(filtered);
+
+    updateHudStats();
+    renderCalendarView(filtered);
+    renderEventCards(filtered);
+    renderEventsDataTable(filtered);
+    renderDistributionChart(monthEvents);
+}
+
+function refreshMonthScopedViews() {
+    const filtered = getFilteredEvents();
+    const monthEvents = getMonthScopedEvents(filtered);
+
+    renderCalendarView(filtered);
+    renderDistributionChart(monthEvents);
+}
+
+function updateHudStats() {
+    const total = eventsList.length;
+    const upcoming = eventsList.filter(e => e.effective_status === 'UPCOMING' || e.effective_status === 'ONGOING').length;
+    const online = eventsList.filter(e => e.evt_type === 'ONLINE_MEET').length;
+    const offline = eventsList.filter(e => e.evt_type === 'OFFLINE_OP').length;
+    const rally = eventsList.filter(e => e.evt_type === 'RALLY').length;
+    const ended = eventsList.filter(e => e.effective_status === 'ENDED').length;
+
+    $('#hud-total-events').text(total);
+    $('#hud-upcoming-events').text(upcoming);
+    $('#hud-online-events').text(online);
+    $('#hud-offline-events').text(offline);
+    $('#hud-rally-events').text(rally);
+    $('#hud-ended-events').text(ended);
+}
+
+// ============================================================================
+// 6. View 1: Monthly Calendar (Integrated with AppDate Performance Calendar)
+// ============================================================================
+function renderCalendarView(filteredInput) {
+    const filtered = filteredInput || getFilteredEvents();
+    const { year, month } = calendarCursor;
+
+    $('#calendar-month-label').text(`${MONTH_NAMES_EN[month]} ${year}`);
+
+    const calcMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const perfCal = (window.AppDate && typeof AppDate.getPerfCalendar === 'function')
+        ? AppDate.getPerfCalendar(calcMonthStr)
+        : null;
+    const closingDayStr = perfCal ? AppDate.toInput(perfCal.closing_date) : '';
+    const suppDayStr = perfCal ? AppDate.toInput(perfCal.supp_date) : '';
+
+    renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr);
+
+    const eventsByDate = {};
+    filtered.forEach(item => {
+        const dStr = extractDateOnly(item.evt_start);
+        if (!dStr) return;
+        if (!eventsByDate[dStr]) eventsByDate[dStr] = [];
+        eventsByDate[dStr].push(item);
+    });
+
+    const firstDay = new Date(year, month, 1);
+    const startWeekday = firstDay.getDay();
+    const gridStartDate = new Date(year, month, 1 - startWeekday);
+
+    const todayStr = formatDateYMD(new Date());
+    const cellsHtml = [];
+
+    for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(gridStartDate.getFullYear(), gridStartDate.getMonth(), gridStartDate.getDate() + i);
+        const dateStr = formatDateYMD(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === month;
+        const isToday = dateStr === todayStr;
+
+        const dayEvents = eventsByDate[dateStr] || [];
+        const eventPillsHtml = dayEvents.map(ev => {
+            const typeMeta = EVENT_TYPE_META[ev.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+            const timePart = extractTimeOnly(ev.evt_start);
+            const label = timePart ? `${timePart} ${ev.evt_title}` : ev.evt_title;
+            return `<button type="button" class="calendar-event-pill ${typeMeta.calClass}" title="${escapeHtml(ev.evt_title)}" onclick="openDetailModal('${escapeHtml(ev.evt_id)}')">${escapeHtml(label)}</button>`;
+        }).join('');
+
+        let perfTagHtml = '';
+        if (closingDayStr && dateStr === closingDayStr) {
+            perfTagHtml += '<div class="calendar-perf-tag badge-success-subtle"><i class="fa-solid fa-flag-checkered me-1"></i>Closing Day</div>';
+        }
+        if (suppDayStr && dateStr === suppDayStr) {
+            perfTagHtml += '<div class="calendar-perf-tag badge-warning-subtle"><i class="fa-solid fa-file-circle-plus me-1"></i>Supp. Deadline</div>';
+        }
+
+        cellsHtml.push(`
+            <div class="calendar-day-cell ${isCurrentMonth ? '' : 'is-other-month'} ${isToday ? 'is-today' : ''}">
+                <div class="calendar-day-header">
+                    <span class="fw-bold ${isToday ? 'text-info' : 'text-light'}">${cellDate.getDate()}</span>
+                    ${isToday ? '<span class="badge badge-info-subtle" style="font-size:0.65rem;">Today</span>' : ''}
+                </div>
+                ${perfTagHtml}
+                ${eventPillsHtml}
+            </div>
+        `);
+    }
+
+    $('#calendarGridBody').html(cellsHtml.join(''));
+}
+
+function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr) {
+    const $banner = $('#perf-calendar-banner');
+    if (!perfCal || (!closingDayStr && !suppDayStr && !perfCal.holiday_notes)) {
+        $banner.addClass('d-none').empty();
+        return;
+    }
+
+    const parts = [`<span class="fw-bold text-info"><i class="fa-solid fa-calendar-check me-1"></i>${escapeHtml(calcMonthStr)} PV Schedule</span>`];
+    if (closingDayStr) {
+        parts.push(`<span><i class="fa-solid fa-flag-checkered text-success me-1"></i>Closing Day: <strong class="text-light">${escapeHtml(closingDayStr)}</strong></span>`);
+    }
+    if (suppDayStr) {
+        parts.push(`<span><i class="fa-solid fa-file-circle-plus text-warning me-1"></i>Supp. Deadline: <strong class="text-light">${escapeHtml(suppDayStr)}</strong></span>`);
+    }
+    if (perfCal.holiday_notes) {
+        parts.push(`<span class="text-secondary"><i class="fa-solid fa-circle-info me-1"></i>${escapeHtml(perfCal.holiday_notes)}</span>`);
+    }
+
+    $banner.html(parts.join('')).removeClass('d-none');
+}
+
+// ============================================================================
+// 6.5 View 2: Event Cards Overview
+// ============================================================================
+function renderEventCards(filtered) {
+    const $container = $('#eventCardContainer');
+    $container.empty();
+
+    if (!filtered || filtered.length === 0) {
+        $container.html(`
+            <div class="col-12">
+                <div class="glass-panel text-center py-5">
+                    <i class="fa-solid fa-calendar-xmark text-secondary fs-1 mb-3"></i>
+                    <h5 class="text-light">No Matching Events Found</h5>
+                    <p class="text-secondary small mb-0">Please adjust the filters or search keywords above.</p>
+                </div>
+            </div>
+        `);
+        return;
+    }
+
+    const htmlParts = filtered.map(item => {
+        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+        const rankMeta = RANK_META[item.evt_min_rank] || RANK_META.MEM;
+        const statusMeta = STATUS_META[item.effective_status] || STATUS_META.UPCOMING;
+        const endedClass = item.effective_status === 'ENDED' ? 'is-ended' : '';
+        const coverUrl = parseDriveImageUrl(item.evt_cover);
+        const isMeet = item.evt_region === '線上';
+        const regionLabel = REGION_DISPLAY_MAP[item.evt_region] || item.evt_region;
+        const actionHref = isMeet ? (item.evt_addr || item.evt_reg_url) : item.evt_reg_url;
+
+        const coverHtml = coverUrl
+            ? `<img src="${escapeHtml(coverUrl)}" class="event-card-cover" alt="${escapeHtml(item.evt_title)}" onerror="handleEventCoverError(this)">`
+            : `<i class="fa-solid fa-calendar-days event-cover-placeholder-icon"></i>`;
+
+        return `
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="event-card ${typeMeta.cardClass} ${endedClass}">
+                    <div class="event-card-cover-wrap">${coverHtml}</div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge ${typeMeta.badgeClass}"><i class="fa-solid ${typeMeta.icon} me-1"></i>${typeMeta.label}</span>
+                                <span class="badge badge-gray-subtle"><i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(regionLabel)}</span>
+                                <span class="badge ${statusMeta.badgeClass}">${statusMeta.label}</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 flex-shrink-0" title="View Details" onclick="openDetailModal('${escapeHtml(item.evt_id)}')">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+
+                        <h6 class="fw-bold text-light mb-2 line-clamp-2" style="min-height: 2.6rem;">
+                            ${escapeHtml(item.evt_title)}
+                        </h6>
+
+                        <div class="small text-secondary mb-2">
+                            <div class="mb-1">
+                                <i class="fa-regular fa-clock text-info me-1"></i>${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}
+                            </div>
+                            <div class="text-truncate" title="${escapeHtml(item.evt_location || item.evt_addr)}">
+                                <i class="fa-solid fa-map-pin text-danger me-1"></i>${escapeHtml(item.evt_location || item.evt_addr || 'TBA')}
+                            </div>
+                        </div>
+
+                        <div class="event-meta-box mb-3 flex-grow-1 small">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-secondary"><i class="fa-solid fa-user-tie text-warning me-1"></i>Speaker:</span>
+                                <span class="text-light fw-semibold text-truncate ms-2">${escapeHtml(item.evt_speaker || 'Team Leader')}</span>
+                            </div>
+                            ${item.evt_host ? `
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-secondary"><i class="fa-solid fa-microphone text-info me-1"></i>Host:</span>
+                                <span class="text-light text-truncate ms-2">${escapeHtml(item.evt_host)}</span>
+                            </div>` : ''}
+                            ${item.evt_performers ? `
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-secondary"><i class="fa-solid fa-guitar text-accent me-1"></i>Guest:</span>
+                                <span class="text-warning fw-semibold text-truncate ms-2">${escapeHtml(item.evt_performers)}</span>
+                            </div>` : ''}
+                            <div class="d-flex justify-content-between align-items-center pt-1 mt-1 border-top border-secondary border-opacity-25">
+                                <span class="text-secondary">Min. Rank</span>
+                                <span class="badge ${rankMeta.badgeClass}">${rankMeta.label}</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" onclick="copyInvitationText('${escapeHtml(item.evt_id)}')">
+                                <i class="fa-solid fa-copy me-1"></i>Copy Invitation
+                            </button>
+                            ${actionHref ? `
+                                <a href="${escapeHtml(actionHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid ${isMeet ? 'fa-video' : 'fa-ticket'} me-1"></i>${isMeet ? 'Join' : 'Register'}
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                </article>
+            </div>
+        `;
+    });
+
+    $container.html(htmlParts.join(''));
+}
+
+// ============================================================================
+// 7. View 3: Event Schedule List (DataTables)
+// ============================================================================
+function renderEventsDataTable(filtered) {
+    if (!$.fn.dataTable) return;
+
+    const tableRows = filtered.map(item => {
+        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+        const rankMeta = RANK_META[item.evt_min_rank] || RANK_META.MEM;
+        const statusMeta = STATUS_META[item.effective_status] || STATUS_META.UPCOMING;
+        const regionLabel = REGION_DISPLAY_MAP[item.evt_region] || item.evt_region;
+
+        return [
+            `<span class="small text-nowrap">${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}</span>`,
+            escapeHtml(regionLabel),
+            `<span class="badge ${typeMeta.badgeClass}">${typeMeta.label}</span>`,
+            `<div class="fw-semibold text-light">${escapeHtml(item.evt_title)}</div>`,
+            escapeHtml(item.evt_speaker || '-'),
+            `<span class="small text-secondary">${escapeHtml(item.evt_location || item.evt_addr || '-')}</span>`,
+            `<span class="badge ${rankMeta.badgeClass}">${rankMeta.label}</span>`,
+            `<span class="badge ${statusMeta.badgeClass}">${statusMeta.label}</span>`,
+            `<div class="d-flex align-items-center justify-content-end gap-1">
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="View Details" onclick="openDetailModal('${escapeHtml(item.evt_id)}')">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Copy Invitation" onclick="copyInvitationText('${escapeHtml(item.evt_id)}')">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+            </div>`
+        ];
+    });
+
+    if (eventsDataTable) {
+        eventsDataTable.clear().rows.add(tableRows).draw(false);
+        return;
+    }
+
+    eventsDataTable = $('#eventsDataTable').DataTable({
+        data: tableRows,
+        order: [[0, 'desc']],
+        columnDefs: [
+            { orderable: false, targets: [8] },
+            { className: 'text-end', targets: [8] }
+        ]
+    });
+}
+
+// ============================================================================
+// 8. View 3: Google Calendar Dark/Light Filter Toggle
+// ============================================================================
+function initCalendarThemeToggle() {
+    $('#toggleThemeBtn').on('click', function () {
+        const $wrapper = $('#calendarContainer');
+        $wrapper.toggleClass('light-mode');
+
+        if ($wrapper.hasClass('light-mode')) {
+            $(this).html('<i class="fa-solid fa-moon me-1"></i>Switch to Dark');
+        } else {
+            $(this).html('<i class="fa-solid fa-circle-half-stroke me-1"></i>Toggle Dark/Light');
+        }
+    });
+}
+
+// ============================================================================
+// 9. Monthly Event Breakdown Chart (Chart.js)
+// ============================================================================
+function renderDistributionChart(monthEvents) {
+    const canvas = document.getElementById('eventDistributionChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const { year, month } = calendarCursor;
+    $('#chart-month-badge').text(`${MONTH_NAMES_EN[month]} ${year}`);
+
+    const counts = {
+        ONLINE_MEET: monthEvents.filter(e => e.evt_type === 'ONLINE_MEET').length,
+        OFFLINE_OP: monthEvents.filter(e => e.evt_type === 'OFFLINE_OP').length,
+        RALLY: monthEvents.filter(e => e.evt_type === 'RALLY').length,
+        TRAINING: monthEvents.filter(e => e.evt_type === 'TRAINING').length
+    };
+
+    const dataArr = [counts.ONLINE_MEET, counts.OFFLINE_OP, counts.RALLY, counts.TRAINING];
+    const hasData = dataArr.some(v => v > 0);
+
+    if (distributionChart) {
+        distributionChart.destroy();
+    }
+
+    distributionChart = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: hasData
+                ? ['Online Seminar', 'Offline Seminar', 'Rally', 'Leadership Training']
+                : ['No Events Scheduled'],
+            datasets: [{
+                data: hasData ? dataArr : [1],
+                backgroundColor: hasData
+                    ? ['#38bdf8', '#34d399', '#f472b6', '#facc15']
+                    : ['#334155'],
+                borderWidth: 2,
+                borderColor: '#0f172a'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#cbd5e1',
+                        padding: 14,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#38bdf8',
+                    bodyColor: '#f8fafc',
+                    borderColor: '#334155',
+                    borderWidth: 1
+                }
+            },
+            cutout: '68%'
+        }
+    });
+}
+
+// ============================================================================
+// 10. Event Detail Modal & Copy Helpers
+// ============================================================================
+function buildInvitationText(item) {
+    const isMeet = item.evt_region === '線上';
+    const locationDisplay = isMeet
+        ? `Online (${item.evt_addr || item.evt_location || 'Online Meeting Room'})`
+        : `${item.evt_location || ''}${item.evt_addr ? ' (' + item.evt_addr + ')' : ''}`;
+
+    const lines = [
+        `🔥【${item.evt_title}】🔥`,
+        `📅 Time: ${formatDateRange(item.evt_start, item.evt_end)}`,
+        `📍 Venue: ${locationDisplay || 'TBA'}`
+    ];
+
+    if (item.evt_speaker) {
+        lines.push(`🎤 Speaker: ${item.evt_speaker}${item.evt_speaker_title ? ' (' + item.evt_speaker_title + ')' : ''}`);
+    }
+    if (item.evt_performers) {
+        lines.push(`🌟 Special Guest: ${item.evt_performers}`);
+    }
+    if (item.evt_reg_url || item.evt_addr) {
+        lines.push(`🎟 Link: ${item.evt_reg_url || item.evt_addr}`);
+    }
+    lines.push('', "Ray's Team cordially invites you to join us!");
+    return lines.join('\n');
+}
+
+function openDetailModal(evtId) {
+    const item = eventsList.find(e => e.evt_id === evtId);
+    if (!item) return;
+
+    tempCopyText = buildInvitationText(item);
+
+    const coverUrl = parseDriveImageUrl(item.evt_cover);
+    const detailCoverHtml = coverUrl
+        ? `<img src="${escapeHtml(coverUrl)}" class="event-card-cover" alt="Event Cover" onerror="handleEventCoverError(this)">`
+        : `<i class="fa-solid fa-calendar-days event-cover-placeholder-icon"></i>`;
+
+    const isMeet = item.evt_region === '線上';
+    const locationDisplay = isMeet
+        ? `Online (${item.evt_addr || item.evt_location || 'Online Meeting Room'})`
+        : `${item.evt_location || '-'}${item.evt_addr ? ' (' + item.evt_addr + ')' : ''}`;
+
+    const regTarget = item.evt_reg_url || (isMeet && /^https?:\/\//i.test(item.evt_addr) ? item.evt_addr : '');
+    const $regBtn = $('#modalRegLinkBtn');
+    if (regTarget) {
+        $regBtn.attr('href', regTarget).removeClass('d-none');
+    } else {
+        $regBtn.addClass('d-none').attr('href', '#');
+    }
+
+    const bodyHtml = `
+        <div class="row g-3">
+            <div class="col-12 col-md-5">
+                <div class="event-card-cover-wrap rounded-3 border border-secondary border-opacity-50 mb-3">${detailCoverHtml}</div>
+                <div class="event-meta-box">
+                    <div class="mb-2">
+                        <div class="text-secondary small">Organizer</div>
+                        <div class="text-light fw-semibold">${escapeHtml(item.evt_org_name || "Ray's Team")} ${item.evt_org_title ? `<small class="text-secondary">(${escapeHtml(item.evt_org_title)})</small>` : ''}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-secondary small">Capacity</div>
+                        <div class="text-light fw-semibold">${item.evt_max_pax > 0 ? item.evt_max_pax + ' seats' : 'Unlimited'}</div>
+                    </div>
+                    <div>
+                        <div class="text-secondary small">Minimum Rank</div>
+                        <div class="text-light fw-semibold">${escapeHtml((RANK_META[item.evt_min_rank] || RANK_META.MEM).label)} (${escapeHtml(item.evt_min_rank)})</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-7">
+                <h5 class="fw-bold text-light mb-3">${escapeHtml(item.evt_title)}</h5>
+                <div class="small text-secondary mb-3">
+                    <p class="mb-1"><i class="fa-regular fa-clock text-info me-2"></i><strong class="text-light">Time: </strong>${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}</p>
+                    <p class="mb-1"><i class="fa-solid fa-location-dot text-danger me-2"></i><strong class="text-light">Venue / Room: </strong>${escapeHtml(locationDisplay)}</p>
+                    ${item.evt_speaker ? `<p class="mb-1"><i class="fa-solid fa-chalkboard-user text-success me-2"></i><strong class="text-light">Speaker: </strong>${escapeHtml(item.evt_speaker)}${item.evt_speaker_title ? ' (' + escapeHtml(item.evt_speaker_title) + ')' : ''}</p>` : ''}
+                    ${item.evt_host ? `<p class="mb-1"><i class="fa-solid fa-microphone text-info me-2"></i><strong class="text-light">Host: </strong>${escapeHtml(item.evt_host)}</p>` : ''}
+                    ${item.evt_guests ? `<p class="mb-1"><i class="fa-solid fa-users text-warning me-2"></i><strong class="text-light">Special Guests: </strong>${escapeHtml(item.evt_guests)}</p>` : ''}
+                </div>
+                <div>
+                    <label for="copyTextArea" class="form-label small fw-bold text-light">
+                        <i class="fa-solid fa-share-nodes text-info me-1"></i>Invitation Text for Sharing:
+                    </label>
+                    <textarea class="form-control form-control-sm" rows="7" readonly id="copyTextArea">${escapeHtml(tempCopyText)}</textarea>
+                </div>
+            </div>
+        </div>
+    `;
+
+    $('#detailModalBody').html(bodyHtml);
+    $('#eventDetailModal').modal('show');
+}
+
+function executeCopyText() {
+    if (!tempCopyText) return;
+    navigator.clipboard.writeText(tempCopyText).then(() => {
+        AppToast.success('Invitation text copied to clipboard!');
+    }).catch(() => {
+        AppToast.error('Copy failed. Please select and copy manually.');
+    });
+}
+
+function copyInvitationText(evtId) {
+    const item = eventsList.find(e => e.evt_id === evtId);
+    if (!item) return;
+    tempCopyText = buildInvitationText(item);
+    executeCopyText();
+}
+
+function copyIcalLink() {
+    navigator.clipboard.writeText(ICAL_PUBLIC_URL).then(() => {
+        AppToast.success('iCal subscription URL copied!');
+    }).catch(() => {
+        AppToast.error('Copy failed. Please try again.');
+    });
+}
+
+// ============================================================================
+// 11. Utility Helpers
+// ============================================================================
+function handleEventCoverError(imgEl) {
+    $(imgEl).replaceWith('<i class="fa-solid fa-calendar-days event-cover-placeholder-icon"></i>');
+}
+
+function parseDriveImageUrl(url) {
+    if (!url || !url.trim()) return '';
+    const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    return url.trim();
+}
+
+function parseDateTimeMs(str) {
+    if (!str) return 0;
+    const normalized = String(str).trim().replace('T', ' ').replace(/-/g, '/');
+    const ms = Date.parse(normalized);
+    return isNaN(ms) ? 0 : ms;
+}
+
+function extractDateOnly(str) {
+    if (!str) return '';
+    if (window.AppDate && typeof AppDate.toInput === 'function') {
+        const d = AppDate.toInput(str);
+        if (d) return d;
+    }
+    const match = String(str).trim().match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (!match) return '';
+    return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+}
+
+function extractTimeOnly(str) {
+    const match = String(str || '').match(/(\d{1,2}:\d{2})/);
+    return match ? match[1] : '';
+}
+
+function formatDateYMD(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function formatDateRange(startStr, endStr) {
+    if (!startStr) return 'TBA';
+    if (!endStr) return startStr;
+    const startDay = extractDateOnly(startStr);
+    const endDay = extractDateOnly(endStr);
+    const endTime = extractTimeOnly(endStr);
+    if (startDay && startDay === endDay && endTime) {
+        return `${startStr} ~ ${endTime}`;
+    }
+    return `${startStr} ~ ${endStr}`;
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}

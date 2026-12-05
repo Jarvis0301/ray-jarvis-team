@@ -65,12 +65,13 @@ function handleFetchError(err) {
     console.error('資料讀取失敗:', err);
 
     rawEventsData = [];
-    $('#loading-spinner').html('<div class="text-danger"><i class="fa-solid fa-circle-exclamation me-1"></i>無法載入活動資料，請檢查試算表權限。</div>');
+    $('#loadingSpinner').html('<div class="text-danger"><i class="fa-solid fa-circle-exclamation me-1"></i>無法載入活動資料，請檢查試算表權限。</div>');
+    updateSummaryStats();
     filterAndRender();
 
     if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
         AppDialog.alert("無法載入活動資料，請確認網路連線或試算表讀取權限！", {
-            title: "連線失敗",
+            title: "載入失敗",
             icon: "fa-solid fa-circle-exclamation text-danger"
         });
     }
@@ -149,6 +150,13 @@ function parseRawData(rows) {
         });
     });
 
+    // 預設依日期倒序排序（由近至遠）
+    rawEventsData.sort((a, b) => {
+        const msA = new Date(String(a.startTime || a.endTime || '').replace(/-/g, '/')).getTime() || 0;
+        const msB = new Date(String(b.startTime || b.endTime || '').replace(/-/g, '/')).getTime() || 0;
+        return msB - msA;
+    });
+
     // 進行智慧權重排序
     const sortedTypes = sortSetItems(typeSet, PREFERRED_TYPE_ORDER);
     const sortedRegions = sortSetItems(regionSet, PREFERRED_REGION_ORDER);
@@ -156,38 +164,98 @@ function parseRawData(rows) {
     // 動態生成選單膠囊按鈕
     renderFilterPills(sortedTypes, sortedRegions);
 
-    $('#loading-spinner').addClass('d-none');
+    // 更新頂部統計列
+    updateSummaryStats();
+
+    $('#loadingSpinner').addClass('d-none');
     filterAndRender();
+}
+
+// 更新團隊版簡潔統計列
+function updateSummaryStats() {
+    const totalCount = rawEventsData.length;
+    let activeTotal = 0;
+    let onlineCount = 0;
+    let offlineCount = 0;
+    let rallyCount = 0;
+    let expiredTotal = 0;
+
+    rawEventsData.forEach(item => {
+        if (item.isExpired) {
+            expiredTotal++;
+            return;
+        }
+        activeTotal++;
+        if (item.location === '線上' || item.type === '線上講座') {
+            onlineCount++;
+        } else {
+            offlineCount++;
+        }
+        if (item.type === '表揚大會') {
+            rallyCount++;
+        }
+    });
+
+    $('#stat-total').text(totalCount);
+    $('#stat-active').text(activeTotal);
+    $('#stat-online').text(onlineCount);
+    $('#stat-offline').text(offlineCount);
+    $('#stat-rally').text(rallyCount);
+    $('#stat-expired').text(expiredTotal);
 }
 
 // 5. 動態生成篩選膠囊 DOM
 function renderFilterPills(typeSet, regionSet) {
-    const typeContainer = $('#type-pills');
-    typeSet.forEach(t => {
-        typeContainer.append(`<span class="filter-pill" data-filter-type="${t}">${t}</span>`);
+    // 1. 活動類型膠囊
+    let typeHtml = `
+        <input type="radio" class="btn-check" name="filter-type" id="type-all" value="ALL" autocomplete="off" ${selectedType === 'ALL' ? 'checked' : ''}>
+        <label class="btn btn-outline-primary btn-sm rounded-pill" for="type-all">全部</label>
+    `;
+    typeSet.forEach((t, index) => {
+        const inputId = `type-${index}`;
+        const isChecked = selectedType === t ? 'checked' : '';
+        typeHtml += `
+            <input type="radio" class="btn-check" name="filter-type" id="${inputId}" value="${t}" autocomplete="off" ${isChecked}>
+            <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${t}</label>
+        `;
     });
+    $('#type-pills').html(typeHtml);
 
-    const regionContainer = $('#region-pills');
-    regionSet.forEach(r => {
-        regionContainer.append(`<span class="filter-pill" data-filter-region="${r}">${r}</span>`);
+    if (typeof UI !== 'undefined' && UI.equalizeWidths) {
+        UI.equalizeWidths('#type-pills label');
+    }
+
+    // 2. 活動地區膠囊
+    let regionHtml = `
+        <input type="radio" class="btn-check" name="filter-region" id="region-all" value="ALL" autocomplete="off" ${selectedRegion === 'ALL' ? 'checked' : ''}>
+        <label class="btn btn-outline-primary btn-sm rounded-pill" for="region-all">全部</label>
+    `;
+    regionSet.forEach((r, index) => {
+        const inputId = `region-${index}`;
+        const isChecked = selectedRegion === r ? 'checked' : '';
+        regionHtml += `
+            <input type="radio" class="btn-check" name="filter-region" id="${inputId}" value="${r}" autocomplete="off" ${isChecked}>
+            <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${r}</label>
+        `;
     });
+    $('#region-pills').html(regionHtml);
+
+    if (typeof UI !== 'undefined' && UI.equalizeWidths) {
+        UI.equalizeWidths('#region-pills label');
+    }
 }
 
 // 6. 事件監聽綁定
 function bindFilterEvents() {
-    // 類型按鈕點擊
-    $(document).on('click', '[data-filter-type]', function () {
-        $('[data-filter-type]').removeClass('active');
-        $(this).addClass('active');
-        selectedType = $(this).data('filter-type');
+    // 類型按鈕點擊切換
+    $(document).on('change', 'input[name="filter-type"]', function () {
+        selectedType = $(this).val();
         filterAndRender();
     });
 
-    // 地區按鈕點擊
-    $(document).on('click', '[data-filter-region]', function () {
-        $('[data-filter-region]').removeClass('active');
-        $(this).addClass('active');
-        selectedRegion = $(this).data('filter-region');
+    // 地區按鈕點擊切換
+    $(document).on('change', 'input[name="filter-region"]', function () {
+        selectedRegion = $(this).val();
         filterAndRender();
     });
 
@@ -196,6 +264,77 @@ function bindFilterEvents() {
         searchTerm = $(this).val().toLowerCase().trim();
         filterAndRender();
     });
+
+    // 一鍵複製活動資訊 / 報名連結
+    $(document).on('click', '.btn-copy-event', function () {
+        const idx = Number($(this).data('event-index'));
+        const item = rawEventsData[idx];
+        if (!item) return;
+
+        copyEventShareText(item, $(this));
+    });
+}
+
+// 複製活動邀請文案與報名連結
+function copyEventShareText(item, $btn) {
+    const timeDisplay = formatEventTime(item);
+    const lines = [
+        `【${item.title}】`,
+        timeDisplay ? `時間：${timeDisplay}` : '',
+        item.location ? `地區：${item.location}` : '',
+        item.venue ? `場地：${item.venue}` : '',
+        item.address ? `地址：${item.address}` : '',
+        item.regUrl ? `報名連結：${item.regUrl}` : ''
+    ].filter(Boolean);
+
+    const shareText = lines.join('\n');
+
+    const onCopied = () => {
+        if (typeof AppToast !== 'undefined' && AppToast.success) {
+            AppToast.success(item.regUrl ? '已複製活動資訊與報名連結' : '已複製活動資訊');
+        }
+        if ($btn && $btn.length) {
+            const originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<i class="fa-solid fa-check me-1"></i>已複製');
+            setTimeout(() => {
+                $btn.prop('disabled', false).html(originalHtml);
+            }, 1500);
+        }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(onCopied).catch(() => {
+            fallbackCopyText(shareText, onCopied);
+        });
+    } else {
+        fallbackCopyText(shareText, onCopied);
+    }
+}
+
+function fallbackCopyText(text, onSuccess) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand('copy');
+        if (onSuccess) onSuccess();
+    } catch (err) {
+        if (typeof AppToast !== 'undefined' && AppToast.error) {
+            AppToast.error('複製失敗，請手動複製');
+        }
+    } finally {
+        document.body.removeChild(textarea);
+    }
+}
+
+function formatEventTime(item) {
+    if (!item.startTime) return '';
+    return item.startTime === item.endTime || !item.endTime
+        ? item.startTime
+        : `${item.startTime} ~ ${item.endTime.split(' ')[1] || item.endTime}`;
 }
 
 // 7. 核心篩選與渲染繪製邏輯
@@ -206,7 +345,7 @@ function filterAndRender() {
     let activeCount = 0;
     let expiredCount = 0;
 
-    rawEventsData.forEach(item => {
+    rawEventsData.forEach((item, index) => {
         // 1. 類型過濾
         if (selectedType !== 'ALL' && item.type !== selectedType) return;
 
@@ -220,7 +359,7 @@ function filterAndRender() {
         }
 
         // 生成 DOM
-        const cardHtml = createEventCardHtml(item);
+        const cardHtml = createEventCardHtml(item, index);
 
         if (item.isExpired) {
             expiredContainer.append(cardHtml);
@@ -255,36 +394,39 @@ function filterAndRender() {
 }
 
 // 8. 卡片 HTML DOM 生成器
-function createEventCardHtml(item) {
+function createEventCardHtml(item, index) {
     // 狀態標籤
     const statusBadge = item.isExpired
-        ? `<span class="status-badge expired-badge"><span class="status-dot expired-dot"></span> 活動已結束</span>`
-        : `<span class="status-badge"><span class="status-dot"></span> 開放報名中</span>`;
+        ? `<span class="badge badge-muted-subtle"><i class="fa-solid fa-circle-dot me-1"></i>活動已結束</span>`
+        : `<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-dot me-1"></i>開放報名中</span>`;
 
     // 類型標籤
-    const typeBadge = `<span class="type-badge"><i class="fa-solid fa-tag me-1"></i>${item.type}</span>`;
+    const typeBadge = `<span class="badge badge-primary-subtle"><i class="fa-solid fa-tag me-1"></i>${item.type}</span>`;
 
     // 表演藝人標籤 (若無藝人資料則不渲染)
     const performerBadge = item.performer
-        ? `<span class="performer-badge"><i class="fa-solid fa-microphone-lines me-1"></i>藝人：${item.performer}</span>`
+        ? `<span class="badge badge-accent"><i class="fa-solid fa-microphone-lines me-1"></i>藝人：${item.performer}</span>`
         : '';
 
-    // 按鈕邏輯
+    // 按鈕邏輯（團隊版額外提供一鍵複製活動/報名連結按鈕）
     let actionBtnHtml = '';
     if (item.isExpired) {
-        actionBtnHtml = `<div class="btn-uvaco-disabled"><i class="fa-solid fa-lock me-1"></i>活動已結束</div>`;
-    } else if (item.regUrl && item.regUrl.trim() !== '') {
-        actionBtnHtml = `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer" class="btn-uvaco-primary"><i class="fa-solid fa-paper-plane me-1"></i>立即線上報名</a>`;
+        actionBtnHtml = `<div class="btn btn-muted w-100"><i class="fa-solid fa-lock me-1"></i>活動已結束</div>`;
     } else {
-        actionBtnHtml = `<div class="btn-uvaco-secondary"><i class="fa-solid fa-circle-info me-1"></i>現場自由入場 / 聯繫我們</div>`;
+        const mainBtn = (item.regUrl && item.regUrl.trim() !== '')
+            ? `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>立即線上報名</a>`
+            : `<div class="btn btn-secondary w-100"><i class="fa-solid fa-circle-info me-1"></i>現場自由入場 / 聯繫我們</div>`;
+
+        const copyLabel = (item.regUrl && item.regUrl.trim() !== '') ? '複製報名連結' : '複製活動資訊';
+        const copyBtn = `<button type="button" class="btn btn-outline-info btn-copy-event" data-event-index="${index}"><i class="fa-regular fa-copy me-1"></i>${copyLabel}</button>`;
+
+        actionBtnHtml = `${mainBtn}${copyBtn}`;
     }
 
     const expiredClass = item.isExpired ? 'expired' : '';
 
     // 格式化時間
-    const timeDisplay = item.startTime === item.endTime || !item.endTime
-        ? item.startTime
-        : `${item.startTime} ~ ${item.endTime.split(' ')[1] || item.endTime}`;
+    const timeDisplay = formatEventTime(item);
 
     // 活動時間獨立模組化
     const timeHtml = timeDisplay

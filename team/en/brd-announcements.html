@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-blue">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Announcements | Ray's Team - Team Edition</title>
+
+        <!-- Authentication Guard -->
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <!-- Vendor Libraries Loader -->
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <!-- Core Modules & Styles -->
+        <script src="../../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <!-- Page Specific -->
+        <script src="./js/brd-announcements.js" defer></script>
+        <link rel="stylesheet" href="./css/brd-announcements.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- Top Header & Sync Control -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9">
+                    <h4 class="fw-bold text-light mb-1">
+                        <i class="fa-solid fa-bullhorn text-secondary me-2"></i>Company &amp; Team Announcements
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        Stay up to date with official policies, promotions, and key team notices across Taiwan and Malaysia
+                    </p>
+                </div>
+                <div class="col-12 col-md-3 text-md-end">
+                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>Sync Announcements
+                    </button>
+                </div>
+            </header>
+
+            <!-- Top HUD Panel (Stat Chips + Multi-Dimensional Filters) -->
+            <section class="glass-panel hud-bar mb-4">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mb-3">
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="flag-icon flag-tw me-1"></i>Taiwan</span>
+                            <span class="text-info fs-6 fw-bold" id="stat-tw-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="flag-icon flag-my me-1"></i>Malaysia</span>
+                            <span class="text-warning fs-6 fw-bold" id="stat-my-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-globe text-primary me-1"></i>Global</span>
+                            <span class="text-primary fs-6 fw-bold" id="stat-all-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-thumbtack text-warning me-1"></i>Pinned</span>
+                            <span class="text-warning fs-6 fw-bold" id="stat-pinned-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-building text-secondary me-1"></i>Official</span>
+                            <span class="text-secondary fs-6 fw-bold" id="stat-company-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-circle-check text-success me-1"></i>Active Total</span>
+                            <span class="text-success fs-6 fw-bold" id="stat-active-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-country">
+                            <i class="fa-solid fa-earth-asia text-secondary me-1"></i>Market
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-country" aria-label="Market">
+                            <option value="ALL" selected>All Markets</option>
+                            <option value="TW">🇹🇼 Taiwan</option>
+                            <option value="MY">🇲🇾 Malaysia</option>
+                            <option value="GLOBAL">🌐 Global</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-category">
+                            <i class="fa-solid fa-tags text-info me-1"></i>Category
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-category" aria-label="Category">
+                            <option value="ALL">All Categories</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-publisher">
+                            <i class="fa-solid fa-building-flag text-warning me-1"></i>Publisher
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-publisher" aria-label="Publisher">
+                            <option value="ALL">All Publishers</option>
+                            <option value="COMPANY">Official</option>
+                            <option value="TEAM">Team</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-4">
+                        <label class="form-label fw-bold mb-1" for="announcement-search">
+                            <i class="fa-solid fa-magnifying-glass text-muted me-1"></i>Keyword Search
+                        </label>
+                        <input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="Search title, summary, or category..." aria-label="Search announcements">
+                    </div>
+
+                    <div class="col-12 col-xl-2 d-flex justify-content-xl-end">
+                        <div class="btn-group btn-group-sm w-100" role="group" aria-label="View Mode">
+                            <button type="button" class="btn btn-outline-secondary active" id="view-list-btn" title="List View">
+                                <i class="fa-solid fa-list-ul me-1"></i>List
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="view-grid-btn" title="Card Grid View">
+                                <i class="fa-solid fa-grip me-1"></i>Cards
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Announcements Display Containers -->
+            <section id="announcement-list-container" class="d-flex flex-column gap-2 mb-4"></section>
+            <section id="announcement-grid-container" class="row g-3 d-none mb-4"></section>
+
+            <!-- Empty / Error State -->
+            <div id="announcement-empty-state" class="glass-panel text-center py-5 d-none mb-4"></div>
+
+        </main>
+
+        <!-- Modal: Announcement Detail -->
+        <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-labelledby="detailModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <div class="d-flex flex-column gap-1 pe-3">
+                            <div class="d-flex align-items-center flex-wrap gap-2" id="detailModalBadges"></div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="detailModalTitle">Announcement Title</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+
+                    <div class="modal-body p-3 p-md-4">
+                        <div id="detailModalCoverWrap" class="mb-3 d-none">
+                            <img id="detailModalCover" src="" alt="Announcement Cover" class="img-fluid rounded-3 border border-secondary border-opacity-25 w-100 announcement-modal-cover">
+                        </div>
+
+                        <div id="detailModalMeta" class="d-flex flex-wrap align-items-center gap-3 text-muted small pb-3 mb-3 border-bottom border-secondary border-opacity-25"></div>
+
+                        <div id="detailModalSummary" class="alert alert-info bg-info-subtle border-info border-opacity-25 text-light small mb-3 d-none"></div>
+
+                        <div id="detailModalContent" class="announcement-detail-content"></div>
+                    </div>
+
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center p-3">
+                        <span class="text-muted small font-monospace" id="detailModalId"></span>
+                        <div class="d-flex gap-2">
+                            <a href="#" target="_blank" rel="noopener noreferrer" id="detailModalExternalBtn" class="btn btn-info btn-sm rounded-pill px-3 d-none">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open External Link
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>Close
+                            </button>
+                        </div>
+                    </footer>
+                </section>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,53 +1,186 @@
 <!DOCTYPE html>
 <html lang="zh-TW" data-bs-theme="dark-blue">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>公司公告 | 榮祥團隊 - 團隊版</title>
-		
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>公司公告 | 榮祥團隊 - 團隊版</title>
+
+        <!-- 認證守衛 -->
         <script src="../assets/js/auth-guard.js"></script>
-        
+
+        <!-- 第三方函式庫載入器 -->
         <script src="../assets/js/vendor-loader.js"></script>
 
+        <!-- 共用核心模組與樣式 -->
         <script src="../assets/js/common.js"></script>
-
         <link rel="stylesheet" href="../assets/css/common.css">
 
+        <!-- 頁面專屬 -->
         <script src="./js/brd-announcements.js" defer></script>
-
         <link rel="stylesheet" href="./css/brd-announcements.css">
-	</head>
+    </head>
 
-	<body>
-		<div class="announcement-container-wrapper p-3 p-md-4">
-			<div class="control-toolbar d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
-				<ul class="nav nav-pills nav-pills-custom gap-2 w-100 w-sm-auto" id="region-tabs" role="tablist">
-					<li class="nav-item" role="presentation">
-						<button class="nav-link active" id="tab-taiwan" data-region="台灣" type="button" role="tab">
-							<i class="fa-solid fa-location-dot me-1"></i>台灣公告
-						</button>
-					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-malaysia" data-region="馬來西亞" type="button" role="tab">
-							<i class="fa-solid fa-earth-asia me-1"></i>馬來西亞公告
-						</button>
-					</li>
-				</ul>
+    <body>
+        <main class="container-fluid p-3 p-md-4">
 
-				<div class="search-box-group input-group w-100 w-sm-auto" style="max-width: 320px;">
-					<span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-					<input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="搜尋公告標題或分類..." aria-label="搜尋公告">
-				</div>
-			</div>
+            <!-- 頂部標題與同步控制 -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9">
+                    <h4 class="fw-bold text-light mb-1">
+                        <i class="fa-solid fa-bullhorn text-secondary me-2"></i>公司與團隊公告
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        即時掌握台灣、馬來西亞官方最新政策、促銷活動與團隊重要通知
+                    </p>
+                </div>
+                <div class="col-12 col-md-3 text-md-end">
+                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步最新公告
+                    </button>
+                </div>
+            </header>
 
-			<div id="announcement-container">
-				<div id="loading-spinner" class="loading-spinner text-center col-12">
-					<div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-						<span class="visually-hidden">Loading...</span>
-					</div>
-					<div class="fs-6">最新公告同步中...</div>
-				</div>
-			</div>
-		</div>
-	</body>
+            <!-- 頂部 HUD 戰術面板（統計指標 + 多維度篩選） -->
+            <section class="glass-panel hud-bar mb-4">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mb-3">
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="flag-icon flag-tw me-1"></i>台灣公告</span>
+                            <span class="text-info fs-6 fw-bold" id="stat-tw-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="flag-icon flag-my me-1"></i>大馬公告</span>
+                            <span class="text-warning fs-6 fw-bold" id="stat-my-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-globe text-primary me-1"></i>全區通用</span>
+                            <span class="text-primary fs-6 fw-bold" id="stat-all-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-thumbtack text-warning me-1"></i>置頂公告</span>
+                            <span class="text-warning fs-6 fw-bold" id="stat-pinned-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-building text-secondary me-1"></i>官方公告</span>
+                            <span class="text-secondary fs-6 fw-bold" id="stat-company-count">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-muted small"><i class="fa-solid fa-circle-check text-success me-1"></i>有效總數</span>
+                            <span class="text-success fs-6 fw-bold" id="stat-active-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 多維度篩選控制列 -->
+                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-country">
+                            <i class="fa-solid fa-earth-asia text-secondary me-1"></i>所屬市場
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-country" aria-label="所屬市場">
+                            <option value="ALL">全部市場</option>
+                            <option value="TW" selected>🇹🇼 台灣</option>
+                            <option value="MY">🇲🇾 馬來西亞</option>
+                            <option value="GLOBAL">🌐 全區通用</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-category">
+                            <i class="fa-solid fa-tags text-info me-1"></i>公告類型
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-category" aria-label="公告類型">
+                            <option value="ALL">全部類型</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-publisher">
+                            <i class="fa-solid fa-building-flag text-warning me-1"></i>發佈單位
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-publisher" aria-label="發佈單位">
+                            <option value="ALL">全部單位</option>
+                            <option value="COMPANY">葡眾官方</option>
+                            <option value="TEAM">團隊自營</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-4">
+                        <label class="form-label fw-bold mb-1" for="announcement-search">
+                            <i class="fa-solid fa-magnifying-glass text-muted me-1"></i>關鍵字搜尋
+                        </label>
+                        <input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="搜尋公告標題、摘要或分類..." aria-label="搜尋公告">
+                    </div>
+
+                    <div class="col-12 col-xl-2 d-flex justify-content-xl-end">
+                        <div class="btn-group btn-group-sm w-100" role="group" aria-label="檢視模式切換">
+                            <button type="button" class="btn btn-outline-secondary active" id="view-list-btn" title="條列清單視圖">
+                                <i class="fa-solid fa-list-ul me-1"></i>條列
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="view-grid-btn" title="卡片網格視圖">
+                                <i class="fa-solid fa-grip me-1"></i>卡片
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 公告內容呈現區 -->
+            <section id="announcement-list-container" class="d-flex flex-column gap-2 mb-4"></section>
+            <section id="announcement-grid-container" class="row g-3 d-none mb-4"></section>
+
+            <!-- 空狀態 / 錯誤狀態容器 -->
+            <div id="announcement-empty-state" class="glass-panel text-center py-5 d-none mb-4"></div>
+
+        </main>
+
+        <!-- Modal: 公告詳細內容檢視 -->
+        <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-labelledby="detailModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <div class="d-flex flex-column gap-1 pe-3">
+                            <div class="d-flex align-items-center flex-wrap gap-2" id="detailModalBadges"></div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="detailModalTitle">公告標題</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
+
+                    <div class="modal-body p-3 p-md-4">
+                        <div id="detailModalCoverWrap" class="mb-3 d-none">
+                            <img id="detailModalCover" src="" alt="公告封面" class="img-fluid rounded-3 border border-secondary border-opacity-25 w-100 announcement-modal-cover">
+                        </div>
+
+                        <div id="detailModalMeta" class="d-flex flex-wrap align-items-center gap-3 text-muted small pb-3 mb-3 border-bottom border-secondary border-opacity-25"></div>
+
+                        <div id="detailModalSummary" class="alert alert-info bg-info-subtle border-info border-opacity-25 text-light small mb-3 d-none"></div>
+
+                        <div id="detailModalContent" class="announcement-detail-content"></div>
+                    </div>
+
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center p-3">
+                        <span class="text-muted small font-monospace" id="detailModalId"></span>
+                        <div class="d-flex gap-2">
+                            <a href="#" target="_blank" rel="noopener noreferrer" id="detailModalExternalBtn" class="btn btn-info btn-sm rounded-pill px-3 d-none">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>開啟相關連結
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                        </div>
+                    </footer>
+                </section>
+            </div>
+        </div>
+    </body>
 </html>
