@@ -212,7 +212,16 @@
     width: 100%;
 }
 
-/* 6. Responsive Adjustments */
+/* 6. DataTable Event Title Column Auto-Wrap */
+#eventsDataTable tbody td.col-event-title {
+    white-space: normal !important;
+    min-width: 180px;
+    max-width: 340px;
+    word-break: break-word;
+    line-height: 1.45;
+}
+
+/* 7. Responsive Adjustments */
 @media (max-width: 767.98px) {
     .calendar-day-cell {
         min-height: 84px;

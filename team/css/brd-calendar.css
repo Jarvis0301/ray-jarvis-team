@@ -212,7 +212,16 @@
     width: 100%;
 }
 
-/* 6. RWD 響應式調整 */
+/* 6. 清單 DataTable 活動主題欄位自動換行 */
+#eventsDataTable tbody td.col-event-title {
+    white-space: normal !important;
+    min-width: 180px;
+    max-width: 340px;
+    word-break: break-word;
+    line-height: 1.45;
+}
+
+/* 7. RWD 響應式調整 */
 @media (max-width: 767.98px) {
     .calendar-day-cell {
         min-height: 84px;

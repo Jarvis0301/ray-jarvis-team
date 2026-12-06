@@ -1,0 +1,18 @@
+.assessment-card {
+    background-color: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color) !important;
+    border-radius: var(--m3-shape-corner-l, 20px);
+    transition: var(--m3-motion-standard);
+}
+
+.assessment-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--uvaco-primary) !important;
+    background-color: var(--uvaco-bg-card-hover);
+}
+
+.assessment-bundle-box {
+    background-color: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-glow);
+    border-radius: var(--m3-shape-corner-s, 8px);
+}

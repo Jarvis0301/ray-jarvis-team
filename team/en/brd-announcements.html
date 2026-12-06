@@ -83,7 +83,7 @@
 
                 <!-- Filter Bar -->
                 <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25">
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-country">
                             <i class="fa-solid fa-earth-asia text-secondary me-1"></i>Market
                         </label>
@@ -95,7 +95,7 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-category">
                             <i class="fa-solid fa-tags text-info me-1"></i>Category
                         </label>
@@ -104,7 +104,7 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-publisher">
                             <i class="fa-solid fa-building-flag text-warning me-1"></i>Publisher
                         </label>
@@ -115,14 +115,26 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-4">
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-time">
+                            <i class="fa-regular fa-clock text-primary me-1"></i>Timeframe
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-time" aria-label="Timeframe">
+                            <option value="ALL" selected>All Time</option>
+                            <option value="7D">Last 7 Days</option>
+                            <option value="30D">Last 30 Days</option>
+                            <option value="90D">Last 90 Days</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="announcement-search">
-                            <i class="fa-solid fa-magnifying-glass text-muted me-1"></i>Keyword Search
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>Keyword Search
                         </label>
                         <input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="Search title, summary, or category..." aria-label="Search announcements">
                     </div>
 
-                    <div class="col-12 col-xl-2 d-flex justify-content-xl-end">
+                    <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
                         <div class="btn-group btn-group-sm w-100" role="group" aria-label="View Mode">
                             <button type="button" class="btn btn-outline-secondary active" id="view-list-btn" title="List View">
                                 <i class="fa-solid fa-list-ul me-1"></i>List

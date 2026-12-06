@@ -540,7 +540,7 @@ function renderEventsDataTable(filtered) {
             `<span class="small text-nowrap">${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}</span>`,
             escapeHtml(regionLabel),
             `<span class="badge ${typeMeta.badgeClass}">${typeMeta.label}</span>`,
-            `<div class="fw-semibold text-light">${escapeHtml(item.evt_title)}</div>`,
+            `<div class="fw-semibold text-light text-wrap">${escapeHtml(item.evt_title)}</div>`,
             escapeHtml(item.evt_speaker || '-'),
             `<span class="small text-secondary">${escapeHtml(item.evt_location || item.evt_addr || '-')}</span>`,
             `<span class="badge ${rankMeta.badgeClass}">${rankMeta.label}</span>`,
@@ -565,6 +565,7 @@ function renderEventsDataTable(filtered) {
         data: tableRows,
         order: [[0, 'desc']],
         columnDefs: [
+            { className: 'col-event-title', targets: [3] },
             { orderable: false, targets: [8] },
             { className: 'text-end', targets: [8] }
         ]

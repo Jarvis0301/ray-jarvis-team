@@ -20,6 +20,7 @@ let appState = {
     announcements: [],
     filterCountry: 'ALL',
     filterCategory: 'ALL',
+    filterPublisher: 'ALL',
     filterExpired: 'ALL',
     searchKeyword: ''
 };
@@ -309,6 +310,11 @@ function bindUIEvents() {
         refreshView();
     });
 
+    $('#filter-publisher').on('change', function() {
+        appState.filterPublisher = $(this).val();
+        refreshView();
+    });
+
     $('#filter-expired').on('change', function() {
         appState.filterExpired = $(this).val();
         refreshView();
@@ -324,18 +330,23 @@ function bindUIEvents() {
         syncModalCategoryOptions($(this).val());
     });
 
-    $('#view-grid-btn').on('click', function() {
-        $('#view-grid-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#announcement-grid-container').removeClass('d-none');
-        $('#announcement-table-container').addClass('d-none');
+    $('#btn-reset-filters').on('click', function() {
+        appState.filterCountry   = 'ALL';
+        appState.filterCategory  = 'ALL';
+        appState.filterPublisher = 'ALL';
+        appState.filterExpired   = 'ALL';
+        appState.searchKeyword   = '';
+
+        $('#filter-country').val('ALL');
+        syncCategoryFilterOptions('ALL', 'ALL');
+        $('#filter-publisher').val('ALL');
+        $('#filter-expired').val('ALL');
+        $('#quick-search').val('');
+
+        refreshView();
     });
 
-    $('#view-table-btn').on('click', function() {
-        $('#view-table-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
-        $('#announcement-grid-container').addClass('d-none');
-        $('#announcement-table-container').removeClass('d-none');
+    $('button[data-bs-target="#tab-table-view"]').on('shown.bs.tab', function() {
         if (announcementDataTableInstance) {
             announcementDataTableInstance.columns.adjust();
         }
@@ -357,6 +368,9 @@ function getFilteredList() {
                 if (a.country_code !== targetCountry) return false;
             }
             if (appState.filterCategory !== 'ALL' && a.category !== appState.filterCategory) {
+                return false;
+            }
+            if (appState.filterPublisher !== 'ALL' && a.publisher_unit !== appState.filterPublisher) {
                 return false;
             }
             if (appState.filterExpired !== 'ALL') {

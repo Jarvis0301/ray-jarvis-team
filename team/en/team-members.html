@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-blue">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Team Members | Ray's Team - Team Edition</title>
+
+        <!-- Authentication Guard -->
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <!-- Vendor Libraries Loader -->
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <!-- Core Modules & Styles -->
+        <script src="../../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <!-- Page Specific -->
+        <script src="./js/team-members.js" defer></script>
+        <link rel="stylesheet" href="./css/team-members.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- Top Header & Sync Control -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="fw-bold text-light mb-0">
+                            <i class="fa-solid fa-users text-info me-1"></i>Team Members
+                        </h4>
+                        <span class="badge badge-info-subtle" id="visibilityScopeBadge">Loading view scope</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-3 text-md-end">
+                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnRefresh">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>Sync Database
+                    </button>
+                </div>
+            </header>
+
+            <!-- HUD Stats + Multi-Dimensional Filter Dock -->
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-12">
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-users text-info me-1"></i>Visible Partners</span>
+                                    <span class="fw-bold text-info fs-6" id="hud-total-partners">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-people-group text-warning me-1"></i>Direct Team</span>
+                                    <span class="fw-bold text-warning fs-6" id="hud-team-partners">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-earth-americas text-primary me-1"></i>MY Direct</span>
+                                    <span class="fw-bold text-primary fs-6" id="hud-my-team-partners">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-bolt text-success me-1"></i>Active</span>
+                                    <span class="fw-bold text-success fs-6" id="hud-active-partners">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-crown text-warning me-1"></i>Senior Leaders</span>
+                                    <span class="fw-bold text-warning fs-6" id="hud-leader-partners">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-map-location-dot text-info me-1"></i>Locations</span>
+                                    <span class="fw-bold text-info fs-6" id="hud-region-count">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Controls Dock -->
+                <div class="row align-items-center g-3 mt-2 border-top border-info border-opacity-25 pt-2" id="filter-controls-dock">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Market</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
+                            <option value="ALL">All Markets</option>
+                            <option value="TW">🇹🇼 Taiwan (TW)</option>
+                            <option value="MY">🇲🇾 Malaysia (MY)</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Location</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-current-residence">
+                            <option value="ALL" selected>All Locations</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Highest Rank</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-highest-rank-id">
+                            <option value="ALL">All Ranks</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Relationship</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-relation-type">
+                            <option value="ALL">All Relations</option>
+                            <option value="本人">Self</option>
+                            <option value="下線">Downline</option>
+                            <option value="上線">Upline</option>
+                            <option value="旁線">Sideline</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Status</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-operator-status">
+                            <option value="ALL">All Statuses</option>
+                            <option value="活躍">Active</option>
+                            <option value="停滯">Stagnant</option>
+                            <option value="沉睡">Dormant</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <label class="form-label">Work Mode</label>
+                        <select class="form-select form-select-sm form-filter-control" id="filter-work-status">
+                            <option value="ALL">All Modes</option>
+                            <option value="全職">Full-Time</option>
+                            <option value="專職">Dedicated</option>
+                            <option value="兼職">Part-Time</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="row align-items-end justify-content-end g-3">
+                            <div class="col-12 col-md-8 col-lg-6 col-xl-4">
+                                <label class="form-label">Keyword Search</label>
+                                <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="Search partner or mentor name...">
+                            </div>
+                            <div class="col-12 col-lg-3 col-xl-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>Reset Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 Views Tabs -->
+            <section class="views-wrapper">
+                <nav aria-label="Team Members Views" class="mb-3">
+                    <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-cards" data-bs-toggle="tab" data-bs-target="#container-cards-view" type="button" role="tab">
+                                <i class="fa-solid fa-address-card me-1"></i>Partner Cards
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab">
+                                <i class="fa-solid fa-list-check me-1"></i>Partner List
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-tree" data-bs-toggle="tab" data-bs-target="#container-tree-view" type="button" role="tab">
+                                <i class="fa-solid fa-network-wired me-1"></i>Org Tree
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab">
+                                <i class="fa-solid fa-chart-pie me-1"></i>Analytics
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="tab-content" id="viewModeTabContent">
+                    <!-- 1. Partner Cards -->
+                    <div class="tab-pane fade show active" id="container-cards-view" role="tabpanel">
+                        <div class="row g-3" id="partner-cards-grid">
+                            <div class="col-12 text-center text-muted py-5">
+                                <div class="spinner-border spinner-border-sm text-info me-2" role="status"></div>
+                                Loading data...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Partner List -->
+                    <div class="tab-pane fade" id="container-table-view" role="tabpanel">
+                        <article class="glass-panel p-3">
+                            <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                                <span class="fw-bold text-light"><i class="fa-solid fa-list-check text-info me-1"></i>Team Partners Directory</span>
+                            </header>
+                            <div class="table-responsive">
+                                <table id="partners-datatable" class="table table-dark-custom align-middle w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>Partner Name</th>
+                                            <th class="text-center">Market</th>
+                                            <th class="text-center">Highest Rank</th>
+                                            <th>Mentor</th>
+                                            <th class="text-center">Location</th>
+                                            <th class="text-center">Relation / Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- 3. Org Tree -->
+                    <div class="tab-pane fade" id="container-tree-view" role="tabpanel">
+                        <article class="glass-panel p-3">
+                            <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h5 class="mb-0 fw-bold text-white"><i class="fa-solid fa-network-wired text-info me-1"></i>Organization Topology</h5>
+                                    <div class="btn-group btn-group-sm ms-md-2" role="group">
+                                        <button type="button" class="btn btn-outline-secondary" id="btnZoomIn" title="Zoom In">
+                                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" id="btnZoomOut" title="Zoom Out">
+                                            <i class="fa-solid fa-magnifying-glass-minus"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" id="btnZoomReset" title="Reset Zoom">
+                                            <i class="fa-solid fa-rotate-left me-1"></i><span id="org-zoom-level-text">100%</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <div class="btn-group btn-group-sm bg-black bg-opacity-40 border border-secondary border-opacity-25 rounded-pill p-1" role="group" id="tree-line-mode-group">
+                                        <input type="radio" class="btn-check" name="treeLineMode" id="line-mode-placement" value="placement" autocomplete="off" checked>
+                                        <label class="btn btn-outline-light border-0 rounded-pill px-2 px-md-3 py-1 text-nowrap" for="line-mode-placement">
+                                            <i class="fa-solid fa-sitemap me-1"></i>Placement
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="treeLineMode" id="line-mode-sponsor" value="sponsor" autocomplete="off">
+                                        <label class="btn btn-outline-light border-0 rounded-pill px-2 px-md-3 py-1 text-nowrap" for="line-mode-sponsor">
+                                            <i class="fa-solid fa-people-arrows me-1"></i>Sponsor
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="treeLineMode" id="line-mode-mentor" value="mentor" autocomplete="off">
+                                        <label class="btn btn-outline-light border-0 rounded-pill px-2 px-md-3 py-1 text-nowrap" for="line-mode-mentor">
+                                            <i class="fa-solid fa-person-chalkboard me-1"></i>Mentor
+                                        </label>
+                                    </div>
+                                </div>
+                            </header>
+
+                            <div class="org-chart-viewport" id="org-chart-viewport-box">
+                                <div class="org-chart-root" id="org-chart-container"></div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- 4. Analytics Charts -->
+                    <div class="tab-pane fade" id="container-charts-view" role="tabpanel">
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="text-info fw-bold mb-3">
+                                        <i class="fa-solid fa-chart-pie me-1"></i>Rank Distribution (High to Low)
+                                    </h6>
+                                    <div class="chart-box">
+                                        <canvas id="chartRank"></canvas>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-lg-6">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="text-info fw-bold mb-3">
+                                        <i class="fa-solid fa-earth-asia me-1"></i>Market Distribution
+                                    </h6>
+                                    <div class="chart-box">
+                                        <canvas id="chartMarket"></canvas>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-lg-6">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="text-info fw-bold mb-3">
+                                        <i class="fa-solid fa-chart-column me-1"></i>Location Distribution
+                                    </h6>
+                                    <div class="chart-box">
+                                        <canvas id="chartLocation"></canvas>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="col-lg-6">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="text-info fw-bold mb-3">
+                                        <i class="fa-solid fa-bolt me-1"></i>Operator Status Distribution
+                                    </h6>
+                                    <div class="chart-box">
+                                        <canvas id="chartStatus"></canvas>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </body>
+</html>

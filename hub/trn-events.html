@@ -94,10 +94,10 @@
                 </div>
 
                 <!-- 篩選器導航塢 -->
-                <div class="row align-items-end g-2 pt-2 border-top border-primary border-opacity-25" id="filter-controls-dock">
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <label for="filter-event-region" class="form-label small text-secondary mb-1">
-                            <i class="fa-solid fa-map-location-dot me-1"></i>舉辦地區
+                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25" id="filter-controls-dock">
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="filter-event-region" class="form-label fw-bold mb-1">
+                            <i class="fa-solid fa-map-location-dot text-primary me-1"></i>舉辦地區
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-region">
                             <option value="ALL">全部地區</option>
@@ -108,9 +108,9 @@
                             <option value="吉隆坡">吉隆坡 (MY)</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <label for="filter-event-type" class="form-label small text-secondary mb-1">
-                            <i class="fa-solid fa-layer-group me-1"></i>活動型態
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="filter-event-type" class="form-label fw-bold mb-1">
+                            <i class="fa-solid fa-layer-group text-info me-1"></i>活動型態
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-type">
                             <option value="ALL">全部型態</option>
@@ -120,9 +120,9 @@
                             <option value="TRAINING">領袖內訓</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <label for="filter-event-rank" class="form-label small text-secondary mb-1">
-                            <i class="fa-solid fa-shield-halved me-1"></i>最低職級
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="filter-event-rank" class="form-label fw-bold mb-1">
+                            <i class="fa-solid fa-shield-halved text-warning me-1"></i>最低職級
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-rank">
                             <option value="ALL">全部門檻</option>
@@ -132,9 +132,9 @@
                             <option value="DIA">藍鑽限定 (DIA)</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <label for="filter-event-status" class="form-label small text-secondary mb-1">
-                            <i class="fa-solid fa-signal me-1"></i>活動狀態
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="filter-event-status" class="form-label fw-bold mb-1">
+                            <i class="fa-solid fa-signal text-success me-1"></i>活動狀態
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-status">
                             <option value="ALL">全部狀態</option>
@@ -145,15 +145,15 @@
                             <option value="CANCELLED">已取消</option>
                         </select>
                     </div>
-                    <div class="col-9 col-md-6 col-lg-3">
-                        <label for="filter-event-keyword" class="form-label small text-secondary mb-1">
-                            <i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字搜尋
+                    <div class="col-12 col-md-8 col-xl-2">
+                        <label for="filter-event-keyword" class="form-label fw-bold mb-1">
+                            <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>關鍵字搜尋
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="filter-event-keyword" placeholder="搜尋主題、主講人、地點、藝人...">
+                        <input type="text" class="form-control form-control-sm" id="filter-event-keyword" placeholder="搜尋主題、主講人、地點...">
                     </div>
-                    <div class="col-3 col-md-2 col-lg-1">
+                    <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
                         <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btn-reset-filters" title="重設所有篩選條件">
-                            <i class="fa-solid fa-rotate-left me-1"></i>重設
+                            <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                         </button>
                     </div>
                 </div>

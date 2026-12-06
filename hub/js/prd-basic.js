@@ -66,7 +66,6 @@ let appState = {
     types: []              // prd_types (產品型態)
 };
 
-let currentAnalyticsRegion = 'ALL';
 let masterDataTableInstance = null;
 let isInitialized = false;
 let currentFxRate = APP_CONFIG.FIN?.EXCHANGE_RATE?.MYR_TWD || 8.00;           // 基準結算匯率狀態變數 (預設 1 MYR = 8.00 TWD)
@@ -282,8 +281,24 @@ function bindUIEvents() {
     $('#btnSaveTaxonomy').on('click', () => saveTaxonomyItem());
 
     // 原生/其他篩選條件變更
-    $('#filterMasterRegion, #filterMasterLaunchStatus, #filterMasterStock').on('change', () => {
+    $('#filterMasterRegion, #filterMasterLaunchStatus, #filterMasterStock, #filterMasterCertification, #filterMasterFeatured, #filterMasterValid, #filterMasterAllowDecant, #filterMasterPriceRange, #filterMasterSvRange').on('change', () => {
         applyMasterFilters();
+    });
+
+    // 關鍵字即時搜尋與清除按鈕
+    $('#filterMasterSearch').on('input', function () {
+        const hasVal = $(this).val().trim().length > 0;
+        $('#btnClearKeyword').toggleClass('d-none', !hasVal);
+        applyMasterFilters();
+    });
+
+    $('#btnClearKeyword').on('click', function () {
+        $('#filterMasterSearch').val('').trigger('input').focus();
+    });
+
+    // 重設所有篩選條件
+    $('#btnResetMasterFilters').on('click', () => {
+        resetMasterFilters();
     });
 
     // 主系列變更、次系列聯動更新與清除叉叉重設為 ALL
@@ -342,14 +357,6 @@ function bindUIEvents() {
         }
     });
 
-    // 統計看板全域地區切換按鈕
-    $('#analyticsRegionButtonGroup button').on('click', function () {
-        $('#analyticsRegionButtonGroup button').removeClass('active');
-        $(this).addClass('active');
-        currentAnalyticsRegion = $(this).data('region') || 'ALL';
-        renderAnalyticsCharts();
-    });
-
     // 跨國產品對照表：動態匯率變動監聽
     $('#crossBorderFxRateInput').off('input change').on('input change', function () {
         let rate = parseFloat($(this).val());
@@ -360,7 +367,7 @@ function bindUIEvents() {
         renderCrossBorderMatrix();
     });
 
-    // 頁籤切換至跨國產品對照表時重新校正 DataTable 欄寬
+    // 頁籤切換時重新校正圖表或 DataTable 欄寬
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
         if (e.target.id === 'tab-analytics-link') {
             renderAnalyticsCharts();
@@ -368,12 +375,17 @@ function bindUIEvents() {
             if (matrixTableInstance) {
                 matrixTableInstance.columns.adjust().draw(false);
             }
+        } else if (e.target.id === 'tab-list-link') {
+            if (masterDataTableInstance) {
+                masterDataTableInstance.columns.adjust().draw(false);
+            }
         }
     });
 }
 
 function refreshView() {
     populateSelects();
+    updateMasterHudStats();
     renderMasterTable();
     renderTaxonomyTables();
     renderCrossBorderMatrix();
@@ -508,10 +520,253 @@ function updateModalCurrency(regionCode, forcedCurrency = null) {
 }
 
 // ==========================================================================
-// 7. Tab 1：產品主檔與詳細資料表格渲染
+// 7. Tab 1：HUD 戰況指標、篩選中樞與雙視圖（卡片 / 表格）渲染
 // ==========================================================================
+function updateMasterHudStats() {
+    const products = appState.products || [];
+    const total = products.length;
+    const twCount = products.filter(p => p.region_code === 'TW').length;
+    const myCount = products.filter(p => p.region_code === 'MY').length;
+    const activeCount = products.filter(p => getLaunchStatus(p.launch_date, p.discontinue_date).code === 'ACTIVE').length;
+    const outOfStockCount = products.filter(p => p.stock_status === '缺貨').length;
+    const comingSoonCount = products.filter(p => getLaunchStatus(p.launch_date, p.discontinue_date).code === 'COMING_SOON').length;
+
+    $('#hudTotalSku').text(total.toLocaleString());
+    $('#hudTwSku').text(twCount.toLocaleString());
+    $('#hudMySku').text(myCount.toLocaleString());
+    $('#hudActiveSku').text(activeCount.toLocaleString());
+    $('#hudOutOfStockSku').text(outOfStockCount.toLocaleString());
+    $('#hudComingSoonSku').text(comingSoonCount.toLocaleString());
+}
+
+function resetMasterFilters() {
+    $('#filterMasterSearch').val('');
+    $('#btnClearKeyword').addClass('d-none');
+    $('#filterMasterRegion').val('ALL');
+    $('#filterMasterCategory').val('ALL').trigger('change.select2');
+    updateFilterSubcategorySelect('ALL');
+    $('#filterMasterType').val('ALL').trigger('change.select2');
+    $('#filterMasterLaunchStatus').val('ALL');
+    $('#filterMasterStock').val('ALL');
+    $('#filterMasterCertification').val('ALL');
+    $('#filterMasterFeatured').val('ALL');
+    $('#filterMasterValid').val('ALL');
+    $('#filterMasterAllowDecant').val('ALL');
+    $('#filterMasterPriceRange').val('ALL');
+    $('#filterMasterSvRange').val('ALL');
+
+    applyMasterFilters();
+}
+
+function updateAdvancedFilterCountBadge() {
+    const values = [
+        $('#filterMasterRegion').val() || 'ALL',
+        $('#filterMasterCategory').val() || 'ALL',
+        $('#filterMasterSubcategory').val() || 'ALL',
+        $('#filterMasterType').val() || 'ALL',
+        $('#filterMasterLaunchStatus').val() || 'ALL',
+        $('#filterMasterStock').val() || 'ALL',
+        $('#filterMasterCertification').val() || 'ALL',
+        $('#filterMasterFeatured').val() || 'ALL',
+        $('#filterMasterValid').val() || 'ALL',
+        $('#filterMasterAllowDecant').val() || 'ALL',
+        $('#filterMasterPriceRange').val() || 'ALL',
+        $('#filterMasterSvRange').val() || 'ALL'
+    ];
+    const activeCount = values.filter(v => v && v !== 'ALL').length;
+    const $badge = $('#advancedFilterCountBadge');
+    if (activeCount > 0) {
+        $badge.text(activeCount).removeClass('d-none');
+    } else {
+        $badge.text('0').addClass('d-none');
+    }
+}
+
+function getFilteredMasterProducts() {
+    const reg = $('#filterMasterRegion').val();
+    const cat = $('#filterMasterCategory').val() || 'ALL';
+    const subcat = $('#filterMasterSubcategory').val() || 'ALL';
+    const type = $('#filterMasterType').val() || 'ALL';
+    const launch = $('#filterMasterLaunchStatus').val();
+    const stock = $('#filterMasterStock').val();
+    const cert = $('#filterMasterCertification').val() || 'ALL';
+    const featured = $('#filterMasterFeatured').val() || 'ALL';
+    const valid = $('#filterMasterValid').val() || 'ALL';
+    const allowDecant = $('#filterMasterAllowDecant').val() || 'ALL';
+    const priceRange = $('#filterMasterPriceRange').val() || 'ALL';
+    const svRange = $('#filterMasterSvRange').val() || 'ALL';
+    const keyword = ($('#filterMasterSearch').val() || '').trim().toLowerCase();
+
+    return appState.products.filter(p => {
+        let currentCatCode = p.category_code;
+        if (!currentCatCode && p.subcategory_code) {
+            currentCatCode = getSubcategoryByCode(p.subcategory_code).category_code;
+        }
+
+        const matchReg = !reg || reg === 'ALL' || p.region_code === reg;
+        const matchCat = !cat || cat === 'ALL' || String(currentCatCode) === String(cat);
+        const matchSubcat = !subcat || subcat === 'ALL' || String(p.subcategory_code) === String(subcat);
+        const matchType = !type || type === 'ALL' || String(p.type_code) === String(type);
+        const matchStock = !stock || stock === 'ALL' || p.stock_status === stock;
+
+        const launchStatusObj = getLaunchStatus(p.launch_date, p.discontinue_date);
+        const matchLaunch = !launch || launch === 'ALL' || launchStatusObj.code === launch;
+
+        const certText = (p.certifications || '').toLowerCase();
+        const matchCert = cert === 'ALL' || certText.includes(cert.toLowerCase());
+
+        const matchFeatured = featured === 'ALL'
+            || (featured === 'Y' && Boolean(p.is_featured))
+            || (featured === 'N' && !p.is_featured);
+
+        const matchValid = valid === 'ALL' || p.is_valid === valid;
+        const matchDecant = allowDecant === 'ALL' || (p.allow_decant || 'Y') === allowDecant;
+
+        const priceNum = Number(p.price) || 0;
+        let matchPrice = true;
+        if (priceRange === 'LOW') matchPrice = priceNum < 1000;
+        else if (priceRange === 'MID') matchPrice = priceNum >= 1000 && priceNum < 3000;
+        else if (priceRange === 'HIGH') matchPrice = priceNum >= 3000;
+
+        const svNum = Number(p.sv_point) || 0;
+        let matchSv = true;
+        if (svRange === 'LOW') matchSv = svNum < 50;
+        else if (svRange === 'MID') matchSv = svNum >= 50 && svNum <= 100;
+        else if (svRange === 'HIGH') matchSv = svNum > 100;
+
+        let matchKeyword = true;
+        if (keyword) {
+            const catEntity = getCategoryByCode(currentCatCode);
+            const subcatEntity = getSubcategoryByCode(p.subcategory_code);
+            const typeEntity = getTypeByCode(p.type_code);
+            const allFieldValues = [
+                ...Object.values(p),
+                catEntity.name_zh,
+                catEntity.name_en,
+                subcatEntity.name_zh,
+                subcatEntity.name_en,
+                typeEntity.name_zh,
+                typeEntity.name_en,
+                launchStatusObj.label
+            ]
+                .filter(v => v !== null && v !== undefined && v !== '')
+                .map(v => String(v))
+                .join(' ')
+                .toLowerCase();
+            matchKeyword = allFieldValues.includes(keyword);
+        }
+
+        return matchReg && matchCat && matchSubcat && matchType && matchStock && matchLaunch
+            && matchCert && matchFeatured && matchValid && matchDecant && matchPrice && matchSv && matchKeyword;
+    });
+}
+
+function renderMasterCards(products) {
+    const $grid = $('#masterCardsGrid');
+    const $empty = $('#masterCardsEmpty');
+    if (!$grid.length) return;
+
+    $('#masterCardsCount').text(products.length.toLocaleString());
+
+    if (!products.length) {
+        $grid.empty();
+        $empty.removeClass('d-none');
+        return;
+    }
+
+    $empty.addClass('d-none');
+
+    const html = products.map(p => {
+        let categoryCode = p.category_code;
+        if (!categoryCode && p.subcategory_code) {
+            categoryCode = getSubcategoryByCode(p.subcategory_code).category_code;
+        }
+
+        const launchStatus = getLaunchStatus(p.launch_date, p.discontinue_date);
+        const stockBadge = UIBadges.product.stockStatus(p.stock_status);
+        const formattedPrice = (p.currency === 'MYR' || p.region_code === 'MY')
+            ? `RM ${Number(p.price).toLocaleString()}`
+            : `NT$ ${Number(p.price).toLocaleString()}`;
+
+        let statusClass = 'is-active';
+        if (p.stock_status === '缺貨') statusClass = 'is-out-of-stock';
+        else if (launchStatus.code === 'COMING_SOON') statusClass = 'is-coming-soon';
+        else if (launchStatus.code === 'DISCONTINUED') statusClass = 'is-discontinued';
+
+        const subTitle = p.short_summary || p.short_name || '';
+        const featuredPill = p.is_featured
+            ? `<span class="prd-featured-pill"><i class="fa-solid fa-star me-1"></i>明星</span>`
+            : '';
+
+        return `
+            <div class="col">
+                <article class="prd-card ${statusClass}">
+                    <div class="prd-card-media" onclick="openDetailModal('${p.product_code}')" title="點擊查看完整資訊">
+                        <div class="prd-card-top-left">
+                            ${UIBadges.common.country(p.region_code)}
+                            <span class="prd-code-pill tabular-nums">${p.product_code}</span>
+                        </div>
+                        <div class="prd-card-top-right">
+                            ${featuredPill}
+                        </div>
+                        <img src="${p.primary_image_url || ''}" alt="${p.name}" class="prd-card-img" onerror="window.imgError(this, 'product', 96, 96)">
+                    </div>
+
+                    <div class="prd-card-body">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            ${UIBadges.product.category(getCategoryByCode(categoryCode))}
+                            ${UIBadges.product.type(getTypeByCode(p.type_code))}
+                        </div>
+
+                        <h6 class="prd-card-title mb-1" onclick="openDetailModal('${p.product_code}')">${p.name}</h6>
+                        ${subTitle ? `<p class="text-muted small prd-line-clamp-2 mb-2">${subTitle}</p>` : '<div class="mb-2"></div>'}
+
+                        <div class="text-info small mb-2 text-truncate">
+                            <i class="fa-solid fa-box me-1 opacity-75"></i>${p.package_spec || '-'}
+                        </div>
+
+                        <div class="prd-metric-strip mt-auto">
+                            <div>
+                                <div class="text-muted" style="font-size: 0.7rem;">售價</div>
+                                <div class="text-price-unit fw-bold tabular-nums">${formattedPrice}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted" style="font-size: 0.7rem;">全球 SV</div>
+                                <div class="text-sv-unit fw-bold tabular-nums">${Number(p.sv_point).toLocaleString()} SV</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="prd-card-footer">
+                        <div class="d-flex flex-wrap gap-1">
+                            ${launchStatus.badge}
+                            ${stockBadge}
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="openDetailModal('${p.product_code}')" title="查看完整產品詳情">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openEditModal('${p.product_code}')" title="完整維護主檔與詳細資料">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${p.product_code}')" title="刪除產品">
+                                <i class="fa-solid fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </footer>
+                </article>
+            </div>
+        `;
+    }).join('');
+
+    $grid.html(html);
+}
+
 function renderMasterTable() {
-    const formatted = appState.products.map(p => formatMasterTableRow(p));
+    const filtered = getFilteredMasterProducts();
+    renderMasterCards(filtered);
+
+    const formatted = filtered.map(p => formatMasterTableRow(p));
 
     if (masterDataTableInstance) {
         masterDataTableInstance.clear();
@@ -617,33 +872,18 @@ function formatMasterTableRow(p) {
 }
 
 function applyMasterFilters() {
-    const reg = $('#filterMasterRegion').val();
-    const cat = $('#filterMasterCategory').val() || 'ALL';
-    const subcat = $('#filterMasterSubcategory').val() || 'ALL';
-    const type = $('#filterMasterType').val() || 'ALL';
-    const launch = $('#filterMasterLaunchStatus').val();
-    const stock = $('#filterMasterStock').val();
+    updateAdvancedFilterCountBadge();
+    const filtered = getFilteredMasterProducts();
+    renderMasterCards(filtered);
 
-    const filtered = appState.products.filter(p => {
-        let currentCatCode = p.category_code;
-        if (!currentCatCode && p.subcategory_code) {
-            currentCatCode = getSubcategoryByCode(p.subcategory_code).category_code;
-        }
+    if (masterDataTableInstance) {
+        const formatted = filtered.map(p => formatMasterTableRow(p));
+        masterDataTableInstance.clear().rows.add(formatted).draw();
+    }
 
-        const matchReg = !reg || reg === 'ALL' || p.region_code === reg;
-        const matchCat = !cat || cat === 'ALL' || String(currentCatCode) === String(cat);
-        const matchSubcat = !subcat || subcat === 'ALL' || String(p.subcategory_code) === String(subcat);
-        const matchType = !type || type === 'ALL' || String(p.type_code) === String(type);
-        const matchStock = !stock || stock === 'ALL' || p.stock_status === stock;
-
-        const currentLaunch = getLaunchStatus(p.launch_date, p.discontinue_date).code;
-        const matchLaunch = !launch || launch === 'ALL' || currentLaunch === launch;
-
-        return matchReg && matchCat && matchSubcat && matchType && matchStock && matchLaunch;
-    });
-
-    const formatted = filtered.map(p => formatMasterTableRow(p));
-    masterDataTableInstance.clear().rows.add(formatted).draw();
+    if ($('#tab-analytics').hasClass('active')) {
+        renderAnalyticsCharts();
+    }
 }
 
 // ==========================================================================
@@ -758,6 +998,10 @@ function openDetailModal(productCode) {
 // 9. Tab 2：系列與型態體系維護
 // ==========================================================================
 function renderTaxonomyTables() {
+    $('#countCategories').text((appState.categories || []).length);
+    $('#countSubcategories').text((appState.subcategories || []).length);
+    $('#countTypes').text((appState.types || []).length);
+
     const $catTbody = $('#tableCategories tbody').empty();
     appState.categories.forEach(c => {
         $catTbody.append(`
@@ -1119,17 +1363,15 @@ function renderCrossBorderMatrix() {
 // 11. Tab 4：統計分析與視覺化圖表
 // ==========================================================================
 function renderAnalyticsCharts() {
-    const dataset = appState.products.filter(p => {
-        if (currentAnalyticsRegion === 'ALL') return true;
-        return p.region_code === currentAnalyticsRegion;
-    });
+    const activeRegion = $('#filterMasterRegion').val() || 'ALL';
+    const dataset = getFilteredMasterProducts();
 
     const total = dataset.length;
     const totalSv = dataset.reduce((sum, p) => sum + (Number(p.sv_point) || 0), 0);
     const avgSv = total > 0 ? AppCalc.divide(totalSv, total, 1) : 0;
 
-    const twProducts = appState.products.filter(p => p.region_code === 'TW');
-    const myProducts = appState.products.filter(p => p.region_code === 'MY');
+    const twProducts = dataset.filter(p => p.region_code === 'TW');
+    const myProducts = dataset.filter(p => p.region_code === 'MY');
 
     const twAvgPrice = twProducts.length > 0 ? Math.round(twProducts.reduce((sum, p) => sum + (Number(p.price) || 0), 0) / twProducts.length) : 0;
     const myAvgPrice = myProducts.length > 0 ? Math.round(myProducts.reduce((sum, p) => sum + (Number(p.price) || 0), 0) / myProducts.length) : 0;
@@ -1146,10 +1388,10 @@ function renderAnalyticsCharts() {
     $('#statTotalSku').text(total.toLocaleString());
     $('#statRegionBreakdown').text(`台灣：${twProducts.length} / 馬來西亞：${myProducts.length}`);
 
-    if (currentAnalyticsRegion === 'MY') {
+    if (activeRegion === 'MY') {
         $('#statAvgPrice').text(`RM ${myAvgPrice.toLocaleString()}`);
         $('#statAvgPriceSub').text(`(僅顯示馬來西亞品項)`);
-    } else if (currentAnalyticsRegion === 'TW') {
+    } else if (activeRegion === 'TW') {
         $('#statAvgPrice').text(`NT$ ${twAvgPrice.toLocaleString()}`);
         $('#statAvgPriceSub').text(`(僅顯示台灣品項)`);
     } else {
@@ -1262,12 +1504,12 @@ function renderAnalyticsCharts() {
     // ======================================================================
     // 6. 產品售價排行 Top 5
     const topPriceProducts = [...dataset].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0)).slice(0, 5);
-    const priceCurrencyUnit = (currentAnalyticsRegion === 'MY') ? 'RM' : 'NT$';
+    const priceCurrencyUnit = (activeRegion === 'MY') ? 'RM' : 'NT$';
     AppChart.render('chartPriceRank', AppChart.createBar({
         labels: topPriceProducts.map(p => p.short_name || p.name),
         data: topPriceProducts.map(p => Number(p.price) || 0),
         datasetLabel: '售價',
-        colors: currentAnalyticsRegion === 'MY' ? '#f97316' : '#ef4444',
+        colors: activeRegion === 'MY' ? '#f97316' : '#ef4444',
         isHorizontal: true,
         unit: priceCurrencyUnit,
         yStepInteger: false
@@ -1286,7 +1528,7 @@ function renderAnalyticsCharts() {
     }));
 
     // 8. 每千元換點效率排行 Top 5
-    const isMyr = (currentAnalyticsRegion === 'MY');
+    const isMyr = (activeRegion === 'MY');
     const multiplier = isMyr ? 100 : 1000;
     const unitText = isMyr ? 'SV / 百元 (MYR)' : 'SV / 千元 (TWD)';
     $('#titleSvEfficiencyRank').html(`<i class="fa-solid fa-bolt text-warning me-1"></i>每${isMyr ? '百' : '千'}元 SV 貢獻率排行 (Top 5)`);

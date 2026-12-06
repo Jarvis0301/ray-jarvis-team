@@ -64,8 +64,39 @@ window.addEventListener('AppReady', function () {
     initDynamicTableDragAndDrop('#form-contacts-dynamic-list', '.dynamic-contact-row');
     initDynamicTableDragAndDrop('#form-languages-dynamic-list', '.dynamic-lang-row');
 
-    // 12 欄位篩選器變更監聽
+    // 多維度篩選器變更與關鍵字輸入監聽（關鍵字輸入 debounce）
+    const filterDock = UI.initResponsiveFilterDock();
+    let keywordTimer = null;
     $('.form-filter-control').on('change', function () {
+        if (this.id === 'filter-keyword') return;
+        renderAllViews();
+    });
+    $('#filter-keyword').on('input', function () {
+        clearTimeout(keywordTimer);
+        keywordTimer = setTimeout(() => renderAllViews(), 180);
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        $('#filter-country-code').val('ALL');
+        $('#filter-current-residence').val('ALL').trigger('change.select2');
+        $('#filter-highest-rank-id').val('ALL');
+        $('#filter-is-our-team').val('ALL');
+        $('#filter-relation-type').val('ALL');
+        $('#filter-operation-mode').val('ALL');
+        $('#filter-activity-level').val('ALL');
+        $('#filter-member-status').val('ALL');
+        $('#filter-operator-status').val('ALL');
+        $('#filter-work-status').val('ALL');
+        $('#filter-identity-type').val('ALL');
+        $('#filter-usage-identity').val('ALL');
+        $('#filter-joining-motive').val('ALL');
+        $('#filter-gender').val('ALL');
+        $('#filter-highest-education').val('ALL');
+        $('#filter-graduation-status').val('ALL');
+        $('#filter-health-status').val('ALL');
+        $('#filter-financial-status').val('ALL');
+        $('#filter-keyword').val('');
+        filterDock.refresh();
         renderAllViews();
     });
 
@@ -930,6 +961,7 @@ function getFilteredPartners() {
     const fGraduationStatus = $('#filter-graduation-status').val();
     const fHealthStatus = $('#filter-health-status').val();
     const fFinancialStatus = $('#filter-financial-status').val();
+    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
 
     return partnersList.filter(p => {
         const person = getPersonMaster(p.person_id);
@@ -956,6 +988,19 @@ function getFilteredPartners() {
         if (fGraduationStatus && fGraduationStatus !== 'ALL' && person.graduation_status !== fGraduationStatus) return false;
         if (fHealthStatus && fHealthStatus !== 'ALL' && person.health_status !== fHealthStatus) return false;
         if (fFinancialStatus && fFinancialStatus !== 'ALL' && person.financial_status !== fFinancialStatus) return false;
+        if (keyword) {
+            const rankInfo = getRankInfo(p.highest_rank_id);
+            const relatedContacts = personContactsList.filter(c => c.person_id === p.person_id);
+            const relatedLangs = personLanguagesList.filter(l => l.person_id === p.person_id);
+            const hay = [
+                ...Object.values(p),
+                ...Object.values(person || {}),
+                ...Object.values(rankInfo || {}),
+                ...relatedContacts.flatMap(c => Object.values(c)),
+                ...relatedLangs.flatMap(l => Object.values(l))
+            ].filter(v => v != null).join(' ').toLowerCase();
+            if (!hay.includes(keyword)) return false;
+        }
 
         return true;
     });
@@ -964,13 +1009,14 @@ function getFilteredPartners() {
 function renderAllViews() {
     const list = getFilteredPartners();
 
-    const teamPartners = list.filter(p => p.is_our_team === 'Y');
+    // 更新 HUD 指標（依全體主檔計算，不隨篩選條件變動）
+    const teamPartners = partnersList.filter(p => p.is_our_team === 'Y');
     const myTeamPartners = teamPartners.filter(p => p.country_code === 'MY');
     const activeTeamPartners = teamPartners.filter(p => p.activity_level === '積極參與' || p.activity_level === '參與');
-    const validMemberPartners = list.filter(p => p.member_status === '有效且領獎金');
-    const crossTeamPartners = list.filter(p => p.is_our_team === 'N');
+    const validMemberPartners = partnersList.filter(p => p.member_status === '有效且領獎金');
+    const crossTeamPartners = partnersList.filter(p => p.is_our_team === 'N');
 
-    $('#hud-total-partners').text(list.length.toLocaleString());
+    $('#hud-total-partners').text(partnersList.length.toLocaleString());
     $('#hud-team-partners').text(teamPartners.length.toLocaleString());
     $('#hud-my-team-partners').text(myTeamPartners.length.toLocaleString());
     $('#hud-active-team-partners').text(activeTeamPartners.length.toLocaleString());
@@ -990,6 +1036,7 @@ function renderAllViews() {
 // 9. 戰術視圖渲染 (Cards / DataTable)
 // ============================================================================
 function renderCardsView(list) {
+    $('#partnerCardsCount').text(list.length.toLocaleString());
     const grid = $('#partner-cards-grid').empty();
     if (list.length === 0) {
         grid.html('<div class="col-12 text-center text-muted py-5"><i class="fa-solid fa-users-slash fa-2x mb-2"></i><br>目前篩選條件下無符合之成員檔案</div>');

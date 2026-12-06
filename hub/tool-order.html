@@ -26,64 +26,70 @@
                 <!-- 左側：多維度搜尋篩選 + 產品選擇 -->
                 <div class="col-xl-8">
                     
-                    <!-- 搜尋與過濾區塊 -->
+                    <!-- 多層次篩選面板 -->
                     <section class="glass-panel mb-3">
-                        <div class="row g-2 mb-2">
+                        <div class="row g-3 mb-4">
                             <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="countrySelect" class="form-label"><i class="fa-solid fa-globe me-1"></i>地區</label>
-                                <select id="countrySelect" class="form-select form-select-sm">
-                                    <option value="ALL">全部地區</option>
-                                    <option value="TW" selected>台灣 (TW)</option>
-                                    <option value="MY">馬來西亞 (MY)</option>
-                                </select>
+                                <div class="form-group">
+                                    <label for="countrySelect" class="form-label"><i class="fa-solid fa-globe me-1"></i>地區</label>
+                                    <select id="countrySelect" class="form-select form-select-sm">
+                                        <option value="ALL">全部營運地區</option>
+                                        <option value="TW" selected>🇹🇼 台灣 (TW)</option>
+                                        <option value="MY">🇲🇾 馬來西亞 (MY)</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="mainSeriesSelect" class="form-label"><i class="fa-solid fa-folder-tree me-1"></i>主系列</label>
-                                <select id="mainSeriesSelect" class="form-select form-select-sm">
-                                    <option value="ALL">全部主系列</option>
-                                </select>
+                                <div class="form-group">
+                                    <label for="mainSeriesSelect" class="form-label"><i class="fa-solid fa-folder-tree me-1"></i>主系列</label>
+                                    <select id="mainSeriesSelect" class="form-select form-select-sm">
+                                        <option value="ALL">全部主系列</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="subSeriesSelect" class="form-label"><i class="fa-solid fa-layer-group me-1"></i>次系列</label>
-                                <select id="subSeriesSelect" class="form-select form-select-sm" disabled>
-                                    <option value="ALL">請先選擇主系列</option>
-                                </select>
+                                <div class="form-group">
+                                    <label for="subSeriesSelect" class="form-label"><i class="fa-solid fa-layer-group me-1"></i>次系列</label>
+                                    <select id="subSeriesSelect" class="form-select form-select-sm" disabled>
+                                        <option value="ALL">請先選擇主系列</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="searchInput" class="form-label"><i class="fa-solid fa-search me-1"></i>關鍵字搜尋</label>
-                                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="搜尋名稱、成分或編號...">
+                                <div class="form-group">
+                                    <label for="certificationSelect" class="form-label"><i class="fa-solid fa-certificate me-1"></i>認證</label>
+                                    <select id="certificationSelect" class="form-select form-select-sm">
+                                        <option value="ALL">全部認證</option>
+                                        <option value="國品字第">中華民國SNQ</option>
+                                        <option value="衛部健食字第">中華民國健康食品</option>
+                                        <option value="MAL">馬來西亞MAL</option>
+                                        <option value="Halal">馬來西亞Halal</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- 產品型態按鈕過濾 -->
                         <div class="form-label"><i class="fa-solid fa-filter me-1"></i>產品型態快速篩選</div>
-                        <div class="row row-cols-3 row-cols-md-auto g-2 mb-2" id="typeFilterContainer">
-                            <div class="col col-12">
-                                <button class="filter-pill-btn w-100 active" data-type="ALL">
-                                    <i class="fa-solid fa-border-all me-1"></i>全部
+                        <div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group mb-2" id="typeFilterContainer"></div>
+
+                        <!-- 搜尋、重設篩選與顯示模式切換控制 -->
+                        <div class="row g-2 align-items-center pt-3 mt-2 border-top border-secondary border-opacity-25">
+                            <div class="col-12 col-md-4 col-xl-5">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="輸入產品名稱、簡稱、成分、認證或編號...">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnResetFilters" title="重設所有篩選條件">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
                             </div>
-                        </div>
-
-                        <!-- 預估職級與檢視模式切換控制 -->
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pt-2 border-top border-secondary border-opacity-25 gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <label for="rank-select" class="text-nowrap small text-muted mb-0">
-                                    <i class="fa-solid fa-user-graduate text-secondary me-1"></i>回饋職級：
-                                </label>
-                                <select id="rank-select" class="form-select form-select-sm">
-                                    <option value="0.05">會員 (5% 回饋)</option>
-                                    <option value="0.10">主任 (10% 回饋)</option>
-                                    <option value="0.15">副理 (15% 回饋)</option>
-                                    <option value="0.20" selected>經理以上 (20% 回饋)</option>
-                                </select>
-                            </div>
-
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="small text-muted"><i class="fa-solid fa-eye me-1"></i>顯示模式：</span>
+                            <div class="col-12 col-md-4 col-xl-5 d-flex align-items-center justify-content-between justify-content-md-end gap-2">
+                                <span class="small text-muted text-nowrap"><i class="fa-solid fa-eye me-1"></i>顯示模式：</span>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <button type="button" class="btn btn-outline-secondary btn-sm active" id="btn-view-card">
                                         <i class="fa-solid fa-grip me-1"></i>卡片
@@ -129,51 +135,76 @@
                             <span class="badge badge-secondary fw-bold" id="total-qty-badge">0 件商品</span>
                         </div>
 
-                        <!-- 幣別與匯率設定 -->
+                        <!-- 試算設定（結算幣別～回饋職級，可收折） -->
                         <div class="mb-3">
                             <div class="p-2 rounded bg-dark-subtle border border-secondary border-opacity-50">
-                                <div class="row g-2 align-items-center">
-                                    <div class="col-6">
-                                        <label for="displayCurrencySelect" class="form-label">
-                                            <i class="fa-solid fa-coins text-warning me-1"></i>結算幣別
-                                        </label>
-                                        <select id="displayCurrencySelect" class="form-select form-select-sm">
-                                            <option value="TWD" selected>新台幣 (TWD)</option>
-                                            <option value="MYR">馬幣 (MYR)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-6">
-                                        <label for="exchangeRateInput" class="form-label">
-                                            <i class="fa-solid fa-arrow-right-arrow-left text-info me-1"></i>匯率 (1 MYR = ? TWD)
-                                        </label>
-                                        <input type="number" id="exchangeRateInput" class="form-control form-control-sm text-end" value="8.00" min="0.01" step="0.05">
-                                    </div>
-
-                                    <!-- 台灣配送區域 -->
-                                    <div class="col-12 mt-2" id="twRegionBlock">
-                                        <label class="form-label d-block">
-                                            <i class="fa-solid fa-map-location-dot text-success me-1"></i>台灣運費
-                                        </label>
-                                        <div class="btn-group w-100" role="group">
-                                            <input type="radio" class="btn-check" name="twRegion" id="twRegionPickup" value="PICKUP" checked>
-                                            <label class="btn btn-outline-secondary btn-sm" for="twRegionPickup">自取（NT$ 0）</label>
-                                            <input type="radio" class="btn-check" name="twRegion" id="twRegionDelivery" value="DELIVERY">
-                                            <label class="btn btn-outline-secondary btn-sm" for="twRegionDelivery">配送（NT$ 150）</label>
+                                <button type="button"
+                                        class="btn btn-link btn-sm text-decoration-none text-light w-100 d-flex justify-content-between align-items-center p-0 fw-bold"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#orderSettingsCollapse"
+                                        aria-expanded="true"
+                                        aria-controls="orderSettingsCollapse"
+                                        id="btnToggleOrderSettings">
+                                    <span><i class="fa-solid fa-sliders text-secondary me-1"></i>試算設定</span>
+                                    <i class="fa-solid fa-chevron-up small text-muted" id="orderSettingsChevron"></i>
+                                </button>
+                                <div class="collapse show mt-2 pt-2 border-top border-secondary border-opacity-25" id="orderSettingsCollapse">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-6">
+                                            <label for="displayCurrencySelect" class="form-label">
+                                                <i class="fa-solid fa-coins text-warning me-1"></i>結算幣別
+                                            </label>
+                                            <select id="displayCurrencySelect" class="form-select form-select-sm">
+                                                <option value="TWD" selected>新台幣 (TWD)</option>
+                                                <option value="MYR">馬幣 (MYR)</option>
+                                            </select>
                                         </div>
-                                    </div>
+                                        <div class="col-6">
+                                            <label for="exchangeRateInput" class="form-label">
+                                                <i class="fa-solid fa-arrow-right-arrow-left text-info me-1"></i>匯率 (1 MYR = ? TWD)
+                                            </label>
+                                            <input type="number" id="exchangeRateInput" class="form-control form-control-sm text-end" value="8.00" min="0.01" step="0.05">
+                                        </div>
 
-                                    <!-- 馬來西亞配送區域 -->
-                                    <div class="col-12 mt-2 d-none" id="myRegionBlock">
-                                        <label class="form-label d-block">
-                                            <i class="fa-solid fa-map-location-dot text-success me-1"></i>馬來西亞運費
-                                        </label>
-                                        <div class="btn-group w-100" role="group">
-                                            <input type="radio" class="btn-check" name="myRegion" id="myRegionPickup" value="PICKUP" checked>
-                                            <label class="btn btn-outline-secondary btn-sm" for="myRegionPickup">自取（RM 0）</label>
-                                            <input type="radio" class="btn-check" name="myRegion" id="myRegionWest" value="WEST">
-                                            <label class="btn btn-outline-secondary btn-sm" for="myRegionWest">西馬（RM 15）</label>
-                                            <input type="radio" class="btn-check" name="myRegion" id="myRegionEast" value="EAST">
-                                            <label class="btn btn-outline-secondary btn-sm" for="myRegionEast">東馬（RM 35）</label>
+                                        <!-- 台灣配送區域 -->
+                                        <div class="col-12 mt-2" id="twRegionBlock">
+                                            <label class="form-label d-block">
+                                                <i class="fa-solid fa-map-location-dot text-success me-1"></i>台灣運費
+                                            </label>
+                                            <div class="btn-group w-100" role="group">
+                                                <input type="radio" class="btn-check" name="twRegion" id="twRegionPickup" value="PICKUP" checked>
+                                                <label class="btn btn-outline-secondary btn-sm" for="twRegionPickup">自取（NT$ 0）</label>
+                                                <input type="radio" class="btn-check" name="twRegion" id="twRegionDelivery" value="DELIVERY">
+                                                <label class="btn btn-outline-secondary btn-sm" for="twRegionDelivery">配送（NT$ 150）</label>
+                                            </div>
+                                        </div>
+
+                                        <!-- 馬來西亞配送區域 -->
+                                        <div class="col-12 mt-2 d-none" id="myRegionBlock">
+                                            <label class="form-label d-block">
+                                                <i class="fa-solid fa-map-location-dot text-success me-1"></i>馬來西亞運費
+                                            </label>
+                                            <div class="btn-group w-100" role="group">
+                                                <input type="radio" class="btn-check" name="myRegion" id="myRegionPickup" value="PICKUP" checked>
+                                                <label class="btn btn-outline-secondary btn-sm" for="myRegionPickup">自取（RM 0）</label>
+                                                <input type="radio" class="btn-check" name="myRegion" id="myRegionWest" value="WEST">
+                                                <label class="btn btn-outline-secondary btn-sm" for="myRegionWest">西馬（RM 15）</label>
+                                                <input type="radio" class="btn-check" name="myRegion" id="myRegionEast" value="EAST">
+                                                <label class="btn btn-outline-secondary btn-sm" for="myRegionEast">東馬（RM 35）</label>
+                                            </div>
+                                        </div>
+
+                                        <!-- 回饋職級 -->
+                                        <div class="col-12 mt-2">
+                                            <label for="rank-select" class="form-label">
+                                                <i class="fa-solid fa-user-graduate text-secondary me-1"></i>回饋職級
+                                            </label>
+                                            <select id="rank-select" class="form-select form-select-sm">
+                                                <option value="0.05">會員 (5% 回饋)</option>
+                                                <option value="0.10">主任 (10% 回饋)</option>
+                                                <option value="0.15">副理 (15% 回饋)</option>
+                                                <option value="0.20" selected>經理以上 (20% 回饋)</option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>

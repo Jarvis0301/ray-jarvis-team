@@ -17,6 +17,7 @@ const appState = {
     filterCountry: 'ALL',
     filterCategory: 'ALL',
     filterPublisher: 'ALL',
+    filterTime: 'ALL',
     searchKeyword: '',
     viewMode: 'list'
 };
@@ -58,10 +59,18 @@ const PUBLISHER_MAP = {
 // 4. Lifecycle Initialization
 // ==========================================================================
 window.addEventListener('AppReady', async () => {
+    initDefaultViewMode();
     bindUIEvents();
     syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
     await fetchGoogleSheetsData();
 });
+
+function initDefaultViewMode() {
+    const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+    appState.viewMode = isMobile ? 'grid' : 'list';
+    $('#view-grid-btn').toggleClass('active', appState.viewMode === 'grid');
+    $('#view-list-btn').toggleClass('active', appState.viewMode === 'list');
+}
 
 // ==========================================================================
 // 5. Data Fetch & Parse Engine
@@ -281,6 +290,11 @@ function bindUIEvents() {
         refreshView();
     });
 
+    $('#filter-time').on('change', function () {
+        appState.filterTime = $(this).val();
+        refreshView();
+    });
+
     $('#announcement-search').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
@@ -325,6 +339,16 @@ function getFilteredAnnouncements() {
 
         if (appState.filterCategory !== 'ALL' && item.category !== appState.filterCategory) return false;
         if (appState.filterPublisher !== 'ALL' && item.publisher_unit !== appState.filterPublisher) return false;
+
+        if (appState.filterTime !== 'ALL') {
+            const daysMap = { '7D': 7, '30D': 30, '90D': 90 };
+            const days = daysMap[appState.filterTime];
+            if (days) {
+                const ts = getAnnouncementTimestamp(item);
+                const cutoff = Date.now() - days * 86400000;
+                if (!ts || ts < cutoff) return false;
+            }
+        }
 
         if (appState.searchKeyword) {
             const kw = appState.searchKeyword;

@@ -125,6 +125,13 @@
     overflow: hidden;
 }
 
+/* 3. 雙表清單長欄位自動換行 */
+#matrixDataTable td.cell-wrap {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 180px;
+}
+
 @media (max-width: 575.98px) {
     .neo-timeline {
         padding-left: 1.75rem;

@@ -1,0 +1,255 @@
+// ==========================================================================
+// 公開版：產品組合 (health-free-daily/js/prd-bundles.js)
+// 對接 Google Sheets: 01_產品 (產品組合 / 產品組合明細 / 產品主檔)
+// ==========================================================================
+
+const SPREADSHEET_ID = {
+    PRD: APP_CONFIG.SHEETS.PRD
+};
+
+const SHEET_NAMES = {
+    BUNDLES: APP_CONFIG.SHEET_NAMES.PRD.BUNDLES,
+    BUNDLE_ITEMS: APP_CONFIG.SHEET_NAMES.PRD.BUNDLE_ITEMS,
+    PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
+};
+
+const DIMENSION_LABELS = {
+    DIGEST: '腸道順暢',
+    IMMUNE: '免疫防護',
+    ENERGY: '元氣補給',
+    SLEEP: '睡眠舒壓',
+    METABOLISM: '輕盈代謝',
+    CIRCULATION: '循環健康'
+};
+
+let appState = {
+    bundles: [],
+    activeDimension: 'ALL',
+    highlightBundleId: '',
+    searchKeyword: ''
+};
+
+let isInitialized = false;
+
+window.addEventListener('AppReady', async () => {
+    await initApp();
+});
+
+async function initApp() {
+    if (isInitialized) return;
+    isInitialized = true;
+    restoreFromUrl();
+    bindEvents();
+    await fetchGoogleSheetsData();
+}
+
+function restoreFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const dim = (params.get('dim') || '').toUpperCase();
+    if (dim && DIMENSION_LABELS[dim]) {
+        appState.activeDimension = dim;
+        $('#publicDimensionPills .filter-pill-btn').removeClass('active');
+        $(`#publicDimensionPills .filter-pill-btn[data-dimension="${dim}"]`).addClass('active');
+    }
+    const bundle = params.get('bundle');
+    if (bundle) {
+        appState.highlightBundleId = bundle;
+    }
+}
+
+async function fetchGoogleSheetsData() {
+    AppLoading.show('<i class="fa-solid fa-leaf text-success me-1"></i>載入精選調理方案...', '正在同步最新產品組合...');
+    try {
+        const [rawBundles, rawBundleItems, rawProducts] = await Promise.all([
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+        ]);
+
+        const products = rawProducts.map(r => ({
+            product_code: getVal(r, 0, ''),
+            name: getVal(r, 3, ''),
+            short_name: getVal(r, 4, ''),
+            package_spec: getVal(r, 9, ''),
+            price: parseFloat(getVal(r, 16, '0')) || 0,
+            currency: getVal(r, 17, 'TWD')
+        })).filter(p => p.product_code);
+
+        const bundleItems = rawBundleItems.map(r => ({
+            bundle_id: getVal(r, 0, ''),
+            product_code: getVal(r, 1, ''),
+            qty: parseInt(getVal(r, 2, '1'), 10) || 1,
+            suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+            sort_order: parseInt(getVal(r, 4, '0'), 10) || 0
+        })).filter(i => i.bundle_id && i.product_code);
+
+        appState.bundles = rawBundles.map(r => {
+            const bundleId = getVal(r, 0, '');
+            const bundleCode = getVal(r, 1, '');
+            const items = bundleItems
+                .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map(it => {
+                    const prd = products.find(p => p.product_code === it.product_code);
+                    return {
+                        ...it,
+                        product_name: prd ? (prd.short_name || prd.name) : it.product_code,
+                        package_spec: prd ? prd.package_spec : ''
+                    };
+                });
+
+            const maxDays = items.length ? Math.max(...items.map(i => i.suggested_days || 30)) : 30;
+            return {
+                bundle_id: bundleId,
+                bundle_code: bundleCode,
+                name_zh: getVal(r, 2, '精選調理組合'),
+                name_en: getVal(r, 3, ''),
+                summary: getVal(r, 4, ''),
+                target_dimensions: getVal(r, 5, ''),
+                bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
+                currency: getVal(r, 7, 'TWD'),
+                total_sv: parseFloat(getVal(r, 8, '0')) || 0,
+                image_url: getVal(r, 9, ''),
+                sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+                is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+                days_supply: maxDays,
+                items
+            };
+        })
+        .filter(b => b.bundle_id && b.is_valid === 'Y')
+        .sort((a, b) => a.sort_order - b.sort_order);
+
+        renderBundles();
+    } catch (err) {
+        console.error('載入公開版產品組合失敗:', err);
+        AppToast.error('無法載入產品組合資料');
+    } finally {
+        AppLoading.hide();
+    }
+}
+
+function renderBundles() {
+    const $grid = $('#publicBundlesGrid').empty();
+    const filtered = appState.bundles.filter(b => {
+        if (appState.activeDimension !== 'ALL') {
+            const dims = (b.target_dimensions || '').toUpperCase().split(/[,、\s]+/);
+            if (!dims.includes(appState.activeDimension)) return false;
+        }
+        if (appState.searchKeyword) {
+            const kw = appState.searchKeyword.toLowerCase();
+            const itemText = b.items.map(i => i.product_name).join(' ').toLowerCase();
+            if (!`${b.name_zh} ${b.summary} ${itemText}`.toLowerCase().includes(kw)) return false;
+        }
+        return true;
+    });
+
+    if (!filtered.length) {
+        $grid.html(`
+            <div class="col-12 text-center py-5 glass-panel">
+                <i class="fa-solid fa-seedling fs-1 text-success opacity-50 mb-3"></i>
+                <h5 class="text-light">目前尚無上架的調理組合</h5>
+                <p class="text-muted small mb-3">建議先透過健康問卷了解您的體質需求，或直接預約一對一諮詢。</p>
+                <a href="./ctc-quiz.html" class="btn btn-success btn-sm rounded-pill px-4">前往填寫健康問卷</a>
+            </div>
+        `);
+        return;
+    }
+
+    filtered.forEach(b => {
+        const isHighlighted = appState.highlightBundleId && (b.bundle_id === appState.highlightBundleId || b.bundle_code === appState.highlightBundleId);
+        const dailyCost = b.days_supply > 0 ? Math.round(b.bundle_price / b.days_supply) : 0;
+        const dimsHtml = (b.target_dimensions || '').split(/[,、\s]+/).filter(Boolean).map(d =>
+            `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
+        ).join('');
+
+        const itemsHtml = b.items.map(it => `
+            <div class="public-item-row d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <div class="text-light small fw-bold">${it.product_name}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">${it.package_spec || '標準規格'} ・ 建議 ${it.suggested_days} 天</div>
+                </div>
+                <span class="badge bg-dark text-success border border-success border-opacity-25">× ${it.qty}</span>
+            </div>
+        `).join('') || '<div class="text-muted small">請洽健康顧問取得搭配明細</div>';
+
+        $grid.append(`
+            <div class="col-12 col-lg-6">
+                <article class="card public-bundle-card h-100 ${isHighlighted ? 'highlighted' : ''}">
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>${dimsHtml}</div>
+                                ${isHighlighted ? '<span class="badge bg-warning text-dark">問卷推薦方案</span>' : ''}
+                            </div>
+                            <h4 class="fw-bold text-light mb-1">${b.name_zh}</h4>
+                            <p class="text-muted small mb-3">${b.summary || '專為日常健康保養調配之協同配方。'}</p>
+                            <div class="mb-3">${itemsHtml}</div>
+                        </div>
+                        <div class="border-top border-secondary border-opacity-25 pt-3">
+                            <div class="d-flex justify-content-between align-items-end mb-3">
+                                <div>
+                                    <div class="text-muted small">組合優惠價</div>
+                                    <div class="h4 fw-bold text-warning mb-0">${formatCurrency(b.bundle_price, b.currency)}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">平均每日</div>
+                                    <div class="fw-bold text-success">${formatCurrency(dailyCost, b.currency)} / 天</div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-success btn-sm flex-grow-1 rounded-pill" onclick="openPublicBundleDetail('${b.bundle_id}')">
+                                    <i class="fa-solid fa-circle-info me-1"></i>查看搭配詳情
+                                </button>
+                                <a href="./ctc-consultation.html?bundle=${encodeURIComponent(b.bundle_id)}" class="btn btn-success btn-sm flex-grow-1 rounded-pill">
+                                    <i class="fa-solid fa-comments me-1"></i>諮詢此方案
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        `);
+    });
+}
+
+function openPublicBundleDetail(bundleId) {
+    const b = appState.bundles.find(x => x.bundle_id === bundleId);
+    if (!b) return;
+    $('#publicModalTitle').text(b.name_zh);
+    const itemsRows = b.items.map(it => `
+        <tr>
+            <td class="fw-bold text-light">${it.product_name}</td>
+            <td>${it.package_spec || '-'}</td>
+            <td>${it.qty}</td>
+            <td>${it.suggested_days} 天</td>
+        </tr>
+    `).join('');
+
+    $('#publicModalBody').html(`
+        <p class="text-muted">${b.summary || ''}</p>
+        <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle">
+                <thead><tr><th>產品名稱</th><th>規格</th><th>數量</th><th>建議食用天數</th></tr></thead>
+                <tbody>${itemsRows}</tbody>
+            </table>
+        </div>
+        <div class="alert alert-success bg-success bg-opacity-10 border-success border-opacity-25 small mb-0">
+            <i class="fa-solid fa-lightbulb me-1"></i>保健食品非藥品，建議維持 30～90 天規律補充並搭配每日足夠飲水。
+        </div>
+    `);
+    new bootstrap.Modal(document.getElementById('publicBundleModal')).show();
+}
+
+function bindEvents() {
+    $('#publicDimensionPills').on('click', '.filter-pill-btn', function () {
+        $('#publicDimensionPills .filter-pill-btn').removeClass('active');
+        $(this).addClass('active');
+        appState.activeDimension = $(this).data('dimension');
+        renderBundles();
+    });
+
+    $('#publicBundleSearch').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        renderBundles();
+    });
+}

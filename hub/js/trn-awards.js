@@ -19,12 +19,6 @@ const SHEET_NAMES = {
 // ==========================================================================
 // 1. 系統狀態與對照字典
 // ==========================================================================
-const COUNTRY_BADGE_MAP = {
-    TW: { label: '🇹🇼 TW', cls: 'badge-cyan-subtle font-monospace' },
-    MY: { label: '🇲🇾 MY', cls: 'badge-yellow-subtle font-monospace' },
-    GLOBAL: { label: '🌐 GLOBAL', cls: 'badge-primary-subtle font-monospace' }
-};
-
 const AWARD_CAT_MAP = {
     SNQ: { label: 'SNQ 國家品質標章', cls: 'badge-warning-subtle' },
     ITEX: { label: 'ITEX 國際發明展', cls: 'badge-info-subtle' },
@@ -77,8 +71,17 @@ function resolveImageUrl(url) {
 
 function getCountryBadge(countryCode) {
     const code = String(countryCode || 'TW').toUpperCase();
-    const cfg = COUNTRY_BADGE_MAP[code] || { label: code, cls: 'badge-gray-subtle font-monospace' };
-    return `<span class="badge ${cfg.cls}">${escapeHtml(cfg.label)}</span>`;
+    if (code === 'GLOBAL') {
+        return '<span class="badge badge-primary-subtle font-monospace me-1">GLOBAL</span>';
+    }
+    if (window.UIBadges?.common?.country) {
+        return UIBadges.common.country(code);
+    }
+    switch (code) {
+        case 'TW': return '<span class="badge badge-cyan-subtle font-monospace me-1">TW</span>';
+        case 'MY': return '<span class="badge badge-yellow-subtle font-monospace me-1">MY</span>';
+        default: return '<span class="badge badge-gray-subtle font-monospace me-1">未設定</span>';
+    }
 }
 
 function getAwardCategoryBadge(catCode) {
@@ -143,6 +146,7 @@ function bindUIEvents() {
 
     $('#btnResetFilters').on('click', () => {
         $('#filterCountry').val('ALL');
+        $('#filterYear').val('ALL');
         $('#filterAwardCategory').val('ALL');
         $('#filterActiveStatus').val('ALL');
         $('#filterKeyword').val('');
@@ -193,6 +197,7 @@ async function fetchGoogleSheetsData() {
         appState.milestones = parseMilestonesTable(rawMilestones);
         appState.awards = parseAwardsTable(rawAwards);
 
+        populateYearFilterOptions();
         refreshView();
         AppToast.success('大事榮譽資料庫同步完成');
     } catch (err) {
@@ -284,9 +289,29 @@ function buildAwardRowArray(item) {
 // ==========================================================================
 // 5. 篩選與 HUD 指標更新
 // ==========================================================================
+function populateYearFilterOptions() {
+    const $select = $('#filterYear');
+    const prevVal = $select.val() || 'ALL';
+    const yearSet = new Set();
+
+    appState.milestones.forEach(m => { if (m.event_year) yearSet.add(String(m.event_year)); });
+    appState.awards.forEach(a => { if (a.awarded_year) yearSet.add(String(a.awarded_year)); });
+
+    const years = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+    let html = '<option value="ALL">全部年度</option>';
+    years.forEach(yr => {
+        html += `<option value="${escapeHtml(yr)}">${escapeHtml(yr)} 年</option>`;
+    });
+    $select.html(html);
+    if (prevVal !== 'ALL' && years.includes(prevVal)) {
+        $select.val(prevVal);
+    }
+}
+
 function getFilterCriteria() {
     return {
         country: $('#filterCountry').val() || 'ALL',
+        year: $('#filterYear').val() || 'ALL',
         awardCategory: $('#filterAwardCategory').val() || 'ALL',
         activeStatus: $('#filterActiveStatus').val() || 'ALL',
         keyword: ($('#filterKeyword').val() || '').trim().toLowerCase()
@@ -306,6 +331,7 @@ function getFilteredMilestones() {
     return appState.milestones
         .filter(m => {
             if (f.country !== 'ALL' && m.country_code !== f.country) return false;
+            if (f.year !== 'ALL' && String(m.event_year) !== f.year) return false;
             if (f.activeStatus === 'ACTIVE' && !m.is_active) return false;
             if (f.activeStatus === 'INACTIVE' && m.is_active) return false;
             if (f.keyword) {
@@ -326,6 +352,7 @@ function getFilteredAwards() {
     return appState.awards
         .filter(a => {
             if (f.country !== 'ALL' && a.country_code !== f.country) return false;
+            if (f.year !== 'ALL' && String(a.awarded_year) !== f.year) return false;
             if (f.awardCategory !== 'ALL' && a.award_category !== f.awardCategory) return false;
             if (f.activeStatus === 'ACTIVE' && !a.is_active) return false;
             if (f.activeStatus === 'INACTIVE' && a.is_active) return false;
@@ -541,7 +568,10 @@ function renderMatrixTable() {
         matrixTableInstance = $table.DataTable({
             data: dataSet,
             order: [],
-            columnDefs: [{ orderable: false, targets: [9] }]
+            columnDefs: [
+                { className: 'cell-wrap', targets: [5] },
+                { orderable: false, targets: [9] }
+            ]
         });
     } else {
         $('#matrixTableHead').html(`
@@ -575,7 +605,10 @@ function renderMatrixTable() {
         matrixTableInstance = $table.DataTable({
             data: dataSet,
             order: [],
-            columnDefs: [{ orderable: false, targets: [8] }]
+            columnDefs: [
+                { className: 'cell-wrap', targets: [4] },
+                { orderable: false, targets: [8] }
+            ]
         });
     }
 }

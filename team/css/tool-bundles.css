@@ -1,0 +1,33 @@
+.team-bundle-card {
+    background-color: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color) !important;
+    border-radius: var(--m3-shape-corner-l, 20px);
+    transition: var(--m3-motion-standard);
+}
+
+.team-bundle-card:hover {
+    border-color: var(--uvaco-primary) !important;
+    background-color: var(--uvaco-bg-card-hover);
+    transform: translateY(-3px);
+}
+
+.team-bundle-card.selected {
+    border: 2px solid var(--uvaco-border-highlight) !important;
+    box-shadow: var(--uvaco-shadow-lg);
+}
+
+.custom-prod-pool {
+    max-height: 440px;
+    overflow-y: auto;
+}
+
+.floating-tactical-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--uvaco-zindex-fixed, 1030);
+    background-color: var(--uvaco-bg-card);
+    border-top: 1px solid var(--uvaco-border-highlight);
+    box-shadow: var(--uvaco-shadow-lg);
+}

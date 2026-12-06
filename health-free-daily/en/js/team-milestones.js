@@ -2,7 +2,6 @@
 window.addEventListener('AppReady', () => {
     const SHEET_ID = APP_CONFIG.SHEETS.TRN;
     const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.MILESTONES || '公司大事記';
-    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
     let allMilestones = [];
     let currentRegion = 'TW';
@@ -23,26 +22,14 @@ window.addEventListener('AppReady', () => {
             .replace(/'/g, '&#39;');
     }
 
-    function getCellValue(cell) {
-        if (!cell) return '';
-        if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
-        if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
-        return '';
+    function getCellValue(row, idx) {
+        if (!Array.isArray(row)) return '';
+        return String(row[idx] ?? '').trim();
     }
 
-    function formatGvizDate(cell) {
-        if (!cell) return '';
-        const rawV = cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '';
-        const rawF = cell.f !== undefined && cell.f !== null ? String(cell.f).trim() : '';
-        const source = rawV.startsWith('Date(') && rawF ? rawF : (rawF || rawV);
-
-        const gvizMatch = source.match(/^Date\((\d+),(\d+),(\d+)(?:,.*)?\)$/);
-        if (gvizMatch) {
-            const y = gvizMatch[1];
-            const m = String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0');
-            const d = String(parseInt(gvizMatch[3], 10)).padStart(2, '0');
-            return `${y}/${m}/${d}`;
-        }
+    function formatSheetDate(rawStr) {
+        const source = String(rawStr || '').trim();
+        if (!source) return '';
 
         const slashMatch = source.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
         if (slashMatch) {
@@ -84,30 +71,22 @@ window.addEventListener('AppReady', () => {
 
     async function fetchMilestones() {
         try {
-            const response = await fetch(GVIZ_URL);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const text = await response.text();
-            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-            if (!match) throw new Error('Failed to parse response');
-
-            const jsonData = JSON.parse(match[1]);
-            const rows = (jsonData.table && jsonData.table.rows) || [];
+            const rows = await fetchGoogleSheetCsv(SHEET_ID, SHEET_NAME);
 
             allMilestones = rows.map((row) => {
-                const c = row.c || [];
-                const activeStr = getCellValue(c[9]).toUpperCase();
+                const activeStr = getCellValue(row, 9).toUpperCase();
                 const isActive = activeStr === '' ? true : (activeStr === 'TRUE' || activeStr === '1' || activeStr === '是');
 
                 return {
-                    id: getCellValue(c[0]),
-                    country: getCellValue(c[1]).toUpperCase() || 'TW',
-                    year: parseInt(getCellValue(c[2]), 10) || 0,
-                    exactDate: formatGvizDate(c[3]),
-                    title: getCellValue(c[4]),
-                    content: getCellValue(c[5]),
-                    photo: getCellValue(c[6]),
-                    tag: getCellValue(c[7]),
-                    order: parseInt(getCellValue(c[8]), 10) || 999,
+                    id: getCellValue(row, 0),
+                    country: getCellValue(row, 1).toUpperCase() || 'TW',
+                    year: parseInt(getCellValue(row, 2), 10) || 0,
+                    exactDate: formatSheetDate(getCellValue(row, 3)),
+                    title: getCellValue(row, 4),
+                    content: getCellValue(row, 5),
+                    photo: getCellValue(row, 6),
+                    tag: getCellValue(row, 7),
+                    order: parseInt(getCellValue(row, 8), 10) || 999,
                     isActive
                 };
             }).filter((m) => m.isActive && m.year > 0 && (m.title || m.content));

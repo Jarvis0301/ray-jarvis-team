@@ -40,7 +40,8 @@ function fallbackCopyText(text, successMsg, failMsg) {
 }
 
 function printOrderReceipt(orderData) {
-    const { items, subtotal, shipping, grandTotal, totalSV, rebate, currencySymbol, dateStr } = orderData;
+    const { items, subtotal, shipping, shippingText, grandTotal, totalSV, rebate, currencySymbol, settings, dateStr } = orderData;
+    const resolvedShippingText = shippingText || (shipping > 0 ? `${currencySymbol}${Math.round(shipping).toLocaleString()}` : "-");
 
     if (!items || items.length === 0) {
         AppToast.warning("請先選擇至少一項商品後再進行列印 / 匯出！");
@@ -104,11 +105,22 @@ function printOrderReceipt(orderData) {
         </tr>
     `).join('');
 
+    const settingsHtml = settings ? `
+        <div style="display: flex; flex-wrap: wrap; gap: 10px 24px; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #374151;">
+            <div><strong>結算幣別：</strong>${settings.currencyText}</div>
+            <div><strong>匯率：</strong>${settings.exchangeRateText}</div>
+            <div><strong>${settings.shippingRegionLabel}：</strong>${settings.shippingRegionText}</div>
+            <div><strong>回饋職級：</strong>${settings.rankText}</div>
+        </div>
+    ` : '';
+
     printArea.innerHTML = `
         <div style="text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 20px;">
             <h2 style="margin: 0 0 6px 0; color: #0284c7; font-size: 22px;">葡眾團隊 - 線上訂購試算單</h2>
             <p style="margin: 0; color: #6b7280; font-size: 12px;">列印 / 匯出時間：${AppDate.now('full')}</p>
         </div>
+
+        ${settingsHtml}
 
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
             <thead>
@@ -132,7 +144,7 @@ function printOrderReceipt(orderData) {
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;">
                 <span>物流運費：</span>
-                <strong>${shipping > 0 ? `${currencySymbol}${Math.round(shipping).toLocaleString()}` : "免運費"}</strong>
+                <strong>${resolvedShippingText}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px; font-weight: bold; color: #d97706; border-top: 1px solid #e5e7eb; padding-top: 6px;">
                 <span>應付總金額：</span>
@@ -157,7 +169,8 @@ function printOrderReceipt(orderData) {
 }
 
 function showMobileReceiptModal(orderData) {
-    const { items, subtotal, shipping, grandTotal, totalSV, rebate, currencySymbol, dateStr } = orderData;
+    const { items, subtotal, shipping, shippingText, grandTotal, totalSV, rebate, currencySymbol, settings, dateStr } = orderData;
+    const resolvedShippingText = shippingText || (shipping > 0 ? `${currencySymbol}${Math.round(shipping).toLocaleString()}` : "-");
 
     let modalElem = document.getElementById('mobileReceiptModal');
     if (!modalElem) {
@@ -204,20 +217,36 @@ function showMobileReceiptModal(orderData) {
         </div>
     `).join('');
 
-    let textSummary = `【葡眾團隊 - 訂購試算單】\n日期：${AppDate.toDisplay(new Date())}\n--------------------\n`;
+    let textSummary = `【葡眾團隊 - 訂購試算單】\n日期：${AppDate.toDisplay(new Date())}\n`;
+    if (settings) {
+        textSummary += `結算幣別：${settings.currencyText}\n匯率：${settings.exchangeRateText}\n${settings.shippingRegionLabel}：${settings.shippingRegionText}\n回饋職級：${settings.rankText}\n`;
+    }
+    textSummary += `--------------------\n`;
     items.forEach(item => {
         textSummary += `${item.name} x${item.qty} = ${currencySymbol}${Math.round(item.price)}\n`;
     });
-    textSummary += `--------------------\n金額合計：${currencySymbol}${Math.round(subtotal)}\n運費：${shipping > 0 ? currencySymbol + Math.round(shipping) : '免運費'}\n應付總額：${currencySymbol}${Math.round(grandTotal)}\n累積積分：${totalSV} SV\n預估回饋金：${currencySymbol}${Math.round(rebate)}`;
+    textSummary += `--------------------\n金額合計：${currencySymbol}${Math.round(subtotal)}\n運費：${resolvedShippingText}\n應付總額：${currencySymbol}${Math.round(grandTotal)}\n累積積分：${totalSV} SV\n預估回饋金：${currencySymbol}${Math.round(rebate)}`;
+
+    const mobileSettingsHtml = settings ? `
+        <div class="p-2 mb-3 bg-dark-subtle rounded border border-secondary border-opacity-50 small">
+            <div class="row g-1">
+                <div class="col-6"><span class="text-muted">結算幣別：</span>${settings.currencyText}</div>
+                <div class="col-6"><span class="text-muted">匯率：</span>${settings.exchangeRateText}</div>
+                <div class="col-6"><span class="text-muted">${settings.shippingRegionLabel}：</span>${settings.shippingRegionText}</div>
+                <div class="col-6"><span class="text-muted">回饋職級：</span>${settings.rankText}</div>
+            </div>
+        </div>
+    ` : '';
 
     document.getElementById('mobileReceiptModalBody').innerHTML = `
         <div class="p-2 mb-3 bg-light bg-opacity-10 rounded small text-secondary">
             <i class="fa-solid fa-circle-info text-warning me-1"></i>若您使用的是 LINE 或 FB 內建瀏覽器，建議直接點擊下方<b>「下載單據檔」</b>或<b>「複製文字明細」</b>進行儲存。
         </div>
+        ${mobileSettingsHtml}
         <div class="mb-3">${itemsHtml}</div>
         <div class="p-3 bg-dark-subtle rounded border border-secondary border-opacity-50">
             <div class="d-flex justify-content-between mb-1 text-warning"><span>產品金額合計：</span><strong>${currencySymbol}${Math.round(subtotal).toLocaleString()}</strong></div>
-            <div class="d-flex justify-content-between mb-1 text-secondary"><span>物流運費：</span><strong>${shipping > 0 ? currencySymbol + Math.round(shipping).toLocaleString() : '免運費'}</strong></div>
+            <div class="d-flex justify-content-between mb-1 text-secondary"><span>物流運費：</span><strong>${resolvedShippingText}</strong></div>
             <div class="d-flex justify-content-between mb-1 text-orange h6 fw-bold"><span>應付總金額：</span><span>${currencySymbol}${Math.round(grandTotal).toLocaleString()}</span></div>
             <div class="d-flex justify-content-between mb-1 text-teal"><span>累積總積分：</span><span>${totalSV.toLocaleString()} SV</span></div>
             <div class="d-flex justify-content-between text-info"><span>預估現金回饋：</span><span>${currencySymbol}${Math.round(rebate).toLocaleString()}</span></div>

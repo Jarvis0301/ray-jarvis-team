@@ -4,173 +4,167 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>雲端資源 | 榮祥團隊 - 團隊版</title>
-            <script src="../assets/js/auth-guard.js"></script>
-            
-            <script src="../assets/js/vendor-loader.js"></script>
 
-            <script src="../assets/js/common.js"></script>
+        <!-- 認證守衛 -->
+        <script src="../assets/js/auth-guard.js"></script>
 
-            <link rel="stylesheet" href="../assets/css/common.css">
+        <!-- 第三方函式庫載入器 -->
+        <script src="../assets/js/vendor-loader.js"></script>
 
-            <script src="./js/team-resources.js" defer></script>
+        <!-- 共用核心模組與樣式 -->
+        <script src="../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../assets/css/common.css">
 
-            <link rel="stylesheet" href="./css/team-resources.css">
-        <style>
-            
-        </style>
+        <!-- 頁面專屬 -->
+        <script src="./js/team-resources.js" defer></script>
+        <link rel="stylesheet" href="./css/team-resources.css">
     </head>
 
-
     <body>
-
         <main class="container-fluid p-3 p-md-4">
 
-            <section class="mb-5">
-                <div class="d-flex align-items-center mb-4">
-                    <h3 class="fs-4 fw-bold mb-0 text-white">
-                        <i class="fa-solid fa-folder-tree text-info me-1"></i>核心雲端資源專區
-                    </h3>
+            <!-- 頂部標題與同步控制 -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-8">
+                    <h4 class="fw-bold text-light mb-1">
+                        <i class="fa-solid fa-folder-tree text-info me-2"></i>團隊實戰雲端軍備庫
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        依使用情境快速取用產品圖卡、OPP 招商簡報與新人培訓教材，支援一鍵搜尋與連結複製
+                    </p>
                 </div>
-
-                <div class="row g-4">
-
-                    <div class="col-lg-4 col-md-6">
-                        <div class="resource-card p-4">
-                            <div>
-                                <div class="card-icon-wrapper">
-                                    <i class="fa-solid fa-boxes-stacked me-1"></i>產品資源
-                                </div>
-                                <p class="card-desc">
-                                    收錄葡眾全系列保健食品、個人保養品高解析產品圖、產品型錄、規格對照表與行銷海報，適用於社群推廣與客戶分享。
-                                </p>
-                            </div>
-                            <div class="d-grid gap-2 mt-3">
-                                <a href="https://drive.google.com/drive/folders/1v4WE0s9z2NQZlxA4EDeZwlgOHngjMFgC?usp=sharing" target="_blank" class="btn-drive-primary">
-                                    <i class="fa-brands fa-google-drive me-1"></i>產品圖片與資料庫
-                                </a>
-                                <a href="https://drive.google.com/drive/folders/1DraQAdpZi9VooUve5bAuAQRPIRIld2iZ?usp=sharing" target="_blank" class="btn-drive-secondary">
-                                    <i class="fa-solid fa-file-image me-1"></i>產品高解析海報庫
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-6">
-                        <div class="resource-card p-4">
-                            <div>
-                                <div class="card-icon-wrapper">
-                                    <i class="fa-solid fa-file-powerpoint me-1"></i>簡報資源
-                                </div>
-                                <p class="card-desc">
-                                    包含最新版創業招商簡報（OPP）、公司簡介 PPT、制度優勢分析簡報與線上研討會標準投影片，助您快速開展事業說明。
-                                </p>
-                            </div>
-                            <div class="d-grid gap-2 mt-3">
-                                <a href="https://drive.google.com/drive/folders/15tqtypR1-kcxgdyt-RVrXKr7FKI84-qC?usp=sharing" target="_blank" class="btn-drive-primary">
-                                    <i class="fa-brands fa-google-drive me-1"></i>事業招商簡報專區
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-12">
-                        <div class="resource-card p-4">
-                            <div>
-                                <div class="card-icon-wrapper">
-                                    <i class="fa-solid fa-book-bookmark me-1"></i>培訓教材
-                                </div>
-                                <p class="card-desc">
-                                    新人起步 SOP 手冊、名單開發實戰話術、獎金制度精算教學、領袖輔導講義與合格營業守則，打造複製化戰鬥力。
-                                </p>
-                            </div>
-                            <div class="d-grid gap-2 mt-3">
-                                <a href="https://drive.google.com/drive/folders/your-training-folder-id" target="_blank" class="btn-drive-primary">
-                                    <i class="fa-brands fa-google-drive me-1"></i>系統培訓教材總庫
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="col-12 col-md-4 text-md-end">
+                    <button id="btnSyncResources" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步最新資源目錄
+                    </button>
                 </div>
-            </section>
+            </header>
 
-            <section class="row g-4 mb-5">
-                <div class="col-lg-4">
-                    <div class="dashboard-card h-100">
-                        <h4 class="fs-5 fw-bold mb-3 text-info">
-                            <i class="fa-solid fa-chart-pie me-1"></i>軍備資產分佈統計
-                        </h4>
-                        <div style="position: relative; height: 220px;">
-                            <canvas id="resourceChart"></canvas>
+            <!-- 情境快捷入口 -->
+            <section class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="resource-card p-4">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="card-icon-badge"><i class="fa-solid fa-images me-1"></i>社群推廣素材</span>
+                                <span class="badge badge-info-subtle">TW / MY</span>
+                            </div>
+                            <p class="card-desc">
+                                收錄全系列保健食品與保養品高解析產品圖、規格對照表與行銷海報，適合社群分享與客戶諮詢。
+                            </p>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="https://drive.google.com/drive/folders/1v4WE0s9z2NQZlxA4EDeZwlgOHngjMFgC?usp=sharing" target="_blank" rel="noopener" class="btn btn-info fw-bold">
+                                <i class="fa-brands fa-google-drive me-1"></i>產品圖片與資料庫
+                            </a>
+                            <a href="https://drive.google.com/drive/folders/1DraQAdpZi9VooUve5bAuAQRPIRIld2iZ?usp=sharing" target="_blank" rel="noopener" class="btn btn-outline-info btn-sm">
+                                <i class="fa-solid fa-file-image me-1"></i>高解析產品海報庫
+                            </a>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-8">
-                    <div class="dashboard-card h-100 d-flex flex-column justify-content-center">
-                        <h4 class="fs-5 fw-bold mb-3 text-info">
-                            <i class="fa-solid fa-lightbulb me-1"></i>雲端資源使用指南
-                        </h4>
-                        <ul class="list-unstyled mb-0 lh-lg text-muted">
-                            <li class="mb-2">
-                                <i class="fa-solid fa-check text-warning me-2 me-1"></i><strong>即時下載：</strong> 點擊上方按鈕可直接跳轉至 Google Drive 雲端資料夾進行線上預覽或高解析下載。
-                            </li>
-                            <li class="mb-2">
-                                <i class="fa-solid fa-check text-warning me-2 me-1"></i><strong>合格使用：</strong> 所有產品海報與招商簡報均符合公司規範，禁止任意修改宣稱療效。
-                            </li>
-                            <li class="mb-0">
-                                <i class="fa-solid fa-check text-warning me-2 me-1"></i><strong>快速檢索：</strong> 可善用下方動態搜尋表格，直接輸入關鍵字（如「995」、「OPP」）尋找特定文件。
-                            </li>
-                        </ul>
+
+                <div class="col-md-4">
+                    <div class="resource-card p-4">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="card-icon-badge text-warning"><i class="fa-solid fa-file-powerpoint me-1"></i>招商與說明簡報</span>
+                                <span class="badge badge-warning-subtle">中英雙語</span>
+                            </div>
+                            <p class="card-desc">
+                                包含最新版創業招商簡報（OPP）、公司簡介、制度優勢解析與線上說明會標準投影片。
+                            </p>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="https://drive.google.com/drive/folders/15tqtypR1-kcxgdyt-RVrXKr7FKI84-qC?usp=sharing" target="_blank" rel="noopener" class="btn btn-outline-warning fw-bold">
+                                <i class="fa-brands fa-google-drive me-1"></i>前往招商簡報專區
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-quick-filter" data-category="簡報資源">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i>在下方目錄篩選簡報
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="resource-card p-4">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="card-icon-badge text-success"><i class="fa-solid fa-book-bookmark me-1"></i>新人起步與培訓</span>
+                                <span class="badge badge-success-subtle">實戰 SOP</span>
+                            </div>
+                            <p class="card-desc">
+                                新人起步手冊、名詞與制度基礎、日常分享話術與合格營業守則，幫助新夥伴快速上手。
+                            </p>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <button type="button" class="btn btn-outline-success fw-bold btn-quick-filter" data-category="培訓教材">
+                                <i class="fa-solid fa-filter me-1"></i>檢視培訓教材清單
+                            </button>
+                            <a href="tuto-basics.html" class="btn btn-outline-secondary btn-sm">
+                                <i class="fa-solid fa-graduation-cap me-1"></i>前往團隊新手教學
+                            </a>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <section class="dashboard-card">
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <h3 class="fs-4 fw-bold mb-0 text-white">
-                        <i class="fa-solid fa-list-check text-info me-1"></i>雲端檔案即時檢索目錄
-                    </h3>
-                    <span class="text-muted fs-6" id="syncStatus">
-                        <i class="fa-solid fa-spinner fa-spin me-1"></i>正在連線至 Google 試算表...
-                    </span>
+            <!-- 雲端檔案即時檢索目錄 -->
+            <section class="glass-panel mb-4" id="resourceTableSection">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div>
+                        <h5 class="text-info fw-bold mb-0">
+                            <i class="fa-solid fa-list-check me-2"></i>雲端檔案即時檢索目錄
+                        </h5>
+                        <small class="text-muted" id="syncStatus">正在連線至雲端資源資料庫...</small>
+                    </div>
+
+                    <!-- 分類快篩膠囊 -->
+                    <div class="d-flex flex-wrap gap-2" id="categoryFilterPills">
+                        <button type="button" class="btn btn-sm btn-info active" data-category="ALL">全部資源</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="產品資源">產品資源</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="簡報資源">簡報資源</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="培訓教材">培訓教材</button>
+                    </div>
                 </div>
 
                 <div class="table-responsive">
-                    <table id="resourceTable" class="table table-dark table-hover w-100">
+                    <table id="resourceTable" class="table table-dark-custom align-middle w-100">
                         <thead>
                             <tr>
                                 <th>編號</th>
                                 <th>資源名稱</th>
                                 <th>分類</th>
-                                <th>檔案類型</th>
+                                <th>檔案格式</th>
                                 <th>更新日期</th>
                                 <th>雲端操作</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
             </section>
 
-            <section class="notice-card d-flex align-items-start gap-3">
-                <div class="text-warning fs-4">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
+            <!-- 合規與使用規範提醒 -->
+            <section class="glass-panel notice-panel d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="text-warning fs-4 mt-1">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-warning fw-bold mb-1">團隊資源使用與法規合規提醒</h6>
+                        <p class="mb-0 text-muted small lh-base">
+                            請使用已授權之 Gmail 帳號開啟雲端硬碟連結；所有產品圖卡與簡報素材僅供團隊推廣使用，嚴禁上架拍賣平台或進行誇大療效宣稱。
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <h6 class="text-warning fw-bold mb-1">
-                        <i class="fa-solid fa-lock me-1"></i>團隊內部資源使用規範說明
-                    </h6>
-                    <p class="mb-0 text-light small" style="line-height: 1.6;">
-                        本頁面所有連結均指向《榮祥葡眾團隊》專屬 Google 雲端硬碟，請確保您已使用授權之 Gmail 帳號登入。
-                    </p>
-                    <p class="mb-0 text-light small" style="line-height: 1.6;">
-                        所有產品圖卡、海報及簡報教材均受智慧財產權與團隊合格營業守則保護，嚴禁將未經授權之素材私自用於拍賣平台（如蝦皮、露天）或誇大療效之宣傳。
-                    </p>
+                <div class="flex-shrink-0">
+                    <a href="tool-compliance.html" class="btn btn-outline-warning btn-sm">
+                        <i class="fa-solid fa-spell-check me-1"></i>文案合規檢查工具
+                    </a>
                 </div>
             </section>
 
         </main>
-        
     </body>
 </html>

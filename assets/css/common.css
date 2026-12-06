@@ -8733,6 +8733,14 @@ body {
   box-shadow: 0 0px 16px var(--uvaco-border-glow);
 }
 
+/* 篩選按鈕群組專案標準排版（手機版滿寬/三欄，桌機版依最寬按鈕等寬） */
+@media (max-width: 767.98px) {
+  .filter-pill-group .btn,
+  .filter-pill-group .filter-pill-btn {
+    width: 100% !important;
+  }
+}
+
 /* ==========================================================================
    Card 卡片元件 (遵循 Bootstrap 5 變數擴充)
    ========================================================================== */
@@ -11029,3 +11037,61 @@ input[type=number] {
 @import "systems/team-sop";
 @import "systems/hub-inventory";
 */
+
+/* ==========================================================================
+   響應式篩選導航塢 (手機收合進階條件 + 已啟用標籤列 + 關鍵字清除)
+   ========================================================================== */
+.filter-keyword-wrap {
+  position: relative;
+}
+
+.filter-keyword-wrap .form-control {
+  padding-right: 2rem;
+}
+
+.btn-clear-keyword {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  padding: 0.15rem 0.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-clear-keyword:hover {
+  color: #f8fafc;
+}
+
+.filter-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--bs-primary-rgb, 139, 92, 246), 0.45);
+  background: rgba(var(--bs-primary-rgb, 139, 92, 246), 0.16);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-chip-btn:hover {
+  background: rgba(var(--bs-primary-rgb, 139, 92, 246), 0.28);
+  border-color: rgba(var(--bs-primary-rgb, 139, 92, 246), 0.75);
+}
+
+#filter-advanced-collapse .select2-container {
+  width: 100% !important;
+}

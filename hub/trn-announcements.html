@@ -91,7 +91,7 @@
                 </div>
 
                 <!-- 控制列 -->
-                <div class="row align-items-end g-3 mt-2 border-top border-primary">
+                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25">
                     <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-country">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬市場
@@ -104,12 +104,23 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-category">
                             <i class="fa-solid fa-tags text-info me-1"></i>公告類型
                         </label>
                         <select class="form-select form-select-sm" id="filter-category" aria-label="公告類型">
                             <option value="ALL">全部類型</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-publisher">
+                            <i class="fa-solid fa-building-flag text-secondary me-1"></i>發佈單位
+                        </label>
+                        <select class="form-select form-select-sm" id="filter-publisher" aria-label="發佈單位">
+                            <option value="ALL">全部單位</option>
+                            <option value="COMPANY">葡眾官方</option>
+                            <option value="TEAM">團隊自營</option>
                         </select>
                     </div>
 
@@ -124,52 +135,72 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-12 col-md-8 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="quick-search">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>關鍵字搜尋
                         </label>
                         <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="代碼 / 標題...">
                     </div>
 
-                    <div class="col-12 col-md-12 col-xl-2">
-                        <div class="row">
-                            <div class="col btn-group btn-group-sm">
-                                <button class="btn btn-outline-secondary btn-sm active" id="view-grid-btn" title="網格卡片視圖">
-                                    <i class="fa-solid fa-grip me-1"></i>卡片
-                                </button>
-                                <button class="btn btn-outline-secondary btn-sm" id="view-table-btn" title="數據表格視圖">
-                                    <i class="fa-solid fa-table-list me-1"></i>表格
-                                </button>
-                            </div>
-                        </div>
+                    <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btn-reset-filters" title="重設所有篩選條件">
+                            <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                        </button>
                     </div>
                 </div>
             </section>
 
-            <section id="announcement-grid-container" class="row g-3 mb-4"></section>
+            <!-- 頁籤導覽區 -->
+            <nav aria-label="公告檢視模式" class="mb-3">
+                <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards-view" type="button" role="tab">
+                            <i class="fa-solid fa-grip me-1"></i>卡片
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-table-link" data-bs-toggle="tab" data-bs-target="#tab-table-view" type="button" role="tab">
+                            <i class="fa-solid fa-list-check me-1"></i>清單
+                        </button>
+                    </li>
+                </ul>
+            </nav>
 
-            <section id="announcement-table-container" class="glass-panel p-3 d-none mb-4">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 text-white fw-bold">
-                        <i class="fa-solid fa-table-cells text-secondary me-1"></i>公告管理總表
-                    </h5>
-                </div>
-                <div class="table-responsive">
-                    <table id="announcement-datatable" class="table table-dark-custom">
-                        <thead>
-                            <tr>
-                                <th>公告</th>
-                                <th>類型</th>
-                                <th>市場</th>
-                                <th>單位 / 對象</th>
-                                <th>上架時間</th>
-                                <th>狀態</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="announcement-table-body"></tbody>
-                    </table>
-                </div>
+            <!-- 頁籤內容主區塊 -->
+            <section class="tab-content" id="viewModeTabsContent">
+
+                <!-- Tab 1: 卡片 -->
+                <section class="tab-pane fade show active" id="tab-cards-view" role="tabpanel" aria-labelledby="tab-cards-link">
+                    <div id="announcement-grid-container" class="row g-3 mb-4"></div>
+                </section>
+
+                <!-- Tab 2: 清單 -->
+                <section class="tab-pane fade" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
+                    <div class="glass-panel p-3 mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="mb-0 text-white fw-bold">
+                                <i class="fa-solid fa-table-cells text-secondary me-1"></i>公告管理總表
+                            </h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="announcement-datatable" class="table table-dark-custom">
+                                <thead>
+                                    <tr>
+                                        <th>公告</th>
+                                        <th>類型</th>
+                                        <th>市場</th>
+                                        <th>單位 / 對象</th>
+                                        <th>上架時間</th>
+                                        <th>狀態</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="announcement-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
             </section>
 
         </main>

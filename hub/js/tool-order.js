@@ -14,6 +14,7 @@ const SPREADSHEET_ID = {
 
 const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG?.SHEET_NAMES?.PRD?.PRODUCTS || '產品主檔',
+    DETAILS: APP_CONFIG?.SHEET_NAMES?.PRD?.DETAILS || '產品詳細',
     CATEGORIES: APP_CONFIG?.SHEET_NAMES?.PRD?.CATEGORIES || '產品主系列',
     SUBCATEGORIES: APP_CONFIG?.SHEET_NAMES?.PRD?.SUBCATEGORIES || '產品次系列',
     TYPES: APP_CONFIG?.SHEET_NAMES?.PRD?.TYPES || '產品型態'
@@ -31,8 +32,10 @@ let appState = {
     mainSeries: 'ALL',
     subSeries: 'ALL',
     productType: 'ALL',
+    certification: 'ALL',
     searchKeyword: '',
     products: { TW: [], MY: [] },
+    details: {},
     categories: {},
     subcategories: {},
     types: {},
@@ -95,12 +98,25 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
     
     try {
-        const [productsData, mainCategoriesData, subcategoriesData, productTypesData] = await Promise.all([
+        const [productsData, detailsData, mainCategoriesData, subcategoriesData, productTypesData] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.DETAILS),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.CATEGORIES),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.SUBCATEGORIES),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TYPES)
         ]);
+
+        // 0. 解析產品詳細資料 (以商品代碼/基本代碼索引)
+        appState.details = {};
+        (detailsData || []).forEach(row => {
+            const id = getVal(row, 0).toUpperCase().trim();
+            if (id) {
+                appState.details[id] = {
+                    certifications: getVal(row, 2),
+                    ingredients: getVal(row, 7)
+                };
+            }
+        });
 
         // 1. 解析產品主系列
         appState.categories = {};
@@ -420,9 +436,9 @@ function updateSubSeriesDropdown(mainCode) {
 
 function renderTypeFilterButtons() {
     let html = `
-        <div class="col col-12">
-            <button class="filter-pill-btn w-100 ${appState.productType === 'ALL' ? 'active' : ''}" data-type="ALL">
-                <i class="fa-solid fa-border-all me-1"></i> 全部
+        <div class="col col-12 col-md-auto">
+            <button class="filter-pill-btn ${appState.productType === 'ALL' ? 'active' : ''}" data-type="ALL">
+                <i class="fa-solid fa-border-all me-1"></i>全部
             </button>
         </div>
     `;
@@ -432,8 +448,8 @@ function renderTypeFilterButtons() {
         const isActive = appState.productType === t.type_code ? 'active' : '';
         html += `
             <div class="col">
-                <button class="filter-pill-btn w-100 ${isActive}" data-type="${t.type_code}">
-                    <i class="${typeInfo.icon} me-1"></i> ${typeInfo.name}
+                <button class="filter-pill-btn ${isActive}" data-type="${t.type_code}">
+                    <i class="${typeInfo.icon} me-1"></i>${typeInfo.name}
                 </button>
             </div>
         `;
@@ -442,6 +458,9 @@ function renderTypeFilterButtons() {
     const $container = $('#typeFilterContainer');
     if ($container.length > 0) {
         $container.html(html);
+        if (typeof UI !== 'undefined' && UI.syncFilterPillWidths) {
+            UI.syncFilterPillWidths('#typeFilterContainer .filter-pill-btn');
+        }
     }
 }
 
@@ -472,7 +491,8 @@ function bindEvents() {
         renderSubSeriesChartCards();
         renderProducts();
         updateCartSummary();
-        AppToast.info(`已切換銷售地區至【${appState.country === 'MY' ? '馬來西亞' : '台灣'}】`);
+        const regionLabel = appState.country === 'ALL' ? '全部營運地區' : (appState.country === 'MY' ? '馬來西亞' : '台灣');
+        AppToast.info(`已切換銷售地區至【${regionLabel}】`);
     });
 
     $('input[name="twRegion"]').on("change", function () {
@@ -527,9 +547,32 @@ function bindEvents() {
             }, 0);
         });
 
+    $("#certificationSelect").on("change", function () {
+        appState.certification = $(this).val() || 'ALL';
+        renderProducts();
+    });
+
     $("#searchInput").on("input", function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         renderProducts();
+    });
+
+    $("#btnResetFilters").on("click", function () {
+        appState.country = 'ALL';
+        appState.mainSeries = 'ALL';
+        appState.subSeries = 'ALL';
+        appState.productType = 'ALL';
+        appState.certification = 'ALL';
+        appState.searchKeyword = '';
+
+        $("#countrySelect").val('ALL');
+        $("#certificationSelect").val('ALL');
+        $("#searchInput").val('');
+
+        updateSeriesDropdowns();
+        renderTypeFilterButtons();
+        renderProducts();
+        AppToast.info('已重設所有篩選條件');
     });
 
     $("#typeFilterContainer").on("click", ".filter-pill-btn", function () {
@@ -542,6 +585,14 @@ function bindEvents() {
     $("#rank-select").on("change", function () {
         updateCartSummary();
     });
+
+    $("#orderSettingsCollapse")
+        .on("show.bs.collapse", function () {
+            $("#orderSettingsChevron").removeClass("fa-chevron-down").addClass("fa-chevron-up");
+        })
+        .on("hide.bs.collapse", function () {
+            $("#orderSettingsChevron").removeClass("fa-chevron-up").addClass("fa-chevron-down");
+        });
 
     $("#btn-view-card").on("click", function () {
         if (currentView !== "card") {
@@ -601,6 +652,13 @@ function bindEvents() {
 // ==========================================
 // 8. 產品資料篩選與畫面渲染
 // ==========================================
+function getProductDetail(item) {
+    if (!item) return {};
+    const codeKey = (item.product_code || '').toUpperCase().trim();
+    const baseKey = (item.base_code || '').toUpperCase().trim();
+    return appState.details[codeKey] || appState.details[baseKey] || {};
+}
+
 function getFilteredProducts() {
     let currentDataset = [];
     if (appState.country === 'ALL') {
@@ -623,13 +681,22 @@ function getFilteredProducts() {
             if (item.type_code !== appState.productType) return false;
         }
 
+        const detail = getProductDetail(item);
+
+        if (appState.certification !== 'ALL') {
+            const certText = (detail.certifications || '').toLowerCase();
+            if (!certText.includes(appState.certification.toLowerCase())) return false;
+        }
+
         if (appState.searchKeyword !== '') {
             const k = appState.searchKeyword;
             const mName = (item.name || '').toLowerCase().includes(k);
             const mShort = (item.short_name || '').toLowerCase().includes(k);
             const mCode = (item.product_code || '').toLowerCase().includes(k);
             const mSummary = (item.short_summary || '').toLowerCase().includes(k);
-            if (!mName && !mShort && !mCode && !mSummary) return false;
+            const mCert = (detail.certifications || '').toLowerCase().includes(k);
+            const mIngredients = (detail.ingredients || '').toLowerCase().includes(k);
+            if (!mName && !mShort && !mCode && !mSummary && !mCert && !mIngredients) return false;
         }
 
         return true;
@@ -1070,11 +1137,9 @@ function updateCartSummary() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    const isPickup = appState.twRegion === 'PICKUP' || appState.myRegion === 'PICKUP';
-
     $("#total-qty-badge").text(`${totalItemsCount} 件商品`);
     $("#summary-subtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
-    $("#summary-shipping").text(shippingFeeInDisplay > 0 ? `${currSymbol}${Math.round(shippingFeeInDisplay).toLocaleString()}` : isPickup ? "-" : "免運費");
+    $("#summary-shipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
     $("#summary-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
     $("#summary-total-sv").text(`${totalSV.toLocaleString()} SV`);
     $("#summary-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
@@ -1192,11 +1257,9 @@ function updateCartSummaryTotalsOnly() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    const isPickup = appState.twRegion === 'PICKUP' || appState.myRegion === 'PICKUP';
-
     $("#total-qty-badge").text(`${totalItemsCount} 件商品`);
     $("#summary-subtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
-    $("#summary-shipping").text(shippingFeeInDisplay > 0 ? `${currSymbol}${Math.round(shippingFeeInDisplay).toLocaleString()}` : isPickup ? "-" : "免運費");
+    $("#summary-shipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
     $("#summary-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
     $("#summary-total-sv").text(`${totalSV.toLocaleString()} SV`);
     $("#summary-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
@@ -1469,6 +1532,37 @@ function renderSubSeriesChartCards() {
 // ==========================================
 // 11. Excel 匯出與 PDF 列印模組 (變數與動態 PV 修復)
 // ==========================================
+function getOrderSettingsSummary() {
+    const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.0;
+    const currencyText = $("#displayCurrencySelect option:selected").text().trim() || appState.displayCurrency;
+    const exchangeRateText = `1 MYR = ${rate.toFixed(2)} TWD`;
+    const isMY = appState.country === 'MY';
+    const shippingRegionLabel = isMY ? '馬來西亞運費' : '台灣運費';
+    const checkedRegionId = isMY
+        ? $('input[name="myRegion"]:checked').attr('id')
+        : $('input[name="twRegion"]:checked').attr('id');
+    const shippingRegionText = checkedRegionId ? $(`label[for="${checkedRegionId}"]`).text().trim() : '-';
+    const rankText = $("#rank-select option:selected").text().trim() || '-';
+
+    return {
+        currencyText,
+        exchangeRateText,
+        shippingRegionLabel,
+        shippingRegionText,
+        rankText
+    };
+}
+
+function getShippingDisplayText(shippingFee, currSymbol) {
+    if (shippingFee > 0) {
+        return `${currSymbol}${Math.round(shippingFee).toLocaleString()}`;
+    }
+    const isPickup = appState.country === 'MY'
+        ? appState.myRegion === 'PICKUP'
+        : appState.twRegion === 'PICKUP';
+    return isPickup ? "-" : "免運費";
+}
+
 function exportOrderToExcel() {
     const selectedKeys = Object.keys(cartState);
     if (selectedKeys.length === 0) {
@@ -1479,8 +1573,12 @@ function exportOrderToExcel() {
     const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.0;
     const targetCurr = appState.displayCurrency;
     const isTargetMYR = targetCurr === 'MYR';
+    const settings = getOrderSettingsSummary();
 
     let excelData = [];
+    excelData.push(["結算幣別", settings.currencyText, "", "匯率", settings.exchangeRateText]);
+    excelData.push([settings.shippingRegionLabel, settings.shippingRegionText, "", "回饋職級", settings.rankText]);
+    excelData.push([]);
     excelData.push(["產品編號", "產品名稱", "主系列", "次系列", "型態", "規格", `單價(${targetCurr})`, "單項SV", "數量", `小計金額(${targetCurr})`, "小計SV"]);
 
     let subtotal = 0;
@@ -1659,10 +1757,12 @@ function exportOrderToPDF() {
             items: itemsList,
             subtotal: subtotal,
             shipping: shipping,
+            shippingText: getShippingDisplayText(shipping, currSymbol),
             grandTotal: grandTotal,
             totalSV: totalSV,
             rebate: rebate,
             currencySymbol: currSymbol,
+            settings: getOrderSettingsSummary(),
             dateStr: AppDate.toClean8(new Date())
         });
     } else {

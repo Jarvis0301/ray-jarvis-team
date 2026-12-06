@@ -1,0 +1,526 @@
+// ==========================================================================
+// 核心版：健康問卷與推薦規則中台 (hub/js/crm-quiz.js)
+// 對接 Google Sheets: 05_客戶 (健康問卷 / 問卷規則) & 01_產品 (產品組合)
+// ==========================================================================
+
+const SPREADSHEET_ID = {
+    CRM: APP_CONFIG.SHEETS.CRM,
+    PRD: APP_CONFIG.SHEETS.PRD,
+    ORG: APP_CONFIG.SHEETS.ORG,
+    PSN: APP_CONFIG.SHEETS.PSN
+};
+
+const GAS_DEPLOY_ID = {
+    CRM: APP_CONFIG.GAS.CRM
+};
+
+const SHEET_NAMES = {
+    HEALTH_ASSESSMENTS: APP_CONFIG.SHEET_NAMES.CRM.HEALTH_ASSESSMENTS,
+    ASSESSMENT_RULES: APP_CONFIG.SHEET_NAMES.CRM.ASSESSMENT_RULES,
+    BUNDLES: APP_CONFIG.SHEET_NAMES.PRD.BUNDLES,
+    PARTNERS: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS,
+    PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON
+};
+
+const DIMENSION_LABELS = {
+    DIGEST: '腸道機能',
+    IMMUNE: '免疫調節',
+    ENERGY: '精神活力',
+    SLEEP: '睡眠舒壓',
+    METABOLISM: '新陳代謝',
+    CIRCULATION: '循環健康'
+};
+
+let appState = {
+    assessments: [],
+    rules: [],
+    bundles: [],
+    partners: [],
+    persons: [],
+    activeStatus: 'ALL',
+    searchKeyword: ''
+};
+
+let assessmentsDt = null;
+let rulesDt = null;
+let isInitialized = false;
+
+window.addEventListener('AppReady', async () => {
+    if (window.SheetAdapter && GAS_DEPLOY_ID.CRM) {
+        SheetAdapter.init(GAS_DEPLOY_ID.CRM);
+    }
+    await initApp();
+});
+
+async function initApp() {
+    if (isInitialized) return;
+    isInitialized = true;
+    bindEvents();
+    await fetchGoogleSheetsData();
+}
+
+async function fetchGoogleSheetsData() {
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步健康問卷與推薦規則...', '載入健康問卷、問卷規則與產品組合...');
+    try {
+        const [rawAssessments, rawRules, rawBundles, rawPartners, rawPersons] = await Promise.all([
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.HEALTH_ASSESSMENTS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => [])
+        ]);
+
+        appState.bundles = rawBundles.map(r => ({
+            bundle_id: getVal(r, 0, ''),
+            bundle_code: getVal(r, 1, ''),
+            name_zh: getVal(r, 2, ''),
+            bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
+            total_sv: parseFloat(getVal(r, 8, '0')) || 0
+        })).filter(b => b.bundle_id);
+
+        appState.persons = rawPersons.map(r => ({
+            person_id: getVal(r, 0, ''),
+            name_zh: getVal(r, 1, ''),
+            name_en: getVal(r, 2, ''),
+            display_name: getVal(r, 4, '')
+        })).filter(p => p.person_id);
+
+        appState.partners = rawPartners.map(r => ({
+            partner_id: getVal(r, 0, ''),
+            person_id: getVal(r, 1, ''),
+            member_no: getVal(r, 2, '')
+        })).filter(p => p.partner_id);
+
+        appState.rules = parseRulesTable(rawRules);
+        appState.assessments = parseAssessmentsTable(rawAssessments);
+
+        populateDropdowns();
+        refreshView();
+        AppToast.success(`已同步 ${appState.assessments.length} 筆問卷、${appState.rules.length} 條推薦規則`);
+    } catch (err) {
+        console.error('讀取健康問卷失敗:', err);
+        AppToast.error('無法讀取雲端試算表資料');
+    } finally {
+        AppLoading.hide();
+    }
+}
+
+function parseAssessmentsTable(rows) {
+    return rows.map(r => ({
+        assessment_id: getVal(r, 0, ''),
+        customer_id: getVal(r, 1, ''),
+        visitor_name: getVal(r, 2, '匿名訪客'),
+        phone: getVal(r, 3, ''),
+        line_id: getVal(r, 4, ''),
+        referrer_partner_id: getVal(r, 5, ''),
+        score_digest: parseInt(getVal(r, 6, '0'), 10) || 0,
+        score_immune: parseInt(getVal(r, 7, '0'), 10) || 0,
+        score_energy: parseInt(getVal(r, 8, '0'), 10) || 0,
+        score_sleep: parseInt(getVal(r, 9, '0'), 10) || 0,
+        score_metabolism: parseInt(getVal(r, 10, '0'), 10) || 0,
+        score_circulation: parseInt(getVal(r, 11, '0'), 10) || 0,
+        total_score: parseInt(getVal(r, 12, '0'), 10) || 0,
+        concern_tags: getVal(r, 13, ''),
+        answers_json: getVal(r, 14, '{}'),
+        matched_rule_id: getVal(r, 15, ''),
+        recommended_bundle_id: getVal(r, 16, ''),
+        lead_status: getVal(r, 17, 'NEW').toUpperCase(),
+        source_scenario: getVal(r, 18, 'PUBLIC_WEB'),
+        created_by: getVal(r, 19, 'SYSTEM'),
+        created_at: getVal(r, 20, ''),
+        modified_by: getVal(r, 21, 'SYSTEM'),
+        modified_at: getVal(r, 22, '')
+    })).filter(a => a.assessment_id);
+}
+
+function parseRulesTable(rows) {
+    return rows.map(r => ({
+        rule_id: getVal(r, 0, ''),
+        rule_code: getVal(r, 1, ''),
+        rule_name: getVal(r, 2, ''),
+        target_dimension: getVal(r, 3, 'DIGEST').toUpperCase(),
+        min_score: parseInt(getVal(r, 4, '0'), 10) || 0,
+        max_score: parseInt(getVal(r, 5, '99'), 10) || 99,
+        required_tags: getVal(r, 6, ''),
+        primary_bundle_id: getVal(r, 7, ''),
+        priority: parseInt(getVal(r, 8, '10'), 10) || 10,
+        education_phrase: getVal(r, 9, ''),
+        is_active: getVal(r, 10, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+        created_by: getVal(r, 11, 'SYSTEM'),
+        created_at: getVal(r, 12, ''),
+        modified_by: getVal(r, 13, 'SYSTEM'),
+        modified_at: getVal(r, 14, '')
+    })).filter(rule => rule.rule_id).sort((a, b) => a.priority - b.priority);
+}
+
+function resolveBundleName(bundleId) {
+    if (!bundleId) return '尚未指定';
+    const b = appState.bundles.find(x => x.bundle_id === bundleId || x.bundle_code === bundleId);
+    return b ? `${b.name_zh} [${b.bundle_code || b.bundle_id}]` : bundleId;
+}
+
+function resolvePartnerName(partnerId) {
+    if (!partnerId) return '公開自然流量';
+    return window.EntityResolver ? EntityResolver.partner(partnerId, appState.partners, appState.persons, 1) : partnerId;
+}
+
+function populateDropdowns() {
+    const bundleOptions = appState.bundles.map(b =>
+        `<option value="${b.bundle_id}">${b.name_zh} (${b.bundle_code || b.bundle_id})</option>`
+    ).join('');
+
+    $('#formRecommendedBundleId').html(`<option value="">尚未指定組合</option>${bundleOptions}`);
+    $('#formRulePrimaryBundleId').html(`<option value="">請選擇產品組合...</option>${bundleOptions}`);
+
+    const partnerOptions = appState.partners.map(p => {
+        const name = resolvePartnerName(p.partner_id);
+        return `<option value="${p.partner_id}">${name} (${p.partner_id})</option>`;
+    }).join('');
+    $('#formReferrerPartnerId').html(`<option value="">無指定 / 公開自然流量</option>${partnerOptions}`);
+}
+
+function getFilteredAssessments() {
+    return appState.assessments.filter(a => {
+        if (appState.activeStatus !== 'ALL' && a.lead_status !== appState.activeStatus) return false;
+        if (appState.searchKeyword) {
+            const kw = appState.searchKeyword.toLowerCase();
+            const bundleName = resolveBundleName(a.recommended_bundle_id).toLowerCase();
+            const partnerName = resolvePartnerName(a.referrer_partner_id).toLowerCase();
+            const hay = `${a.assessment_id} ${a.visitor_name} ${a.phone} ${a.line_id} ${a.concern_tags} ${bundleName} ${partnerName}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+        }
+        return true;
+    });
+}
+
+function getStatusBadge(status) {
+    const map = {
+        NEW: '<span class="badge bg-info bg-opacity-25 text-info">新進名單</span>',
+        CONTACTED: '<span class="badge bg-warning bg-opacity-25 text-warning">跟進中</span>',
+        CONVERTED: '<span class="badge bg-success bg-opacity-25 text-success">已成單</span>',
+        LOST: '<span class="badge bg-secondary bg-opacity-25 text-secondary">暫緩</span>'
+    };
+    return map[status] || `<span class="badge bg-secondary">${status}</span>`;
+}
+
+function refreshView() {
+    $('#kpiTotalCount').text(appState.assessments.length);
+    $('#kpiNewCount').text(appState.assessments.filter(a => a.lead_status === 'NEW').length);
+    $('#kpiContactedCount').text(appState.assessments.filter(a => a.lead_status === 'CONTACTED').length);
+    $('#kpiConvertedCount').text(appState.assessments.filter(a => a.lead_status === 'CONVERTED').length);
+    $('#rulesCountBadge').text(appState.rules.length);
+
+    const list = getFilteredAssessments();
+    renderAssessmentTiles(list);
+    renderAssessmentsTable(list);
+    renderRulesTable();
+}
+
+function renderAssessmentTiles(list) {
+    const $container = $('#assessmentTilesContainer').empty();
+    if (!list.length) {
+        $container.html(`
+            <div class="col-12 text-center py-5 glass-panel">
+                <i class="fa-solid fa-clipboard-list fs-1 text-muted mb-3"></i>
+                <h6 class="text-light">目前尚無符合條件的健康問卷紀錄</h6>
+                <p class="text-muted small mb-0">公開版訪客填答送出後將自動匯入此處，您也可以手動「登錄線下測評」。</p>
+            </div>
+        `);
+        return;
+    }
+
+    list.forEach(a => {
+        const bundleLabel = resolveBundleName(a.recommended_bundle_id);
+        const partnerLabel = resolvePartnerName(a.referrer_partner_id);
+        const scoreClass = a.total_score >= 85 ? 'bg-success bg-opacity-25 text-success' : a.total_score >= 70 ? 'bg-warning bg-opacity-25 text-warning' : 'bg-danger bg-opacity-25 text-danger';
+
+        $container.append(`
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="card assessment-card h-100">
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="font-monospace small text-muted">${a.assessment_id}</span>
+                                ${getStatusBadge(a.lead_status)}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold text-light mb-0">${a.visitor_name}</h5>
+                                <span class="badge ${scoreClass}">${a.total_score} 分</span>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <i class="fa-solid fa-phone me-1"></i>${a.phone || '-'}
+                                <span class="ms-2"><i class="fa-brands fa-line me-1"></i>${a.line_id || '-'}</span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="small text-muted">困擾標籤：</span>
+                                <span class="small text-warning">${a.concern_tags || '無特定標籤'}</span>
+                            </div>
+                            <div class="assessment-bundle-box p-2 mb-3">
+                                <div class="small text-muted">推薦產品組合</div>
+                                <div class="small fw-bold text-info">${bundleLabel}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
+                            <span class="small text-muted"><i class="fa-solid fa-user-tie me-1"></i>${partnerLabel}</span>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-outline-warning btn-sm py-0 px-2" onclick="openAssessmentModal('${a.assessment_id}')">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteAssessment('${a.assessment_id}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        `);
+    });
+}
+
+function renderAssessmentsTable(list) {
+    if ($.fn.DataTable.isDataTable('#assessmentsTable')) {
+        $('#assessmentsTable').DataTable().destroy();
+    }
+    const $tbody = $('#assessmentsTableBody').empty();
+    list.forEach(a => {
+        $tbody.append(`
+            <tr>
+                <td class="font-monospace text-info">${a.assessment_id}</td>
+                <td>
+                    <div class="fw-bold text-light">${a.visitor_name}</div>
+                    <div class="small text-muted">${a.phone || '-'} / ${a.line_id || '-'}</div>
+                </td>
+                <td><span class="fw-bold">${a.total_score}</span></td>
+                <td class="small text-warning">${a.concern_tags || '-'}</td>
+                <td class="small text-info">${resolveBundleName(a.recommended_bundle_id)}</td>
+                <td class="small">${resolvePartnerName(a.referrer_partner_id)}</td>
+                <td>${getStatusBadge(a.lead_status)}</td>
+                <td class="small text-muted">${a.created_at || '-'}</td>
+                <td class="text-end text-nowrap">
+                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openAssessmentModal('${a.assessment_id}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAssessment('${a.assessment_id}')"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>
+        `);
+    });
+    assessmentsDt = $('#assessmentsTable').DataTable({ order: [[7, 'desc']], columnDefs: [{ orderable: false, targets: [8] }] });
+}
+
+function renderRulesTable() {
+    if ($.fn.DataTable.isDataTable('#rulesTable')) {
+        $('#rulesTable').DataTable().destroy();
+    }
+    const $tbody = $('#rulesTableBody').empty();
+    appState.rules.forEach(r => {
+        $tbody.append(`
+            <tr>
+                <td><span class="badge bg-dark border border-secondary">${r.priority}</span></td>
+                <td>
+                    <div class="fw-bold text-light">${r.rule_name}</div>
+                    <div class="small font-monospace text-muted">${r.rule_code || r.rule_id}</div>
+                </td>
+                <td><span class="badge bg-primary bg-opacity-25 text-info">${DIMENSION_LABELS[r.target_dimension] || r.target_dimension}</span></td>
+                <td>${r.min_score} ～ ${r.max_score}</td>
+                <td class="small text-warning">${r.required_tags || '不限'}</td>
+                <td class="small text-info fw-bold">${resolveBundleName(r.primary_bundle_id)}</td>
+                <td>${r.is_active === 'Y' ? '<span class="badge bg-success">啟用</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
+                <td class="text-end text-nowrap">
+                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openRuleModal('${r.rule_id}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRule('${r.rule_id}')"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>
+        `);
+    });
+    rulesDt = $('#rulesTable').DataTable({ order: [[0, 'asc']], columnDefs: [{ orderable: false, targets: [7] }] });
+}
+
+function nextId(list, key, prefix) {
+    const nums = list.map(x => {
+        const m = String(x[key]).match(/(\d+)$/);
+        return m ? parseInt(m[1], 10) : 0;
+    });
+    const next = (nums.length ? Math.max(...nums) : 0) + 1;
+    return `${prefix}-${String(next).padStart(4, '0')}`;
+}
+
+function openAssessmentModal(id = null) {
+    const isEdit = Boolean(id);
+    const a = isEdit ? appState.assessments.find(x => x.assessment_id === id) : null;
+    $('#formAssessmentMode').val(isEdit ? 'UPDATE' : 'CREATE');
+    $('#assessmentModalTitle').text(isEdit ? `編輯測評 - ${a.visitor_name}` : '登錄線下測評');
+    $('#formAssessmentId').val(isEdit ? a.assessment_id : nextId(appState.assessments, 'assessment_id', 'HA'));
+    $('#formVisitorName').val(isEdit ? a.visitor_name : '');
+    $('#formPhone').val(isEdit ? a.phone : '');
+    $('#formLineId').val(isEdit ? a.line_id : '');
+    $('#formReferrerPartnerId').val(isEdit ? a.referrer_partner_id : '');
+    $('#formLeadStatus').val(isEdit ? a.lead_status : 'NEW');
+    $('#formRecommendedBundleId').val(isEdit ? a.recommended_bundle_id : '');
+    $('#formTotalScore').val(isEdit ? a.total_score : 75);
+    $('#formSourceScenario').val(isEdit ? a.source_scenario : 'HUB_OFFLINE');
+    $('#formConcernTags').val(isEdit ? a.concern_tags : '');
+    new bootstrap.Modal(document.getElementById('assessmentModal')).show();
+}
+
+async function handleSaveAssessment(e) {
+    e.preventDefault();
+    const mode = $('#formAssessmentMode').val();
+    const id = $('#formAssessmentId').val();
+    const existing = appState.assessments.find(x => x.assessment_id === id);
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const user = getCurrentUser();
+
+    const row = [
+        id,
+        existing ? existing.customer_id : '',
+        $('#formVisitorName').val().trim(),
+        $('#formPhone').val().trim(),
+        $('#formLineId').val().trim(),
+        $('#formReferrerPartnerId').val(),
+        existing ? existing.score_digest : 0,
+        existing ? existing.score_immune : 0,
+        existing ? existing.score_energy : 0,
+        existing ? existing.score_sleep : 0,
+        existing ? existing.score_metabolism : 0,
+        existing ? existing.score_circulation : 0,
+        Number($('#formTotalScore').val()) || 0,
+        $('#formConcernTags').val().trim(),
+        existing ? existing.answers_json : '{}',
+        existing ? existing.matched_rule_id : '',
+        $('#formRecommendedBundleId').val(),
+        $('#formLeadStatus').val(),
+        $('#formSourceScenario').val().trim() || 'HUB_OFFLINE',
+        existing ? existing.created_by : user,
+        existing ? existing.created_at : now,
+        user,
+        now
+    ];
+
+    try {
+        if (mode === 'UPDATE') {
+            await SheetAdapter.updateRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, row, GAS_DEPLOY_ID.CRM);
+        } else {
+            await SheetAdapter.createRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, row, GAS_DEPLOY_ID.CRM);
+        }
+        bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide();
+        AppToast.success('問卷測評紀錄已儲存');
+        await fetchGoogleSheetsData();
+    } catch (err) {
+        AppToast.error(err.message || '儲存問卷失敗');
+    }
+}
+
+async function deleteAssessment(id) {
+    if (!confirm(`確定要刪除問卷 ${id} 嗎？`)) return;
+    try {
+        await SheetAdapter.deleteRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, GAS_DEPLOY_ID.CRM);
+        AppToast.success('已刪除問卷紀錄');
+        await fetchGoogleSheetsData();
+    } catch (err) {
+        AppToast.error(err.message || '刪除失敗');
+    }
+}
+
+function openRuleModal(id = null) {
+    const isEdit = Boolean(id);
+    const r = isEdit ? appState.rules.find(x => x.rule_id === id) : null;
+    $('#formRuleMode').val(isEdit ? 'UPDATE' : 'CREATE');
+    $('#ruleModalTitle').text(isEdit ? `編輯推薦規則 - ${r.rule_name}` : '新增問卷推薦規則');
+    $('#formRuleId').val(isEdit ? r.rule_id : nextId(appState.rules, 'rule_id', 'RULE'));
+    $('#formRuleCode').val(isEdit ? r.rule_code : '');
+    $('#formRuleName').val(isEdit ? r.rule_name : '');
+    $('#formRuleDimension').val(isEdit ? r.target_dimension : 'DIGEST');
+    $('#formRuleMinScore').val(isEdit ? r.min_score : 4);
+    $('#formRuleMaxScore').val(isEdit ? r.max_score : 99);
+    $('#formRulePriority').val(isEdit ? r.priority : 10);
+    $('#formRuleActive').val(isEdit ? r.is_active : 'Y');
+    $('#formRulePrimaryBundleId').val(isEdit ? r.primary_bundle_id : '');
+    $('#formRuleRequiredTags').val(isEdit ? r.required_tags : '');
+    $('#formRuleEducationPhrase').val(isEdit ? r.education_phrase : '');
+    new bootstrap.Modal(document.getElementById('ruleModal')).show();
+}
+
+async function handleSaveRule(e) {
+    e.preventDefault();
+    const mode = $('#formRuleMode').val();
+    const id = $('#formRuleId').val();
+    const existing = appState.rules.find(x => x.rule_id === id);
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const user = getCurrentUser();
+
+    const row = [
+        id,
+        $('#formRuleCode').val().trim() || id,
+        $('#formRuleName').val().trim(),
+        $('#formRuleDimension').val(),
+        Number($('#formRuleMinScore').val()) || 0,
+        Number($('#formRuleMaxScore').val()) || 99,
+        $('#formRuleRequiredTags').val().trim(),
+        $('#formRulePrimaryBundleId').val(),
+        Number($('#formRulePriority').val()) || 10,
+        $('#formRuleEducationPhrase').val().trim(),
+        $('#formRuleActive').val(),
+        existing ? existing.created_by : user,
+        existing ? existing.created_at : now,
+        user,
+        now
+    ];
+
+    try {
+        if (mode === 'UPDATE') {
+            await SheetAdapter.updateRow(SHEET_NAMES.ASSESSMENT_RULES, id, row, GAS_DEPLOY_ID.CRM);
+        } else {
+            await SheetAdapter.createRow(SHEET_NAMES.ASSESSMENT_RULES, id, row, GAS_DEPLOY_ID.CRM);
+        }
+        bootstrap.Modal.getInstance(document.getElementById('ruleModal')).hide();
+        AppToast.success('問卷推薦規則已儲存');
+        await fetchGoogleSheetsData();
+    } catch (err) {
+        AppToast.error(err.message || '儲存規則失敗');
+    }
+}
+
+async function deleteRule(id) {
+    if (!confirm(`確定要刪除規則 ${id} 嗎？`)) return;
+    try {
+        await SheetAdapter.deleteRow(SHEET_NAMES.ASSESSMENT_RULES, id, GAS_DEPLOY_ID.CRM);
+        AppToast.success('已刪除推薦規則');
+        await fetchGoogleSheetsData();
+    } catch (err) {
+        AppToast.error(err.message || '刪除失敗');
+    }
+}
+
+function bindEvents() {
+    $('#statusFilterPills').on('click', '.filter-pill-btn', function () {
+        $('#statusFilterPills .filter-pill-btn').removeClass('active');
+        $(this).addClass('active');
+        appState.activeStatus = $(this).data('status');
+        refreshView();
+    });
+
+    $('#quizSearchInput').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        refreshView();
+    });
+
+    $('#btnViewTiles').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#assessmentTilesContainer').removeClass('d-none');
+        $('#assessmentTableContainer').addClass('d-none');
+    });
+
+    $('#btnViewTable').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewTiles').removeClass('active');
+        $('#assessmentTableContainer').removeClass('d-none');
+        $('#assessmentTilesContainer').addClass('d-none');
+        if (assessmentsDt) assessmentsDt.columns.adjust();
+    });
+
+    $('#btnOpenNewAssessmentModal').on('click', () => openAssessmentModal());
+    $('#btnOpenNewRuleModal').on('click', () => openRuleModal());
+    $('#assessmentForm').on('submit', handleSaveAssessment);
+    $('#ruleForm').on('submit', handleSaveRule);
+}

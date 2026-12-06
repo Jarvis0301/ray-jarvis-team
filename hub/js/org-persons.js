@@ -153,8 +153,33 @@ function bindEvents() {
     initDynamicCardDragAndDrop('#form-languages-dynamic-list', '.dynamic-lang-row', updateDynamicSubTableIds);
     initDynamicCardDragAndDrop('#form-family-dynamic-list', '.dynamic-family-row');
 
-    // 篩選器監聽
-    $('.form-filter-control').on('change input', function () {
+    // 篩選器監聽（關鍵字輸入 debounce）
+    const filterDock = UI.initResponsiveFilterDock();
+    let keywordTimer = null;
+    $('.form-filter-control').on('change', function () {
+        if (this.id === 'filter-keyword') return;
+        renderAllViews();
+    });
+    $('#filter-keyword').on('input', function () {
+        clearTimeout(keywordTimer);
+        keywordTimer = setTimeout(() => renderAllViews(), 180);
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        $('#filter-identity-type').val('ALL');
+        $('#filter-usage-identity').val('ALL');
+        $('#filter-age-group').val('ALL');
+        $('#filter-nationality').val('ALL').trigger('change.select2');
+        $('#filter-current-residence').val('ALL').trigger('change.select2');
+        $('#filter-gender').val('ALL');
+        $('#filter-marital-status').val('ALL');
+        $('#filter-highest-education').val('ALL');
+        $('#filter-graduation-status').val('ALL');
+        $('#filter-health-status').val('ALL');
+        $('#filter-financial-status').val('ALL');
+        $('#filter-life-status').val('ALL');
+        $('#filter-keyword').val('');
+        filterDock.refresh();
         renderAllViews();
     });
 
@@ -411,6 +436,7 @@ function getFilteredPersons() {
     const fHealth = $('#filter-health-status').val();
     const fFinancial = $('#filter-financial-status').val();
     const fLife = $('#filter-life-status').val();
+    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
 
     return personMasterList.filter(p => {
         if (fIdentity && fIdentity !== 'ALL' && p.identity_type !== fIdentity) return false;
@@ -442,6 +468,16 @@ function getFilteredPersons() {
         if (fHealth && fHealth !== 'ALL' && p.health_status !== fHealth) return false;
         if (fFinancial && fFinancial !== 'ALL' && p.financial_status !== fFinancial) return false;
         if (fLife && fLife !== 'ALL' && p.life_status !== fLife) return false;
+        if (keyword) {
+            const relatedContacts = personContactsList.filter(c => c.person_id === p.person_id);
+            const relatedLangs = personLanguagesList.filter(l => l.person_id === p.person_id);
+            const hay = [
+                ...Object.values(p),
+                ...relatedContacts.flatMap(c => Object.values(c)),
+                ...relatedLangs.flatMap(l => Object.values(l))
+            ].filter(v => v != null).join(' ').toLowerCase();
+            if (!hay.includes(keyword)) return false;
+        }
         return true;
     });
 }
@@ -449,13 +485,13 @@ function getFilteredPersons() {
 function renderAllViews() {
     const list = getFilteredPersons();
 
-    // 更新 HUD 指標（補齊 6 個，數字皆經 .toLocaleString() 處理）
-    const total = list.length;
-    const operators = list.filter(p => p.usage_identity === '經營者').length;
-    const consumers = list.filter(p => p.usage_identity === '消費者').length;
-    const partners = list.filter(p => p.identity_type === '夥伴' || p.identity_type === '團隊成員').length;
-    const crossBorder = list.filter(p => p.nationality !== '中華民國' && p.nationality !== '台灣').length;
-    const prospects = list.filter(p => (p.identity_type || '').includes('潛在')).length;
+    // 更新 HUD 指標（依全體主檔計算，不隨篩選條件變動）
+    const total = personMasterList.length;
+    const operators = personMasterList.filter(p => p.usage_identity === '經營者').length;
+    const consumers = personMasterList.filter(p => p.usage_identity === '消費者').length;
+    const partners = personMasterList.filter(p => p.identity_type === '夥伴' || p.identity_type === '團隊成員').length;
+    const crossBorder = personMasterList.filter(p => p.nationality !== '中華民國' && p.nationality !== '台灣').length;
+    const prospects = personMasterList.filter(p => (p.identity_type || '').includes('潛在')).length;
 
     $('#hud-total-persons').text(total.toLocaleString());
     $('#hud-operator-persons').text(operators.toLocaleString());
@@ -476,6 +512,7 @@ function renderAllViews() {
 // 6. 視圖渲染 (Cards / DataTable / Charts)
 // ============================================================================
 function renderCardsView(list) {
+    $('#personCardsCount').text(list.length.toLocaleString());
     const $grid = $('#person-cards-grid').empty();
     if (list.length === 0) {
         $grid.html('<div class="col-12 text-center text-secondary py-5"><i class="fa-solid fa-user-slash fa-2x mb-2"></i><br>目前無相符之人員檔案</div>');

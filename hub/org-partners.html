@@ -93,7 +93,9 @@
                 </div>
 
                 <!-- 2. 補齊 18 個多維度篩選器導航塢 (3 排 × 6 欄) -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                        <div class="row align-items-center g-3">
                     <!-- Row 1: 商流市場與核心職級 (6 個) -->
                     <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">所屬國家市場</label>
@@ -281,6 +283,37 @@
                             <option value="尋找副業">尋找副業</option>
                         </select>
                     </div>
+                        </div>
+                    </div>
+
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end justify-content-lg-end g-2 g-lg-3">
+                            <div class="col-12 col-lg-5 col-xl-4">
+                                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 d-lg-none">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-lg-3 col-xl-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
@@ -318,6 +351,9 @@
                 <div class="tab-content" id="viewModeTabContent">
                     <!-- 1. 夥伴卡片視圖 -->
                     <div class="tab-pane fade show active" id="container-cards-view" role="tabpanel" aria-labelledby="tab-cards">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted small">顯示 <strong class="text-light tabular-nums" id="partnerCardsCount">0</strong> 筆符合條件的成員</span>
+                        </div>
                         <div class="row g-3" id="partner-cards-grid">
                             <div class="col-12 text-center text-muted py-5">
                                 <i class="fa-solid fa-spinner fa-spin fa-2x mb-2"></i>

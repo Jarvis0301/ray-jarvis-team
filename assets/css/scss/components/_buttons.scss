@@ -141,3 +141,13 @@ $expanded-theme-colors: (
         box-shadow: 0 0px 16px var(--uvaco-border-glow);
     }
 }
+
+/* 篩選按鈕群組專案標準排版（手機版滿寬/三欄，桌機版依最寬按鈕等寬） */
+.filter-pill-group {
+    @media (max-width: 767.98px) {
+        .btn,
+        .filter-pill-btn {
+            width: 100% !important;
+        }
+    }
+}

@@ -29,6 +29,7 @@
                         <div class="form-group">
                             <label for="countrySelect" class="form-label"><i class="fa-solid fa-globe me-1"></i>Region</label>
                             <select id="countrySelect" class="form-select form-select-sm">
+                                <option value="ALL">All Regions</option>
                                 <option value="TW">🇹🇼 Taiwan (TW)</option>
                                 <option value="MY">🇲🇾 Malaysia (MY)</option>
                             </select>
@@ -55,19 +56,36 @@
 
                     <div class="col-12 col-sm-6 col-lg-3">
                         <div class="form-group">
-                            <label for="searchInput" class="form-label"><i class="fa-solid fa-search me-1"></i>Keyword Search</label>
-                            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Enter product name, short name, or code...">
+                            <label for="certificationSelect" class="form-label"><i class="fa-solid fa-certificate me-1"></i>Certification</label>
+                            <select id="certificationSelect" class="form-select form-select-sm">
+                                <option value="ALL">All Certifications</option>
+                                <option value="國品字第">Taiwan SNQ</option>
+                                <option value="衛部健食字第">Taiwan Health Food</option>
+                                <option value="MAL">Malaysia MAL</option>
+                                <option value="Halal">Malaysia Halal</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-label"><i class="fa-solid fa-filter me-1"></i>Quick Filter by Product Type</div>
-                <div class="row row-cols-3 row-cols-md-auto g-2 mb-2" id="typeFilterContainer"></div>
+                <div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group mb-2" id="typeFilterContainer"></div>
 
-                <!-- View Mode Toggle -->
-                <div class="d-flex justify-content-end align-items-center pt-3 mt-2 border-top border-secondary border-opacity-25">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small text-muted"><i class="fa-solid fa-eye me-1"></i>View Mode:</span>
+                <!-- Search, Reset & View Mode Toggle -->
+                <div class="row g-2 align-items-center pt-3 mt-2 border-top border-secondary border-opacity-25">
+                    <div class="col-12 col-md-4 col-xl-5">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search name, ingredients, certification, or code...">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnResetFilters" title="Reset all filters">
+                            <i class="fa-solid fa-rotate-left me-1"></i>Reset Filters
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 col-xl-5 d-flex align-items-center justify-content-between justify-content-md-end gap-2">
+                        <span class="small text-muted text-nowrap"><i class="fa-solid fa-eye me-1"></i>View Mode:</span>
                         <div class="btn-group btn-group-sm" role="group">
                             <button type="button" class="btn btn-outline-secondary btn-sm active" id="btn-view-card">
                                 <i class="fa-solid fa-grip me-1"></i>Cards
@@ -85,21 +103,208 @@
 
             <!-- Product Display: List View -->
             <section class="card d-none p-3" id="productTableCard">
-                <table id="productTable" class="table table-dark-custom w-100">
-                    <thead>
-                        <tr>
-                            <th style="width: 50px;">Image</th>
-                            <th>Region / Code</th>
-                            <th>Product Name</th>
-                            <th>Main / Sub-series</th>
-                            <th>Type / Package Spec</th>
-                            <th>Price / Global SV</th>
-                            <th>Details</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="table-responsive w-100">
+                    <table id="productTable" class="table table-dark-custom">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">Image</th>
+                                <th>Region / Code</th>
+                                <th>Product Name</th>
+                                <th>Main / Sub-series</th>
+                                <th>Type / Package Spec</th>
+                                <th>Price / Global SV</th>
+                                <th>Certifications</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </section>
-        </main>
+
+            <!-- Product Detail Modal -->
+            <div class="modal fade" id="modalProductDetailView" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+                    <section class="modal-content">
+                        <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                            <h5 class="modal-title fw-bold text-light">
+                                <i class="fa-solid fa-circle-info text-info me-1"></i>Product Details
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </header>
+                        <div class="modal-body p-4">
+                            <div class="row g-4">
+                                <!-- Product Image & Code -->
+                                <div class="col-12 col-lg-3 text-center">
+                                    <div id="viewPrdImageWrapper" class="p-2 rounded-3 border border-secondary border-opacity-25 bg-black bg-opacity-40 mb-3">
+                                        <img id="viewPrdImage" src="" alt="Product Image" class="img-fluid rounded" style="max-height: 240px; object-fit: contain;">
+                                    </div>
+                                    <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                                        <span id="viewPrdRegion"></span>
+                                        <span class="badge badge-secondary" id="viewPrdCode">CODE</span>
+                                    </div>
+                                </div>
+
+                                <!-- Product Core Specs -->
+                                <div class="col-12 col-lg-9">
+                                    <h4 class="fw-bold text-light mb-1">
+                                        <span id="viewPrdName">-</span>
+                                        <small class="text-muted fs-6 ms-1" id="viewPrdShortName"></small>
+                                    </h4>
+                                    <p class="text-secondary mb-2" id="viewPrdSummary">-</p>
+
+                                    <div id="viewPrdPhraseTags" class="d-flex flex-wrap gap-1 mb-3 d-none"></div>
+
+                                    <div class="row g-2 border-top border-secondary border-opacity-25 pt-2 mb-2">
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Main Series:</span>
+                                            <span id="viewPrdCategory">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Sub-series:</span>
+                                            <span id="viewPrdSubcategory">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Type:</span>
+                                            <span id="viewPrdType">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Net Weight:</span>
+                                            <span id="viewPrdWeight" class="tabular-nums text-light">-</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Retail Price:</span>
+                                            <span id="viewPrdPrice" class="text-price-unit fs-5 fw-bold">0</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Global SV:</span>
+                                            <span id="viewPrdSv" class="text-sv-unit fs-5 fw-bold">0 SV</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Package Spec:</span>
+                                            <span id="viewPrdSpec" class="tabular-nums text-light">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Featured:</span>
+                                            <span id="viewPrdFeatured">-</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Status:</span>
+                                            <span id="viewPrdLaunchStatus">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3">
+                                            <span class="text-muted small d-block">Launch Date:</span>
+                                            <span id="viewPrdLaunchDate" class="tabular-nums text-light">-</span>
+                                        </div>
+                                        <div class="col-6 col-xl-3 d-none" id="viewPrdDelistCol">
+                                            <span class="text-muted small d-block">Discontinued:</span>
+                                            <span id="viewPrdDelistDate" class="tabular-nums text-danger">-</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mt-1">
+                                        <div class="col-12">
+                                            <span class="text-muted small d-block mb-1">Certifications:</span>
+                                            <div id="viewPrdCertifications"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Detailed Tabs, Copywriting & FAQ -->
+                                <div class="col-12 border-top border-secondary border-opacity-25 pt-3">
+                                    <div class="card p-0 overflow-hidden mb-3">
+                                        <div class="p-3 bg-dark border-bottom border-secondary-subtle">
+                                            <ul class="nav nav-pills flex-wrap gap-2" id="detailInfoTabs" role="tablist">
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link active btn-sm py-1 px-3" id="tab-description-btn" data-bs-toggle="pill" data-bs-target="#tabDescription" type="button" role="tab" aria-selected="true">
+                                                        <i class="fa-solid fa-align-left text-primary me-1"></i>Introduction
+                                                    </button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-features-btn" data-bs-toggle="pill" data-bs-target="#tabFeatures" type="button" role="tab" aria-selected="false">
+                                                        <i class="fa-solid fa-list-check text-success me-1"></i>Features & Benefits
+                                                    </button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-ingredients-btn" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button" role="tab" aria-selected="false">
+                                                        <i class="fa-solid fa-flask text-warning me-1"></i>Key Ingredients
+                                                    </button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-usage-btn" data-bs-toggle="pill" data-bs-target="#tabUsage" type="button" role="tab" aria-selected="false">
+                                                        <i class="fa-solid fa-heart text-danger me-1"></i>Usage Scenarios
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="tab-content p-4">
+                                            <div class="tab-pane fade show active" id="tabDescription" role="tabpanel">
+                                                <div class="text-light-subtle lh-lg" id="viewPrdDescription" style="white-space: pre-wrap;">-</div>
+                                            </div>
+                                            <div class="tab-pane fade" id="tabFeatures" role="tabpanel">
+                                                <div class="text-light-subtle lh-lg" id="viewPrdFeatures" style="white-space: pre-wrap;">-</div>
+                                            </div>
+                                            <div class="tab-pane fade" id="tabIngredients" role="tabpanel">
+                                                <div class="text-light-subtle lh-lg" id="viewPrdIngredients" style="white-space: pre-wrap;">-</div>
+                                            </div>
+                                            <div class="tab-pane fade" id="tabUsage" role="tabpanel">
+                                                <div class="text-light-subtle lh-lg" id="viewPrdUsageScenarios" style="white-space: pre-wrap;">-</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="viewPrdCopywritingContainer" class="card p-0 mb-3 overflow-hidden d-none">
+                                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center collapsed" role="button" data-bs-toggle="collapse" data-bs-target="#collapseViewCopywriting" aria-expanded="false">
+                                            <h6 class="fw-bold text-light mb-0">
+                                                <i class="fa-solid fa-bullhorn text-warning me-1"></i>Promotional Copywriting
+                                            </h6>
+                                            <i class="fa-solid fa-chevron-down text-muted"></i>
+                                        </div>
+                                        <div id="collapseViewCopywriting" class="collapse">
+                                            <div class="p-3">
+                                                <ul class="nav nav-pills mb-3" id="viewPrdCopywritingTabs" role="tablist"></ul>
+                                                <div class="tab-content" id="viewPrdCopywritingContent"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="viewPrdFaqContainer" class="card p-0 overflow-hidden d-none">
+                                        <div class="p-3 bg-dark border-bottom border-secondary-subtle d-flex justify-content-between align-items-center collapsed" role="button" data-bs-toggle="collapse" data-bs-target="#collapseViewFAQ" aria-expanded="false">
+                                            <h6 class="fw-bold text-light mb-0">
+                                                <i class="fa-solid fa-circle-question text-info me-1"></i>Frequently Asked Questions (FAQ)
+                                            </h6>
+                                            <i class="fa-solid fa-chevron-down text-muted"></i>
+                                        </div>
+                                        <div id="collapseViewFAQ" class="collapse">
+                                            <div class="p-3">
+                                                <div class="accordion accordion-custom" id="viewPrdFaqAccordion"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 p-3">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a id="viewPrdOfficialBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
+                                    <i class="fa-solid fa-globe me-1"></i>Official Website
+                                </a>
+                                <a id="viewPrdConsultBtn" href="../ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-comments me-1"></i>Consult a Specialist
+                                </a>
+                            </div>
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>Close
+                            </button>
+                        </footer>
+                    </section>
+                </div>
+            </div>
     </body>
 </html>

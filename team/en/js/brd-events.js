@@ -11,7 +11,6 @@ const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.
 const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
     ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
     : '活動講座';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
 const EVENT_TYPE_LABELS = {
     'ONLINE_MEET': 'Online Seminar',
@@ -47,31 +46,17 @@ window.addEventListener('AppReady', function () {
     bindFilterEvents();
 });
 
-// 1. Fetch Google Sheet JSONP Data
-function fetchEventData() {
-    $.ajax({
-        url: GVIZ_URL,
-        dataType: 'text',
-        success: function (response) {
-            try {
-                const jsonMatch = response.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch || !jsonMatch[1]) {
-                    throw new Error('Invalid data format');
-                }
-                const data = JSON.parse(jsonMatch[1]);
-                if (data && data.table && data.table.rows) {
-                    parseRawData(data.table.rows);
-                } else {
-                    throw new Error('No rows returned from sheet');
-                }
-            } catch (err) {
-                handleFetchError(err);
-            }
-        },
-        error: function (err) {
-            handleFetchError(err);
+// 1. Fetch Google Sheet CSV Data (GViz CSV + Papa.parse)
+async function fetchEventData() {
+    try {
+        const rows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+        if (!Array.isArray(rows) || rows.length === 0) {
+            throw new Error('No rows returned from sheet');
         }
-    });
+        parseRawData(rows);
+    } catch (err) {
+        handleFetchError(err);
+    }
 }
 
 // Error Handler & Alert Dialog
@@ -129,20 +114,21 @@ function parseRawData(rows) {
     const regionSet = new Set();
 
     rows.forEach((row) => {
-        if (!row.c || row.c.length === 0) return;
+        if (!Array.isArray(row) || row.every(v => !String(v ?? '').trim())) return;
+        const cell = (idx) => String(row[idx] ?? '').trim();
 
-        const rawLocation = row.c[1] && row.c[1].v ? String(row.c[1].v).trim() : 'Other';
+        const rawLocation = cell(1) || 'Other';
         const location = REGION_LABELS[rawLocation] || rawLocation;
-        const title = row.c[4] && row.c[4].v ? String(row.c[4].v) : 'Untitled Event';
-        const rawType = row.c[5] && row.c[5].v ? String(row.c[5].v).trim() : 'Public Event';
+        const title = cell(4) || 'Untitled Event';
+        const rawType = cell(5) || 'Public Event';
         const type = EVENT_TYPE_LABELS[rawType] || rawType;
-        const performer = row.c[11] && row.c[11].v ? String(row.c[11].v) : '';
-        const startTime = row.c[12] ? String(row.c[12].f || row.c[12].v || '') : '';
-        const endTime = row.c[13] ? String(row.c[13].f || row.c[13].v || '') : '';
-        const venue = row.c[14] && row.c[14].v ? String(row.c[14].v) : '';
-        const address = row.c[15] && row.c[15].v ? String(row.c[15].v) : '';
-        const regUrl = row.c[16] && row.c[16].v ? String(row.c[16].v) : '';
-        const rawImgUrl = row.c[19] && row.c[19].v ? String(row.c[19].v) : '';
+        const performer = cell(11);
+        const startTime = cell(12);
+        const endTime = cell(13);
+        const venue = cell(14);
+        const address = cell(15);
+        const regUrl = cell(16);
+        const rawImgUrl = cell(19);
 
         if (type) typeSet.add(type);
         if (location) regionSet.add(location);
@@ -217,40 +203,45 @@ function updateSummaryStats() {
 function renderFilterPills(typeSet, regionSet) {
     // 1. Event Type Pills
     let typeHtml = `
-        <input type="radio" class="btn-check" name="filter-type" id="type-all" value="ALL" autocomplete="off" ${selectedType === 'ALL' ? 'checked' : ''}>
-        <label class="btn btn-outline-primary btn-sm rounded-pill" for="type-all">All</label>
+        <div class="col col-12 col-md-auto">
+            <input type="radio" class="btn-check" name="filter-type" id="type-all" value="ALL" autocomplete="off" ${selectedType === 'ALL' ? 'checked' : ''}>
+            <label class="btn btn-outline-primary btn-sm rounded-pill" for="type-all">All</label>
+        </div>
     `;
     typeSet.forEach((t, index) => {
         const inputId = `type-${index}`;
         const isChecked = selectedType === t ? 'checked' : '';
         typeHtml += `
-            <input type="radio" class="btn-check" name="filter-type" id="${inputId}" value="${t}" autocomplete="off" ${isChecked}>
-            <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${t}</label>
+            <div class="col">
+                <input type="radio" class="btn-check" name="filter-type" id="${inputId}" value="${t}" autocomplete="off" ${isChecked}>
+                <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${t}</label>
+            </div>
         `;
     });
     $('#type-pills').html(typeHtml);
 
-    if (typeof UI !== 'undefined' && UI.equalizeWidths) {
-        UI.equalizeWidths('#type-pills label');
-    }
-
     // 2. Region Pills
     let regionHtml = `
-        <input type="radio" class="btn-check" name="filter-region" id="region-all" value="ALL" autocomplete="off" ${selectedRegion === 'ALL' ? 'checked' : ''}>
-        <label class="btn btn-outline-primary btn-sm rounded-pill" for="region-all">All</label>
+        <div class="col col-12 col-md-auto">
+            <input type="radio" class="btn-check" name="filter-region" id="region-all" value="ALL" autocomplete="off" ${selectedRegion === 'ALL' ? 'checked' : ''}>
+            <label class="btn btn-outline-primary btn-sm rounded-pill" for="region-all">All</label>
+        </div>
     `;
     regionSet.forEach((r, index) => {
         const inputId = `region-${index}`;
         const isChecked = selectedRegion === r ? 'checked' : '';
         regionHtml += `
-            <input type="radio" class="btn-check" name="filter-region" id="${inputId}" value="${r}" autocomplete="off" ${isChecked}>
-            <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${r}</label>
+            <div class="col">
+                <input type="radio" class="btn-check" name="filter-region" id="${inputId}" value="${r}" autocomplete="off" ${isChecked}>
+                <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">${r}</label>
+            </div>
         `;
     });
     $('#region-pills').html(regionHtml);
 
-    if (typeof UI !== 'undefined' && UI.equalizeWidths) {
-        UI.equalizeWidths('#region-pills label');
+    if (typeof UI !== 'undefined' && UI.syncFilterPillWidths) {
+        UI.syncFilterPillWidths('#type-pills label');
+        UI.syncFilterPillWidths('#region-pills label');
     }
 }
 

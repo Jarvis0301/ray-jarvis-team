@@ -83,7 +83,7 @@
 
                 <!-- 多維度篩選控制列 -->
                 <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25">
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-country">
                             <i class="fa-solid fa-earth-asia text-secondary me-1"></i>所屬市場
                         </label>
@@ -95,7 +95,7 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-category">
                             <i class="fa-solid fa-tags text-info me-1"></i>公告類型
                         </label>
@@ -104,7 +104,7 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-publisher">
                             <i class="fa-solid fa-building-flag text-warning me-1"></i>發佈單位
                         </label>
@@ -115,14 +115,26 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-4">
-                        <label class="form-label fw-bold mb-1" for="announcement-search">
-                            <i class="fa-solid fa-magnifying-glass text-muted me-1"></i>關鍵字搜尋
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="filter-time">
+                            <i class="fa-regular fa-clock text-primary me-1"></i>發布期間
                         </label>
-                        <input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="搜尋公告標題、摘要或分類..." aria-label="搜尋公告">
+                        <select class="form-select form-select-sm" id="filter-time" aria-label="發布期間">
+                            <option value="ALL" selected>全部期間</option>
+                            <option value="7D">近 7 天</option>
+                            <option value="30D">近 30 天</option>
+                            <option value="90D">近 90 天</option>
+                        </select>
                     </div>
 
-                    <div class="col-12 col-xl-2 d-flex justify-content-xl-end">
+                    <div class="col-12 col-md-4 col-xl-2">
+                        <label class="form-label fw-bold mb-1" for="announcement-search">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字搜尋
+                        </label>
+                        <input type="text" id="announcement-search" class="form-control form-control-sm" placeholder="搜尋標題、摘要或分類..." aria-label="搜尋公告">
+                    </div>
+
+                    <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
                         <div class="btn-group btn-group-sm w-100" role="group" aria-label="檢視模式切換">
                             <button type="button" class="btn btn-outline-secondary active" id="view-list-btn" title="條列清單視圖">
                                 <i class="fa-solid fa-list-ul me-1"></i>條列

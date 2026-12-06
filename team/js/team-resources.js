@@ -1,147 +1,201 @@
-/* TO DO：改成在JS中不要有預設資料，如果連不到試算表就跳出提示（AppDialog.alert）
+// ==========================================================================
+// 團隊實戰雲端軍備庫 (team-resources.js)
+// 資料來源：02_培訓 -> 雲端資源 (APP_CONFIG.SHEETS.TRN / RESOURCES)
+// ==========================================================================
 
-AppDialog.alert範例：
-「
-    AppDialog.alert("請先選擇至少一項商品後再下載 Excel！", {
-        title: "未選擇商品",
-        icon: "fa-solid fa-circle-exclamation text-warning"
-    });
-」 */
+const RESOURCES_STATE = {
+    allResources: [],
+    activeCategory: 'ALL',
+    dataTable: null
+};
 
-// 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
-const SPREADSHEET_ID = 'YOUR_GOOGLE_SHEET_ID'; // 請替換為團隊實際試算表 ID
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
-
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function() {
-    // 1. Chart.js 初始化：軍備資產分佈圖
-    const ctx = document.getElementById('resourceChart').getContext('2d');
-    const resourceChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['產品資源', '簡報資源', '培訓教材'],
-            datasets: [{
-                data: [45, 25, 30],
-                backgroundColor: [
-                    '#38bdf8', // 電光藍
-                    '#facc15', // 戰略金
-                    '#34d399'  // 翡翠綠
-                ],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: '#f5f3ff',
-                        font: {
-                            family: 'Noto Sans TC',
-                            size: 12
-                        },
-                        padding: 15
-                    }
-                }
-            },
-            cutout: '70%'
-        }
-    });
-
-    // 2. 備用靜態數據 (當 Google 試算表尚未設定或連線異常時自動降級備援)
-    const fallbackData = [
-        { id: "RES-001", title: "2026 最新葡眾產品型錄 HD", category: "產品資源", type: "PDF", date: "2026-01-15", url: "https://drive.google.com" },
-        { id: "RES-002", title: "康爾喜 / 康爾喜-N 比較海報", category: "產品資源", type: "PNG", date: "2026-02-01", url: "https://drive.google.com" },
-        { id: "RES-003", title: "15分鐘事業招商簡報 (OPP)", category: "簡報資源", type: "PPTX", date: "2026-02-10", url: "https://drive.google.com" },
-        { id: "RES-004", title: "新人起步 100 天實戰 SOP 手冊", category: "培訓教材", type: "PDF", date: "2026-01-20", url: "https://drive.google.com" },
-        { id: "RES-005", title: "葡眾四大獎金制度算式解構", category: "培訓教材", type: "PDF", date: "2026-02-05", url: "https://drive.google.com" }
-    ];
-
-    // 3. 欄位名稱解耦映射表 (Header Mapping Strategy)
-    const HEADER_MAP = {
-        id: ['編號', '序號', 'ID', 'id'],
-        title: ['資源名稱', '檔案標題', '標題', 'Title', 'Name'],
-        category: ['分類', '資源類別', '類別', 'Category'],
-        type: ['檔案類型', '類型', '格式', 'Type'],
-        date: ['更新日期', '日期', 'Date'],
-        url: ['雲端連結', '連結', '網址', 'URL', 'Link']
-    };
-
-    // 解耦解析函式：尋找符合的 key
-    function getFieldValue(row, possibleKeys, defaultValue = '') {
-        for (let key of possibleKeys) {
-            if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
-                return row[key];
-            }
-        }
-        return defaultValue;
-    }
-
-    // 4. 初始化 DataTable
-    let dataTable = $('#resourceTable').DataTable({
-        columns: [
-            { data: 'id' },
-            { data: 'title' },
-            { 
-                data: 'category',
-                render: function(data) {
-                    let badgeClass = 'bg-secondary';
-                    if (data === '產品資源') badgeClass = 'bg-info text-dark';
-                    if (data === '簡報資源') badgeClass = 'bg-warning text-dark';
-                    if (data === '培訓教材') badgeClass = 'bg-success';
-                    return `<span class="badge ${badgeClass}">${data}</span>`;
-                }
-            },
-            { data: 'type' },
-            { data: 'date' },
-            { 
-                data: 'url',
-                render: function(data) {
-                    return `<a href="${data}" target="_blank" class="btn btn-sm btn-outline-info">
-                        <i class="fa-solid fa-cloud-arrow-down me-1"></i>前往下載
-                    </a>`;
-                }
-            }
-        ]
-    });
-
-    // 5. 抓取 Google 試算表 (gviz/PapaParse)
-
-    Papa.parse(GVIZ_URL, {
-        download: true,
-        header: true,
-        skipEmptyLines: true,
-        complete: function(results) {
-            if (results.data && results.data.length > 0) {
-                // 欄位解耦轉換
-                const parsedData = results.data.map((row, index) => {
-                    return {
-                        id: getFieldValue(row, HEADER_MAP.id, `RES-${(index + 1).toString().padStart(3, '0')}`),
-                        title: getFieldValue(row, HEADER_MAP.title, '未命名檔案'),
-                        category: getFieldValue(row, HEADER_MAP.category, '一般資源'),
-                        type: getFieldValue(row, HEADER_MAP.type, 'FILE'),
-                        date: getFieldValue(row, HEADER_MAP.date, '2026-01-01'),
-                        url: getFieldValue(row, HEADER_MAP.url, 'https://drive.google.com')
-                    };
-                });
-
-                dataTable.clear().rows.add(parsedData).draw();
-                $('#syncStatus').html('<i class="fa-solid fa-circle-check text-success me-1"></i>已同步最新雲端資料');
-            } else {
-                renderFallback();
-            }
-        },
-        error: function() {
-            renderFallback();
-        }
-    });
-
-    // 連線失敗或無 Sheet ID 時載入備份數據
-    function renderFallback() {
-        dataTable.clear().rows.add(fallbackData).draw();
-        $('#syncStatus').html('<i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>使用預設離線清單');
-    }
-
+// --------------------------------------------------------------------------
+// 1. 生命週期初始化
+// --------------------------------------------------------------------------
+window.addEventListener('AppReady', async () => {
+    bindResourceEvents();
+    await loadResourcesData();
 });
+
+function bindResourceEvents() {
+    $('#btnSyncResources').on('click', async function () {
+        const $icon = $(this).find('i');
+        $icon.addClass('fa-spin');
+        await loadResourcesData();
+        $icon.removeClass('fa-spin');
+    });
+
+    $('#categoryFilterPills').on('click', 'button', function () {
+        const category = $(this).data('category');
+        setActiveCategoryFilter(category);
+    });
+
+    $('.btn-quick-filter').on('click', function () {
+        const category = $(this).data('category');
+        setActiveCategoryFilter(category);
+        document.getElementById('resourceTableSection')?.scrollIntoView({ behavior: 'smooth' });
+    });
+}
+
+function setActiveCategoryFilter(category) {
+    RESOURCES_STATE.activeCategory = category;
+    $('#categoryFilterPills button').each(function () {
+        const isMatch = $(this).data('category') === category;
+        $(this)
+            .toggleClass('active btn-info', isMatch)
+            .toggleClass('btn-outline-info', !isMatch);
+    });
+    renderResourcesTable();
+}
+
+// --------------------------------------------------------------------------
+// 2. 讀取 Google 試算表資料 (無預設假資料，失敗跳出明確提示)
+// --------------------------------------------------------------------------
+async function loadResourcesData() {
+    if (typeof AppLoading !== 'undefined') {
+        AppLoading.show('<i class="fa-solid fa-folder-open text-info me-1"></i>同步雲端資源目錄...', '正在讀取培訓資源資料庫');
+    }
+
+    try {
+        const rawRows = await fetchGoogleSheetCsv(APP_CONFIG.SHEETS.TRN, APP_CONFIG.SHEET_NAMES.TRN.RESOURCES);
+        const parsed = parseResourcesRows(rawRows);
+
+        if (parsed.length === 0) {
+            throw new Error('「雲端資源」工作表目前沒有有效的公開項目。');
+        }
+
+        RESOURCES_STATE.allResources = parsed;
+        $('#syncStatus').html(`<i class="fa-solid fa-circle-check text-success me-1"></i>已同步 ${parsed.length} 筆雲端資源`);
+        renderResourcesTable();
+
+        if (typeof AppToast !== 'undefined') {
+            AppToast.success(`已同步 ${parsed.length} 筆團隊雲端資源`);
+        }
+    } catch (err) {
+        console.error('雲端資源載入失敗:', err);
+        RESOURCES_STATE.allResources = [];
+        $('#syncStatus').html('<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>無法連線至雲端資源目錄');
+        renderResourcesTable();
+
+        if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
+            AppDialog.alert('無法載入「雲端資源」目錄，請確認網路連線或 Google 試算表讀取權限！', {
+                title: '資料連線失敗',
+                icon: 'fa-solid fa-circle-exclamation text-danger'
+            });
+        }
+    } finally {
+        if (typeof AppLoading !== 'undefined') {
+            AppLoading.hide();
+        }
+    }
+}
+
+function parseResourcesRows(rows) {
+    if (!Array.isArray(rows)) return [];
+
+    return rows
+        .map((r, idx) => {
+            const id = getVal(r, 0, `RES-${String(idx + 1).padStart(3, '0')}`);
+            const title = getVal(r, 1, '');
+            const category = getVal(r, 2, '一般資源');
+            const format = getVal(r, 3, 'FILE');
+            const driveUrl = getVal(r, 4, '');
+            const updatedAt = getVal(r, 5, '') || getVal(r, 7, '') || '--';
+            const isActiveRaw = getVal(r, 6, 'Y').toUpperCase();
+            const isActive = (isActiveRaw === '' || isActiveRaw === 'Y' || isActiveRaw === 'TRUE' || isActiveRaw === '1' || isActiveRaw === '是');
+
+            if (!title || !isActive) return null;
+
+            return {
+                id,
+                title,
+                category,
+                format: format.toUpperCase(),
+                driveUrl,
+                updatedAt
+            };
+        })
+        .filter(Boolean);
+}
+
+// --------------------------------------------------------------------------
+// 3. 表格渲染與操作
+// --------------------------------------------------------------------------
+function renderResourcesTable() {
+    if (RESOURCES_STATE.dataTable) {
+        RESOURCES_STATE.dataTable.destroy();
+        RESOURCES_STATE.dataTable = null;
+    }
+
+    const filtered = RESOURCES_STATE.activeCategory === 'ALL'
+        ? RESOURCES_STATE.allResources
+        : RESOURCES_STATE.allResources.filter(item => item.category.includes(RESOURCES_STATE.activeCategory));
+
+    const $tbody = $('#resourceTable tbody');
+    $tbody.empty();
+
+    filtered.forEach(item => {
+        let catBadge = 'badge-secondary-subtle';
+        if (item.category.includes('產品')) catBadge = 'badge-info-subtle';
+        else if (item.category.includes('簡報')) catBadge = 'badge-warning-subtle';
+        else if (item.category.includes('培訓')) catBadge = 'badge-success-subtle';
+
+        const actionHtml = item.driveUrl
+            ? `
+                <div class="btn-group btn-group-sm">
+                    <a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="btn btn-outline-info">
+                        <i class="fa-solid fa-cloud-arrow-down me-1"></i>開啟
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary btn-copy-res-link" data-url="${escapeHtml(item.driveUrl)}" title="複製連結">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            `
+            : `<span class="text-muted small">尚未提供連結</span>`;
+
+        $tbody.append(`
+            <tr>
+                <td class="text-muted small">${escapeHtml(item.id)}</td>
+                <td class="fw-bold text-light">${escapeHtml(item.title)}</td>
+                <td><span class="badge ${catBadge}">${escapeHtml(item.category)}</span></td>
+                <td><span class="badge badge-secondary-subtle">${escapeHtml(item.format)}</span></td>
+                <td class="text-muted small">${escapeHtml(item.updatedAt)}</td>
+                <td>${actionHtml}</td>
+            </tr>
+        `);
+    });
+
+    RESOURCES_STATE.dataTable = $('#resourceTable').DataTable({
+        responsive: true,
+        pageLength: 10,
+        order: [],
+        language: {
+            search: '',
+            searchPlaceholder: '搜尋檔名、關鍵字 (如 995、OPP)...',
+            lengthMenu: '每頁 _MENU_ 筆',
+            info: '顯示 _START_ 至 _END_ 筆 (共 _TOTAL_ 筆)',
+            zeroRecords: '目前沒有符合條件的雲端資源',
+            paginate: { first: '首頁', last: '末頁', next: '>', previous: '<' }
+        }
+    });
+}
+
+$(document).on('click', '.btn-copy-res-link', function () {
+    const url = $(this).data('url');
+    if (navigator.clipboard && url) {
+        navigator.clipboard.writeText(String(url)).then(() => {
+            if (typeof AppToast !== 'undefined') {
+                AppToast.success('已複製雲端資源連結');
+            }
+        });
+    }
+});
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}

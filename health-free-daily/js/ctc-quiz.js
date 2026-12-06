@@ -1,0 +1,387 @@
+// ==========================================================================
+// 公開版：健康問卷 (health-free-daily/js/ctc-quiz.js)
+// 讀取：05_客戶 (問卷規則) & 01_產品 (產品組合 / 產品組合明細 / 產品主檔)
+// 寫入：05_客戶 (健康問卷)
+// ==========================================================================
+
+const SPREADSHEET_ID = {
+    CRM: APP_CONFIG.SHEETS.CRM,
+    PRD: APP_CONFIG.SHEETS.PRD
+};
+
+const GAS_DEPLOY_ID = {
+    CRM: APP_CONFIG.GAS.CRM
+};
+
+const SHEET_NAMES = {
+    HEALTH_ASSESSMENTS: APP_CONFIG.SHEET_NAMES.CRM.HEALTH_ASSESSMENTS,
+    ASSESSMENT_RULES: APP_CONFIG.SHEET_NAMES.CRM.ASSESSMENT_RULES,
+    BUNDLES: APP_CONFIG.SHEET_NAMES.PRD.BUNDLES,
+    BUNDLE_ITEMS: APP_CONFIG.SHEET_NAMES.PRD.BUNDLE_ITEMS,
+    PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
+};
+
+let appState = {
+    rules: [],
+    bundles: [],
+    referrerPartnerId: '',
+    currentStep: 1,
+    totalSteps: 7,
+    lastResult: null
+};
+
+let radarChartInstance = null;
+let isInitialized = false;
+
+window.addEventListener('AppReady', async () => {
+    await initApp();
+});
+
+async function initApp() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const params = new URLSearchParams(window.location.search);
+    appState.referrerPartnerId = params.get('ref') || '';
+
+    bindEvents();
+    await loadReferenceData();
+}
+
+async function loadReferenceData() {
+    try {
+        const [rawRules, rawBundles, rawBundleItems, rawProducts] = await Promise.all([
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+        ]);
+
+        const products = rawProducts.map(r => ({
+            product_code: getVal(r, 0, ''),
+            name: getVal(r, 3, ''),
+            short_name: getVal(r, 4, ''),
+            package_spec: getVal(r, 9, '')
+        })).filter(p => p.product_code);
+
+        const bundleItems = rawBundleItems.map(r => ({
+            bundle_id: getVal(r, 0, ''),
+            product_code: getVal(r, 1, ''),
+            qty: parseInt(getVal(r, 2, '1'), 10) || 1,
+            suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+            sort_order: parseInt(getVal(r, 4, '0'), 10) || 0
+        })).filter(i => i.bundle_id && i.product_code);
+
+        appState.bundles = rawBundles.map(r => {
+            const bundleId = getVal(r, 0, '');
+            const bundleCode = getVal(r, 1, '');
+            const items = bundleItems
+                .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map(it => {
+                    const prd = products.find(p => p.product_code === it.product_code);
+                    return {
+                        ...it,
+                        product_name: prd ? (prd.short_name || prd.name) : it.product_code
+                    };
+                });
+
+            return {
+                bundle_id: bundleId,
+                bundle_code: bundleCode,
+                name_zh: getVal(r, 2, '專屬調理方案'),
+                summary: getVal(r, 4, ''),
+                target_dimensions: getVal(r, 5, ''),
+                bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
+                currency: getVal(r, 7, 'TWD'),
+                sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+                is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+                items
+            };
+        }).filter(b => b.bundle_id && b.is_valid === 'Y').sort((a, b) => a.sort_order - b.sort_order);
+
+        appState.rules = rawRules.map(r => ({
+            rule_id: getVal(r, 0, ''),
+            rule_code: getVal(r, 1, ''),
+            rule_name: getVal(r, 2, ''),
+            target_dimension: getVal(r, 3, 'DIGEST').toUpperCase(),
+            min_score: parseInt(getVal(r, 4, '0'), 10) || 0,
+            max_score: parseInt(getVal(r, 5, '99'), 10) || 99,
+            required_tags: getVal(r, 6, ''),
+            primary_bundle_id: getVal(r, 7, ''),
+            priority: parseInt(getVal(r, 8, '10'), 10) || 10,
+            education_phrase: getVal(r, 9, ''),
+            is_active: getVal(r, 10, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N'
+        })).filter(r => r.rule_id && r.is_active === 'Y').sort((a, b) => a.priority - b.priority);
+    } catch (err) {
+        console.warn('載入問卷規則或產品組合失敗:', err);
+    }
+}
+
+function bindEvents() {
+    $('.quiz-option input[type="checkbox"]').on('change', function () {
+        const $input = $(this);
+        const $group = $input.closest('.row');
+        const isExclusive = $input.data('exclusive') === true;
+
+        if (isExclusive && $input.is(':checked')) {
+            $group.find('input[type="checkbox"]').not($input).prop('checked', false);
+        } else if (!isExclusive && $input.is(':checked')) {
+            $group.find('input[data-exclusive="true"]').prop('checked', false);
+        }
+    });
+
+    $('#btnNextStep').on('click', () => {
+        if (appState.currentStep < appState.totalSteps) {
+            appState.currentStep += 1;
+            updateStepView();
+        } else {
+            finishAssessment();
+        }
+    });
+
+    $('#btnPrevStep').on('click', () => {
+        if (appState.currentStep > 1) {
+            appState.currentStep -= 1;
+            updateStepView();
+        }
+    });
+
+    $('#btnRestartQuiz').on('click', () => {
+        appState.currentStep = 1;
+        $('.quiz-option input[type="checkbox"]').prop('checked', false);
+        $('#resultContainer').addClass('d-none');
+        $('#quizContainer').removeClass('d-none');
+        updateStepView();
+    });
+
+    $('#btnOpenLineShare').on('click', () => {
+        if (!appState.lastResult) return;
+        const r = appState.lastResult;
+        const bundleName = r.bundle ? r.bundle.name_zh : '基礎活力調理組合';
+        const concernsText = r.concerns.length ? r.concerns.join('、') : '日常預防保養';
+        const msg = `您好！我剛完成線上【體質健康評估問卷】：\n綜合指數：${r.totalScore} 分\n關注焦點：${concernsText}\n推薦方案：${bundleName}\n想進一步了解食用搭配建議！`;
+        window.open(`https://line.me/R/oaMessage/@ray_health/?${encodeURIComponent(msg)}`, '_blank');
+    });
+}
+
+function updateStepView() {
+    $('.quiz-step').removeClass('active');
+    $(`.quiz-step[data-step="${appState.currentStep}"]`).addClass('active');
+    const pct = Math.round((appState.currentStep / appState.totalSteps) * 100);
+    $('#progressBarFill').css('width', `${pct}%`);
+    $('#stepCounterBadge').text(`第 ${appState.currentStep} / ${appState.totalSteps} 階段`);
+    $('#btnPrevStep').css('visibility', appState.currentStep === 1 ? 'hidden' : 'visible');
+    $('#btnNextStep').html(
+        appState.currentStep === appState.totalSteps
+            ? '查看評估結果 <i class="fa-solid fa-chart-pie ms-1"></i>'
+            : '下一步 <i class="fa-solid fa-arrow-right ms-1"></i>'
+    );
+}
+
+function matchRuleAndBundle(scores, concerns) {
+    // 1. 先比對《問卷規則 (crm_assessment_rules)》
+    for (const rule of appState.rules) {
+        const dimScore = scores[rule.target_dimension] || 0;
+        if (dimScore < rule.min_score || dimScore > rule.max_score) continue;
+        if (rule.required_tags) {
+            const reqs = rule.required_tags.split(/[,、\s]+/).filter(Boolean);
+            const hasTag = reqs.some(t => concerns.includes(t));
+            if (!hasTag) continue;
+        }
+        const matchedBundle = appState.bundles.find(b => b.bundle_id === rule.primary_bundle_id || b.bundle_code === rule.primary_bundle_id);
+        return { rule, bundle: matchedBundle || null };
+    }
+
+    // 2. 若無設定規則或未命中，改依最高風險維度對應《產品組合》
+    const topDim = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    const dimBundle = appState.bundles.find(b => (b.target_dimensions || '').toUpperCase().includes(topDim));
+    return { rule: null, bundle: dimBundle || appState.bundles[0] || null };
+}
+
+async function finishAssessment() {
+    const dims = ['DIGEST', 'IMMUNE', 'ENERGY', 'SLEEP', 'METABOLISM', 'CIRCULATION'];
+    const scores = {};
+    const concerns = [];
+    const answersRaw = {};
+    let totalDeduction = 0;
+
+    dims.forEach(dim => {
+        let sum = 0;
+        const selected = [];
+        $(`.row[data-dimension="${dim}"] input[type="checkbox"]:checked`).each(function () {
+            const val = parseInt($(this).val(), 10) || 0;
+            sum += val;
+            const label = $(this).data('label');
+            if (val > 0 && label) {
+                concerns.push(label);
+                selected.push(label);
+            }
+        });
+        scores[dim] = sum;
+        answersRaw[dim] = selected;
+        totalDeduction += sum * 3;
+    });
+
+    const totalScore = Math.max(40, Math.min(100, Math.round(100 - totalDeduction)));
+    const { rule, bundle } = matchRuleAndBundle(scores, concerns);
+
+    appState.lastResult = { scores, concerns, totalScore, rule, bundle };
+    renderResultUI(totalScore, scores, concerns, rule, bundle);
+
+    $('#quizContainer').addClass('d-none');
+    $('#resultContainer').removeClass('d-none');
+    $('#progressBarFill').css('width', '100%');
+    $('#stepCounterBadge').text('評估已完成');
+
+    // 背景寫入《健康問卷 (crm_health_assessments)》
+    await submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle);
+}
+
+function renderResultUI(totalScore, scores, concerns, rule, bundle) {
+    $('#finalScoreVal').text(totalScore);
+    let statusTitle = '活力平衡型';
+    let statusDesc = '目前身體機能維持良好，適度進行日常營養保養即可。';
+    if (totalScore < 70) {
+        statusTitle = '深層亞健康警戒';
+        statusDesc = '多個維度出現疲勞或失衡訊號，建議及早啟動階段性調理方案。';
+    } else if (totalScore < 85) {
+        statusTitle = '局部調養優化型';
+        statusDesc = '整體機能尚稱穩定，針對偏弱維度加強補充可顯著提升狀態。';
+    }
+    $('#healthStatusTitle').text(statusTitle);
+    $('#healthStatusDesc').text(statusDesc);
+
+    const $pills = $('#concernPillsBox').empty();
+    if (!concerns.length) {
+        $pills.append('<span class="badge bg-success bg-opacity-25 text-success">目前無明顯不適標籤</span>');
+    } else {
+        concerns.forEach(c => $pills.append(`<span class="badge bg-warning bg-opacity-25 text-warning">${c}</span>`));
+    }
+
+    if (rule && rule.education_phrase) {
+        $('#recEducationBox').removeClass('d-none').html(`<i class="fa-solid fa-user-doctor me-1"></i>${rule.education_phrase}`);
+    } else {
+        $('#recEducationBox').addClass('d-none');
+    }
+
+    if (bundle) {
+        $('#recBundleTitle').text(bundle.name_zh);
+        $('#recBundleDesc').text(bundle.summary || '');
+        $('#recBundlePrice').text(formatCurrency(bundle.bundle_price, bundle.currency));
+        $('#btnGoToBundlePage').attr('href', `./prd-bundles.html?bundle=${encodeURIComponent(bundle.bundle_id)}`);
+
+        const $items = $('#recBundleItemsList').empty();
+        bundle.items.forEach(it => {
+            $items.append(`
+                <div class="quiz-rec-item d-flex justify-content-between align-items-center p-2">
+                    <span class="text-light small"><i class="fa-solid fa-circle-check text-success me-2"></i>${it.product_name}</span>
+                    <span class="badge bg-success bg-opacity-25 text-success">${it.qty} 份 / ${it.suggested_days} 天</span>
+                </div>
+            `);
+        });
+    } else {
+        $('#recBundleTitle').text('專屬客製化健康諮詢');
+        $('#recBundleDesc').text('目前試算表尚未上架對應組合，歡迎點擊右側按鈕由健康顧問為您客製配盤。');
+        $('#recBundlePrice').text('專人規劃');
+        $('#recBundleItemsList').empty();
+    }
+
+    renderRadarChart(scores);
+}
+
+function renderRadarChart(scores) {
+    const ctx = document.getElementById('quizRadarChart');
+    if (!ctx || typeof Chart === 'undefined') return;
+    if (radarChartInstance) radarChartInstance.destroy();
+
+    const toHealthVal = (deduct) => Math.max(20, 100 - deduct * 12);
+    radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'],
+            datasets: [{
+                label: '體質平衡指數',
+                data: [
+                    toHealthVal(scores.DIGEST),
+                    toHealthVal(scores.IMMUNE),
+                    toHealthVal(scores.ENERGY),
+                    toHealthVal(scores.SLEEP),
+                    toHealthVal(scores.METABOLISM),
+                    toHealthVal(scores.CIRCULATION)
+                ],
+                backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                borderColor: '#34d399',
+                pointBackgroundColor: '#10b981'
+            }]
+        },
+        options: {
+            scales: {
+                r: {
+                    min: 0,
+                    max: 100,
+                    ticks: { display: false },
+                    grid: { color: 'rgba(255,255,255,0.1)' },
+                    pointLabels: { color: '#e2e8f0', font: { size: 12 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+
+async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle) {
+    const visitorName = $('#quizVisitorName').val().trim() || '公開訪客';
+    const phone = $('#quizPhone').val().trim();
+    const lineId = $('#quizLineId').val().trim();
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const assessmentId = `HA-${Date.now().toString().slice(-6)}`;
+
+    const row = [
+        assessmentId,
+        '',
+        visitorName,
+        phone,
+        lineId,
+        appState.referrerPartnerId,
+        scores.DIGEST,
+        scores.IMMUNE,
+        scores.ENERGY,
+        scores.SLEEP,
+        scores.METABOLISM,
+        scores.CIRCULATION,
+        totalScore,
+        concerns.join(', '),
+        JSON.stringify(answersRaw),
+        rule ? rule.rule_id : '',
+        bundle ? bundle.bundle_id : '',
+        'NEW',
+        'PUBLIC_QUIZ',
+        'PUBLIC_VISITOR',
+        now,
+        'PUBLIC_VISITOR',
+        now
+    ];
+
+    try {
+        const hasSession = Boolean(localStorage.getItem('ray_team_auth_session'));
+        if (hasSession && window.SheetAdapter) {
+            await SheetAdapter.createRow(SHEET_NAMES.HEALTH_ASSESSMENTS, assessmentId, row, GAS_DEPLOY_ID.CRM, { silent: true });
+        } else {
+            const apiUrl = `https://script.google.com/macros/s/${GAS_DEPLOY_ID.CRM}/exec`;
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'CREATE',
+                    sheetName: SHEET_NAMES.HEALTH_ASSESSMENTS,
+                    pkValue: assessmentId,
+                    rowData: row,
+                    userEmail: 'PUBLIC_VISITOR'
+                })
+            });
+        }
+    } catch (err) {
+        console.warn('問卷結果背景同步未完成（不影響前端結果顯示）:', err);
+    }
+}

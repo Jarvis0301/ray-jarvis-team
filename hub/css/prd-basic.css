@@ -1,0 +1,197 @@
+/* ==========================================================================
+   榮祥團隊核心版戰情室 - 產品資訊模組專用樣式 (prd-basic.css)
+   收斂至全域標準變數 --uvaco-* 與 Bootstrap 5.3 暗紫主題系統
+   ========================================================================== */
+
+/* 1. 篩選收合按鈕箭頭動畫 */
+#btnToggleAdvancedFilters[aria-expanded="true"] .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+#btnToggleAdvancedFilters .fa-chevron-down {
+    transition: transform 0.2s ease;
+}
+
+/* 3. 產品卡片視圖 */
+.prd-card {
+    background: var(--uvaco-bg-card, rgba(22, 13, 46, 0.78));
+    border: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.22));
+    border-radius: var(--uvaco-border-radius-xl, 1rem);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+}
+
+.prd-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--uvaco-secondary, #c084fc);
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.22);
+}
+
+.prd-card.is-active {
+    border-top: 3px solid #10b981;
+}
+
+.prd-card.is-coming-soon {
+    border-top: 3px solid #f59e0b;
+}
+
+.prd-card.is-discontinued {
+    border-top: 3px solid #64748b;
+    opacity: 0.78;
+}
+
+.prd-card.is-out-of-stock {
+    border-top: 3px solid #ef4444;
+}
+
+.prd-card-media {
+    position: relative;
+    height: 176px;
+    padding: 0.9rem;
+    background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.2), rgba(15, 10, 32, 0.88));
+    border-bottom: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.18));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.prd-card-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    transition: transform 0.25s ease;
+}
+
+.prd-card:hover .prd-card-img {
+    transform: scale(1.04);
+}
+
+.prd-card-top-left {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.prd-card-top-right {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.prd-code-pill {
+    background: rgba(15, 10, 32, 0.78);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 50rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    color: var(--uvaco-text-light, #f5f3ff);
+    backdrop-filter: blur(6px);
+}
+
+.prd-featured-pill {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+    border-radius: 50rem;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.prd-card-body {
+    padding: 0.95rem 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.prd-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--uvaco-text-light, #f5f3ff);
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.prd-card-title:hover {
+    color: var(--uvaco-secondary, #c084fc);
+}
+
+.prd-line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.prd-metric-strip {
+    background: rgba(15, 10, 32, 0.52);
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.prd-card-footer {
+    padding: 0.65rem 1rem 0.85rem;
+    border-top: 1px solid rgba(139, 92, 246, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* 4. 跨國對照表匯率控制條 */
+.fx-console-bar {
+    background: rgba(15, 10, 32, 0.5);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: var(--uvaco-border-radius-lg, 0.75rem);
+    padding: 0.5rem 0.85rem;
+}
+
+/* 6. 產品詳細檢視彈窗強化 */
+.detail-media-stage {
+    background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.22), rgba(15, 10, 32, 0.85));
+    border: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.28));
+    border-radius: var(--uvaco-border-radius-lg, 0.75rem);
+    padding: 1rem;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-spec-tile {
+    background: rgba(15, 10, 32, 0.45);
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    padding: 0.55rem 0.75rem;
+    height: 100%;
+}
+
+/* 7. 響應式微調 */
+@media (max-width: 575.98px) {
+    .prd-card-media {
+        height: 152px;
+    }
+
+    .prd-filter-dock {
+        padding: 0.65rem;
+    }
+}

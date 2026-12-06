@@ -11,8 +11,6 @@ const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?
     ? APP_CONFIG.SHEET_NAMES.TRN.POLICY_DOCS
     : '營運守則';
 
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
-
 const CATEGORY_CONFIG = {
     RULES: { text: '營業守則', badgeClass: 'badge-cyan-subtle', icon: 'fa-book-bookmark' },
     CLAUSE: { text: '制度條文', badgeClass: 'badge-blue-subtle', icon: 'fa-file-lines' },
@@ -61,73 +59,45 @@ function bindRuleEvents() {
     });
 }
 
-function fetchPolicyDocs() {
+async function fetchPolicyDocs() {
     showLoadingState();
 
-    $.ajax({
-        url: GVIZ_URL,
-        dataType: 'text',
-        success: function (response) {
-            try {
-                const jsonMatch = response.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch || !jsonMatch[1]) {
-                    throw new Error('無效的 Google 試算表回應格式');
-                }
-
-                const payload = JSON.parse(jsonMatch[1]);
-                const table = payload.table;
-                if (!table || !Array.isArray(table.rows)) {
-                    throw new Error('試算表無資料結構');
-                }
-
-                allRulesData = parseGvizTableRows(table);
-                $('#rulesTotalCount').text(allRulesData.length);
-                applyFiltersAndRender();
-            } catch (err) {
-                handleFetchError(err);
-            }
-        },
-        error: function (xhr, status, err) {
-            handleFetchError(err || status);
+    try {
+        const rows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+        if (!Array.isArray(rows)) {
+            throw new Error('試算表無資料結構');
         }
-    });
+
+        allRulesData = parsePolicyRows(rows);
+        $('#rulesTotalCount').text(allRulesData.length);
+        applyFiltersAndRender();
+    } catch (err) {
+        handleFetchError(err);
+    }
 }
 
-function parseGvizTableRows(table) {
-    const colLabels = (table.cols || []).map(c => (c.label || '').trim());
-
-    const getCell = (row, labelCandidates, fallbackIndex) => {
-        for (const label of labelCandidates) {
-            const idx = colLabels.indexOf(label);
-            if (idx !== -1 && row.c && row.c[idx]) {
-                return row.c[idx].f || row.c[idx].v || '';
-            }
-        }
-        if (fallbackIndex !== undefined && row.c && row.c[fallbackIndex]) {
-            return row.c[fallbackIndex].f || row.c[fallbackIndex].v || '';
-        }
-        return '';
-    };
+function parsePolicyRows(rows) {
+    const getCell = (row, idx) => String(row[idx] ?? '').trim();
 
     const parsed = [];
-    table.rows.forEach((row, index) => {
-        if (!row || !row.c) return;
+    rows.forEach((row, index) => {
+        if (!Array.isArray(row) || row.every(v => !String(v ?? '').trim())) return;
 
-        const isActiveRaw = String(getCell(row, ['有效狀態', 'is_active'], 9)).trim().toUpperCase();
+        const isActiveRaw = getCell(row, 9).toUpperCase();
         if (isActiveRaw === 'FALSE' || isActiveRaw === '0') return;
 
-        const docCode = String(getCell(row, ['公文編號', 'doc_code'], 1)).trim();
-        const title = String(getCell(row, ['規章文件全銜', 'title'], 2)).trim();
+        const docCode = getCell(row, 1);
+        const title = getCell(row, 2);
         if (!docCode && !title) return;
 
-        const docId = String(getCell(row, ['守則識別碼', 'doc_id'], 0)).trim() || `RULE-${index + 1}`;
-        const version = String(getCell(row, ['版本編號', 'version'], 3)).trim() || 'v1.0';
-        const category = normalizeCategory(getCell(row, ['規章類別', 'category'], 4));
-        const fileUrl = String(getCell(row, ['PDF雲端連結', 'file_url'], 5)).trim();
-        const fileSizeKb = parseInt(getCell(row, ['檔案大小KB', 'file_size_kb'], 6), 10) || 0;
-        const effectiveDate = String(getCell(row, ['官方生效日期', 'effective_date'], 7)).trim().split(' ')[0] || '-';
-        const minRank = String(getCell(row, ['最低查閱職級', 'min_required_rank'], 8)).trim().toUpperCase() || 'MEM';
-        const updatedAt = String(getCell(row, ['最後更新時間', 'updated_at'], 12)).trim() || '-';
+        const docId = getCell(row, 0) || `RULE-${index + 1}`;
+        const version = getCell(row, 3) || 'v1.0';
+        const category = normalizeCategory(getCell(row, 4));
+        const fileUrl = getCell(row, 5);
+        const fileSizeKb = parseInt(getCell(row, 6), 10) || 0;
+        const effectiveDate = getCell(row, 7).split(' ')[0] || '-';
+        const minRank = getCell(row, 8).toUpperCase() || 'MEM';
+        const updatedAt = getCell(row, 12) || '-';
 
         parsed.push({
             doc_id: docId,

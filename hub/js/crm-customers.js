@@ -75,8 +75,33 @@ window.addEventListener('AppReady', async function () {
 });
 
 function bindEvents() {
-    // 監聽 10 大篩選欄位變更即時重繪視圖
+    // 監聽篩選欄位變更與關鍵字輸入即時重繪視圖（關鍵字輸入 debounce）
+    const filterDock = UI.initResponsiveFilterDock();
+    let keywordTimer = null;
     $('.form-filter-control').on('change', function () {
+        if (this.id === 'filter-keyword') return;
+        refreshView();
+    });
+    $('#filter-keyword').on('input', function () {
+        clearTimeout(keywordTimer);
+        keywordTimer = setTimeout(() => refreshView(), 180);
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        $('#filter-customer-type').val('ALL');
+        $('#filter-pipeline-stage').val('ALL');
+        $('#filter-status').val('ALL');
+        $('#filter-source-channel').val('ALL');
+        $('#filter-assigned-partner').val('ALL').trigger('change.select2');
+        $('#filter-gender').val('ALL');
+        $('#filter-nationality').val('ALL').trigger('change.select2');
+        $('#filter-current-residence').val('ALL').trigger('change.select2');
+        $('#filter-identity-type').val('ALL');
+        $('#filter-usage-identity').val('ALL');
+        $('#filter-health-status').val('ALL');
+        $('#filter-financial-status').val('ALL');
+        $('#filter-keyword').val('');
+        filterDock.refresh();
         refreshView();
     });
 
@@ -663,6 +688,7 @@ function getFilteredCustomers() {
     const fPartner = $('#filter-assigned-partner').val();
     const fGender = $('#filter-gender').val();
     const fNationality = $('#filter-nationality').val();
+    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
 
     return customersList.filter(c => {
         const person = getPersonMaster(c.person_id);
@@ -687,6 +713,22 @@ function getFilteredCustomers() {
             let pNat = (person.nationality || '').trim();
             if (pNat === '台灣' || pNat === 'TW') pNat = '中華民國';
             if (pNat !== fNationality) return false;
+        }
+        if (keyword) {
+            const assignedPartner = c.assigned_partner_id
+                ? partnerMasterList.find(pt => pt.partner_id === c.assigned_partner_id)
+                : null;
+            const assignedPerson = assignedPartner ? getPersonMaster(assignedPartner.person_id) : null;
+            const relatedContacts = personContactsList.filter(ct => ct.person_id === c.person_id);
+            const relatedLangs = personLanguagesList.filter(l => l.person_id === c.person_id);
+            const hay = [
+                ...Object.values(c),
+                ...Object.values(person || {}),
+                ...(assignedPerson ? Object.values(assignedPerson) : []),
+                ...relatedContacts.flatMap(ct => Object.values(ct)),
+                ...relatedLangs.flatMap(l => Object.values(l))
+            ].filter(v => v != null).join(' ').toLowerCase();
+            if (!hay.includes(keyword)) return false;
         }
 
         return true;
@@ -723,6 +765,7 @@ function updateHudCounters() {
 }
 
 function renderCardsView(dataList) {
+    $('#customerCardsCount').text((dataList ? dataList.length : 0).toLocaleString());
     const $container = $('#customer-cards-grid').empty();
     if (!dataList || dataList.length === 0) {
         $container.html('<div class="col-12 text-center text-muted py-5"><i class="fa-solid fa-user-slash fa-2x mb-2"></i><br>目前條件下無符合之客戶記錄</div>');

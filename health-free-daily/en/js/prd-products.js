@@ -7,22 +7,29 @@ const SPREADSHEET_ID = {
 
 const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS,
+    DETAILS: APP_CONFIG.SHEET_NAMES.PRD.DETAILS,
     CATEGORIES: APP_CONFIG.SHEET_NAMES.PRD.CATEGORIES,
     SUBCATEGORIES: APP_CONFIG.SHEET_NAMES.PRD.SUBCATEGORIES,
-    TYPES: APP_CONFIG.SHEET_NAMES.PRD.TYPES
+    TYPES: APP_CONFIG.SHEET_NAMES.PRD.TYPES,
+    COPYWRITING: APP_CONFIG.SHEET_NAMES.PRD.COPYWRITINGS,
+    FAQ: APP_CONFIG.SHEET_NAMES.PRD.FAQS
 };
 
 // ==========================================
 // 2. Application State
 // ==========================================
 let appState = {
-    country: 'TW',
+    country: 'ALL',
     mainSeries: 'ALL',      // category_code
     subSeries: 'ALL',       // subcategory_code
     productType: 'ALL',     // type_code
+    certification: 'ALL',   // certification keyword
     searchKeyword: '',
     viewMode: 'card',       // 'card' | 'table'
     products: { TW: [], MY: [] },
+    details: {},            // code -> Detail Object
+    copywritings: [],
+    faqs: [],
     categories: {},         // category_code -> Category Object
     subcategories: {},      // subcategory_code -> Subcategory Object
     types: {},              // type_code -> Type Object
@@ -58,7 +65,7 @@ async function initApp() {
 function restoreFiltersFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const region = (params.get('region') || '').toUpperCase();
-    if (region === 'TW' || region === 'MY') {
+    if (region === 'ALL' || region === 'TW' || region === 'MY') {
         appState.country = region;
         $('#countrySelect').val(region);
     }
@@ -71,6 +78,12 @@ function restoreFiltersFromUrl() {
 
     const type = params.get('type');
     if (type) appState.productType = type;
+
+    const cert = params.get('cert');
+    if (cert) {
+        appState.certification = cert;
+        $('#certificationSelect').val(cert);
+    }
 
     const q = params.get('q');
     if (q) {
@@ -93,6 +106,9 @@ function applyViewModeUI() {
         $('#btn-view-table').addClass('active');
         $('#productGrid').addClass('d-none');
         $('#productTableCard').removeClass('d-none');
+        if (dataTableInstance) {
+            dataTableInstance.columns.adjust().draw(false);
+        }
     } else {
         $('#btn-view-table').removeClass('active');
         $('#btn-view-card').addClass('active');
@@ -103,10 +119,11 @@ function applyViewModeUI() {
 
 function syncFiltersToUrl() {
     const params = new URLSearchParams();
-    if (appState.country !== 'TW') params.set('region', appState.country);
+    if (appState.country !== 'ALL') params.set('region', appState.country);
     if (appState.mainSeries !== 'ALL') params.set('main', appState.mainSeries);
     if (appState.subSeries !== 'ALL') params.set('sub', appState.subSeries);
     if (appState.productType !== 'ALL') params.set('type', appState.productType);
+    if (appState.certification !== 'ALL') params.set('cert', appState.certification);
     if (appState.viewMode !== 'card') params.set('view', appState.viewMode);
 
     const rawSearch = ($('#searchInput').val() || '').trim();
@@ -120,16 +137,67 @@ function syncFiltersToUrl() {
 // ==========================================
 // 4. Fetch & Parse Google Sheets Data
 // ==========================================
+function parseImageUrl(url) {
+    if (!url) return '';
+    const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if (fileIdMatch && fileIdMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}`;
+    }
+    return url;
+}
+
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>Syncing cloud database...', 'Loading...');
 
     try {
-        const [productsData, mainCategoriesData, subcategoriesData, productTypesData] = await Promise.all([
+        const [productsData, detailsData, mainCategoriesData, subcategoriesData, productTypesData, copywritingData, faqData] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.DETAILS),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.CATEGORIES),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.SUBCATEGORIES),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TYPES)
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TYPES),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.COPYWRITING),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.FAQ)
         ]);
+
+        // 0. Product Details (indexed by product_code / base_code)
+        appState.details = {};
+        (detailsData || []).forEach(row => {
+            const id = getVal(row, 0).toUpperCase().trim();
+            if (id) {
+                appState.details[id] = {
+                    hd_image_url: parseImageUrl(getVal(row, 1)),
+                    certifications: getVal(row, 2),
+                    detailed_description: getVal(row, 3),
+                    usage_scenarios: getVal(row, 4),
+                    phrase_tags: getVal(row, 5),
+                    features_and_functions: getVal(row, 6),
+                    ingredients: getVal(row, 7),
+                    official_site_url: getVal(row, 8)
+                };
+            }
+        });
+
+        // Copywriting & FAQ
+        appState.copywritings = (copywritingData || [])
+            .filter(r => getVal(r, 8, 'Y').toUpperCase().trim() !== 'N')
+            .map(r => ({
+                id: getVal(r, 0),
+                product_id: getVal(r, 1).toUpperCase().trim(),
+                title: getVal(r, 2),
+                content: getVal(r, 3),
+                image_url: parseImageUrl(getVal(r, 4)),
+                copy_type: getVal(r, 5, 'General Copy')
+            }));
+
+        appState.faqs = (faqData || [])
+            .filter(r => getVal(r, 5, 'Y').toUpperCase().trim() !== 'N')
+            .map(r => ({
+                id: getVal(r, 0),
+                product_id: getVal(r, 1).toUpperCase().trim(),
+                question: getVal(r, 2),
+                answer: getVal(r, 3)
+            }));
 
         // 1. Main Categories
         appState.categories = {};
@@ -432,8 +500,8 @@ function updateSubSeriesDropdown(mainCode) {
 
 function renderTypeFilterButtons() {
     let html = `
-        <div class="col col-12">
-            <button class="filter-pill-btn w-100 ${appState.productType === 'ALL' ? 'active' : ''}" data-type="ALL">
+        <div class="col col-12 col-md-auto">
+            <button class="filter-pill-btn ${appState.productType === 'ALL' ? 'active' : ''}" data-type="ALL">
                 <i class="fa-solid fa-border-all me-1"></i>All
             </button>
         </div>
@@ -444,7 +512,7 @@ function renderTypeFilterButtons() {
         const isActive = appState.productType === t.type_code ? 'active' : '';
         html += `
             <div class="col">
-                <button class="filter-pill-btn w-100 ${isActive}" data-type="${t.type_code}">
+                <button class="filter-pill-btn ${isActive}" data-type="${t.type_code}">
                     <i class="${typeInfo.icon} me-1"></i>${typeInfo.name}
                 </button>
             </div>
@@ -454,6 +522,9 @@ function renderTypeFilterButtons() {
     const $container = $('#typeFilterContainer');
     if ($container.length > 0) {
         $container.html(html);
+        if (typeof UI !== 'undefined' && UI.syncFilterPillWidths) {
+            UI.syncFilterPillWidths('#typeFilterContainer .filter-pill-btn');
+        }
     }
 }
 
@@ -470,7 +541,8 @@ function bindEvents() {
         updateSeriesDropdowns();
         renderTypeFilterButtons();
         renderProducts();
-        AppToast.info(`Switched to [${appState.country === 'MY' ? 'Malaysia' : 'Taiwan'}] catalog`);
+        const regionLabel = appState.country === 'ALL' ? 'All Regions' : (appState.country === 'MY' ? 'Malaysia' : 'Taiwan');
+        AppToast.info(`Switched to [${regionLabel}] catalog`);
     });
 
     $('#mainSeriesSelect')
@@ -503,9 +575,32 @@ function bindEvents() {
             }, 0);
         });
 
+    $('#certificationSelect').on('change', function () {
+        appState.certification = $(this).val() || 'ALL';
+        renderProducts();
+    });
+
     $('#searchInput').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         renderProducts();
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        appState.country = 'ALL';
+        appState.mainSeries = 'ALL';
+        appState.subSeries = 'ALL';
+        appState.productType = 'ALL';
+        appState.certification = 'ALL';
+        appState.searchKeyword = '';
+
+        $('#countrySelect').val('ALL');
+        $('#certificationSelect').val('ALL');
+        $('#searchInput').val('');
+
+        updateSeriesDropdowns();
+        renderTypeFilterButtons();
+        renderProducts();
+        AppToast.info('All filters have been reset');
     });
 
     $('#typeFilterContainer').off('click', '.filter-pill-btn').on('click', '.filter-pill-btn', function () {
@@ -535,13 +630,22 @@ function bindEvents() {
 // ==========================================
 // 8. Product Rendering (Cards / DataTable List)
 // ==========================================
+function getProductDetail(item) {
+    if (!item) return {};
+    const codeKey = (item.product_code || '').toUpperCase().trim();
+    const baseKey = (item.base_code || '').toUpperCase().trim();
+    return appState.details[codeKey] || appState.details[baseKey] || {};
+}
+
 function renderProducts() {
     syncFiltersToUrl();
 
     const grid = document.getElementById('productGrid');
     if (!grid) return;
 
-    const currentDataset = appState.products[appState.country] || [];
+    const currentDataset = appState.country === 'ALL'
+        ? [...(appState.products.TW || []), ...(appState.products.MY || [])]
+        : (appState.products[appState.country] || []);
 
     const filtered = currentDataset.filter(item => {
         if (appState.mainSeries !== 'ALL') {
@@ -557,19 +661,26 @@ function renderProducts() {
             if (item.type_code !== appState.productType) return false;
         }
 
+        const detail = getProductDetail(item);
+
+        if (appState.certification !== 'ALL') {
+            const certText = (detail.certifications || '').toLowerCase();
+            if (!certText.includes(appState.certification.toLowerCase())) return false;
+        }
+
         if (appState.searchKeyword !== '') {
             const k = appState.searchKeyword;
             const mName = (item.name || '').toLowerCase().includes(k);
             const mShort = (item.short_name || '').toLowerCase().includes(k);
             const mCode = (item.product_code || '').toLowerCase().includes(k);
             const mSummary = (item.short_summary || '').toLowerCase().includes(k);
-            if (!mName && !mShort && !mCode && !mSummary) return false;
+            const mCert = (detail.certifications || '').toLowerCase().includes(k);
+            const mIngredients = (detail.ingredients || '').toLowerCase().includes(k);
+            if (!mName && !mShort && !mCode && !mSummary && !mCert && !mIngredients) return false;
         }
 
         return true;
     });
-
-    const returnUrl = `${window.location.pathname}${window.location.search}`;
 
     if (appState.viewMode === 'card') {
         grid.innerHTML = '';
@@ -589,8 +700,8 @@ function renderProducts() {
         filtered.forEach(item => {
             const subInfo = getSubcategoryInfo(item.subcategory_code);
             const typeInfo = getTypeInfo(item.type_code);
+            const detail = getProductDetail(item);
 
-            const detailUrl = `./prd-detail.html?code=${encodeURIComponent(item.product_code)}&region=${encodeURIComponent(item.region_code)}&return=${encodeURIComponent(returnUrl)}`;
             const formattedPrice = formatCurrency(item.price, item.currency);
             const formattedSv = `${Number(item.sv_point).toLocaleString()} SV`;
 
@@ -601,14 +712,26 @@ function renderProducts() {
                 topRightTag = UIBadges.product.featured(true, 'en');
             }
 
+            const regionBadge = UIBadges.common.country(item.region_code);
             const subcategoryBadge = UIBadges.product.subcategory(subInfo, 'en');
             const typeBadge = UIBadges.product.type(typeInfo, 'en');
+
+            const certBadges = (detail.certifications || '')
+                .split(/[,，、]+/)
+                .map(c => c.trim())
+                .filter(Boolean)
+                .map(c => `<span class="badge badge-info">${c}</span>`)
+                .join('');
+            const certSectionHtml = certBadges
+                ? `<div class="d-flex flex-wrap gap-1 mb-3">${certBadges}</div>`
+                : '';
 
             const col = document.createElement('div');
             col.className = 'col col-12 col-sm-6 col-lg-3 mb-4';
             col.innerHTML = `
                 <div class="card h-100 product-card text-light shadow-sm">
                     <div class="product-badge-bar p-2 d-flex flex-wrap gap-1 align-items-start z-2">
+                        ${regionBadge}
                         ${subcategoryBadge}
                         ${typeBadge}
                         ${topRightTag}
@@ -618,7 +741,8 @@ function renderProducts() {
                     </div>
                     <div class="card-body d-flex flex-column p-3">
                         <h5 class="fw-bold text-light mb-2">${item.name}</h5>
-                        <p class="small text-muted mb-3 product-summary-clamp">${item.short_summary || 'No summary available'}</p>
+                        <p class="small text-muted mb-2 product-summary-clamp">${item.short_summary || 'No summary available'}</p>
+                        ${certSectionHtml}
                         <div class="mt-auto">
                             <div class="product-metrics mb-3 rounded-3 p-2">
                                 <div class="row g-0 align-items-center text-center">
@@ -632,9 +756,9 @@ function renderProducts() {
                                     </div>
                                 </div>
                             </div>
-                            <a href="${detailUrl}" class="btn btn-outline-primary w-100 text-center fw-bold">
-                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>View Details
-                            </a>
+                            <button type="button" class="btn btn-outline-primary w-100 text-center fw-bold" onclick="openProductDetailModal('${item.product_code}', '${item.region_code}')">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i>View Details
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -647,12 +771,19 @@ function renderProducts() {
             const catInfo = getCategoryInfo(categoryCode);
             const subInfo = getSubcategoryInfo(item.subcategory_code);
             const typeInfo = getTypeInfo(item.type_code);
+            const detail = getProductDetail(item);
 
-            const detailUrl = `./prd-detail.html?code=${encodeURIComponent(item.product_code)}&region=${encodeURIComponent(item.region_code)}&return=${encodeURIComponent(returnUrl)}`;
             const formattedPrice = formatCurrency(item.price, item.currency);
             const formattedSv = `${Number(item.sv_point).toLocaleString()} SV`;
             const star = item.is_featured ? ' <i class="fa-solid fa-star text-warning" title="Best-seller"></i>' : '';
             const subTitle = item.short_name || item.short_summary || '';
+
+            const certBadges = (detail.certifications || '')
+                .split(/[,，、]+/)
+                .map(c => c.trim())
+                .filter(Boolean)
+                .map(c => `<span class="badge badge-info">${c}</span>`)
+                .join('');
 
             return {
                 thumb: `<img src="${item.primary_image_url}" alt="${item.name}" class="img-thumb-preview" loading="lazy" onerror="window.imgError(this, 'product', 42, 42)">`,
@@ -684,36 +815,202 @@ function renderProducts() {
                         <div class="text-sv-unit">${formattedSv}</div>
                     </div>
                 `,
+                certifications: certBadges
+                    ? `<div class="d-flex flex-column align-items-start gap-1">${certBadges}</div>`
+                    : '<span class="text-muted small">-</span>',
                 actions: `
-                    <a href="${detailUrl}" class="btn btn-outline-info btn-sm text-nowrap" title="View Product Details">
-                        <i class="fa-solid fa-eye me-1"></i>Details
-                    </a>
+                    <button type="button" class="btn btn-outline-info btn-sm text-nowrap" onclick="openProductDetailModal('${item.product_code}', '${item.region_code}')" title="View Product Details">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>Details
+                    </button>
                 `
             };
         });
 
         if (dataTableInstance) {
             dataTableInstance.clear().rows.add(formatted).draw();
-            dataTableInstance.columns.adjust();
         } else {
             dataTableInstance = $('#productTable').DataTable({
                 data: formatted,
-                autoWidth: false,
-                order: [[1, 'asc']],
-                drawCallback: function () {
-                    $(window).trigger('resize');
-                },
+                order: [],
                 columns: [
-                    { data: 'thumb', className: 'text-center', orderable: false, width: '56px' },
-                    { data: 'code', width: '110px' },
+                    { data: 'thumb', className: 'text-center', orderable: false },
+                    { data: 'code' },
                     { data: 'name' },
                     { data: 'category' },
                     { data: 'type_spec' },
                     { data: 'price_sv', className: 'text-end text-nowrap' },
-                    { data: 'actions', className: 'text-center', orderable: false, width: '90px' }
+                    { data: 'certifications' },
+                    { data: 'actions', className: 'text-center', orderable: false }
                 ]
             });
-            dataTableInstance.columns.adjust();
         }
     }
+}
+
+// ==========================================
+// 9. Product Detail Modal
+// ==========================================
+function openProductDetailModal(productCode, regionCode) {
+    const dataset = appState.products[regionCode] || [];
+    const item = dataset.find(p => p.product_code === productCode);
+    if (!item) return;
+
+    const detail = getProductDetail(item);
+    const categoryCode = item.category_code || (item.subcategory_code ? item.subcategory_code.slice(0, 2) : '');
+    const catInfo = getCategoryInfo(categoryCode);
+    const subInfo = getSubcategoryInfo(item.subcategory_code);
+    const typeInfo = getTypeInfo(item.type_code);
+
+    const hdImg = detail.hd_image_url;
+    const primaryImg = parseImageUrl(item.primary_image_url);
+    const targetImgSrc = hdImg || primaryImg || '';
+
+    const $imgWrapper = $('#viewPrdImageWrapper');
+    $imgWrapper.html(`<img id="viewPrdImage" src="" alt="${item.name}" class="img-fluid rounded" style="max-height: 240px; object-fit: contain;">`);
+    const $img = $('#viewPrdImage');
+    if (targetImgSrc) {
+        $img.off('error').on('error', function () {
+            if (hdImg && this.src === hdImg && primaryImg && hdImg !== primaryImg) {
+                this.src = primaryImg;
+            } else {
+                window.imgError(this, 'product', 180, 180);
+            }
+        });
+        $img.attr('src', targetImgSrc);
+    } else {
+        window.imgError($img[0], 'product', 180, 180);
+    }
+
+    $('#viewPrdRegion').html(UIBadges.common.country(item.region_code));
+    $('#viewPrdCode').text(item.product_code);
+    $('#viewPrdName').text(item.name);
+    $('#viewPrdShortName').text(item.short_name ? `(${item.short_name})` : '');
+    $('#viewPrdSummary').text(item.short_summary || '-');
+
+    if (detail.phrase_tags) {
+        const tagsHtml = detail.phrase_tags
+            .split(/[,，、;；#＃\n]+/)
+            .map(tag => tag.trim())
+            .filter(Boolean)
+            .map(tag => `<span class="badge badge-info">${tag}</span>`)
+            .join('');
+        if (tagsHtml) {
+            $('#viewPrdPhraseTags').html(tagsHtml).removeClass('d-none');
+        } else {
+            $('#viewPrdPhraseTags').addClass('d-none');
+        }
+    } else {
+        $('#viewPrdPhraseTags').addClass('d-none');
+    }
+
+    $('#viewPrdCategory').html(UIBadges.product.category(catInfo, 'en'));
+    $('#viewPrdSubcategory').html(UIBadges.product.subcategory(subInfo, 'en'));
+    $('#viewPrdType').html(UIBadges.product.type(typeInfo, 'en'));
+
+    if (item.product_weight) {
+        const wStr = String(item.product_weight).trim();
+        $('#viewPrdWeight').text(/[a-zA-Z]$/.test(wStr) ? wStr : `${wStr} g`);
+    } else {
+        $('#viewPrdWeight').text('-');
+    }
+
+    $('#viewPrdPrice').text(formatCurrency(item.price, item.currency));
+    $('#viewPrdSv').text(`${Number(item.sv_point).toLocaleString()} SV`);
+    $('#viewPrdSpec').text(item.package_spec || '-');
+    $('#viewPrdFeatured').html(item.is_featured ? UIBadges.product.featured(true, 'en') : '<span class="text-muted">-</span>');
+
+    $('#viewPrdLaunchStatus').html(getLaunchStatusBadgeEn(item.status));
+    $('#viewPrdLaunchDate').text(AppDate.toDisplay(item.launch_date, '-'));
+    if (item.discontinue_date) {
+        $('#viewPrdDelistDate').text(AppDate.toDisplay(item.discontinue_date, '-'));
+        $('#viewPrdDelistCol').removeClass('d-none');
+    } else {
+        $('#viewPrdDelistCol').addClass('d-none');
+    }
+
+    if (detail.certifications) {
+        const certBadges = detail.certifications.split(/[,，、]+/)
+            .map(c => c.trim())
+            .filter(Boolean)
+            .map(c => `<span class="badge badge-info me-1 mb-1">${c}</span>`)
+            .join('');
+        $('#viewPrdCertifications').html(certBadges || '<span class="text-muted">None listed</span>');
+    } else {
+        $('#viewPrdCertifications').html('<span class="text-muted">None listed</span>');
+    }
+
+    const firstTabBtn = document.getElementById('tab-description-btn');
+    if (firstTabBtn) {
+        bootstrap.Tab.getOrCreateInstance(firstTabBtn).show();
+    }
+
+    $('#viewPrdDescription').html(detail.detailed_description || item.short_summary || '<span class="text-muted">No detailed description available.</span>');
+    $('#viewPrdFeatures').html(detail.features_and_functions || '<span class="text-muted">No features & benefits listed.</span>');
+    $('#viewPrdIngredients').html(detail.ingredients || '<span class="text-muted">Please refer to the product packaging label.</span>');
+    $('#viewPrdUsageScenarios').html(detail.usage_scenarios || '<span class="text-muted">Please follow the usage instructions on the package or consult a specialist.</span>');
+
+    const codeUpper = (item.product_code || '').toUpperCase().trim();
+    const baseUpper = (item.base_code || '').toUpperCase().trim();
+
+    const relatedCopywriting = appState.copywritings.filter(c => c.product_id === codeUpper || c.product_id === baseUpper);
+    if (relatedCopywriting.length > 0) {
+        let tabsHtml = '';
+        let contentHtml = '';
+        relatedCopywriting.forEach((c, idx) => {
+            const isActive = idx === 0 ? 'active' : '';
+            const tabId = `modalCopyTab_${idx}`;
+            tabsHtml += `
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link ${isActive} btn-sm py-1 px-3 me-2" id="${tabId}-tab" data-bs-toggle="pill" data-bs-target="#${tabId}" type="button">
+                        <i class="fa-solid fa-bullhorn me-1"></i>${c.copy_type || c.title}
+                    </button>
+                </li>
+            `;
+            contentHtml += `
+                <div class="tab-pane fade ${idx === 0 ? 'show active' : ''}" id="${tabId}">
+                    <h6 class="fw-bold text-warning mb-2">${c.title}</h6>
+                    <div class="text-light-subtle small lh-lg" style="white-space: pre-wrap;">${c.content}</div>
+                </div>
+            `;
+        });
+        $('#viewPrdCopywritingTabs').html(tabsHtml);
+        $('#viewPrdCopywritingContent').html(contentHtml);
+        $('#viewPrdCopywritingContainer').removeClass('d-none');
+    } else {
+        $('#viewPrdCopywritingContainer').addClass('d-none');
+    }
+
+    const relatedFAQ = appState.faqs.filter(f => f.product_id === codeUpper || f.product_id === baseUpper);
+    if (relatedFAQ.length > 0) {
+        let faqHtml = '';
+        relatedFAQ.forEach((f, idx) => {
+            const collapseId = `modalFaqCollapse_${idx}`;
+            faqHtml += `
+                <div class="accordion-item bg-dark border border-secondary border-opacity-50 mb-2 rounded overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-dark text-light small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                            <i class="fa-solid fa-circle-question text-info me-1"></i>${f.question}
+                        </button>
+                    </h2>
+                    <div id="${collapseId}" class="accordion-collapse collapse" data-bs-parent="#viewPrdFaqAccordion">
+                        <div class="accordion-body small text-white lh-base">
+                            ${f.answer}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        $('#viewPrdFaqAccordion').html(faqHtml);
+        $('#viewPrdFaqContainer').removeClass('d-none');
+    } else {
+        $('#viewPrdFaqContainer').addClass('d-none');
+    }
+
+    if (detail.official_site_url && detail.official_site_url.startsWith('http')) {
+        $('#viewPrdOfficialBtn').attr('href', detail.official_site_url).removeClass('d-none');
+    } else {
+        $('#viewPrdOfficialBtn').addClass('d-none');
+    }
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalProductDetailView')).show();
 }

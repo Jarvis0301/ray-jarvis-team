@@ -26,49 +26,230 @@
 
             <!-- 頂部頁面標題區 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-9 col-xl-9">
+                <div class="col-12 col-md-8 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-box-open text-primary me-1"></i>產品資訊
+                        <i class="fa-solid fa-box-open text-primary me-2"></i>產品資訊
                     </h4>
+                    <p class="text-muted small mb-0 mt-1">
+                        統一管理台灣與馬來西亞產品主檔、系列型態體系、跨國定價對照與即時數據分析。
+                    </p>
                 </div>
 
-                <div class="col-12 col-md-3 col-xl-3 text-md-end">
-                    <div class="row align-items-center g-3">
-                        <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
-                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-                            </button>
-                        </div>
-                        <div class="col">
-                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenNewProductModal">
-                                <i class="fa-solid fa-plus me-1"></i>新增產品
-                            </button>
-                        </div>
+                <div class="col-12 col-md-4 col-xl-3 text-md-end">
+                    <div class="d-flex gap-2 justify-content-md-end">
+                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                        </button>
+                        <button class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenNewProductModal">
+                            <i class="fa-solid fa-plus me-1"></i>新增產品
+                        </button>
                     </div>
                 </div>
             </header>
+
+            <!-- HUD 戰況指標列與多維度篩選導航塢 -->
+            <section class="glass-panel hud-bar g-3 mb-3" aria-label="產品戰況指標與全域篩選">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-12">
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-cubes text-primary me-1"></i>總品項</span>
+                                    <span class="fw-bold text-primary fs-6 tabular-nums" id="hudTotalSku">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="flag-icon flag-tw me-1"></i>台灣品項</span>
+                                    <span class="fw-bold text-info fs-6 tabular-nums" id="hudTwSku">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="flag-icon flag-my me-1"></i>大馬品項</span>
+                                    <span class="fw-bold text-warning fs-6 tabular-nums" id="hudMySku">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>販售中</span>
+                                    <span class="fw-bold text-success fs-6 tabular-nums" id="hudActiveSku">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>缺貨預警</span>
+                                    <span class="fw-bold text-danger fs-6 tabular-nums" id="hudOutOfStockSku">0</span>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-rocket text-accent me-1"></i>即將上市</span>
+                                    <span class="fw-bold text-accent fs-6 tabular-nums" id="hudComingSoonSku">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 全域多維度篩選導航塢（連動「產品卡片」、「產品列表」與「統計分析」） -->
+                <div class="d-flex flex-column mt-3 border-top border-primary border-opacity-50 pt-3" id="filter-controls-dock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                        <div class="row align-items-center g-3">
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterRegion" class="form-label"><i class="fa-solid fa-globe me-1"></i>地區</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterRegion">
+                                    <option value="ALL">全部營運地區</option>
+                                    <option value="TW">🇹🇼 台灣 (TW)</option>
+                                    <option value="MY">🇲🇾 馬來西亞 (MY)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterCategory" class="form-label"><i class="fa-solid fa-folder-tree me-1"></i>主系列</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterCategory">
+                                    <option value="ALL">全部主系列</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterSubcategory" class="form-label"><i class="fa-solid fa-layer-group me-1"></i>次系列</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterSubcategory">
+                                    <option value="ALL">全部次系列</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterType" class="form-label"><i class="fa-solid fa-shapes me-1"></i>型態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterType">
+                                    <option value="ALL">全部產品型態</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterLaunchStatus" class="form-label"><i class="fa-solid fa-warehouse me-1"></i>上市狀態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterLaunchStatus">
+                                    <option value="ALL">全部上市狀態</option>
+                                    <option value="ACTIVE">販售中</option>
+                                    <option value="COMING_SOON">即將上市</option>
+                                    <option value="DISCONTINUED">已下市</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterStock" class="form-label"><i class="fa-solid fa-shield-halved me-1"></i>庫存狀態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterStock">
+                                    <option value="ALL">全部庫存狀態</option>
+                                    <option value="現貨">現貨</option>
+                                    <option value="缺貨">缺貨</option>
+                                    <option value="預購">預購</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterCertification" class="form-label"><i class="fa-solid fa-certificate me-1"></i>認證</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterCertification">
+                                    <option value="ALL">全部認證</option>
+                                    <option value="國品字第">中華民國SNQ</option>
+                                    <option value="衛部健食字第">中華民國健康食品</option>
+                                    <option value="MAL">馬來西亞MAL</option>
+                                    <option value="Halal">馬來西亞Halal</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterFeatured" class="form-label"><i class="fa-solid fa-star me-1"></i>明星商品</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterFeatured">
+                                    <option value="ALL">全部商品</option>
+                                    <option value="Y">明星熱銷商品</option>
+                                    <option value="N">一般商品</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterValid" class="form-label"><i class="fa-solid fa-circle-check me-1"></i>有效上架</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterValid">
+                                    <option value="ALL">全部狀態</option>
+                                    <option value="Y">有效 (Y)</option>
+                                    <option value="N">無效 (N)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterAllowDecant" class="form-label"><i class="fa-solid fa-boxes-packing me-1"></i>拆盒散賣</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterAllowDecant">
+                                    <option value="ALL">全部規則</option>
+                                    <option value="Y">開放拆盒 (Y)</option>
+                                    <option value="N">僅整盒 (N)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterPriceRange" class="form-label"><i class="fa-solid fa-coins me-1"></i>價格區間</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterPriceRange">
+                                    <option value="ALL">全部價格</option>
+                                    <option value="LOW">1,000 以下</option>
+                                    <option value="MID">1,000 ～ 2,999</option>
+                                    <option value="HIGH">3,000 以上</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filterMasterSvRange" class="form-label"><i class="fa-solid fa-bolt me-1"></i>SV 點數區間</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMasterSvRange">
+                                    <option value="ALL">全部點數</option>
+                                    <option value="LOW">50以下</option>
+                                    <option value="MID">50～100</option>
+                                    <option value="HIGH">100以上</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end justify-content-lg-end g-2 g-lg-3">
+                            <div class="col-12 col-lg-5 col-xl-4">
+                                <label for="filterMasterSearch" class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterMasterSearch" placeholder="輸入關鍵字搜尋（不限欄位）...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 d-lg-none">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-lg-3 col-xl-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetMasterFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- 頁籤導覽區 -->
             <nav aria-label="產品資訊頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="productCrudTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="tab-master-link" data-bs-toggle="tab" data-bs-target="#tab-master" type="button" role="tab">
-                            <i class="fa-solid fa-boxes-stacked me-1"></i>主檔與詳細資料
+                        <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards" type="button" role="tab">
+                            <i class="fa-solid fa-grip me-1"></i>產品卡片
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-list-link" data-bs-toggle="tab" data-bs-target="#tab-list" type="button" role="tab">
+                            <i class="fa-solid fa-table-list me-1"></i>產品列表
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="tab-taxonomy-link" data-bs-toggle="tab" data-bs-target="#tab-taxonomy" type="button" role="tab">
-                            <i class="fa-solid fa-tags me-1"></i>系列與型態維護
+                            <i class="fa-solid fa-tags me-1"></i>系列型態
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="tab-crossborder-link" data-bs-toggle="tab" data-bs-target="#tab-crossborder" type="button" role="tab">
-                            <i class="fa-solid fa-table-list me-1"></i>跨國產品對照表
+                            <i class="fa-solid fa-earth-asia me-1"></i>跨國對照
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="tab-analytics-link" data-bs-toggle="tab" data-bs-target="#tab-analytics" type="button" role="tab">
-                            <i class="fa-solid fa-chart-pie me-1"></i>數據統計與分析
+                            <i class="fa-solid fa-chart-pie me-1"></i>統計分析
                         </button>
                     </li>
                 </ul>
@@ -77,78 +258,37 @@
             <!-- 頁籤內容主區塊 -->
             <section class="tab-content" id="productCrudTabsContent">
 
-                <!-- Tab 1: 主檔與詳細資料 -->
-                <section class="tab-pane fade show active" id="tab-master" role="tabpanel" aria-labelledby="tab-master-link">
-                    <article class="card">
-                        <div class="card-body p-3">
+                <!-- Tab 1: 產品卡片 -->
+                <section class="tab-pane fade show active" id="tab-cards" role="tabpanel" aria-labelledby="tab-cards-link">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted small">顯示 <strong class="text-light tabular-nums" id="masterCardsCount">0</strong> 項符合條件的產品</span>
+                    </div>
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3" id="masterCardsGrid"></div>
+                    <div id="masterCardsEmpty" class="glass-panel text-center py-5 d-none">
+                        <i class="fa-solid fa-box-open fa-2x text-muted mb-2"></i>
+                        <div class="text-muted">目前沒有符合篩選條件的產品</div>
+                    </div>
+                </section>
 
-                            <!-- 篩選器與操作按鈕區 -->
-                            <section class="row g-2 mb-2 align-items-center" aria-label="產品主檔篩選列">
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterRegion" class="form-label"><i class="fa-solid fa-globe me-1"></i>地區</label>
-                                    <select class="form-select form-select-sm" id="filterMasterRegion">
-                                        <option value="ALL">全部營運地區</option>
-                                        <option value="TW">🇹🇼 台灣 (TW)</option>
-                                        <option value="MY">🇲🇾 馬來西亞 (MY)</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterCategory" class="form-label"><i class="fa-solid fa-folder-tree me-1"></i>主系列</label>
-                                    <select class="form-select form-select-sm" id="filterMasterCategory">
-                                        <option value="ALL">全部主系列</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterSubcategory" class="form-label"><i class="fa-solid fa-layer-group me-1"></i>次系列</label>
-                                    <select class="form-select form-select-sm" id="filterMasterSubcategory">
-                                        <option value="ALL">全部次系列</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterType" class="form-label"><i class="fa-solid fa-shapes me-1"></i>型態</label>
-                                    <select class="form-select form-select-sm" id="filterMasterType">
-                                        <option value="ALL">全部產品型態</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterLaunchStatus" class="form-label"><i class="fa-solid fa-warehouse me-1"></i>上市狀態</label>
-                                    <select class="form-select form-select-sm" id="filterMasterLaunchStatus">
-                                        <option value="ALL">全部上市狀態</option>
-                                        <option value="ACTIVE">販售中</option>
-                                        <option value="COMING_SOON">即將上市</option>
-                                        <option value="DISCONTINUED">已下市</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 col-md-2">
-                                    <label for="filterMasterStock" class="form-label"><i class="fa-solid fa-shield-halved me-1"></i>庫存狀態</label>
-                                    <select class="form-select form-select-sm" id="filterMasterStock">
-                                        <option value="ALL">全部庫存狀態</option>
-                                        <option value="現貨">現貨</option>
-                                        <option value="缺貨">缺貨</option>
-                                        <option value="預購">預購</option>
-                                    </select>
-                                </div>
-                            </section>
-
-                            <!-- 表格區塊 -->
-                            <div class="table-responsive">
-                                <table id="tableMasterProducts" class="table table-dark-custom">
-                                    <thead>
-                                        <tr>
-                                            <th style="width: 50px;">縮圖</th>
-                                            <th>地區/編號</th>
-                                            <th>產品名稱</th>
-                                            <th>主系列/次系列</th>
-                                            <th>產品型態/包裝規格</th>
-                                            <th>價格/全球 SV</th>
-                                            <th>狀態</th>
-                                            <th>操作</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-
+                <!-- Tab 2: 產品列表 -->
+                <section class="tab-pane fade" id="tab-list" role="tabpanel" aria-labelledby="tab-list-link">
+                    <article class="glass-panel p-3 mb-3">
+                        <div class="table-responsive">
+                            <table id="tableMasterProducts" class="table table-dark-custom">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">縮圖</th>
+                                        <th>地區/編號</th>
+                                        <th>產品名稱</th>
+                                        <th>主系列/次系列</th>
+                                        <th>產品型態/包裝規格</th>
+                                        <th>價格/全球 SV</th>
+                                        <th>狀態</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
                         </div>
                     </article>
                 </section>
@@ -158,9 +298,12 @@
                     <div class="row g-3">
                         <section class="col-12 col-lg-4">
                             <article class="card h-100">
-                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2">
-                                    <span class="fw-bold text-light"><i class="fa-solid fa-folder-tree text-primary me-1"></i>產品主系列</span>
-                                    <button class="btn btn-secondary btn-sm" onclick="openTaxonomyModal('category')">
+                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2 px-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-folder-tree text-primary me-1"></i>產品主系列</span>
+                                        <span class="badge bg-dark border border-secondary border-opacity-25 tabular-nums" id="countCategories">0</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openTaxonomyModal('category')">
                                         <i class="fa-solid fa-plus me-1"></i>新增
                                     </button>
                                 </header>
@@ -184,9 +327,12 @@
 
                         <section class="col-12 col-lg-4">
                             <article class="card h-100">
-                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2">
-                                    <span class="fw-bold text-light"><i class="fa-solid fa-layer-group text-secondary me-1"></i>產品次系列</span>
-                                    <button class="btn btn-secondary btn-sm" onclick="openTaxonomyModal('subcategory')">
+                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2 px-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-layer-group text-secondary me-1"></i>產品次系列</span>
+                                        <span class="badge bg-dark border border-secondary border-opacity-25 tabular-nums" id="countSubcategories">0</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openTaxonomyModal('subcategory')">
                                         <i class="fa-solid fa-plus me-1"></i>新增
                                     </button>
                                 </header>
@@ -210,9 +356,12 @@
 
                         <section class="col-12 col-lg-4">
                             <article class="card h-100">
-                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2">
-                                    <span class="fw-bold text-light"><i class="fa-solid fa-shapes text-info me-1"></i>產品型態</span>
-                                    <button class="btn btn-secondary btn-sm" onclick="openTaxonomyModal('type')">
+                                <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2 px-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-shapes text-info me-1"></i>產品型態</span>
+                                        <span class="badge bg-dark border border-secondary border-opacity-25 tabular-nums" id="countTypes">0</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openTaxonomyModal('type')">
                                         <i class="fa-solid fa-plus me-1"></i>新增
                                     </button>
                                 </header>
@@ -238,41 +387,43 @@
 
                 <!-- Tab 3: 跨國產品對照表 -->
                 <section class="tab-pane fade" id="tab-crossborder" role="tabpanel" aria-labelledby="tab-crossborder-link">
-                    <article class="card">
-                        <header class="card-header bg-transparent border-bottom border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center py-2 gap-2">
+                    <article class="glass-panel p-3">
+                        <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-3 border-bottom border-secondary border-opacity-25 gap-2">
                             <div>
-                                <span class="fw-bold text-light"><i class="fa-solid fa-table-list text-primary me-1"></i>葡眾產品跨國產品對照表</span>
-                                <span class="text-muted small ms-2 d-none d-md-inline-block">跨國規格、定價、標準 SV 與換算單點成本一覽</span>
+                                <div class="fw-bold text-light">
+                                    <i class="fa-solid fa-table-list text-primary me-1"></i>葡眾產品跨國對照表
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    依跨國基本編號並列台灣與馬來西亞規格、定價、標準 SV 與即時匯率換算價差
+                                </div>
                             </div>
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="fx-console-bar d-flex align-items-center gap-2">
                                 <label for="crossBorderFxRateInput" class="text-secondary small text-nowrap mb-0">
-                                    <i class="fa-solid fa-sliders text-primary me-1"></i>結算匯率 (1 MYR = ? NTD)：
+                                    <i class="fa-solid fa-sliders text-primary me-1"></i>結算匯率 (1 MYR = ? NTD)
                                 </label>
-                                <div class="input-group input-group-sm" style="width: 140px;">
+                                <div class="input-group input-group-sm" style="width: 132px;">
                                     <span class="input-group-text">NT$</span>
                                     <input type="number" class="form-control form-control-sm text-end fw-bold text-warning tabular-nums" id="crossBorderFxRateInput" step="0.05" min="0.01" value="8.00" aria-label="結算匯率">
                                 </div>
                             </div>
                         </header>
-                        <div class="card-body p-3">
-                            <div class="tab-content" id="matrixViewTabsContent">
-                                <div class="table-responsive">
-                                    <table id="crossBorderMatrixTable" class="table table-dark-custom">
-                                        <thead>
-                                            <tr>
-                                                <th>產品編號</th>
-                                                <th>台灣品名 / 規格</th>
-                                                <th>台灣定價 / SV</th>
-                                                <th>大馬品名 / 規格</th>
-                                                <th>大馬定價 / SV</th>
-                                                <th>每 SV 現金成本</th>
-                                                <th>兩地價差</th>
-                                                <th>操作</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="crossBorderTableBody"></tbody>
-                                    </table>
-                                </div>
+                        <div class="tab-content" id="matrixViewTabsContent">
+                            <div class="table-responsive">
+                                <table id="crossBorderMatrixTable" class="table table-dark-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>產品編號</th>
+                                            <th>台灣品名 / 規格</th>
+                                            <th>台灣定價 / SV</th>
+                                            <th>大馬品名 / 規格</th>
+                                            <th>大馬定價 / SV</th>
+                                            <th>每 SV 現金成本</th>
+                                            <th>兩地價差</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="crossBorderTableBody"></tbody>
+                                </table>
                             </div>
                         </div>
                     </article>
@@ -284,20 +435,12 @@
                         <div class="fw-bold text-light">
                             <i class="fa-solid fa-chart-line text-primary me-1"></i>產品維度即時統計看板
                         </div>
-                        <nav class="btn-group btn-group-sm" role="group" id="analyticsRegionButtonGroup" aria-label="統計營運地區切換">
-                            <button type="button" class="btn btn-outline-secondary btn-sm active" data-region="ALL">
-                                <i class="fa-solid fa-earth-asia me-1"></i>全部營運地區
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" data-region="TW">
-                                <i class="flag-icon flag-tw me-1"></i>台灣 (TW)
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" data-region="MY">
-                                <i class="flag-icon flag-my me-1"></i>馬來西亞 (MY)
-                            </button>
-                        </nav>
+                        <span class="text-muted small">
+                            <i class="fa-solid fa-filter me-1 text-info"></i>統計數據即時連動上方篩選條件
+                        </span>
                     </header>
 
-                    <section class="card p-3 mb-4" aria-label="KPI 摘要卡片">
+                    <section class="glass-panel p-3 mb-4" aria-label="KPI 摘要卡片">
                         <div class="row align-items-center g-3">
                             <div class="col-12 col-sm-6 col-xl-3 border-end border-secondary border-opacity-25">
                                 <div class="text-muted small"><i class="fa-solid fa-layer-group text-info me-1"></i>品項 SKU</div>
@@ -322,8 +465,15 @@
                         </div>
                     </section>
 
-                    <section class="glass-panel p-3 mb-4" aria-label="圖表分析網格">
-                        <div class="row g-2 mb-2">
+                    <!-- 主題卡片 1：系列結構與產品型態分布 -->
+                    <article class="glass-panel p-3 mb-4" aria-label="系列結構與產品型態分布">
+                        <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                            <div>
+                                <span class="fw-bold text-white fs-6"><i class="fa-solid fa-sitemap text-primary me-1"></i>系列結構與產品型態分布</span>
+                                <span class="text-secondary small ms-2 d-none d-md-inline-block">主系列、次系列與產品型態組成比例</span>
+                            </div>
+                        </header>
+                        <div class="row g-2">
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="card-chart">
                                     <header class="d-flex justify-content-between align-items-center mb-2">
@@ -357,8 +507,18 @@
                                 </div>
                             </div>
                         </div>
+                    </article>
+
+                    <!-- 主題卡片 2：上市生命週期與供應狀態 -->
+                    <article class="glass-panel p-3 mb-4" aria-label="上市生命週期與供應狀態">
+                        <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                            <div>
+                                <span class="fw-bold text-white fs-6"><i class="fa-solid fa-warehouse text-accent me-1"></i>上市生命週期與供應狀態</span>
+                                <span class="text-secondary small ms-2 d-none d-md-inline-block">販售狀態、庫存供應現況與各年度上市趨勢</span>
+                            </div>
+                        </header>
                         <div class="row g-2 mb-2">
-                            <div class="col-12 col-md-6 col-xl-4">
+                            <div class="col-12 col-md-6">
                                 <div class="card-chart">
                                     <header class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="fw-bold text-light"><i class="fa-solid fa-chart-pie text-accent me-1"></i>上市狀態占比</span>
@@ -369,7 +529,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-12 col-md-6 col-xl-4">
+                            <div class="col-12 col-md-6">
                                 <div class="card-chart">
                                     <header class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="fw-bold text-light"><i class="fa-solid fa-cubes-stacked text-secondary me-1"></i>產品供應狀態統計</span>
@@ -379,53 +539,8 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart">
-                                    <header class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-bold text-light"><i class="fa-solid fa-arrow-down-wide-short text-danger me-1"></i>產品售價排行 (Top 5)</span>
-                                    </header>
-                                    <div class="card-chart-container">
-                                        <canvas id="chartPriceRank"></canvas>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                        <div class="row g-2 mb-2">
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart">
-                                    <header class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-bold text-light"><i class="fa-solid fa-star text-warning me-1"></i>全球 SV 點數排行 (Top 5)</span>
-                                    </header>
-                                    <div class="card-chart-container">
-                                        <canvas id="chartTopSvRank"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart">
-                                    <header class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-bold text-light" id="titleSvEfficiencyRank"><i class="fa-solid fa-bolt text-warning me-1"></i>SV 貢獻率排行 (Top 5)</span>
-                                    </header>
-                                    <div class="card-chart-container">
-                                        <canvas id="chartSvEfficiencyRank"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart">
-                                    <header class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-bold text-light"><i class="fa-solid fa-weight-scale text-primary me-1"></i>產品重量規格排行 (Top 5)</span>
-                                    </header>
-                                    <div class="card-chart-container">
-                                        <canvas id="chartWeightRank"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row g-2 mb-2">
+                        <div class="row g-2">
                             <div class="col-12">
                                 <div class="card-chart">
                                     <header class="d-flex justify-content-between align-items-center mb-2">
@@ -437,29 +552,82 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row g-2 mb-2">
-                            <div class="col-12">
-                                <section class="card-chart">
-                                    <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
-                                        <div>
-                                            <span class="fw-bold text-light">
-                                                <i class="fa-solid fa-chart-line text-warning me-1"></i>每元換點效率性價比分析（進貨經理價 vs. 官方考核 SV）
-                                            </span>
-                                            <span class="text-secondary small ms-md-2 d-block d-md-inline">
-                                                散佈圖落於左上方（斜率愈陡）代表單位現金換點效率愈高之黃金衝分單品
-                                            </span>
-                                        </div>
-                                        <div class="text-muted small text-md-end tabular-nums" id="scatterSummaryStats">
-                                            <!-- 動態帶入平均每元換點點數 -->
-                                        </div>
+                    </article>
+
+                    <!-- 主題卡片 3：價值與規格排行 (Top 5) -->
+                    <article class="glass-panel p-3 mb-4" aria-label="價值與規格排行">
+                        <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                            <div>
+                                <span class="fw-bold text-white fs-6"><i class="fa-solid fa-ranking-star text-warning me-1"></i>價值與規格排行 (Top 5)</span>
+                                <span class="text-secondary small ms-2 d-none d-md-inline-block">售價、全球 SV、換點貢獻率與重量規格前五名</span>
+                            </div>
+                        </header>
+                        <div class="row g-2">
+                            <div class="col-12 col-md-6">
+                                <div class="card-chart">
+                                    <header class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-arrow-down-wide-short text-danger me-1"></i>產品售價排行 (Top 5)</span>
                                     </header>
-                                    <div class="card-chart-container" style="height: 380px;">
-                                        <canvas id="chartProductSvEfficiencyScatter"></canvas>
+                                    <div class="card-chart-container">
+                                        <canvas id="chartPriceRank"></canvas>
                                     </div>
-                                </section>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card-chart">
+                                    <header class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-star text-warning me-1"></i>全球 SV 點數排行 (Top 5)</span>
+                                    </header>
+                                    <div class="card-chart-container">
+                                        <canvas id="chartTopSvRank"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card-chart">
+                                    <header class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-light" id="titleSvEfficiencyRank"><i class="fa-solid fa-bolt text-warning me-1"></i>SV 貢獻率排行 (Top 5)</span>
+                                    </header>
+                                    <div class="card-chart-container">
+                                        <canvas id="chartSvEfficiencyRank"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card-chart">
+                                    <header class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-light"><i class="fa-solid fa-weight-scale text-primary me-1"></i>產品重量規格排行 (Top 5)</span>
+                                    </header>
+                                    <div class="card-chart-container">
+                                        <canvas id="chartWeightRank"></canvas>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </section>
+                    </article>
+
+                    <!-- 主題卡片 4：每元換點效率性價比分析 -->
+                    <article class="glass-panel p-3 mb-4" aria-label="每元換點效率性價比分析">
+                        <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                            <div>
+                                <span class="fw-bold text-white fs-6">
+                                    <i class="fa-solid fa-chart-line text-warning me-1"></i>每元換點效率性價比分析（進貨經理價 vs. 官方考核 SV）
+                                </span>
+                                <span class="text-secondary small ms-md-2 d-block d-md-inline">
+                                    散佈圖落於左上方（斜率愈陡）代表單位現金換點效率愈高之黃金衝分單品
+                                </span>
+                            </div>
+                            <div class="text-muted small text-md-end tabular-nums" id="scatterSummaryStats">
+                                <!-- 動態帶入平均每元換點點數 -->
+                            </div>
+                        </header>
+                        <div class="card-chart-container" style="height: 380px;">
+                            <canvas id="chartProductSvEfficiencyScatter"></canvas>
+                        </div>
+                    </article>
                 </section>
 
             </section>
@@ -717,14 +885,14 @@
                         <div class="row g-4">
                             <!-- 產品圖片與代碼 (電腦版佔 3 欄) -->
                             <div class="col-12 col-lg-3 text-center">
-                                <div class="p-2 rounded-3 border border-secondary border-opacity-25 bg-black bg-opacity-40 mb-3">
-                                    <img id="viewPrdImage" src="" alt="產品圖片" class="img-fluid rounded" style="max-height: 240px; object-fit: contain;">
+                                <div class="detail-media-stage mb-3">
+                                    <img id="viewPrdImage" src="" alt="產品圖片" class="img-fluid rounded" style="max-height: 220px; object-fit: contain;">
                                 </div>
                                 <div class="d-flex justify-content-center gap-2 mb-2">
                                     <span class="badge badge-cyan-subtle tabular-nums me-1" id="viewPrdRegion">TW</span>
                                     <span class="badge badge-secondary" id="viewPrdCode">CODE</span>
                                 </div>
-                                <div class="text-muted">跨國基本編號：<span class="text-key" id="viewPrdBaseCode">-</span></div>
+                                <div class="text-muted small">跨國基本編號：<span class="text-key" id="viewPrdBaseCode">-</span></div>
                             </div>
 
                             <!-- 產品主要規格資訊 (電腦版佔 9 欄) -->

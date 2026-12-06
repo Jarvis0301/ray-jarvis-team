@@ -1,0 +1,47 @@
+.bundle-card {
+    background-color: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color) !important;
+    border-radius: var(--m3-shape-corner-l, 20px);
+    transition: var(--m3-motion-standard);
+}
+
+.bundle-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--uvaco-primary) !important;
+    background-color: var(--uvaco-bg-card-hover);
+}
+
+.bundle-item-chip {
+    background-color: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-glow);
+    border-radius: var(--m3-shape-corner-s, 8px);
+    padding: 0.45rem 0.7rem;
+    font-size: var(--uvaco-font-size-sm, 0.875rem);
+}
+
+.sandbox-pool {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.sandbox-prod-btn {
+    background-color: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-glow);
+    border-radius: var(--m3-shape-corner-m, 12px);
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+    transition: var(--uvaco-transition-base);
+    width: 100%;
+    color: var(--uvaco-text-primary);
+}
+
+.sandbox-prod-btn:hover {
+    background-color: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-primary);
+}
+
+.sandbox-summary-box {
+    background-color: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-m, 12px);
+}
