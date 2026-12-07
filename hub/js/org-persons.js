@@ -121,6 +121,36 @@ function initFilterDropdowns() {
         grouped: false,
         allowClear: true
     });
+
+    populateLanguageFilterDropdown();
+}
+
+function populateLanguageFilterDropdown() {
+    const $langSelect = $('#select-lang-filter');
+    const currentSelected = $langSelect.val() || '中文';
+    const defaultLanguages = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
+    const allLanguagesSet = new Set(defaultLanguages);
+
+    if (Array.isArray(personLanguagesList)) {
+        personLanguagesList.forEach(l => {
+            const name = (l.language_name || '').trim();
+            if (name) allLanguagesSet.add(name);
+        });
+    }
+
+    UISelectOptions.core.render({
+        target: '#select-lang-filter',
+        data: Array.from(allLanguagesSet),
+        placeholder: '請選擇分析語言...',
+        selectedValue: allLanguagesSet.has(currentSelected) ? currentSelected : '中文',
+        searchable: true,
+        creatable: false,
+        grouped: false
+    });
+
+    $('#select-lang-filter').off('change.langAnalysis').on('change.langAnalysis', function () {
+        renderLanguageSectionCharts($(this).val(), getFilteredPersons());
+    });
 }
 
 /**
@@ -232,11 +262,6 @@ function bindEvents() {
     // 監聽個人識別碼鍵入，連動子表序號
     $('#form-person-id').on('input', function () {
         updateDynamicSubTableIds();
-    });
-
-    // 語言分析選單變更
-    $('#select-lang-filter').on('change', function () {
-        renderLanguageSectionCharts($(this).val(), getFilteredPersons());
     });
 }
 
@@ -456,6 +481,11 @@ function getFilteredPersons() {
             if (group !== fAge) return false;
         }
 
+        if (fNationality && fNationality !== 'ALL') {
+            let pNat = (p.nationality || '').trim();
+            if (pNat === '台灣' || pNat === 'TW') pNat = '中華民國';
+            if (pNat !== fNationality) return false;
+        }
         if (fResidence && fResidence !== 'ALL') {
             const cleanFilter = fResidence.trim().replace(/台/g, '臺').toLowerCase();
             const cleanTarget = (p.current_residence || '').trim().replace(/台/g, '臺').toLowerCase();
@@ -679,20 +709,26 @@ function renderDataTableView(list) {
  * 區塊 A：跨國語言能力矩陣圖表（聽、說、讀、寫）
  */
 function renderLanguageSectionCharts(targetLang, dataset) {
-    const activePersonIds = new Set(dataset.map(p => p.person_id));
-    const langRecords = personLanguagesList.filter(l =>
-        l.language_name === targetLang && activePersonIds.has(l.person_id)
-    );
+    const langByPerson = new Map();
+    personLanguagesList.forEach(l => {
+        if (l.language_name === targetLang && !langByPerson.has(l.person_id)) {
+            langByPerson.set(l.person_id, l);
+        }
+    });
 
-    const levels = ['精通', '流利', '普通', '略懂', '不會'];
-    const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#64748b'];
+    const levels = ['精通', '流利', '普通', '略懂', '不會', '未設定'];
+    const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#ef4444', '#64748b'];
 
     const countProficiency = (levelKey) => {
-        const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0 };
-        langRecords.forEach(r => {
-            const val = r[levelKey] || '普通';
-            if (counts[val] !== undefined) counts[val]++;
-            else counts['普通']++;
+        const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0, '未設定': 0 };
+        dataset.forEach(p => {
+            const rec = langByPerson.get(p.person_id);
+            const val = rec ? (rec[levelKey] || '').trim() : '';
+            if (val && counts[val] !== undefined && val !== '未設定') {
+                counts[val]++;
+            } else {
+                counts['未設定']++;
+            }
         });
         return levels.map(l => counts[l]);
     };
