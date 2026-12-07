@@ -629,15 +629,18 @@ const UIBadges = (function () {
                 switch (clean(status)) {
                     case '已完成':
                         return '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>已完成</span>';
+                    case '辦理中':
                     case '進行中':
-                        return '<span class="badge badge-warning-subtle"><i class="fa-solid fa-spinner me-1"></i>進行中</span>';
+                        return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-spinner me-1"></i>${clean(status)}</span>`;
+                    case '未完成':
                     case '待辦':
-                        return '<span class="badge badge-info-subtle"><i class="fa-regular fa-clock me-1"></i>待辦</span>';
+                        return `<span class="badge badge-info-subtle"><i class="fa-regular fa-clock me-1"></i>${clean(status)}</span>`;
+                    case '免辦理':
                     case '略過':
                     case '不適用':
-                        return '<span class="badge badge-gray-subtle">略過</span>';
+                        return `<span class="badge badge-gray-subtle">${clean(status)}</span>`;
                     default:
-                        return `<span class="badge badge-gray-subtle">${clean(status, '待辦')}</span>`;
+                        return `<span class="badge badge-gray-subtle">${clean(status, '未完成')}</span>`;
                 }
             },
 
@@ -667,8 +670,9 @@ const UIBadges = (function () {
                     case '已結清':
                     case '已付款':
                         return `<span class="badge badge-success-subtle">${clean(status)}</span>`;
+                    case '現場結算':
                     case '現場付款':
-                        return '<span class="badge badge-info-subtle">現場付款</span>';
+                        return `<span class="badge badge-info-subtle">${clean(status)}</span>`;
                     case '待付款':
                     case '未付款':
                         return `<span class="badge badge-warning-subtle">${clean(status)}</span>`;
@@ -686,14 +690,16 @@ const UIBadges = (function () {
                         return '<span class="badge badge-success-subtle">已完成</span>';
                     case '進行中':
                         return '<span class="badge badge-primary-subtle">進行中</span>';
+                    case '未開始':
                     case '已排定':
-                        return '<span class="badge badge-info-subtle">已排定</span>';
+                        return `<span class="badge badge-info-subtle">${clean(status)}</span>`;
                     case '改期':
                         return '<span class="badge badge-warning-subtle">改期</span>';
+                    case '取消':
                     case '已取消':
-                        return '<span class="badge badge-danger-subtle">已取消</span>';
+                        return `<span class="badge badge-danger-subtle">${clean(status)}</span>`;
                     default:
-                        return `<span class="badge badge-gray-subtle">${clean(status, '已排定')}</span>`;
+                        return `<span class="badge badge-gray-subtle">${clean(status, '未開始')}</span>`;
                 }
             },
 
@@ -702,12 +708,15 @@ const UIBadges = (function () {
              */
             leadQuality(quality) {
                 switch (clean(quality).toUpperCase()) {
+                    case '高意向':
                     case 'A':
                     case '高潛力':
                         return `<span class="badge badge-danger-subtle">${clean(quality)}</span>`;
+                    case '穩定培育':
                     case 'B':
                     case '一般':
                         return `<span class="badge badge-warning-subtle">${clean(quality)}</span>`;
+                    case '暫時觀望':
                     case 'C':
                     case '觀察中':
                         return `<span class="badge badge-info-subtle">${clean(quality)}</span>`;

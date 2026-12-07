@@ -56,11 +56,38 @@ const CATEGORY_BADGE_MAP = {
 };
 
 const STATUS_BADGE_MAP = {
-    PUBLISHED: { label: '已發布', cls: 'badge-success-subtle' },
-    DRAFT:     { label: '草稿中', cls: 'badge-secondary-subtle' },
-    SCHEDULED: { label: '排程中', cls: 'badge-info-subtle' },
-    ARCHIVED:  { label: '已封存', cls: 'badge-muted-subtle' }
+    '已發布':   { label: '已發布', cls: 'badge-success-subtle' },
+    '草稿':     { label: '草稿', cls: 'badge-secondary-subtle' },
+    '已下架':   { label: '已下架', cls: 'badge-muted-subtle' },
+    PUBLISHED:  { label: '已發布', cls: 'badge-success-subtle' },
+    DRAFT:      { label: '草稿', cls: 'badge-secondary-subtle' },
+    SCHEDULED:  { label: '排程中', cls: 'badge-info-subtle' },
+    ARCHIVED:   { label: '已下架', cls: 'badge-muted-subtle' }
 };
+
+function normalizePublisherUnit(val) {
+    const v = String(val || '').trim();
+    if (v === 'COMPANY' || v === '葡眾官方') return '葡眾官方';
+    if (v === 'TEAM' || v === '團隊自營') return '團隊自營';
+    return v || '葡眾官方';
+}
+
+function normalizeTargetScope(val) {
+    const v = String(val || '').trim();
+    if (v === 'ALL' || v === 'PUBLIC' || v === '公開' || v === '全部') return '全部';
+    if (v === 'TEAM' || v === '團隊夥伴') return '團隊夥伴';
+    if (v === 'CORE' || v === '核心幹部') return '核心幹部';
+    return v || '全部';
+}
+
+function normalizeStatus(val) {
+    const v = String(val || '').trim();
+    const upper = v.toUpperCase();
+    if (upper === 'PUBLISHED' || upper === 'SCHEDULED' || v === '已發布') return '已發布';
+    if (upper === 'DRAFT' || v === '草稿' || v === '草稿中') return '草稿';
+    if (upper === 'ARCHIVED' || v === '已下架' || v === '已封存') return '已下架';
+    return v || '已發布';
+}
 
 // ==========================================================================
 // 4. 生命週期初始化 (對接共用 AppReady)
@@ -109,22 +136,22 @@ async function fetchGoogleSheetsData() {
 
 function parseAnnouncementsTable(rows) {
     return rows.map((r, idx) => {
-        const rawPinned = getVal(r, 10, 'FALSE').toUpperCase();
-        const isPinned = (rawPinned === 'TRUE' || rawPinned === 'Y' || rawPinned === '1' || rawPinned === '是');
+        const rawPinned = getVal(r, 10, 'N').toUpperCase();
+        const isPinned = (rawPinned === 'Y' || rawPinned === 'TRUE' || rawPinned === '1' || rawPinned === '是');
 
         return {
             announcement_id:  getVal(r, 0, `ANN-ROW-${idx + 1}`),
-            publisher_unit:   getVal(r, 1, 'TEAM').toUpperCase(),
+            publisher_unit:   normalizePublisherUnit(getVal(r, 1, '葡眾官方')),
             country_code:     getVal(r, 2, 'TW').toUpperCase(),
-            category:         getVal(r, 3, '其他'),
+            category:         getVal(r, 3, '重要'),
             title:            getVal(r, 4, ''),
             summary:          getVal(r, 5, ''),
             content_html:     getVal(r, 6, ''),
             cover_image_url:  getVal(r, 7, ''),
             link_url:         getVal(r, 8, '#') || '#',
-            target_scope:     getVal(r, 9, 'ALL').toUpperCase(),
+            target_scope:     normalizeTargetScope(getVal(r, 9, '全部')),
             is_pinned:        isPinned,
-            status:           getVal(r, 11, 'PUBLISHED').toUpperCase(),
+            status:           normalizeStatus(getVal(r, 11, '已發布')),
             publish_start_at: getVal(r, 12, ''),
             publish_end_at:   getVal(r, 13, ''),
             view_count:       parseInt(getVal(r, 14, '0'), 10) || 0,
@@ -177,7 +204,7 @@ function formatInputDateTime(str) {
 }
 
 function isAnnouncementExpired(item) {
-    if (item.status === 'ARCHIVED') return true;
+    if (item.status === '已下架' || item.status === 'ARCHIVED') return true;
     if (!item.publish_end_at) return false;
     const endDate = new Date(String(item.publish_end_at).trim().replace(/\//g, '-').replace(' ', 'T'));
     if (isNaN(endDate.getTime())) return false;
@@ -283,7 +310,7 @@ function buildAnnouncementRow(item) {
         item.cover_image_url || '',
         item.link_url || '#',
         item.target_scope,
-        item.is_pinned ? 'TRUE' : 'FALSE',
+        item.is_pinned ? 'Y' : 'N',
         item.status,
         item.publish_start_at || '',
         item.publish_end_at || '',
@@ -395,8 +422,8 @@ function renderStats(list) {
     const myCount        = list.filter(a => a.country_code === 'MY').length;
     const allCount       = list.filter(a => a.country_code === 'ALL').length;
     const pinnedCount    = list.filter(a => a.is_pinned).length;
-    const draftCount     = list.filter(a => a.status === 'DRAFT' || a.status === 'SCHEDULED').length;
-    const publishedCount = list.filter(a => a.status === 'PUBLISHED').length;
+    const draftCount     = list.filter(a => a.status === '草稿' || a.status === 'DRAFT' || a.status === 'SCHEDULED').length;
+    const publishedCount = list.filter(a => a.status === '已發布' || a.status === 'PUBLISHED').length;
 
     $('#stat-tw-count').text(twCount);
     $('#stat-my-count').text(myCount);
@@ -444,8 +471,8 @@ function renderGridCards(list) {
         const catBadge    = getCategoryBadge(a.category);
         const expired     = isAnnouncementExpired(a);
         const statusBadge = getStatusBadge(a.status, expired);
-        const pubLabel    = a.publisher_unit === 'COMPANY' ? '葡眾官方' : '團隊自營';
-        const scopeLabel  = a.target_scope === 'ALL' ? '全站公開' : (a.target_scope === 'TEAM' ? '團隊夥伴' : '核心幹部');
+        const pubLabel    = normalizePublisherUnit(a.publisher_unit);
+        const scopeLabel  = normalizeTargetScope(a.target_scope);
         const hasExtLink  = a.link_url && a.link_url !== '#';
 
         const cardHtml = `
@@ -539,8 +566,8 @@ function formatTableRow(a) {
     const idEsc      = escapeHtml(a.announcement_id);
     const titleEsc   = escapeHtml(a.title);
     const pinIcon    = a.is_pinned ? '<i class="fa-solid fa-thumbtack text-warning me-1" title="置頂"></i>' : '';
-    const pubLabel   = a.publisher_unit === 'COMPANY' ? '葡眾官方' : '團隊自營';
-    const scopeLabel = a.target_scope === 'ALL' ? '全站公開' : (a.target_scope === 'TEAM' ? '團隊夥伴' : '核心幹部');
+    const pubLabel   = normalizePublisherUnit(a.publisher_unit);
+    const scopeLabel = normalizeTargetScope(a.target_scope);
     const expired    = isAnnouncementExpired(a);
 
     return {
@@ -579,11 +606,11 @@ function openAddAnnouncementModal() {
     $('#fieldCreatedBy').val('');
 
     $('#fieldId').val(generateNextAnnouncementId());
-    $('#fieldPublisher').val('TEAM');
+    $('#fieldPublisher').val('團隊自營');
     $('#fieldCountry').val('TW');
     syncModalCategoryOptions('TW');
-    $('#fieldScope').val('ALL');
-    $('#fieldStatus').val('PUBLISHED');
+    $('#fieldScope').val('全部');
+    $('#fieldStatus').val('已發布');
     $('#fieldLinkUrl').val('#');
     $('#fieldViewCount').val('0');
     $('#fieldPublishStart').val(getNowIsoMinute());
@@ -604,11 +631,11 @@ function openEditModal(annId) {
 
     const country = item.country_code || 'TW';
     $('#fieldId').val(item.announcement_id);
-    $('#fieldPublisher').val(item.publisher_unit || 'TEAM');
+    $('#fieldPublisher').val(normalizePublisherUnit(item.publisher_unit));
     $('#fieldCountry').val(country);
     syncModalCategoryOptions(country, item.category || '');
-    $('#fieldScope').val(item.target_scope || 'ALL');
-    $('#fieldStatus').val(item.status || 'PUBLISHED');
+    $('#fieldScope').val(normalizeTargetScope(item.target_scope));
+    $('#fieldStatus').val(normalizeStatus(item.status));
     $('#fieldTitle').val(item.title || '');
     $('#fieldSummary').val(item.summary || '');
     $('#fieldCoverUrl').val(item.cover_image_url || '');

@@ -1,6 +1,7 @@
 // ==========================================================================
 // 團隊實戰雲端軍備庫 (team-resources.js)
 // 資料來源：02_培訓 -> 雲端資源 (APP_CONFIG.SHEETS.TRN / RESOURCES)
+// 欄位對齊：D:\資料庫\生活\工作\葡眾\網站\設計資料\Table schema\02_培訓_schema.xlsx
 // ==========================================================================
 
 const RESOURCES_STATE = {
@@ -18,7 +19,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindResourceEvents() {
-    $('#btnSyncResources').on('click', async function () {
+    $('#btn-manual-sync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadResourcesData();
@@ -35,6 +36,15 @@ function bindResourceEvents() {
         setActiveCategoryFilter(category);
         document.getElementById('resourceTableSection')?.scrollIntoView({ behavior: 'smooth' });
     });
+}
+
+function getCurrentSessionEmail() {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        return raw ? (JSON.parse(raw).user || '') : '';
+    } catch (e) {
+        return '';
+    }
 }
 
 function setActiveCategoryFilter(category) {
@@ -90,6 +100,7 @@ async function loadResourcesData() {
     }
 }
 
+// 嚴格對齊 02_培訓_schema.xlsx -> 雲端資源 14 欄位
 function parseResourcesRows(rows) {
     if (!Array.isArray(rows)) return [];
 
@@ -97,12 +108,16 @@ function parseResourcesRows(rows) {
         .map((r, idx) => {
             const id = getVal(r, 0, `RES-${String(idx + 1).padStart(3, '0')}`);
             const title = getVal(r, 1, '');
-            const category = getVal(r, 2, '一般資源');
+            const category = getVal(r, 2, '其他');
             const format = getVal(r, 3, 'FILE');
             const driveUrl = getVal(r, 4, '');
-            const updatedAt = getVal(r, 5, '') || getVal(r, 7, '') || '--';
-            const isActiveRaw = getVal(r, 6, 'Y').toUpperCase();
+            const previewImg = getVal(r, 5, '');
+            const fileSizeMb = getVal(r, 6, '');
+            const minRequiredRank = getVal(r, 7, 'R10') || '全部夥伴';
+            const downloadCount = parseInt(getVal(r, 8, '0'), 10) || 0;
+            const isActiveRaw = getVal(r, 9, 'Y').toUpperCase();
             const isActive = (isActiveRaw === '' || isActiveRaw === 'Y' || isActiveRaw === 'TRUE' || isActiveRaw === '1' || isActiveRaw === '是');
+            const updatedAt = getVal(r, 13, '') || getVal(r, 11, '') || '--';
 
             if (!title || !isActive) return null;
 
@@ -112,6 +127,10 @@ function parseResourcesRows(rows) {
                 category,
                 format: format.toUpperCase(),
                 driveUrl,
+                previewImg,
+                fileSizeMb,
+                minRequiredRank,
+                downloadCount,
                 updatedAt
             };
         })
@@ -136,9 +155,12 @@ function renderResourcesTable() {
 
     filtered.forEach(item => {
         let catBadge = 'badge-secondary-subtle';
-        if (item.category.includes('產品')) catBadge = 'badge-info-subtle';
-        else if (item.category.includes('簡報')) catBadge = 'badge-warning-subtle';
-        else if (item.category.includes('培訓')) catBadge = 'badge-success-subtle';
+        if (item.category.includes('簡報') || item.category === 'PPT') catBadge = 'badge-warning-subtle';
+        else if (item.category.includes('產品') || item.category === 'PDF') catBadge = 'badge-info-subtle';
+        else if (item.category.includes('社群') || item.category === 'GRAPHIC') catBadge = 'badge-success-subtle';
+        else if (item.category.includes('影音') || item.category === 'VIDEO') catBadge = 'badge-primary-subtle';
+
+        const sizeLabel = item.fileSizeMb && item.fileSizeMb !== '0' ? ` · ${escapeHtml(item.fileSizeMb)} MB` : '';
 
         const actionHtml = item.driveUrl
             ? `
@@ -158,8 +180,9 @@ function renderResourcesTable() {
                 <td class="text-muted small">${escapeHtml(item.id)}</td>
                 <td class="fw-bold text-light">${escapeHtml(item.title)}</td>
                 <td><span class="badge ${catBadge}">${escapeHtml(item.category)}</span></td>
-                <td><span class="badge badge-secondary-subtle">${escapeHtml(item.format)}</span></td>
-                <td class="text-muted small">${escapeHtml(item.updatedAt)}</td>
+                <td><span class="badge badge-secondary-subtle">${escapeHtml(item.format)}${sizeLabel}</span></td>
+                <td class="text-muted small">${escapeHtml(item.minRequiredRank)}</td>
+                <td class="text-muted small">${escapeHtml(item.updatedAt.slice(0, 10))}</td>
                 <td>${actionHtml}</td>
             </tr>
         `);

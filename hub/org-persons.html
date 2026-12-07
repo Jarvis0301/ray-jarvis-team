@@ -93,7 +93,7 @@
                 
                 <!-- 2. 多維度篩選導航塢 -->
                 <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                    <div class="collapse d-md-block order-3 order-md-1 mt-3 mt-md-0 mb-md-3" id="filter-advanced-collapse">
                         <div class="row align-items-center g-3">
                     <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">身份類型</label>
@@ -220,10 +220,10 @@
                         </div>
                     </div>
 
-                    <div class="order-1 order-lg-2">
-                        <div class="row align-items-end justify-content-lg-end g-2 g-lg-3">
-                            <div class="col-12 col-lg-5 col-xl-4">
-                                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                    <div class="order-1 order-md-2">
+                        <div class="row align-items-end g-2 g-md-3">
+                            <div class="col-12 col-md-9">
+                                <label class="form-label d-none d-md-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
                                     <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
@@ -231,7 +231,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-6 d-lg-none">
+                            <div class="col-6 d-md-none">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
@@ -239,7 +239,7 @@
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col-6 col-lg-3 col-xl-2 d-flex align-items-end">
+                            <div class="col-6 col-md-3 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
@@ -247,7 +247,7 @@
                         </div>
                     </div>
 
-                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
+                    <div class="filter-active-chips order-2 d-md-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 

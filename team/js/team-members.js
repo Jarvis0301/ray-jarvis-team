@@ -42,7 +42,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindTeamMemberEvents() {
-    $('#btnRefresh').on('click', async function () {
+    $('#btn-manual-sync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadTeamMembersData();

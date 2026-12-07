@@ -103,17 +103,17 @@ function recalcExpenseAmounts() {
 function recalcSplitAmounts() {
     const twd = parseFloat($('#fieldAmountTwd').val()) || 0;
     const rule = $('#fieldSplitRule').val();
-    if (rule === '50/50 均分') {
+    if (rule === '雙人均攤' || rule === '50/50 均分') {
         const half = Math.round(twd / 2);
         $('#fieldSplitRay').val(half);
         $('#fieldSplitJarvis').val(twd - half);
-    } else if (rule === 'Ray 全額') {
+    } else if (rule === 'Ray全額' || rule === 'Ray 全額') {
         $('#fieldSplitRay').val(twd);
         $('#fieldSplitJarvis').val(0);
-    } else if (rule === 'Jarvis 全額') {
+    } else if (rule === 'Jarvis全額' || rule === 'Jarvis 全額') {
         $('#fieldSplitRay').val(0);
         $('#fieldSplitJarvis').val(twd);
-    } else if (rule === '公款支付') {
+    } else if (rule === '公款公費' || rule === '公款支付') {
         $('#fieldSplitRay').val(0);
         $('#fieldSplitJarvis').val(0);
     }
@@ -162,7 +162,7 @@ function parseExpensesTable(rows) {
             recon_id:        getVal(r, 2, ''),
             expense_date:    getVal(r, 3, ''),
             expense_time:    getVal(r, 4, ''),
-            category:        getVal(r, 5, '其他'),
+            category:        getVal(r, 5, '餐飲'),
             description:     getVal(r, 6, ''),
             currency:        getVal(r, 7, 'MYR').toUpperCase(),
             amount_original: parseFloat(getVal(r, 8, '0').replace(/,/g, '')) || 0,
@@ -170,7 +170,7 @@ function parseExpensesTable(rows) {
             amount_twd:      parseFloat(getVal(r, 10, '0').replace(/,/g, '')) || 0,
             payer_name:      getVal(r, 11, ''),
             payment_method:  getVal(r, 12, ''),
-            split_rule:      getVal(r, 13, '50/50 均分'),
+            split_rule:      getVal(r, 13, '雙人均攤'),
             split_ray_twd:   parseFloat(getVal(r, 14, '0').replace(/,/g, '')) || 0,
             split_jarvis_twd:parseFloat(getVal(r, 15, '0').replace(/,/g, '')) || 0,
             is_reconciled:   getVal(r, 16, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
@@ -394,10 +394,11 @@ function openAddExpenseModal() {
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
     $('#fieldDate').val(AppDate.today());
+    $('#fieldCategory').val('餐飲');
     $('#fieldCurrency').val('MYR');
     const trip = appState.trips.find(t => t.trip_id === $('#fieldTripId').val());
     $('#fieldRate').val((trip && trip.exchange_rate) ? trip.exchange_rate : APP_CONFIG.FIN.EXCHANGE_RATE.MYR_TWD);
-    $('#fieldSplitRule').val('50/50 均分');
+    $('#fieldSplitRule').val('雙人均攤');
     $('#fieldIsReconciled').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
@@ -415,7 +416,7 @@ function openEditExpenseModal(expenseId) {
     $('#fieldReconId').val(e.recon_id);
     $('#fieldDate').val(normalizeDateForInput(e.expense_date));
     $('#fieldTime').val(e.expense_time);
-    $('#fieldCategory').val(e.category || '其他');
+    $('#fieldCategory').val(e.category || '餐飲');
     $('#fieldDescription').val(e.description);
     $('#fieldCurrency').val(e.currency || 'MYR');
     $('#fieldAmountOrig').val(e.amount_original);
@@ -423,7 +424,7 @@ function openEditExpenseModal(expenseId) {
     $('#fieldAmountTwd').val(e.amount_twd);
     $('#fieldPayer').val(e.payer_name || 'Ray');
     $('#fieldPayMethod').val(e.payment_method || '現金');
-    $('#fieldSplitRule').val(e.split_rule || '50/50 均分');
+    $('#fieldSplitRule').val(e.split_rule || '雙人均攤');
     $('#fieldSplitRay').val(e.split_ray_twd);
     $('#fieldSplitJarvis').val(e.split_jarvis_twd);
     $('#fieldIsReconciled').prop('checked', e.is_reconciled === 'Y');
@@ -461,7 +462,7 @@ async function saveExpenseItem() {
         recon_id: $('#fieldReconId').val().trim(),
         expense_date: formatDateDisplay(dateVal),
         expense_time: $('#fieldTime').val(),
-        category: $('#fieldCategory').val() || '其他',
+        category: $('#fieldCategory').val() || '餐飲',
         description: desc,
         currency: $('#fieldCurrency').val() || 'MYR',
         amount_original: origAmt,
@@ -469,7 +470,7 @@ async function saveExpenseItem() {
         amount_twd: parseFloat($('#fieldAmountTwd').val()) || 0,
         payer_name: $('#fieldPayer').val() || 'Ray',
         payment_method: $('#fieldPayMethod').val() || '現金',
-        split_rule: $('#fieldSplitRule').val() || '50/50 均分',
+        split_rule: $('#fieldSplitRule').val() || '雙人均攤',
         split_ray_twd: parseFloat($('#fieldSplitRay').val()) || 0,
         split_jarvis_twd: parseFloat($('#fieldSplitJarvis').val()) || 0,
         is_reconciled: $('#fieldIsReconciled').is(':checked') ? 'Y' : 'N',

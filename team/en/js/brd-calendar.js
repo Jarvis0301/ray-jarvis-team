@@ -174,7 +174,7 @@ function parseEventsTable(rawRows) {
             const evtTitle = c(4);
             if (!evtId && !evtTitle) return null;
 
-            const rawStatus = c(21).toUpperCase() || 'UPCOMING';
+            const rawStatus = normalizeEventStatus(c(21));
             if (rawStatus === 'DRAFT' || rawStatus === 'CANCELLED') return null;
 
             const rawType = normalizeEventType(c(5));
@@ -184,7 +184,7 @@ function parseEventsTable(rawRows) {
             return {
                 evt_id: evtId || `EVT-${Date.now()}`,
                 evt_region: c(1) || '其他',
-                evt_org_name: c(2),
+                evt_org_name: c(2) || 'UVACO',
                 evt_org_title: c(3),
                 evt_title: evtTitle || 'Untitled Event',
                 evt_type: rawType,
@@ -212,13 +212,25 @@ function parseEventsTable(rawRows) {
 }
 
 function normalizeEventType(val) {
-    const upper = String(val || '').trim().toUpperCase();
+    const raw = String(val || '').trim();
+    const upper = raw.toUpperCase();
     if (EVENT_TYPE_META[upper]) return upper;
-    if (val.includes('線上')) return 'ONLINE_MEET';
-    if (val.includes('表揚')) return 'RALLY';
-    if (val.includes('訓')) return 'TRAINING';
-    if (val.includes('說明') || val.includes('招商')) return 'OFFLINE_OP';
+    if (raw.includes('線上')) return 'ONLINE_MEET';
+    if (raw.includes('表揚')) return 'RALLY';
+    if (raw.includes('訓')) return 'TRAINING';
+    if (raw.includes('線下') || raw.includes('聚會') || raw.includes('說明') || raw.includes('招商')) return 'OFFLINE_OP';
     return 'ONLINE_MEET';
+}
+
+function normalizeEventStatus(val) {
+    const raw = String(val || '').trim();
+    const upper = raw.toUpperCase();
+    if (['UPCOMING', 'ONGOING', 'ENDED', 'CANCELLED', 'DRAFT'].includes(upper)) return upper;
+    if (raw.includes('取消')) return 'CANCELLED';
+    if (raw.includes('草稿')) return 'DRAFT';
+    if (raw.includes('結束')) return 'ENDED';
+    if (raw.includes('進行')) return 'ONGOING';
+    return 'UPCOMING';
 }
 
 function resolveEffectiveStatus(rawStatus, startStr, endStr) {

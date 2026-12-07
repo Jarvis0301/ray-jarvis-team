@@ -116,12 +116,13 @@
                         </label>
                         <select class="form-select form-select-sm" id="filterCategory">
                             <option value="ALL">全部類別</option>
-                            <option value="試飲包／單包裝">試飲包／單包裝</option>
-                            <option value="正貨樣品">正貨樣品</option>
-                            <option value="輔銷手冊／DM">輔銷手冊／DM</option>
-                            <option value="器材與道具">器材與道具</option>
-                            <option value="贈品">贈品</option>
-                            <option value="其他">其他</option>
+                            <option value="重要證件">重要證件</option>
+                            <option value="產品樣品">產品樣品</option>
+                            <option value="展演設備">展演設備</option>
+                            <option value="招商文宣">招商文宣</option>
+                            <option value="常備藥品">常備藥品</option>
+                            <option value="伴手公關禮">伴手公關禮</option>
+                            <option value="個人裝備">個人裝備</option>
                         </select>
                     </div>
 
@@ -197,7 +198,7 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fieldItemId">備品記錄 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldItemId" placeholder="自動產生 (SUP-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldItemId" placeholder="自動產生 (SPL-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label class="form-label" for="fieldTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -213,12 +214,13 @@
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fieldCategory">物資類別</label>
                                     <select class="form-select form-select-sm" id="fieldCategory">
-                                        <option value="試飲包／單包裝">試飲包／單包裝</option>
-                                        <option value="正貨樣品">正貨樣品</option>
-                                        <option value="輔銷手冊／DM">輔銷手冊／DM</option>
-                                        <option value="器材與道具">器材與道具</option>
-                                        <option value="贈品">贈品</option>
-                                        <option value="其他">其他</option>
+                                        <option value="重要證件">重要證件</option>
+                                        <option value="產品樣品">產品樣品</option>
+                                        <option value="展演設備">展演設備</option>
+                                        <option value="招商文宣">招商文宣</option>
+                                        <option value="常備藥品">常備藥品</option>
+                                        <option value="伴手公關禮">伴手公關禮</option>
+                                        <option value="個人裝備">個人裝備</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-6">
@@ -229,8 +231,7 @@
                                     <label class="form-label" for="fieldCarryMethod">攜帶方式</label>
                                     <select class="form-select form-select-sm" id="fieldCarryMethod">
                                         <option value="託運行李">託運行李</option>
-                                        <option value="手提隨身">手提隨身</option>
-                                        <option value="當地採購">當地採購</option>
+                                        <option value="隨身登機箱">隨身登機箱</option>
                                     </select>
                                 </div>
                             </div>
@@ -255,7 +256,14 @@
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldUnit">計量單位</label>
-                                    <input type="text" class="form-control form-control-sm" id="fieldUnit" placeholder="包 / 盒 / 份">
+                                    <select class="form-select form-select-sm" id="fieldUnit">
+                                        <option value="盒">盒</option>
+                                        <option value="包">包</option>
+                                        <option value="瓶">瓶</option>
+                                        <option value="份">份</option>
+                                        <option value="台">台</option>
+                                        <option value="張">張</option>
+                                    </select>
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldOwner">保管負責人</label>

@@ -67,7 +67,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-regular fa-clock text-info me-1"></i>已排定／進行</span>
+                                    <span class="text-secondary"><i class="fa-regular fa-clock text-info me-1"></i>未開始／進行中</span>
                                     <span class="text-info fs-6 fw-bold" id="hud-pending-schedules">0</span>
                                 </div>
                             </div>
@@ -116,12 +116,14 @@
                         </label>
                         <select class="form-select form-select-sm" id="filterType">
                             <option value="ALL">全部屬性</option>
-                            <option value="客戶洽談">客戶洽談</option>
-                            <option value="夥伴輔導">夥伴輔導</option>
-                            <option value="OPP / 事業說明">OPP / 事業說明</option>
-                            <option value="公司參訪 / 培訓">公司參訪 / 培訓</option>
-                            <option value="移動交通">移動交通</option>
-                            <option value="其他">其他</option>
+                            <option value="陌生開發">陌生開發</option>
+                            <option value="招商會談">招商會談</option>
+                            <option value="組織輔導">組織輔導</option>
+                            <option value="團隊活動">團隊活動</option>
+                            <option value="團隊聚會">團隊聚會</option>
+                            <option value="市場調研">市場調研</option>
+                            <option value="交通移動">交通移動</option>
+                            <option value="放鬆遊玩">放鬆遊玩</option>
                         </select>
                     </div>
 
@@ -131,11 +133,11 @@
                         </label>
                         <select class="form-select form-select-sm" id="filterStatus">
                             <option value="ALL">全部狀態</option>
-                            <option value="已排定">已排定</option>
+                            <option value="未開始">未開始</option>
                             <option value="進行中">進行中</option>
                             <option value="已完成">已完成</option>
+                            <option value="取消">取消</option>
                             <option value="改期">改期</option>
-                            <option value="已取消">已取消</option>
                         </select>
                     </div>
 
@@ -226,22 +228,24 @@
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldType">任務屬性</label>
                                     <select class="form-select form-select-sm" id="fieldType">
-                                        <option value="客戶洽談">客戶洽談</option>
-                                        <option value="夥伴輔導">夥伴輔導</option>
-                                        <option value="OPP / 事業說明">OPP / 事業說明</option>
-                                        <option value="公司參訪 / 培訓">公司參訪 / 培訓</option>
-                                        <option value="移動交通">移動交通</option>
-                                        <option value="其他">其他</option>
+                                        <option value="陌生開發">陌生開發</option>
+                                        <option value="招商會談">招商會談</option>
+                                        <option value="組織輔導">組織輔導</option>
+                                        <option value="團隊活動">團隊活動</option>
+                                        <option value="團隊聚會">團隊聚會</option>
+                                        <option value="市場調研">市場調研</option>
+                                        <option value="交通移動">交通移動</option>
+                                        <option value="放鬆遊玩">放鬆遊玩</option>
                                     </select>
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldStatus">排程狀態</label>
                                     <select class="form-select form-select-sm" id="fieldStatus">
-                                        <option value="已排定">已排定</option>
+                                        <option value="未開始">未開始</option>
                                         <option value="進行中">進行中</option>
                                         <option value="已完成">已完成</option>
+                                        <option value="取消">取消</option>
                                         <option value="改期">改期</option>
-                                        <option value="已取消">已取消</option>
                                     </select>
                                 </div>
 
@@ -294,7 +298,13 @@
 
                                 <div class="col-8 col-md-6">
                                     <label class="form-label" for="fieldTransitMethod">預計移動方式</label>
-                                    <input type="text" class="form-control form-control-sm" id="fieldTransitMethod" placeholder="如：Grab / LRT / 步行">
+                                    <select class="form-select form-select-sm" id="fieldTransitMethod">
+                                        <option value="Grab">Grab</option>
+                                        <option value="鐵路運輸">鐵路運輸</option>
+                                        <option value="走路">走路</option>
+                                        <option value="自駕">自駕</option>
+                                        <option value="其他">其他</option>
+                                    </select>
                                 </div>
                                 <div class="col-4 col-md-6">
                                     <label class="form-label" for="fieldEstFare">預估交通車資 (MYR)</label>

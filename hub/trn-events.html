@@ -26,14 +26,14 @@
 
             <!-- 頂部頁面標題區 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-8 col-xl-9">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-calendar-days text-primary me-2"></i>活動日曆
+                        <i class="fa-solid fa-calendar-days text-primary me-1"></i>活動日曆
                     </h4>
                 </div>
 
-                <div class="col-12 col-md-4 col-xl-3 text-md-end">
-                    <div class="row align-items-center g-2">
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center g-3">
                         <div class="col">
                             <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
@@ -41,7 +41,7 @@
                         </div>
                         <div class="col">
                             <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-event" onclick="openEventModalForCreate()">
-                                <i class="fa-solid fa-calendar-plus me-1"></i>發布活動
+                                <i class="fa-solid fa-calendar-plus me-1"></i>新增活動
                             </button>
                         </div>
                     </div>
@@ -114,10 +114,12 @@
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-type">
                             <option value="ALL">全部型態</option>
-                            <option value="ONLINE_MEET">線上講座</option>
-                            <option value="OFFLINE_OP">實體招商</option>
-                            <option value="RALLY">表揚大會</option>
-                            <option value="TRAINING">領袖內訓</option>
+                            <option value="線上講座">線上講座</option>
+                            <option value="線下聚會">線下聚會</option>
+                            <option value="創業說明會">創業說明會</option>
+                            <option value="內部培訓">內部培訓</option>
+                            <option value="表揚大會">表揚大會</option>
+                            <option value="其他">其他</option>
                         </select>
                     </div>
                     <div class="col-6 col-md-3 col-xl-2">
@@ -138,11 +140,10 @@
                         </label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-event-status">
                             <option value="ALL">全部狀態</option>
-                            <option value="UPCOMING">即將舉行</option>
-                            <option value="ONGOING">進行中</option>
-                            <option value="ENDED">已結束</option>
-                            <option value="DRAFT">草稿排程</option>
-                            <option value="CANCELLED">已取消</option>
+                            <option value="即將舉行">即將舉行</option>
+                            <option value="進行中">進行中</option>
+                            <option value="已結束">已結束</option>
+                            <option value="已取消">已取消</option>
                         </select>
                     </div>
                     <div class="col-12 col-md-8 col-xl-2">
@@ -250,9 +251,10 @@
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2 calendar-legend-badges">
                                     <span class="badge badge-info-subtle"><i class="fa-solid fa-laptop me-1"></i>線上講座</span>
-                                    <span class="badge badge-primary-subtle"><i class="fa-solid fa-briefcase me-1"></i>實體招商</span>
+                                    <span class="badge badge-cyan-subtle"><i class="fa-solid fa-people-group me-1"></i>線下聚會</span>
+                                    <span class="badge badge-primary-subtle"><i class="fa-solid fa-briefcase me-1"></i>創業說明會</span>
+                                    <span class="badge badge-warning-subtle"><i class="fa-solid fa-graduation-cap me-1"></i>內部培訓</span>
                                     <span class="badge badge-accent-subtle"><i class="fa-solid fa-crown me-1"></i>表揚大會</span>
-                                    <span class="badge badge-warning-subtle"><i class="fa-solid fa-graduation-cap me-1"></i>領袖內訓</span>
                                     <span class="badge badge-success-subtle"><i class="fa-solid fa-flag-checkered me-1"></i>業績結算 / 補單日</span>
                                 </div>
                             </div>
@@ -421,6 +423,8 @@
                     <div class="modal-body p-4">
                         <form id="eventForm">
                             <input type="hidden" id="formMode" value="CREATE">
+                            <input type="hidden" id="fieldCreatedBy" value="">
+                            <input type="hidden" id="fieldCreatedAt" value="">
                             <div class="row g-3">
                                 <div class="col-12 col-md-3">
                                     <label for="formEventId" class="form-label small fw-bold">活動編號 (PK)</label>
@@ -428,15 +432,17 @@
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label for="formTitle" class="form-label small fw-bold">活動主題名稱 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="formTitle" required placeholder="如：2026 新人起步百萬事業營">
+                                    <input type="text" class="form-control form-control-sm" id="formTitle" required placeholder="如：2026 葡眾年度表揚大會">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label for="formType" class="form-label small fw-bold">活動型態 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="formType">
-                                        <option value="ONLINE_MEET">線上講座 (ONLINE_MEET)</option>
-                                        <option value="OFFLINE_OP">實體招商 (OFFLINE_OP)</option>
-                                        <option value="RALLY">表揚大會 (RALLY)</option>
-                                        <option value="TRAINING">領袖內訓 (TRAINING)</option>
+                                        <option value="線上講座">線上講座</option>
+                                        <option value="線下聚會">線下聚會</option>
+                                        <option value="創業說明會">創業說明會</option>
+                                        <option value="內部培訓">內部培訓</option>
+                                        <option value="表揚大會">表揚大會</option>
+                                        <option value="其他">其他</option>
                                     </select>
                                 </div>
                                 <div class="col-6 col-md-2">
@@ -527,11 +533,10 @@
                                 <div class="col-12 col-md-3">
                                     <label for="formStatus" class="form-label small fw-bold">活動狀態</label>
                                     <select class="form-select form-select-sm" id="formStatus">
-                                        <option value="UPCOMING">UPCOMING - 正常排程</option>
-                                        <option value="ONGOING">ONGOING - 進行中</option>
-                                        <option value="DRAFT">DRAFT - 草稿隱藏</option>
-                                        <option value="ENDED">ENDED - 已結束</option>
-                                        <option value="CANCELLED">CANCELLED - 已取消</option>
+                                        <option value="即將舉行">即將舉行</option>
+                                        <option value="進行中">進行中</option>
+                                        <option value="已結束">已結束</option>
+                                        <option value="已取消">已取消</option>
                                     </select>
                                 </div>
 

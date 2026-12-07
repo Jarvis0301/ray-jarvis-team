@@ -95,10 +95,10 @@
 
                 <!-- 多維度快篩導航塢 -->
                 <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                    <div class="collapse d-md-block order-3 order-md-1 mt-3 mt-md-0 mb-md-3" id="filter-advanced-collapse">
                         <div class="row align-items-center g-3">
                     <!-- 第 1 組：客戶營運維度 -->
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">客戶身分</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-customer-type">
                             <option value="ALL">全部身分</option>
@@ -109,7 +109,7 @@
                             <option value="已轉夥伴">已轉夥伴</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">轉化階段</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-pipeline-stage">
                             <option value="ALL">全部階段</option>
@@ -121,7 +121,7 @@
                             <option value="培育暫緩">培育暫緩</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">運作狀態</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-status">
                             <option value="ALL">全部狀態</option>
@@ -131,7 +131,7 @@
                             <option value="封存歸檔">封存歸檔</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">名單來源</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-source-channel">
                             <option value="ALL">全部來源</option>
@@ -145,13 +145,13 @@
                             <option value="其他">其他</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">負責夥伴</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-assigned-partner">
                             <option value="ALL">全體夥伴</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">生理性別</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-gender">
                             <option value="ALL">全部性別</option>
@@ -163,19 +163,19 @@
                     </div>
 
                     <!-- 第 2 組：自然人主檔畫像維度 -->
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">國籍</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-nationality">
                             <option value="ALL">全部國籍</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">現居地</label>
                         <select class="form-select form-select-sm form-filter-control select2-filter-region" id="filter-current-residence">
                             <option value="ALL">全部地區</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">身份</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-identity-type">
                             <option value="ALL">全部身份</option>
@@ -186,7 +186,7 @@
                             <option value="潛在團隊成員">潛在團隊成員</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">使用身份</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-usage-identity">
                             <option value="ALL">全部使用身份</option>
@@ -194,7 +194,7 @@
                             <option value="經營者">經營者</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">健康狀況</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-health-status">
                             <option value="ALL">全部健康狀況</option>
@@ -206,7 +206,7 @@
                             <option value="待了解">待了解</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">財務狀況</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-financial-status">
                             <option value="ALL">全部財務狀況</option>
@@ -220,10 +220,10 @@
                         </div>
                     </div>
 
-                    <div class="order-1 order-lg-2">
-                        <div class="row align-items-end justify-content-lg-end g-2 g-lg-3">
-                            <div class="col-12 col-lg-5 col-xl-4">
-                                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                    <div class="order-1 order-md-2">
+                        <div class="row align-items-end g-2 g-md-3">
+                            <div class="col-12 col-md-9">
+                                <label class="form-label d-none d-md-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
                                     <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
@@ -231,7 +231,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-6 d-lg-none">
+                            <div class="col-6 d-md-none">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
@@ -239,7 +239,7 @@
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col-6 col-lg-3 col-xl-2 d-flex align-items-end">
+                            <div class="col-6 col-md-3 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
@@ -247,7 +247,7 @@
                         </div>
                     </div>
 
-                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
+                    <div class="filter-active-chips order-2 d-md-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 

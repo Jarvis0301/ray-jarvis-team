@@ -1,11 +1,15 @@
 // ==========================================================================
 // Dormant Partner Re-engagement Hub (en/js/team-dormant.js)
 // Data Source: 04_ORG (DORMANT_PARTNERS, PARTNERS, RANKS, RELATIONS) + 09_PSN (PERSON)
+// Schema Aligned: Table schema\04_組織_schema.xlsx
 // ==========================================================================
 
 const DORMANT_STATE = {
     allList: [],
     filteredList: [],
+    partnersMap: {},
+    ranksMap: {},
+    selfPartnerId: '',
     activeTier: 'ALL',
     activePartner: null,
     scriptMode: 'BONUS',
@@ -21,7 +25,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindDormantEvents() {
-    $('#btnSyncDormant').on('click', async function () {
+    $('#btn-manual-sync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadDormantData();
@@ -63,6 +67,22 @@ function bindDormantEvents() {
     });
 }
 
+function resolveDormantLevelZh(days) {
+    if (days > 150) return '即將除名';
+    if (days > 120) return '重度';
+    if (days > 60) return '中度';
+    return '輕度';
+}
+
+function formatRebatePercent(rawRate) {
+    if (rawRate === undefined || rawRate === null || rawRate === '') return 'Rank Rebate';
+    const str = String(rawRate).trim();
+    if (str.endsWith('%')) return str;
+    const num = parseFloat(str);
+    if (isNaN(num)) return 'Rank Rebate';
+    return num <= 1 ? `${Math.round(num * 100)}%` : `${Math.round(num)}%`;
+}
+
 // --------------------------------------------------------------------------
 // 2. Session Scope & Google Sheets Fetching
 // --------------------------------------------------------------------------
@@ -99,7 +119,11 @@ async function loadDormantData() {
         const ranksMap = buildRanksMap(ranksRows);
         const personsMap = buildPersonsMap(personsRows);
         const partnersMap = buildPartnersMap(partnersRows, ranksMap, personsMap);
-        const myDownlineSet = resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows);
+        DORMANT_STATE.ranksMap = ranksMap;
+        DORMANT_STATE.partnersMap = partnersMap;
+
+        const { downlineSet, selfPartnerId } = resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows);
+        DORMANT_STATE.selfPartnerId = selfPartnerId;
 
         if (sessionCtx.isHubPrivileged) {
             $('#scopeBadge').text('Full Team View').removeClass('badge-info-subtle').addClass('badge-warning-subtle');
@@ -107,7 +131,7 @@ async function loadDormantData() {
             $('#scopeBadge').text('Personal Downline View').removeClass('badge-warning-subtle').addClass('badge-info-subtle');
         }
 
-        const parsedList = parseDormantRows(dormantRows, partnersMap, sessionCtx, myDownlineSet);
+        const parsedList = parseDormantRows(dormantRows, partnersMap, ranksMap, sessionCtx, downlineSet);
         DORMANT_STATE.allList = parsedList;
 
         updateMetrics(parsedList);
@@ -142,10 +166,15 @@ function buildRanksMap(rows) {
         const code = getVal(r, 1, '');
         const nameEn = getVal(r, 4, '');
         const nameZh = getVal(r, 3, '');
-        const displayRank = (nameEn && !/^\d/.test(nameEn)) ? nameEn : (nameZh || code || 'Member');
-        const rebateRaw = getVal(r, 4, '');
-        const rebate = (rebateRaw && /^\d+(\.\d+)?$/.test(rebateRaw)) ? `${rebateRaw}%` : 'Rank Rebate';
-        const info = { name: displayRank, rebate };
+        const displayRank = nameEn || nameZh || code || 'Member';
+        const rebateRaw = getVal(r, 15, ''); // [15] direct_rebate_rate
+        const rebateDecimal = parseFloat(rebateRaw);
+        const info = {
+            rank_id: id,
+            name: displayRank,
+            rebate: formatRebatePercent(rebateRaw),
+            rebate_decimal: isNaN(rebateDecimal) ? 0.05 : rebateDecimal
+        };
         if (id) map[id] = info;
         if (code) map[code] = info;
     });
@@ -170,15 +199,20 @@ function buildPartnersMap(rows, ranksMap, personsMap) {
         const pid = getVal(r, 0, '');
         if (!pid) return;
         const personId = getVal(r, 1, '');
-        const rankId = getVal(r, 13, '');
-        const rankInfo = ranksMap[rankId] || { name: rankId || 'Member', rebate: 'Rank Rebate' };
+        const currentRankId = getVal(r, 13, '');
+        const highestRankId = getVal(r, 14, '') || currentRankId;
+        const rankInfo = ranksMap[highestRankId] || ranksMap[currentRankId] || { name: highestRankId || 'Member', rebate: 'Rank Rebate', rebate_decimal: 0.05 };
         const person = personsMap[personId] || {};
 
         map[pid] = {
             partner_id: pid,
+            sponsor_id: getVal(r, 9, ''),
             name: person.name || getVal(r, 3, '') || pid,
+            rank_id: currentRankId,
+            highest_rank_id: highestRankId,
             rank_name: rankInfo.name,
             rebate_rate: rankInfo.rebate,
+            rebate_decimal: rankInfo.rebate_decimal,
             last_order_date: getVal(r, 32, '')
         };
     });
@@ -187,7 +221,8 @@ function buildPartnersMap(rows, ranksMap, personsMap) {
 
 function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows) {
     const downlineSet = new Set();
-    if (!sessionCtx.email || sessionCtx.isHubPrivileged) return downlineSet;
+    let selfPartnerId = '';
+    if (!sessionCtx.email) return { downlineSet, selfPartnerId };
 
     const matchedPersonIds = new Set();
     personsRows.forEach(r => {
@@ -202,10 +237,13 @@ function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relati
         const pid = getVal(r, 0, '');
         const personId = getVal(r, 1, '');
         if (matchedPersonIds.has(personId)) {
+            if (!selfPartnerId) selfPartnerId = pid;
             myPartnerIds.add(pid);
             downlineSet.add(pid);
         }
     });
+
+    if (sessionCtx.isHubPrivileged) return { downlineSet, selfPartnerId };
 
     partnersRows.forEach(r => {
         const pid = getVal(r, 0, '');
@@ -224,16 +262,18 @@ function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relati
         }
     });
 
-    return downlineSet;
+    return { downlineSet, selfPartnerId };
 }
 
 function normalizeCareStatusEn(rawStatus) {
-    if (!rawStatus || rawStatus === '待關懷') return 'Pending';
-    if (rawStatus.includes('已關懷') || rawStatus.includes('已聯繫')) return 'Followed Up';
+    if (!rawStatus || rawStatus === '待聯繫') return 'Pending';
+    if (rawStatus === '跟進中' || rawStatus.includes('已關懷')) return 'Following Up';
+    if (rawStatus === '已復甦下單') return 'Reactivated';
+    if (rawStatus === '放棄') return 'Closed';
     return rawStatus;
 }
 
-function parseDormantRows(rows, partnersMap, sessionCtx, downlineSet) {
+function parseDormantRows(rows, partnersMap, ranksMap, sessionCtx, downlineSet) {
     if (!Array.isArray(rows)) return [];
 
     return rows
@@ -242,27 +282,45 @@ function parseDormantRows(rows, partnersMap, sessionCtx, downlineSet) {
             const partnerId = getVal(r, 1, '');
             if (!partnerId) return null;
 
-            if (!sessionCtx.isHubPrivileged && downlineSet.size > 0 && !downlineSet.has(partnerId)) {
+            const sponsorPartnerId = getVal(r, 2, '');
+            const lastPurchaseDate = getVal(r, 3, '');
+            const dormantDays = parseInt(getVal(r, 4, '0'), 10) || 0;
+            const dormantLevel = getVal(r, 5, '') || resolveDormantLevelZh(dormantDays);
+            const highestRankId = getVal(r, 6, '');
+            const fixedRebateRaw = getVal(r, 7, '');
+            const rawStatus = getVal(r, 8, '') || '待聯繫';
+            const lastContactDate = getVal(r, 9, '');
+            const nextFollowupDate = getVal(r, 10, '');
+            const careNotes = getVal(r, 11, '');
+            const createdBy = getVal(r, 12, 'SYSTEM');
+            const createdAt = getVal(r, 13, '');
+
+            if (!sessionCtx.isHubPrivileged && downlineSet.size > 0 && !downlineSet.has(partnerId) && sponsorPartnerId !== DORMANT_STATE.selfPartnerId) {
                 return null;
             }
 
             const partner = partnersMap[partnerId] || {};
-            const dormantDays = parseInt(getVal(r, 2, '0'), 10) || 0;
-            const rawStatus = getVal(r, 3, '') || '待關懷';
-            const lastOrderDate = getVal(r, 4, '') || partner.last_order_date || '--';
-            const notes = getVal(r, 5, '');
+            const rankInfo = ranksMap[highestRankId] || {};
 
             return {
                 dormant_id: dormantId,
                 partner_id: partnerId,
+                sponsor_partner_id: sponsorPartnerId,
                 name: partner.name || partnerId,
-                rank_name: partner.rank_name || 'Member',
-                rebate_rate: partner.rebate_rate || 'Rank Rebate',
+                highest_rank_id: highestRankId || partner.highest_rank_id || '',
+                rank_name: rankInfo.name || partner.rank_name || 'Member',
+                fixed_rebate_raw: fixedRebateRaw !== '' ? fixedRebateRaw : (partner.rebate_decimal ?? 0.05),
+                rebate_rate: fixedRebateRaw !== '' ? formatRebatePercent(fixedRebateRaw) : (partner.rebate_rate || 'Rank Rebate'),
                 dormant_days: dormantDays,
-                last_order_date: lastOrderDate,
+                dormant_level: dormantLevel,
+                last_purchase_date: lastPurchaseDate || partner.last_order_date || '--',
                 raw_status: rawStatus,
                 care_status: normalizeCareStatusEn(rawStatus),
-                notes: notes
+                last_contact_date: lastContactDate,
+                next_followup_date: nextFollowupDate,
+                care_notes: careNotes,
+                created_by: createdBy,
+                created_at: createdAt
             };
         })
         .filter(Boolean)
@@ -277,7 +335,7 @@ function updateMetrics(list) {
     const light = list.filter(d => d.dormant_days <= 60).length;
     const mid = list.filter(d => d.dormant_days > 60 && d.dormant_days <= 120).length;
     const deep = list.filter(d => d.dormant_days > 120).length;
-    const cared = list.filter(d => d.care_status === 'Followed Up').length;
+    const cared = list.filter(d => d.care_status === 'Following Up' || d.care_status === 'Reactivated').length;
 
     $('#metricTotalDormant').text(total);
     $('#metricGoldenDormant').text(light);
@@ -321,9 +379,10 @@ function renderDormantTable(list) {
         if (item.dormant_days > 60 && item.dormant_days <= 120) dayClass = 'text-warning';
         if (item.dormant_days > 120) dayClass = 'text-danger';
 
-        const statusBadge = item.care_status === 'Followed Up'
-            ? `<span class="badge badge-success-subtle">Followed Up</span>`
-            : `<span class="badge badge-secondary-subtle">${escapeHtml(item.care_status)}</span>`;
+        let statusBadge = `<span class="badge badge-secondary-subtle">${escapeHtml(item.care_status)}</span>`;
+        if (item.care_status === 'Reactivated') statusBadge = `<span class="badge badge-success-subtle">Reactivated</span>`;
+        else if (item.care_status === 'Following Up') statusBadge = `<span class="badge badge-info-subtle">Following Up</span>`;
+        else if (item.care_status === 'Closed') statusBadge = `<span class="badge badge-danger-subtle">Closed</span>`;
 
         $tbody.append(`
             <tr>
@@ -333,7 +392,7 @@ function renderDormantTable(list) {
                 </td>
                 <td><span class="badge badge-info-subtle">${escapeHtml(item.rank_name)}</span></td>
                 <td><span class="fw-bold ${dayClass}">${item.dormant_days} d</span></td>
-                <td class="text-muted small">${escapeHtml(item.last_order_date)}</td>
+                <td class="text-muted small">${escapeHtml(item.last_purchase_date)}</td>
                 <td>${statusBadge}</td>
                 <td>
                     <button type="button" class="btn btn-sm btn-outline-info btn-load-script" data-id="${escapeHtml(item.dormant_id)}">
@@ -401,22 +460,46 @@ function generateWakeupScript(partner, mode) {
 }
 
 async function markPartnerAsCared(partner) {
-    partner.raw_status = '已關懷';
-    partner.care_status = 'Followed Up';
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const operator = DORMANT_STATE.selfPartnerId || getSessionContext().email || 'TEAM_USER';
+
+    partner.raw_status = '跟進中';
+    partner.care_status = 'Following Up';
+    partner.last_contact_date = todayStr;
     updateMetrics(DORMANT_STATE.allList);
     applyTierFilter();
 
     if (typeof SheetAdapter !== 'undefined' && APP_CONFIG?.GAS?.ORG) {
         try {
+            const rowArr = [
+                partner.dormant_id,
+                partner.partner_id,
+                partner.sponsor_partner_id,
+                partner.last_purchase_date === '--' ? '' : partner.last_purchase_date,
+                partner.dormant_days,
+                partner.dormant_level,
+                partner.highest_rank_id,
+                partner.fixed_rebate_raw,
+                '跟進中',
+                todayStr,
+                partner.next_followup_date,
+                partner.care_notes,
+                partner.created_by,
+                partner.created_at,
+                operator,
+                nowStr
+            ];
+
             await SheetAdapter.updateRow(
                 APP_CONFIG.SHEET_NAMES.ORG.DORMANT_PARTNERS,
                 partner.dormant_id,
-                [partner.dormant_id, partner.partner_id, partner.dormant_days, '已關懷', partner.last_order_date, partner.notes],
+                rowArr,
                 APP_CONFIG.GAS.ORG,
                 { silent: true }
             );
             if (typeof AppToast !== 'undefined') {
-                AppToast.success(`Marked ${partner.name} as Followed Up and synced to cloud.`);
+                AppToast.success(`Updated ${partner.name} to Following Up and synced to cloud.`);
             }
             return;
         } catch (err) {
@@ -425,7 +508,7 @@ async function markPartnerAsCared(partner) {
     }
 
     if (typeof AppToast !== 'undefined') {
-        AppToast.info(`Marked ${partner.name} as Followed Up locally.`);
+        AppToast.info(`Marked ${partner.name} as Following Up locally.`);
     }
 }
 

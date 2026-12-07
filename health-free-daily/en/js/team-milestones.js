@@ -24,7 +24,8 @@ window.addEventListener('AppReady', () => {
 
     function getCellValue(row, idx) {
         if (!Array.isArray(row)) return '';
-        return String(row[idx] ?? '').trim();
+        const val = String(row[idx] ?? '').trim();
+        return val.toUpperCase() === 'NULL' ? '' : val;
     }
 
     function formatSheetDate(rawStr) {
@@ -75,7 +76,7 @@ window.addEventListener('AppReady', () => {
 
             allMilestones = rows.map((row) => {
                 const activeStr = getCellValue(row, 9).toUpperCase();
-                const isActive = activeStr === '' ? true : (activeStr === 'TRUE' || activeStr === '1' || activeStr === '是');
+                const isActive = activeStr === '' ? true : (activeStr === 'Y' || activeStr === 'TRUE' || activeStr === '1' || activeStr === '是');
 
                 return {
                     id: getCellValue(row, 0),

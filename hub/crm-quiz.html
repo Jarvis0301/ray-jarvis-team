@@ -58,19 +58,19 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="glass-panel p-3 text-center">
-                        <div class="text-muted small">新進線索 (NEW)</div>
+                        <div class="text-muted small">未聯繫 (NEW)</div>
                         <div class="h4 fw-bold text-info mb-0 mt-1" id="kpiNewCount">0</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="glass-panel p-3 text-center">
-                        <div class="text-muted small">跟進中 (CONTACTED)</div>
+                        <div class="text-muted small">已電聯跟進</div>
                         <div class="h4 fw-bold text-warning mb-0 mt-1" id="kpiContactedCount">0</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="glass-panel p-3 text-center">
-                        <div class="text-muted small">已轉化成單 (CONVERTED)</div>
+                        <div class="text-muted small">已轉客戶主檔</div>
                         <div class="h4 fw-bold text-success mb-0 mt-1" id="kpiConvertedCount">0</div>
                     </div>
                 </div>
@@ -100,10 +100,10 @@
                             <div class="col-12 col-xl-7">
                                 <div class="d-flex flex-wrap gap-2" id="statusFilterPills">
                                     <button type="button" class="filter-pill-btn active" data-status="ALL">全部</button>
-                                    <button type="button" class="filter-pill-btn" data-status="NEW">新進名單</button>
-                                    <button type="button" class="filter-pill-btn" data-status="CONTACTED">跟進中</button>
-                                    <button type="button" class="filter-pill-btn" data-status="CONVERTED">已成單</button>
-                                    <button type="button" class="filter-pill-btn" data-status="LOST">暫緩</button>
+                                    <button type="button" class="filter-pill-btn" data-status="未聯繫">未聯繫</button>
+                                    <button type="button" class="filter-pill-btn" data-status="已電聯">已電聯</button>
+                                    <button type="button" class="filter-pill-btn" data-status="已轉客戶主檔">已轉客戶主檔</button>
+                                    <button type="button" class="filter-pill-btn" data-status="無效名單">無效名單</button>
                                 </div>
                             </div>
                             <div class="col-12 col-xl-5">
@@ -202,27 +202,32 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small">跟進轉化狀態</label>
+                                    <label class="form-label small">跟進轉化狀態 (lead_status)</label>
                                     <select class="form-select form-select-sm" id="formLeadStatus">
-                                        <option value="NEW">NEW (新進名單)</option>
-                                        <option value="CONTACTED">CONTACTED (跟進中)</option>
-                                        <option value="CONVERTED">CONVERTED (已成單)</option>
-                                        <option value="LOST">LOST (暫緩)</option>
+                                        <option value="未聯繫">未聯繫</option>
+                                        <option value="已電聯">已電聯</option>
+                                        <option value="已轉客戶主檔">已轉客戶主檔</option>
+                                        <option value="無效名單">無效名單</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small">推薦產品組合 (prd_bundles)</label>
-                                    <select class="form-select form-select-sm" id="formRecommendedBundleId">
+                                    <label class="form-label small">推薦產品組合代碼 (recommended_bundle_code)</label>
+                                    <select class="form-select form-select-sm" id="formRecommendedBundleCode">
                                         <option value="">尚未指定組合</option>
                                     </select>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label small">綜合得分 (0-100)</label>
-                                    <input type="number" class="form-control form-control-sm" id="formTotalScore" value="75" min="0" max="100">
+                                    <input type="number" class="form-control form-control-sm" id="formTotalScore" value="75" min="0" max="100" step="0.01">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label small">來源場景</label>
-                                    <input type="text" class="form-control form-control-sm" id="formSourceScenario" value="HUB_OFFLINE">
+                                    <label class="form-label small">來源場景 (assessment_channel)</label>
+                                    <select class="form-select form-select-sm" id="formAssessmentChannel">
+                                        <option value="夥伴代填">夥伴代填</option>
+                                        <option value="官網自測">官網自測</option>
+                                        <option value="活動掃碼">活動掃碼</option>
+                                        <option value="社群導流">社群導流</option>
+                                    </select>
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label small">困擾標籤 (逗號分隔)</label>
@@ -268,23 +273,23 @@
                                     <input type="text" class="form-control form-control-sm" id="formRuleName" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small">受控健康維度</label>
+                                    <label class="form-label small">受控健康維度 (dimension)</label>
                                     <select class="form-select form-select-sm" id="formRuleDimension">
-                                        <option value="DIGEST">DIGEST (腸道機能)</option>
-                                        <option value="IMMUNE">IMMUNE (免疫調節)</option>
-                                        <option value="ENERGY">ENERGY (精神活力)</option>
-                                        <option value="SLEEP">SLEEP (睡眠舒壓)</option>
-                                        <option value="METABOLISM">METABOLISM (新陳代謝)</option>
-                                        <option value="CIRCULATION">CIRCULATION (循環健康)</option>
+                                        <option value="腸道機能">腸道機能</option>
+                                        <option value="免疫調節">免疫調節</option>
+                                        <option value="精神活力">精神活力</option>
+                                        <option value="睡眠舒壓">睡眠舒壓</option>
+                                        <option value="新陳代謝">新陳代謝</option>
+                                        <option value="循環健康">循環健康</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label small">最低分</label>
-                                    <input type="number" class="form-control form-control-sm" id="formRuleMinScore" value="4" min="0">
+                                    <input type="number" class="form-control form-control-sm" id="formRuleMinScore" value="0" min="0" max="100" step="0.01">
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label small">最高分</label>
-                                    <input type="number" class="form-control form-control-sm" id="formRuleMaxScore" value="99" min="0">
+                                    <input type="number" class="form-control form-control-sm" id="formRuleMaxScore" value="59.99" min="0" max="100" step="0.01">
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label small">優先級別</label>
@@ -298,8 +303,8 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small">命中推薦組合 (prd_bundles) <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="formRulePrimaryBundleId" required>
+                                    <label class="form-label small">命中推薦組合代碼 (target_bundle_code) <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formRuleTargetBundleCode" required>
                                         <option value="">請選擇產品組合...</option>
                                     </select>
                                 </div>

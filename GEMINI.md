@@ -1,26 +1,67 @@
 # 榮祥團隊網站開發與 UI 規範 (`ray-jarvis-team`)
 
+## 權限與功能邊界
+
+- **團隊版（`team/`）沒有新增／編輯／刪除資料的權限**：團隊版頁面僅供檢視與日常工具輔助，**不可**加入「新增」按鈕（如 `#btn-open-create-modal`）、新增／編輯 Modal 或 `SheetAdapter.createRow` 等寫入試算表功能；資料異動統一由核心版（`hub/`）負責。
+
+## 頁面頂部標題與右上角操作按鈕標準（比照「人員管理」`hub/org-persons.html`）
+
+各頁面頂部 `<header class="row align-items-center g-3 mb-3">` 須採用以下標準排版：
+
+- **左側標題區**：`col-12 col-md-9 col-xl-9`
+- **右側操作按鈕區**：`col-12 col-md-3 col-xl-3 text-md-end`
+  - **團隊版（無新增權限）**：僅保留「同步資料庫」按鈕（`class="btn btn-outline-info btn-sm rounded-pill px-3"` 或 `w-100`）
+  - **核心版（具管理權限）**：內層使用 `<div class="row align-items-center g-3">`，每個按鈕包在 `<div class="col">` 內並加上 `btn-sm rounded-pill w-100`
+    - 「同步資料庫」按鈕：`class="btn btn-outline-info btn-sm rounded-pill w-100"`
+    - 主要操作按鈕（如「新增人員」、「同步日曆」等）：`class="btn btn-secondary btn-sm rounded-pill w-100"`
+
+```html
+<header class="row align-items-center g-3 mb-3">
+    <div class="col-12 col-md-9 col-xl-9">
+        <h4 class="fw-bold text-light mb-0">
+            <i class="fa-solid fa-address-book text-primary me-1"></i>頁面標題
+        </h4>
+    </div>
+    <div class="col-12 col-md-3 col-xl-3 text-md-end">
+        <div class="row align-items-center g-3">
+            <div class="col">
+                <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                </button>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal">
+                    <i class="fa-solid fa-plus me-1"></i>新增
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+```
+
 ## 篩選區「關鍵字搜尋」與「重設篩選」標準排版
 
-在各頁面的篩選控制列（`#filter-controls-dock`）中，「關鍵字搜尋」與「重設篩選」須獨立成一列並靠右對齊（`justify-content-end`）：
+在各頁面的篩選控制列（`#filter-controls-dock`）中：
 
-- **外層容器**：`<div class="col-12"><div class="row align-items-end justify-content-end g-3">...</div></div>`
-- **關鍵字搜尋欄**：`col-12 col-md-8 col-lg-6 col-xl-4`
-  - 標籤：`<label class="form-label">關鍵字搜尋</label>`（可視頁面需求決定是否於前方加入放大鏡圖示 `<i class="fa-solid fa-magnifying-glass me-1"></i>` 或使用 `input-group` 搭配放大鏡）
-  - 輸入框：`class="form-control form-control-sm form-filter-control"`
-- **重設篩選按鈕**：`col-12 col-lg-3 col-xl-2 d-flex align-items-end`
-  - 按鈕：`class="btn btn-sm btn-outline-secondary w-100"`，圖示使用 `<i class="fa-solid fa-rotate-left me-1"></i>重設篩選`
+- **一般篩選條件欄位**：`col-6 col-md-3 col-xl-2`（手機 1 行 2 個、平板 1 行 4 個、電腦 1 行 6 個）
+- **「關鍵字搜尋」與「重設篩選」**：須獨立成一列並靠右對齊（`justify-content-end`），在平板與電腦版固定分別佔 `3/4` 與 `1/4`：
+  - **外層容器**：`<div class="col-12"><div class="row align-items-end justify-content-end g-3">...</div></div>`
+  - **關鍵字搜尋欄**：`col-12 col-md-9`
+    - 標籤：`<label class="form-label">關鍵字搜尋</label>`（可視頁面需求決定是否於前方加入放大鏡圖示 `<i class="fa-solid fa-magnifying-glass me-1"></i>` 或使用 `input-group` 搭配放大鏡）
+    - 輸入框：`class="form-control form-control-sm form-filter-control"`
+  - **重設篩選按鈕**：`col-12 col-md-3 d-flex align-items-end`
+    - 按鈕：`class="btn btn-sm btn-outline-secondary w-100"`，圖示使用 `<i class="fa-solid fa-rotate-left me-1"></i>重設篩選`
 
 ### 參考範例
 
 ```html
 <div class="col-12">
     <div class="row align-items-end justify-content-end g-3">
-        <div class="col-12 col-md-8 col-lg-6 col-xl-4">
+        <div class="col-12 col-md-9">
             <label class="form-label">關鍵字搜尋</label>
             <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字...">
         </div>
-        <div class="col-12 col-lg-3 col-xl-2 d-flex align-items-end">
+        <div class="col-12 col-md-3 d-flex align-items-end">
             <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                 <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
             </button>
@@ -29,23 +70,39 @@
 </div>
 ```
 
-## Google 試算表資料讀取標準
 
-所有新增或改寫之 Google 試算表讀取功能，一律採用 **GViz CSV + `Papa.parse`** 作為專案標準（禁止新增 `tqx=out:json` 或 `$.ajax` 擷取 JSONP 的寫法）：
+## 頁面頂部「同步資料庫」與「新增」按鈕標準排版（對齊 `hub/org-persons.html`）
 
-- **優先使用共用函式**：直接呼叫 `assets/js/utils.js` 提供的 `fetchGoogleSheetCsv(spreadsheetId, sheetName)`，統一透過 `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}` 搭配 `fetch(..., { cache: 'no-store' })` 與 `Papa.parse(text, { header: false, skipEmptyLines: true })` 讀取並自動略過標題列（`slice(1)`）。
-- **環境設定來源**：`spreadsheetId` 與 `sheetName` 應優先取自 `assets/js/common.js` 的 `APP_CONFIG.SHEETS` 與 `APP_CONFIG.SHEET_NAMES`。
-- **獨立頁面的例外情境**：若頁面載入時尚未載入 `utils.js`（例如全站導覽選單初始化），仍須採用相同的 GViz CSV 端點（`tqx=out:csv`）搭配 `fetch` 與 `Papa.parse({ header: false, skipEmptyLines: true })` 解析。
-- **寫入與異動**：新增、修改、刪除（C/U/D）維持透過 `assets/js/sheet-adapter.js` 的 `SheetAdapter` 呼叫對應的 `APP_CONFIG.GAS` Web App 部署端點。
+各資料頁面的 `<header>` 右上角操作區須統一採用以下結構：
+
+- **標題欄**：`col-12 col-md-9 col-xl-9`，使用 `<h4 class="fw-bold text-light mb-0">`
+- **按鈕欄**：`col-12 col-md-3 col-xl-3 text-md-end`，內部使用 `<div class="row align-items-center justify-content-end g-3">`
+  - **同步資料庫**：`btn btn-outline-info btn-sm rounded-pill w-100`，固定 `id="btn-manual-sync"`、`onclick="manualSyncSheetsData(this)"`，文字統一為「同步資料庫」（英文版為 `Sync Database`）
+  - **新增按鈕**（管理／可寫入頁面）：`btn btn-secondary btn-sm rounded-pill w-100`，與「同步資料庫」各自包在 `<div class="col">` 中並排；若為唯讀頁面僅需「同步資料庫」時，包在 `<div class="col-12 col-sm-6">` 中並靠右對齊（`justify-content-end`）
 
 ### 參考範例
 
-```javascript
-const SPREADSHEET_ID = APP_CONFIG.SHEETS.TRN;
-const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.ANNOUNCEMENTS;
+```html
+<header class="row align-items-center g-3 mb-3">
+    <div class="col-12 col-md-9 col-xl-9">
+        <h4 class="fw-bold text-light mb-0">
+            <i class="fa-solid fa-address-book text-primary me-1"></i>人員管理
+        </h4>
+    </div>
 
-async function fetchGoogleSheetsData() {
-    const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
-    // 依 0-based 欄位索引轉換資料...
-}
+    <div class="col-12 col-md-3 col-xl-3 text-md-end">
+        <div class="row align-items-center g-3">
+            <div class="col">
+                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                </button>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openPersonModalForCreate()">
+                    <i class="fa-solid fa-user-plus me-1"></i>新增人員
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
 ```

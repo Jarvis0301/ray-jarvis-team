@@ -185,6 +185,46 @@
     height: 100%;
 }
 
+.detail-collapse-item {
+    background: rgba(15, 10, 32, 0.5);
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    border-radius: var(--uvaco-border-radius-md, 0.5rem);
+    overflow: hidden;
+}
+
+.detail-collapse-trigger {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    color: var(--uvaco-text-light, #f5f3ff);
+    transition: background-color 0.2s ease;
+}
+
+.detail-collapse-trigger:hover {
+    background: rgba(139, 92, 246, 0.12);
+}
+
+.detail-collapse-chevron {
+    color: var(--uvaco-text-muted, #94a3b8);
+    transition: transform 0.2s ease;
+}
+
+.detail-collapse-trigger[aria-expanded="true"] .detail-collapse-chevron {
+    transform: rotate(180deg);
+}
+
+.detail-collapse-body {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid rgba(139, 92, 246, 0.16);
+    background: rgba(10, 6, 24, 0.35);
+    line-height: 1.65;
+}
+
 /* 7. 響應式微調 */
 @media (max-width: 575.98px) {
     .prd-card-media {

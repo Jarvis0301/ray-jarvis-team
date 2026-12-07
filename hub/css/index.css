@@ -328,7 +328,7 @@
    8. 主內容區塊與 iFrame 容器 (Main Content & iFrame)
 ================================================== */
 .portal-content {
-    background-color: var(--uvaco-primary);
+    background-color: var(--uvaco-bg-primary);
     flex: 1;
     margin-left: var(--sidebar-width);
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);

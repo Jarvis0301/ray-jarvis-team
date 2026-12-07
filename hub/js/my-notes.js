@@ -175,7 +175,7 @@ function parseNotesTable(rows) {
             action_items:       getVal(r, 12, ''),
             next_followup_date: getVal(r, 13, ''),
             card_img_url:       getVal(r, 14, ''),
-            lead_quality:       getVal(r, 15, 'B'),
+            lead_quality:       getVal(r, 15, '高意向'),
             sync_to_crm:        getVal(r, 16, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
             created_by:         getVal(r, 17, ''),
             created_at:         getVal(r, 18, ''),
@@ -232,7 +232,7 @@ function formatDateDisplay(dateStr) {
 function getFilteredNotes() {
     return appState.notes.filter(n => {
         if (appState.tripFilter !== 'ALL' && n.trip_id !== appState.tripFilter) return false;
-        if (appState.qualityFilter !== 'ALL' && n.lead_quality.toUpperCase() !== appState.qualityFilter) return false;
+        if (appState.qualityFilter !== 'ALL' && n.lead_quality !== appState.qualityFilter) return false;
         if (appState.syncFilter !== 'ALL' && n.sync_to_crm !== appState.syncFilter) return false;
 
         if (appState.searchKeyword) {
@@ -265,8 +265,8 @@ function refreshView() {
 
 function renderHudStats(list) {
     const total = list.length;
-    const gradeA = list.filter(n => n.lead_quality.toUpperCase() === 'A').length;
-    const gradeB = list.filter(n => n.lead_quality.toUpperCase() === 'B').length;
+    const gradeA = list.filter(n => n.lead_quality === '高意向' || n.lead_quality.toUpperCase() === 'A').length;
+    const gradeB = list.filter(n => n.lead_quality === '穩定培育' || n.lead_quality.toUpperCase() === 'B').length;
     const synced = list.filter(n => n.sync_to_crm === 'Y').length;
     const unsynced = total - synced;
     const followup = list.filter(n => n.next_followup_date || n.action_items).length;
@@ -484,7 +484,7 @@ function openAddNoteModal() {
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
     if (appState.presetScheduleId) $('#fieldScheduleId').val(appState.presetScheduleId);
-    $('#fieldLeadQuality').val('A');
+    $('#fieldLeadQuality').val('高意向');
     $('#fieldSyncCrm').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
@@ -512,7 +512,7 @@ function openEditNoteModal(noteId) {
     $('#fieldActionItems').val(n.action_items);
     $('#fieldNextFollowup').val(normalizeDateForInput(n.next_followup_date));
     $('#fieldCardUrl').val(n.card_img_url);
-    $('#fieldLeadQuality').val(n.lead_quality || 'B');
+    $('#fieldLeadQuality').val(n.lead_quality || '高意向');
     $('#fieldSyncCrm').prop('checked', n.sync_to_crm === 'Y');
     $('#fieldCreatedBy').val(n.created_by);
     $('#fieldCreatedAt').val(n.created_at);
@@ -553,7 +553,7 @@ async function saveNoteItem() {
         action_items: $('#fieldActionItems').val().trim(),
         next_followup_date: formatDateDisplay($('#fieldNextFollowup').val()),
         card_img_url: $('#fieldCardUrl').val().trim(),
-        lead_quality: $('#fieldLeadQuality').val() || 'B',
+        lead_quality: $('#fieldLeadQuality').val() || '高意向',
         sync_to_crm: $('#fieldSyncCrm').is(':checked') ? 'Y' : 'N',
         created_by: createdBy,
         created_at: createdAt,

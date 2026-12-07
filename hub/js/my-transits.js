@@ -668,7 +668,7 @@ function openAddTransitModal() {
     $('#trnId').val('');
     if (appState.tripFilter !== 'ALL') $('#trnTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#trnTripId').val(appState.trips[0].trip_id);
-    $('#trnPointType').val('Grab 接駁');
+    $('#trnPointType').val('Grab常用點');
     $('#trnIsFav').prop('checked', false);
     $('#trnCreatedBy').val('');
     $('#trnCreatedAt').val('');
@@ -683,7 +683,7 @@ function openEditTransitModal(transitId) {
     $('#trnFormMode').val('edit');
     $('#trnId').val(t.transit_id);
     $('#trnTripId').val(t.trip_id);
-    $('#trnPointType').val(t.point_type || '其他');
+    $('#trnPointType').val(t.point_type || 'Grab常用點');
     $('#trnPointName').val(t.point_name);
     $('#trnGrabKeyword').val(t.grab_keyword);
     $('#trnAddress').val(t.full_address);

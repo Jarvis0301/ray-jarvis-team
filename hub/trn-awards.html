@@ -25,28 +25,37 @@
 
             <!-- 頂部頁面標題區 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-7 col-xl-8">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
                         <i class="fa-solid fa-trophy text-warning me-2"></i>大事榮譽
                     </h4>
                 </div>
 
-                <div class="col-12 col-md-5 col-xl-4 text-md-end">
-                    <div class="row align-items-center g-2">
-                        <div class="col-6 col-sm-4">
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center g-3">
+                        <div class="col">
                             <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
-                        <div class="col-6 col-sm-4">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenNewMilestoneModal" onclick="openMilestoneModalForCreate()">
-                                <i class="fa-solid fa-timeline me-1"></i>新增大事記
-                            </button>
-                        </div>
-                        <div class="col-12 col-sm-4">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenNewAwardModal" onclick="openAwardModalForCreate()">
-                                <i class="fa-solid fa-award me-1"></i>新增獎項
-                            </button>
+                        <div class="col">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100 dropdown-toggle" id="btnOpenCreateDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-plus me-1"></i>新增
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="javascript:void(0);" id="btnOpenNewMilestoneModal" onclick="openMilestoneModalForCreate()">
+                                            <i class="fa-solid fa-timeline text-primary me-2"></i>新增大事記
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="javascript:void(0);" id="btnOpenNewAwardModal" onclick="openAwardModalForCreate()">
+                                            <i class="fa-solid fa-award text-warning me-2"></i>新增榮譽獎項
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -268,10 +277,10 @@
                                     <input type="number" class="form-control form-control-sm" id="ms_order" value="999" min="1">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_active" class="form-label">前台展示開關</label>
+                                    <label for="ms_active" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="ms_active">
-                                        <option value="TRUE">啟用 (TRUE)</option>
-                                        <option value="FALSE">隱藏 (FALSE)</option>
+                                        <option value="Y">啟用 (Y)</option>
+                                        <option value="N">隱藏 (N)</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
@@ -349,10 +358,10 @@
                                     <input type="date" class="form-control form-control-sm" id="awd_date">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_active" class="form-label">前台展示開關</label>
+                                    <label for="awd_active" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="awd_active">
-                                        <option value="TRUE">啟用 (TRUE)</option>
-                                        <option value="FALSE">隱藏 (FALSE)</option>
+                                        <option value="Y">啟用 (Y)</option>
+                                        <option value="N">隱藏 (N)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">

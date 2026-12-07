@@ -38,8 +38,8 @@
                             </button>
                         </div>
                         <div class="col">
-                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenAddModal" onclick="openAddAnnouncementModal()">
-                                <i class="fa-solid fa-plus me-1"></i>發布公告
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openAddAnnouncementModal()">
+                                <i class="fa-solid fa-plus me-1"></i>新增公告
                             </button>
                         </div>
                     </div>
@@ -113,14 +113,14 @@
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filter-publisher">
                             <i class="fa-solid fa-building-flag text-secondary me-1"></i>發佈單位
                         </label>
                         <select class="form-select form-select-sm" id="filter-publisher" aria-label="發佈單位">
                             <option value="ALL">全部單位</option>
-                            <option value="COMPANY">葡眾官方</option>
-                            <option value="TEAM">團隊自營</option>
+                            <option value="葡眾官方">葡眾官方</option>
+                            <option value="團隊自營">團隊自營</option>
                         </select>
                     </div>
 
@@ -229,8 +229,8 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldPublisher">發佈單位 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="fieldPublisher" required>
-                                        <option value="TEAM">團隊自營</option>
-                                        <option value="COMPANY">葡眾官方</option>
+                                        <option value="葡眾官方">葡眾官方</option>
+                                        <option value="團隊自營">團隊自營</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
@@ -251,18 +251,17 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldScope">發布對象 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="fieldScope" required>
-                                        <option value="ALL">全站公開</option>
-                                        <option value="TEAM">團隊夥伴</option>
-                                        <option value="CORE">核心幹部</option>
+                                        <option value="全部">全部</option>
+                                        <option value="團隊夥伴">團隊夥伴</option>
+                                        <option value="核心幹部">核心幹部</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldStatus">發布狀態 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="fieldStatus" required>
-                                        <option value="PUBLISHED">已發布</option>
-                                        <option value="DRAFT">草稿中</option>
-                                        <option value="SCHEDULED">排程中</option>
-                                        <option value="ARCHIVED">已封存</option>
+                                        <option value="已發布">已發布</option>
+                                        <option value="草稿">草稿</option>
+                                        <option value="已下架">已下架</option>
                                     </select>
                                 </div>
                             </div>

@@ -459,3 +459,145 @@ async function loadPerformanceCalendar() {
         console.warn('業績日曆載入失敗，已切換至自然月份運作：', err);
     }
 }
+
+/**
+ * 初始化目錄導覽浮動跟隨（同時支援 Portal 超長 iFrame 與獨立開啟頁面）
+ * @param {string} tocSelector - 目錄容器選擇器，預設 '#toc-nav'
+ * @param {Object} [options] - 設定選項
+ */
+function initStickyToc(tocSelector = '#toc-nav', options = {}) {
+    const tocEl = document.querySelector(tocSelector);
+    if (!tocEl || !tocEl.parentElement) return;
+
+    const containerEl = tocEl.parentElement;
+    const minWidth = options.minWidth ?? 768;
+    const topGap = options.topGap ?? 24;
+    const fallbackHeaderHeight = options.headerHeight ?? 70;
+
+    let parentWin = null;
+    let frameEl = null;
+    try {
+        if (window.self !== window.top && window.parent && window.frameElement) {
+            void window.parent.innerHeight;
+            parentWin = window.parent;
+            frameEl = window.frameElement;
+        }
+    } catch (e) {
+        parentWin = null;
+        frameEl = null;
+    }
+
+    const getHeaderHeight = () => {
+        if (!parentWin) return 0;
+        const header = parentWin.document.querySelector('.portal-header, header');
+        if (header) {
+            const rect = header.getBoundingClientRect();
+            if (rect.height > 0) return rect.bottom;
+        }
+        return fallbackHeaderHeight;
+    };
+
+    const navLinks = Array.from(tocEl.querySelectorAll('a.nav-link[href^="#"]'));
+    const sections = navLinks
+        .map(link => {
+            const hash = link.getAttribute('href');
+            const target = hash && hash.length > 1 ? document.querySelector(hash) : null;
+            return target ? { link, target } : null;
+        })
+        .filter(Boolean);
+
+    const updateActiveLink = (visibleTopInIframe) => {
+        if (!sections.length) return;
+        let activeItem = sections[0];
+        const threshold = topGap + 80;
+
+        for (const item of sections) {
+            const relativeTop = item.target.getBoundingClientRect().top - visibleTopInIframe;
+            if (relativeTop <= threshold) {
+                activeItem = item;
+            }
+        }
+
+        sections.forEach(item => {
+            item.link.classList.toggle('active', item === activeItem);
+        });
+    };
+
+    const updatePosition = () => {
+        const isDesktop = window.innerWidth >= minWidth;
+
+        if (!parentWin || !frameEl) {
+            tocEl.style.transform = '';
+            updateActiveLink(0);
+            return;
+        }
+
+        const frameRect = frameEl.getBoundingClientRect();
+        const headerBottom = Math.max(0, getHeaderHeight());
+        const visibleTopInIframe = Math.max(0, headerBottom - frameRect.top);
+
+        if (!isDesktop) {
+            tocEl.style.transform = '';
+            updateActiveLink(visibleTopInIframe);
+            return;
+        }
+
+        const colRect = containerEl.getBoundingClientRect();
+        const maxOffset = Math.max(0, colRect.height - tocEl.offsetHeight);
+        const desiredTop = visibleTopInIframe + topGap;
+        const offset = Math.min(maxOffset, Math.max(0, desiredTop - colRect.top));
+
+        tocEl.style.transform = offset > 0 ? `translateY(${Math.round(offset)}px)` : '';
+        updateActiveLink(visibleTopInIframe);
+    };
+
+    let rafId = null;
+    const scheduleUpdate = () => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+            rafId = null;
+            updatePosition();
+        });
+    };
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const hash = link.getAttribute('href');
+            if (!hash || hash === '#') return;
+            const target = document.querySelector(hash);
+            if (!target) return;
+
+            e.preventDefault();
+            if (parentWin && frameEl) {
+                const frameRect = frameEl.getBoundingClientRect();
+                const parentScrollY = parentWin.scrollY || parentWin.pageYOffset || 0;
+                const frameTopInParent = frameRect.top + parentScrollY;
+                const targetTopInIframe = target.getBoundingClientRect().top;
+                const headerBottom = Math.max(0, getHeaderHeight());
+                const targetScrollY = Math.max(0, frameTopInParent + targetTopInIframe - headerBottom - topGap);
+                parentWin.scrollTo({ top: targetScrollY, behavior: 'smooth' });
+            } else {
+                const targetTop = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+                window.scrollTo({ top: Math.max(0, targetTop - 30), behavior: 'smooth' });
+            }
+        });
+    });
+
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    if (parentWin && frameEl) {
+        parentWin.addEventListener('scroll', scheduleUpdate, { passive: true });
+        parentWin.addEventListener('resize', scheduleUpdate, { passive: true });
+        window.addEventListener('pagehide', () => {
+            if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            parentWin.removeEventListener('scroll', scheduleUpdate);
+            parentWin.removeEventListener('resize', scheduleUpdate);
+        }, { once: true });
+    } else {
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    }
+
+    updatePosition();
+}

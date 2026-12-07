@@ -133,7 +133,7 @@ function parsePrepsTable(rows) {
             item_name:    getVal(r, 3, ''),
             owner:        getVal(r, 4, ''),
             due_date:     getVal(r, 5, ''),
-            status:       getVal(r, 6, '待辦'),
+            status:       getVal(r, 6, '未完成'),
             is_confirmed: getVal(r, 7, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
             ref_no:       getVal(r, 8, ''),
             memo:         getVal(r, 9, ''),
@@ -182,7 +182,7 @@ function formatDateDisplay(dateStr) {
 }
 
 function isOverdue(p) {
-    if (p.status === '已完成' || p.status === '略過' || p.is_confirmed === 'Y') return false;
+    if (p.status === '已完成' || p.status === '免辦理' || p.status === '略過' || p.is_confirmed === 'Y') return false;
     const due = normalizeDateForInput(p.due_date);
     if (!due) return false;
     const today = AppDate.today();
@@ -229,7 +229,7 @@ function refreshView() {
 function renderHudStats(list) {
     const total = list.length;
     const done = list.filter(p => p.status === '已完成' || p.is_confirmed === 'Y').length;
-    const pending = list.filter(p => p.status === '待辦' || p.status === '進行中').length;
+    const pending = list.filter(p => p.status === '未完成' || p.status === '辦理中' || p.status === '待辦' || p.status === '進行中').length;
     const confirmed = list.filter(p => p.is_confirmed === 'Y').length;
     const overdue = list.filter(p => isOverdue(p)).length;
     const rate = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -335,7 +335,7 @@ async function togglePrepConfirmed(prepId, checked) {
     const current = appState.preparations[idx];
     const updated = {
         ...current,
-        status: checked ? '已完成' : '待辦',
+        status: checked ? '已完成' : '未完成',
         is_confirmed: checked ? 'Y' : 'N',
         updated_by: getCurrentUser(),
         updated_at: AppDate.now('full')
@@ -345,7 +345,7 @@ async function togglePrepConfirmed(prepId, checked) {
         await SheetAdapter.updateRow(SHEET_NAMES.PREPARATIONS, prepId, buildPrepRowArray(updated), GAS_DEPLOY_ID.MY, { silent: true });
         appState.preparations[idx] = updated;
         refreshView();
-        AppToast.success(checked ? '已標記為完成' : '已恢復為待辦');
+        AppToast.success(checked ? '已標記為完成' : '已恢復為未完成');
     } catch (err) {
         console.error('切換檢核狀態失敗:', err);
         AppToast.error(`更新失敗：${err.message}`);
@@ -365,8 +365,8 @@ function openAddPrepModal() {
         $('#fieldTripId').val(appState.trips[0].trip_id);
     }
 
-    $('#fieldCategory').val('證件與簽證');
-    $('#fieldStatus').val('待辦');
+    $('#fieldCategory').val('簽證申報');
+    $('#fieldStatus').val('未完成');
     $('#fieldIsConfirmed').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
@@ -385,7 +385,7 @@ function openEditPrepModal(prepId) {
     $('#fieldItemName').val(p.item_name);
     $('#fieldOwner').val(p.owner);
     $('#fieldDueDate').val(normalizeDateForInput(p.due_date));
-    $('#fieldStatus').val(p.status || '待辦');
+    $('#fieldStatus').val(p.status || '未完成');
     $('#fieldIsConfirmed').prop('checked', p.is_confirmed === 'Y');
     $('#fieldRefNo').val(p.ref_no);
     $('#fieldMemo').val(p.memo);
@@ -426,7 +426,7 @@ async function savePrepItem() {
         item_name: itemName,
         owner: $('#fieldOwner').val().trim(),
         due_date: formatDateDisplay($('#fieldDueDate').val()),
-        status: $('#fieldStatus').val() || '待辦',
+        status: $('#fieldStatus').val() || '未完成',
         is_confirmed: $('#fieldIsConfirmed').is(':checked') ? 'Y' : 'N',
         ref_no: $('#fieldRefNo').val().trim(),
         memo: $('#fieldMemo').val().trim(),

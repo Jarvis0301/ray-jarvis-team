@@ -109,36 +109,53 @@ async function fetchGoogleSheetsData() {
     }
 }
 
+function normalizeNullable(val) {
+    if (!val) return '';
+    const trimmed = String(val).trim();
+    return trimmed.toUpperCase() === 'NULL' ? '' : trimmed;
+}
+
+function normalizePublisherUnit(val) {
+    const upper = String(val || '').trim().toUpperCase();
+    if (upper === 'COMPANY' || upper === '葡眾官方') return 'COMPANY';
+    return 'TEAM';
+}
+
+function isPublishedStatus(val) {
+    const upper = String(val || '').trim().toUpperCase();
+    return upper === 'PUBLISHED' || upper === '已發布';
+}
+
 function parseActiveAnnouncements(rows) {
     if (!Array.isArray(rows) || rows.length === 0) return [];
 
     const now = Date.now();
 
     return rows.map((r, idx) => {
-        const rawPinned = getVal(r, 10, 'FALSE').toUpperCase();
-        const isPinned = (rawPinned === 'TRUE' || rawPinned === 'Y' || rawPinned === '1' || rawPinned === '是');
+        const rawPinned = getVal(r, 10, 'N').toUpperCase();
+        const isPinned = (rawPinned === 'Y' || rawPinned === 'TRUE' || rawPinned === '1' || rawPinned === '是');
 
         return {
             announcement_id:  getVal(r, 0, `ANN-ROW-${idx + 1}`),
-            publisher_unit:   getVal(r, 1, 'TEAM').toUpperCase(),
+            publisher_unit:   normalizePublisherUnit(getVal(r, 1, '葡眾官方')),
             country_code:     getVal(r, 2, 'TW').toUpperCase(),
-            category:         getVal(r, 3, 'Other'),
+            category:         getVal(r, 3, 'Important'),
             title:            getVal(r, 4, ''),
-            summary:          getVal(r, 5, ''),
-            content_html:     getVal(r, 6, ''),
-            cover_image_url:  getVal(r, 7, ''),
-            link_url:         getVal(r, 8, '#') || '#',
-            target_scope:     getVal(r, 9, 'ALL').toUpperCase(),
+            summary:          normalizeNullable(getVal(r, 5, '')),
+            content_html:     normalizeNullable(getVal(r, 6, '')),
+            cover_image_url:  normalizeNullable(getVal(r, 7, '')),
+            link_url:         normalizeNullable(getVal(r, 8, '#')) || '#',
+            target_scope:     getVal(r, 9, '公開').toUpperCase(),
             is_pinned:        isPinned,
-            status:           getVal(r, 11, 'PUBLISHED').toUpperCase(),
-            publish_start_at: getVal(r, 12, ''),
-            publish_end_at:   getVal(r, 13, ''),
+            status:           getVal(r, 11, '已發布'),
+            publish_start_at: normalizeNullable(getVal(r, 12, '')),
+            publish_end_at:   normalizeNullable(getVal(r, 13, '')),
             view_count:       parseInt(getVal(r, 14, '0'), 10) || 0,
-            created_at:       getVal(r, 16, ''),
-            modified_at:      getVal(r, 18, '')
+            created_at:       normalizeNullable(getVal(r, 16, '')),
+            modified_at:      normalizeNullable(getVal(r, 18, ''))
         };
     }).filter(item => {
-        if (!item.title || item.status !== 'PUBLISHED') return false;
+        if (!item.title || !isPublishedStatus(item.status)) return false;
 
         if (item.publish_start_at) {
             const startMs = parseFlexibleDate(item.publish_start_at);

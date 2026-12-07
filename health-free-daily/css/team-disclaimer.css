@@ -59,6 +59,7 @@ body {
     position: sticky;
     top: 2rem;
     padding: 1.25rem;
+    will-change: transform;
 }
 
 .toc-card .nav-link {

@@ -24,10 +24,12 @@ const SHEET_NAMES = {
 const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80';
 
 const EVENT_TYPE_META = {
-    ONLINE_MEET: { label: '線上講座', icon: 'fa-laptop', badgeClass: 'badge-info-subtle', cardClass: 'is-online', calClass: 'badge-info-subtle' },
-    OFFLINE_OP:  { label: '實體招商', icon: 'fa-briefcase', badgeClass: 'badge-primary-subtle', cardClass: 'is-offline', calClass: 'badge-primary-subtle' },
-    RALLY:       { label: '表揚大會', icon: 'fa-crown', badgeClass: 'badge-accent-subtle', cardClass: 'is-rally', calClass: 'badge-accent-subtle' },
-    TRAINING:    { label: '領袖內訓', icon: 'fa-graduation-cap', badgeClass: 'badge-warning-subtle', cardClass: 'is-training', calClass: 'badge-warning-subtle' }
+    '線上講座':   { label: '線上講座',   icon: 'fa-laptop',         badgeClass: 'badge-info-subtle',    cardClass: 'is-online',   calClass: 'badge-info-subtle' },
+    '線下聚會':   { label: '線下聚會',   icon: 'fa-people-group',   badgeClass: 'badge-cyan-subtle',    cardClass: 'is-offline',  calClass: 'badge-cyan-subtle' },
+    '創業說明會': { label: '創業說明會', icon: 'fa-briefcase',      badgeClass: 'badge-primary-subtle', cardClass: 'is-offline',  calClass: 'badge-primary-subtle' },
+    '內部培訓':   { label: '內部培訓',   icon: 'fa-graduation-cap', badgeClass: 'badge-warning-subtle', cardClass: 'is-training', calClass: 'badge-warning-subtle' },
+    '表揚大會':   { label: '表揚大會',   icon: 'fa-crown',          badgeClass: 'badge-accent-subtle',  cardClass: 'is-rally',    calClass: 'badge-accent-subtle' },
+    '其他':       { label: '其他',       icon: 'fa-calendar-day',   badgeClass: 'badge-gray-subtle',    cardClass: 'is-offline',  calClass: 'badge-gray-subtle' }
 };
 
 const RANK_META = {
@@ -38,11 +40,10 @@ const RANK_META = {
 };
 
 const STATUS_META = {
-    UPCOMING:  { label: '即將舉行', badgeClass: 'badge-primary-subtle' },
-    ONGOING:   { label: '進行中',   badgeClass: 'badge-success-subtle' },
-    ENDED:     { label: '已結束',   badgeClass: 'badge-muted-subtle' },
-    DRAFT:     { label: '草稿排程', badgeClass: 'badge-warning-subtle' },
-    CANCELLED: { label: '已取消',   badgeClass: 'badge-danger-subtle' }
+    '即將舉行': { label: '即將舉行', badgeClass: 'badge-primary-subtle' },
+    '進行中':   { label: '進行中',   badgeClass: 'badge-success-subtle' },
+    '已結束':   { label: '已結束',   badgeClass: 'badge-muted-subtle' },
+    '已取消':   { label: '已取消',   badgeClass: 'badge-danger-subtle' }
 };
 
 // ============================================================================
@@ -150,7 +151,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// 4. 資料讀取與解析引擎 (02_培訓 -> 活動講座 22 欄)
+// 4. 資料讀取與解析引擎 (02_培訓 -> 活動講座 26 欄，對齊 02_培訓_schema.xlsx)
 // ============================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取活動講座資料庫...', '載入中...');
@@ -181,14 +182,14 @@ function parseEventsTable(rawRows) {
             if (!evtId && !evtTitle) return null;
 
             const rawType = normalizeEventType(c(5));
-            const rawStatus = c(21).toUpperCase() || 'UPCOMING';
+            const rawStatus = normalizeEventStatus(c(21));
             const startStr = c(12);
             const endStr = c(13);
 
             return {
                 evt_id: evtId || `EVT-${Date.now()}`,
-                evt_region: c(1) || '其他',
-                evt_org_name: c(2),
+                evt_region: c(1) || '線上',
+                evt_org_name: c(2) || 'UVACO',
                 evt_org_title: c(3),
                 evt_title: evtTitle || '未命名活動',
                 evt_type: rawType,
@@ -208,7 +209,11 @@ function parseEventsTable(rawRows) {
                 evt_cover: c(19),
                 evt_min_rank: (c(20) || 'MEM').toUpperCase(),
                 evt_status: rawStatus,
-                effective_status: resolveEffectiveStatus(rawStatus, startStr, endStr)
+                effective_status: resolveEffectiveStatus(rawStatus, startStr, endStr),
+                created_by: c(22) || 'SYSTEM',
+                created_at: c(23),
+                modified_by: c(24) || 'SYSTEM',
+                modified_at: c(25)
             };
         })
         .filter(Boolean)
@@ -216,27 +221,40 @@ function parseEventsTable(rawRows) {
 }
 
 function normalizeEventType(val) {
-    const upper = String(val || '').trim().toUpperCase();
-    if (EVENT_TYPE_META[upper]) return upper;
-    if (val.includes('線上')) return 'ONLINE_MEET';
-    if (val.includes('表揚')) return 'RALLY';
-    if (val.includes('訓')) return 'TRAINING';
-    if (val.includes('說明') || val.includes('招商')) return 'OFFLINE_OP';
-    return 'ONLINE_MEET';
+    const raw = String(val || '').trim();
+    if (EVENT_TYPE_META[raw]) return raw;
+    const upper = raw.toUpperCase();
+    if (upper === 'ONLINE_MEET' || raw.includes('線上')) return '線上講座';
+    if (upper === 'RALLY' || raw.includes('表揚')) return '表揚大會';
+    if (upper === 'TRAINING' || raw.includes('訓')) return '內部培訓';
+    if (upper === 'OFFLINE_OP' || raw.includes('說明') || raw.includes('招商')) return '創業說明會';
+    if (raw.includes('聚會')) return '線下聚會';
+    if (raw === '其他') return '其他';
+    return '線上講座';
+}
+
+function normalizeEventStatus(val) {
+    const raw = String(val || '').trim();
+    if (STATUS_META[raw]) return raw;
+    const upper = raw.toUpperCase();
+    if (upper === 'ONGOING' || raw.includes('進行')) return '進行中';
+    if (upper === 'ENDED' || raw.includes('結束')) return '已結束';
+    if (upper === 'CANCELLED' || raw.includes('取消')) return '已取消';
+    return '即將舉行';
 }
 
 function resolveEffectiveStatus(rawStatus, startStr, endStr) {
-    if (rawStatus === 'DRAFT' || rawStatus === 'CANCELLED') {
-        return rawStatus;
+    if (rawStatus === '已取消') {
+        return '已取消';
     }
     const nowMs = Date.now();
     const startMs = parseDateTimeMs(startStr);
     const endMs = parseDateTimeMs(endStr) || startMs;
 
-    if (endMs > 0 && endMs < nowMs) return 'ENDED';
-    if (startMs > 0 && startMs <= nowMs && endMs >= nowMs) return 'ONGOING';
-    if (rawStatus === 'ENDED') return 'ENDED';
-    return 'UPCOMING';
+    if (endMs > 0 && endMs < nowMs) return '已結束';
+    if (startMs > 0 && startMs <= nowMs && endMs >= nowMs) return '進行中';
+    if (rawStatus === '已結束') return '已結束';
+    return '即將舉行';
 }
 
 function populateDynamicRegionFilter() {
@@ -312,11 +330,11 @@ function refreshAllViews() {
 
 function updateHudStats() {
     const total = eventsList.length;
-    const upcoming = eventsList.filter(e => e.effective_status === 'UPCOMING' || e.effective_status === 'ONGOING').length;
-    const online = eventsList.filter(e => e.evt_type === 'ONLINE_MEET' || e.evt_region === '線上').length;
+    const upcoming = eventsList.filter(e => e.effective_status === '即將舉行' || e.effective_status === '進行中').length;
+    const online = eventsList.filter(e => e.evt_type === '線上講座' || e.evt_region === '線上').length;
     const offline = eventsList.filter(e => e.evt_region !== '線上').length;
-    const rally = eventsList.filter(e => e.evt_type === 'RALLY').length;
-    const ended = eventsList.filter(e => e.effective_status === 'ENDED').length;
+    const rally = eventsList.filter(e => e.evt_type === '表揚大會').length;
+    const ended = eventsList.filter(e => e.effective_status === '已結束').length;
 
     $('#hud-total-events').text(total);
     $('#hud-upcoming-events').text(upcoming);
@@ -337,10 +355,10 @@ function renderHeroSpotlight() {
 
     const nowMs = Date.now();
     const upcomingEvents = eventsList
-        .filter(e => (e.effective_status === 'UPCOMING' || e.effective_status === 'ONGOING') && parseDateTimeMs(e.evt_start) > nowMs)
-        .sort((a, b) => parseDateTimeMs(b.evt_start) - parseDateTimeMs(a.evt_start));
+        .filter(e => (e.effective_status === '即將舉行' || e.effective_status === '進行中') && parseDateTimeMs(e.evt_start) > nowMs)
+        .sort((a, b) => parseDateTimeMs(a.evt_start) - parseDateTimeMs(b.evt_start));
 
-    const hero = upcomingEvents.find(e => e.evt_type === 'RALLY') || upcomingEvents[0];
+    const hero = upcomingEvents.find(e => e.evt_type === '表揚大會') || upcomingEvents[0];
     const $section = $('#hero-spotlight-section');
 
     if (!hero) {
@@ -349,7 +367,7 @@ function renderHeroSpotlight() {
     }
 
     $section.removeClass('d-none');
-    const typeMeta = EVENT_TYPE_META[hero.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+    const typeMeta = EVENT_TYPE_META[hero.evt_type] || EVENT_TYPE_META['線上講座'];
 
     $('#hero-type-badge').html(`<span class="badge ${typeMeta.badgeClass}"><i class="fa-solid ${typeMeta.icon} me-1"></i>${typeMeta.label}</span>`);
     $('#hero-region-badge').html(`<i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(hero.evt_region)}`);
@@ -410,10 +428,10 @@ function renderEventCards(filtered) {
     }
 
     const htmlParts = filtered.map(item => {
-        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META['線上講座'];
         const rankMeta = RANK_META[item.evt_min_rank] || RANK_META.MEM;
-        const statusMeta = STATUS_META[item.effective_status] || STATUS_META.UPCOMING;
-        const endedClass = item.effective_status === 'ENDED' || item.effective_status === 'CANCELLED' ? 'is-ended' : '';
+        const statusMeta = STATUS_META[item.effective_status] || STATUS_META['即將舉行'];
+        const endedClass = item.effective_status === '已結束' || item.effective_status === '已取消' ? 'is-ended' : '';
         const coverUrl = parseDriveImageUrl(item.evt_cover);
         const isMeet = item.evt_region === '線上';
         const actionHref = isMeet ? (item.evt_addr || item.evt_reg_url) : item.evt_reg_url;
@@ -533,7 +551,7 @@ function renderCalendarView(filteredInput) {
 
         const dayEvents = eventsByDate[dateStr] || [];
         const eventPillsHtml = dayEvents.map(ev => {
-            const typeMeta = EVENT_TYPE_META[ev.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+            const typeMeta = EVENT_TYPE_META[ev.evt_type] || EVENT_TYPE_META['線上講座'];
             const timePart = extractTimeOnly(ev.evt_start);
             const label = timePart ? `${timePart} ${ev.evt_title}` : ev.evt_title;
             return `<button type="button" class="calendar-event-pill ${typeMeta.calClass}" title="${escapeHtml(ev.evt_title)}" onclick="openDetailModal('${escapeHtml(ev.evt_id)}')">${escapeHtml(label)}</button>`;
@@ -571,9 +589,9 @@ function renderEventsDataTable(filtered) {
     if (!$.fn.dataTable) return;
 
     const tableRows = filtered.map(item => {
-        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META.ONLINE_MEET;
+        const typeMeta = EVENT_TYPE_META[item.evt_type] || EVENT_TYPE_META['線上講座'];
         const rankMeta = RANK_META[item.evt_min_rank] || RANK_META.MEM;
-        const statusMeta = STATUS_META[item.effective_status] || STATUS_META.UPCOMING;
+        const statusMeta = STATUS_META[item.effective_status] || STATUS_META['即將舉行'];
 
         return [
             `<span class="font-monospace small text-secondary">${escapeHtml(item.evt_id)}</span>`,
@@ -624,36 +642,39 @@ function renderStatsCharts(filtered) {
     // 1. 活動型態佔比
     const typeCounts = {
         '線上講座': 0,
-        '實體招商': 0,
+        '線下聚會': 0,
+        '創業說明會': 0,
+        '內部培訓': 0,
         '表揚大會': 0,
-        '領袖內訓': 0
+        '其他': 0
     };
     dataset.forEach(e => {
-        const label = (EVENT_TYPE_META[e.evt_type] || EVENT_TYPE_META.ONLINE_MEET).label;
+        const label = (EVENT_TYPE_META[e.evt_type] || EVENT_TYPE_META['線上講座']).label;
         typeCounts[label] = (typeCounts[label] || 0) + 1;
     });
     AppChart.render('chartEventTypeDist', AppChart.createDoughnut({
         labels: Object.keys(typeCounts),
         data: Object.values(typeCounts),
-        colors: ['#38bdf8', '#8b5cf6', '#ec4899', '#fbbf24'],
+        colors: ['#38bdf8', '#06b6d4', '#8b5cf6', '#fbbf24', '#ec4899', '#64748b'],
         unit: '場',
         centerKpi: { label: '活動總數', value: `${dataset.length} 場` }
     }));
 
     // 2. 活動狀態分佈
-    const statusOrder = ['UPCOMING', 'ONGOING', 'ENDED', 'DRAFT', 'CANCELLED'];
-    const statusCounts = {};
-    statusOrder.forEach(code => {
-        statusCounts[STATUS_META[code].label] = 0;
-    });
+    const statusCounts = {
+        '即將舉行': 0,
+        '進行中': 0,
+        '已結束': 0,
+        '已取消': 0
+    };
     dataset.forEach(e => {
-        const label = (STATUS_META[e.effective_status] || STATUS_META.UPCOMING).label;
+        const label = (STATUS_META[e.effective_status] || STATUS_META['即將舉行']).label;
         statusCounts[label] = (statusCounts[label] || 0) + 1;
     });
     AppChart.render('chartEventStatusDist', AppChart.createDoughnut({
         labels: Object.keys(statusCounts),
         data: Object.values(statusCounts),
-        colors: ['#8b5cf6', '#10b981', '#64748b', '#f59e0b', '#ef4444'],
+        colors: ['#8b5cf6', '#10b981', '#64748b', '#ef4444'],
         unit: '場'
     }));
 
@@ -817,9 +838,12 @@ function generateNextEventId() {
 function openEventModalForCreate(presetDateStr = '') {
     $('#eventForm')[0].reset();
     $('#formMode').val('CREATE');
+    $('#fieldCreatedBy').val('');
+    $('#fieldCreatedAt').val('');
     $('#formEventId').val(generateNextEventId());
-    $('#formOrgName').val('榮祥團隊');
-    $('#formStatus').val('UPCOMING');
+    $('#formOrgName').val('UVACO');
+    $('#formType').val('線上講座');
+    $('#formStatus').val('即將舉行');
     $('#formMinRank').val('MEM');
     $('#formMaxPax').val(0);
 
@@ -838,6 +862,8 @@ function openEventModalForEdit(evtId) {
 
     $('#eventForm')[0].reset();
     $('#formMode').val('EDIT');
+    $('#fieldCreatedBy').val(item.created_by || '');
+    $('#fieldCreatedAt').val(item.created_at || '');
     $('#formEventId').val(item.evt_id);
     $('#formTitle').val(item.evt_title);
     $('#formType').val(item.evt_type);
@@ -858,11 +884,25 @@ function openEventModalForEdit(evtId) {
     $('#formRegUrl').val(item.evt_reg_url);
     $('#formMaxPax').val(item.evt_max_pax || 0);
     $('#formMinRank').val(item.evt_min_rank || 'MEM');
-    $('#formStatus').val(item.evt_status || 'UPCOMING');
+    $('#formStatus').val(item.evt_status || '即將舉行');
     $('#formCover').val(item.evt_cover);
 
     $('#eventEditModalTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯活動：${escapeHtml(item.evt_id)}`);
     $('#eventEditModal').modal('show');
+}
+
+function getCurrentOperatorEmail() {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        return raw ? (JSON.parse(raw).user || 'SYSTEM') : 'SYSTEM';
+    } catch (e) {
+        return 'SYSTEM';
+    }
+}
+
+function getNowTimestamp() {
+    const now = new Date();
+    return `${formatDateYMD(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
 async function saveEventForm() {
@@ -881,30 +921,39 @@ async function saveEventForm() {
         return;
     }
 
-    // 嚴格對齊 02_培訓 -> 活動講座 22 欄順序 (Index 0 ~ 21)
+    const operator = getCurrentOperatorEmail();
+    const nowTs = getNowTimestamp();
+    const createdBy = (mode === 'EDIT' && $('#fieldCreatedBy').val()) ? $('#fieldCreatedBy').val() : operator;
+    const createdAt = (mode === 'EDIT' && $('#fieldCreatedAt').val()) ? $('#fieldCreatedAt').val() : nowTs;
+
+    // 嚴格對齊 02_培訓_schema.xlsx -> 活動講座 26 欄順序 (Index 0 ~ 25)
     const rowData = [
-        evtId,                                  // 0: 活動編號
-        $('#formRegion').val() || '線上',        // 1: 地區
-        $('#formOrgName').val().trim(),         // 2: 主辦人
-        $('#formOrgTitle').val().trim(),        // 3: 主辦人頭銜
-        evtTitle,                               // 4: 活動主題
-        $('#formType').val() || 'ONLINE_MEET',  // 5: 活動型態
-        $('#formHost').val().trim(),            // 6: 主持人
-        $('#formHostTitle').val().trim(),       // 7: 主持人頭銜
-        $('#formSpeaker').val().trim(),         // 8: 主講人
-        $('#formSpeakerTitle').val().trim(),    // 9: 講師頭銜
-        $('#formGuests').val().trim(),          // 10: 嘉賓
-        $('#formPerformers').val().trim(),      // 11: 表演藝人
-        startVal,                               // 12: 開始時間
-        endVal,                                 // 13: 結束時間
-        $('#formLocation').val().trim(),        // 14: 舉辦地點
-        $('#formAddr').val().trim(),            // 15: 會議房號或地址
-        $('#formRegUrl').val().trim(),          // 16: 報名網址
-        String(parseInt($('#formMaxPax').val(), 10) || 0), // 17: 人數上限
-        deadlineVal,                            // 18: 報名截止
-        $('#formCover').val().trim(),           // 19: 主視覺海報URL
-        $('#formMinRank').val() || 'MEM',       // 20: 最低職級門檻
-        $('#formStatus').val() || 'UPCOMING'    // 21: 活動狀態
+        evtId,                                              // 0: event_id
+        $('#formRegion').val() || '線上',                    // 1: region
+        $('#formOrgName').val().trim() || 'UVACO',          // 2: organizer_name
+        $('#formOrgTitle').val().trim(),                    // 3: organizer_title
+        evtTitle,                                           // 4: event_title
+        $('#formType').val() || '線上講座',                 // 5: event_type
+        $('#formHost').val().trim(),                        // 6: host_name
+        $('#formHostTitle').val().trim(),                   // 7: host_title
+        $('#formSpeaker').val().trim(),                     // 8: speaker_name
+        $('#formSpeakerTitle').val().trim(),                // 9: speaker_title
+        $('#formGuests').val().trim(),                      // 10: guest_speakers
+        $('#formPerformers').val().trim(),                  // 11: performers
+        startVal,                                           // 12: start_time
+        endVal,                                             // 13: end_time
+        $('#formLocation').val().trim(),                    // 14: location_name
+        $('#formAddr').val().trim(),                        // 15: meet_url_addr
+        $('#formRegUrl').val().trim(),                      // 16: reg_url
+        String(parseInt($('#formMaxPax').val(), 10) || 0),  // 17: max_attendees
+        deadlineVal,                                        // 18: reg_deadline
+        $('#formCover').val().trim(),                       // 19: cover_img_url
+        $('#formMinRank').val() || 'MEM',                   // 20: min_required_rank
+        $('#formStatus').val() || '即將舉行',               // 21: status
+        createdBy,                                          // 22: created_by
+        createdAt,                                          // 23: created_at
+        operator,                                           // 24: modified_by
+        nowTs                                               // 25: modified_at
     ];
 
     try {

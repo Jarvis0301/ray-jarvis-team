@@ -312,7 +312,16 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-/* 手機端 RWD 適應規則 */
+/* 平板與手機端 RWD 適應規則 (圖片統一置於卡片上半部) */
+@media (max-width: 991.98px) {
+    .mobile-order-first {
+        order: -1;
+    }
+    .img-container {
+        margin-bottom: 12px;
+    }
+}
+
 @media (max-width: 767.98px) {
     .hero-section {
         padding: 2.5rem 0 2rem 0;
@@ -320,12 +329,8 @@
     .section-block {
         padding: 20px 16px;
     }
-    .mobile-order-first {
-        order: -1;
-    }
     .img-container {
         min-height: 180px;
-        margin-bottom: 12px;
     }
     .stat-number {
         font-size: 1.35rem;

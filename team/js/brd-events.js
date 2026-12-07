@@ -1,7 +1,7 @@
 // -------------------------------------------------------------
 // ⚙️ 自訂標籤優先排序清單（可在此直接調整按鈕排在前順序）
 // -------------------------------------------------------------
-const PREFERRED_TYPE_ORDER = ['線上講座', '創業說明會', '表揚大會', '暖性活動', '其他'];
+const PREFERRED_TYPE_ORDER = ['線上講座', '線下聚會', '創業說明會', '內部培訓', '表揚大會', '其他'];
 const PREFERRED_REGION_ORDER = ['線上', '台北', '台中', '高雄', '吉隆坡', '其他'];
 
 // Google 試算表設定（改連 02_培訓 -> 活動講座）
@@ -16,8 +16,9 @@ const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?
 const EVENT_TYPE_LABELS = {
     'ONLINE_MEET': '線上講座',
     'OFFLINE_OP': '創業說明會',
+    'OFFLINE_GATHER': '線下聚會',
     'RALLY': '表揚大會',
-    'TRAINING': '教育訓練'
+    'TRAINING': '內部培訓'
 };
 
 let rawEventsData = [];
@@ -104,34 +105,47 @@ function parseRawData(rows) {
         if (!Array.isArray(row) || row.every(v => !String(v ?? '').trim())) return;
         const cell = (idx) => String(row[idx] ?? '').trim();
 
-        const location = cell(1) || '其他';
+        const statusRaw = cell(21).toUpperCase();
+        // 排除草稿與已取消活動（對齊 02_培訓_schema: 已取消 / CANCELLED）
+        if (statusRaw === '已取消' || statusRaw === 'CANCELLED' || statusRaw === '草稿' || statusRaw === 'DRAFT') {
+            return;
+        }
+
+        const location = cell(1) || '線上';
+        const organizer = cell(2);
         const title = cell(4) || '未命名活動';
-        const rawType = cell(5) || '公開活動';
-        const type = EVENT_TYPE_LABELS[rawType] || rawType;
+        const rawType = cell(5) || '線上講座';
+        const type = EVENT_TYPE_LABELS[rawType.toUpperCase()] || EVENT_TYPE_LABELS[rawType] || rawType;
+        const speaker = cell(8);
+        const guests = cell(10);
         const performer = cell(11);
         const startTime = cell(12);
         const endTime = cell(13);
         const venue = cell(14);
         const address = cell(15);
         const regUrl = cell(16);
+        const regDeadline = cell(18);
         const rawImgUrl = cell(19);
 
         if (type) typeSet.add(type);
         if (location) regionSet.add(location);
 
-        // 生命週期判定
-        let isExpired = false;
-        const checkTimeStr = endTime || startTime;
-        if (checkTimeStr) {
-            const eventEndDate = new Date(checkTimeStr.replace(/-/g, '/'));
-            if (!isNaN(eventEndDate.getTime()) && eventEndDate < now) {
-                isExpired = true;
+        // 生命週期判定（結合 status 欄位與結束時間）
+        let isExpired = (statusRaw === '已結束' || statusRaw === 'ENDED');
+        if (!isExpired) {
+            const checkTimeStr = endTime || startTime;
+            if (checkTimeStr) {
+                const eventEndDate = new Date(checkTimeStr.replace(/-/g, '/'));
+                if (!isNaN(eventEndDate.getTime()) && eventEndDate < now) {
+                    isExpired = true;
+                }
             }
         }
 
         rawEventsData.push({
-            startTime, endTime, location, venue, address, type, title,
-            regUrl, imgUrl: parseDriveImageUrl(rawImgUrl), performer, isExpired
+            startTime, endTime, location, organizer, venue, address, type, title,
+            speaker, guests, regUrl, regDeadline,
+            imgUrl: parseDriveImageUrl(rawImgUrl), performer, isExpired
         });
     });
 
@@ -344,7 +358,7 @@ function filterAndRender() {
 
         // 3. 關鍵字模糊匹配
         if (searchTerm !== '') {
-            const matchText = `${item.title} ${item.venue} ${item.address} ${item.performer} ${item.type} ${item.location}`.toLowerCase();
+            const matchText = `${item.title} ${item.venue} ${item.address} ${item.performer} ${item.speaker} ${item.guests} ${item.organizer} ${item.type} ${item.location}`.toLowerCase();
             if (!matchText.includes(searchTerm)) return;
         }
 
@@ -433,9 +447,22 @@ function createEventCardHtml(item, index) {
         ? `<div class="info-item"><i class="fa-solid fa-building me-1"></i><div>活動場地：<span class="highlight">${item.venue}</span></div></div>`
         : '';
 
-    // 活動地址獨立模組化
+    // 活動地址 / 線上會議連結獨立模組化
+    const isMeetLink = /^https?:\/\//i.test(item.address);
     const addressHtml = item.address
-        ? `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>活動地址：<span class="highlight">${item.address}</span></div></div>`
+        ? (isMeetLink
+            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>會議連結：<a href="${item.address}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${item.address}</a></div></div>`
+            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>活動地址：<span class="highlight">${item.address}</span></div></div>`)
+        : '';
+
+    // 主講人獨立模組化
+    const speakerHtml = item.speaker
+        ? `<div class="info-item"><i class="fa-solid fa-user-tie me-1"></i><div>主講人：<span class="highlight">${item.speaker}</span></div></div>`
+        : '';
+
+    // 報名截止時間獨立模組化
+    const deadlineHtml = (!item.isExpired && item.regDeadline)
+        ? `<div class="info-item"><i class="fa-regular fa-calendar-check me-1"></i><div>報名截止：<span class="highlight">${item.regDeadline}</span></div></div>`
         : '';
 
     const html = `
@@ -462,6 +489,8 @@ function createEventCardHtml(item, index) {
                                 ${locationHtml}
                                 ${venueHtml}
                                 ${addressHtml}
+                                ${speakerHtml}
+                                ${deadlineHtml}
                             </div>
                         </div>
                         <div class="action-group mt-2">

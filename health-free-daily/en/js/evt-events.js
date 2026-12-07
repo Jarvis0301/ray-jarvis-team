@@ -1,7 +1,7 @@
 // -------------------------------------------------------------
 // ⚙️ Preferred Filter Pill Display Order
 // -------------------------------------------------------------
-const PREFERRED_TYPE_ORDER = ['Online Seminar', 'Offline Seminar', 'Rally', 'Leadership Training', 'Social Event', 'Other'];
+const PREFERRED_TYPE_ORDER = ['Online Seminar', 'Offline Gathering', 'Offline Seminar', 'Internal Training', 'Rally', 'Other'];
 const PREFERRED_REGION_ORDER = ['Online', 'Taipei', 'Taichung', 'Kaohsiung', 'Kuala Lumpur', 'Other'];
 
 // Google Sheets Config (02_Training -> Events)
@@ -15,13 +15,16 @@ const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?
 const EVENT_TYPE_LABELS = {
     'ONLINE_MEET': 'Online Seminar',
     'OFFLINE_OP': 'Offline Seminar',
+    'OFFLINE_GATHER': 'Offline Gathering',
     'RALLY': 'Rally',
-    'TRAINING': 'Leadership Training',
+    'TRAINING': 'Internal Training',
     '線上講座': 'Online Seminar',
+    '線下聚會': 'Offline Gathering',
     '創業說明會': 'Offline Seminar',
+    '內部培訓': 'Internal Training',
     '表揚大會': 'Rally',
-    '教育訓練': 'Leadership Training',
-    '暖性活動': 'Social Event',
+    '教育訓練': 'Internal Training',
+    '暖性活動': 'Offline Gathering',
     '公開活動': 'Public Event',
     '其他': 'Other'
 };
@@ -116,35 +119,47 @@ function parseRawData(rows) {
         if (!Array.isArray(row) || row.every(v => !String(v ?? '').trim())) return;
         const cell = (idx) => String(row[idx] ?? '').trim();
 
-        const rawLocation = cell(1) || 'Other';
+        const statusRaw = cell(21).toUpperCase();
+        if (statusRaw === '已取消' || statusRaw === 'CANCELLED' || statusRaw === '草稿' || statusRaw === 'DRAFT') {
+            return;
+        }
+
+        const rawLocation = cell(1) || 'Online';
         const location = REGION_LABELS[rawLocation] || rawLocation;
+        const organizer = cell(2);
         const title = cell(4) || 'Untitled Event';
-        const rawType = cell(5) || 'Public Event';
-        const type = EVENT_TYPE_LABELS[rawType] || rawType;
+        const rawType = cell(5) || 'Online Seminar';
+        const type = EVENT_TYPE_LABELS[rawType.toUpperCase()] || EVENT_TYPE_LABELS[rawType] || rawType;
+        const speaker = cell(8);
+        const guests = cell(10);
         const performer = cell(11);
         const startTime = cell(12);
         const endTime = cell(13);
         const venue = cell(14);
         const address = cell(15);
         const regUrl = cell(16);
+        const regDeadline = cell(18);
         const rawImgUrl = cell(19);
 
         if (type) typeSet.add(type);
         if (location) regionSet.add(location);
 
-        // Lifecycle Check
-        let isExpired = false;
-        const checkTimeStr = endTime || startTime;
-        if (checkTimeStr) {
-            const eventEndDate = new Date(checkTimeStr.replace(/-/g, '/'));
-            if (!isNaN(eventEndDate.getTime()) && eventEndDate < now) {
-                isExpired = true;
+        // Lifecycle Check (combining status column & end_time)
+        let isExpired = (statusRaw === '已結束' || statusRaw === 'ENDED');
+        if (!isExpired) {
+            const checkTimeStr = endTime || startTime;
+            if (checkTimeStr) {
+                const eventEndDate = new Date(checkTimeStr.replace(/-/g, '/'));
+                if (!isNaN(eventEndDate.getTime()) && eventEndDate < now) {
+                    isExpired = true;
+                }
             }
         }
 
         rawEventsData.push({
-            startTime, endTime, location, venue, address, type, title,
-            regUrl, imgUrl: parseDriveImageUrl(rawImgUrl), performer, isExpired
+            startTime, endTime, location, organizer, venue, address, type, title,
+            speaker, guests, regUrl, regDeadline,
+            imgUrl: parseDriveImageUrl(rawImgUrl), performer, isExpired
         });
     });
 
@@ -241,7 +256,7 @@ function filterAndRender() {
         if (selectedRegion !== 'ALL' && item.location !== selectedRegion) return;
 
         if (searchTerm !== '') {
-            const matchText = `${item.title} ${item.venue} ${item.address} ${item.performer} ${item.type} ${item.location}`.toLowerCase();
+            const matchText = `${item.title} ${item.venue} ${item.address} ${item.performer} ${item.speaker} ${item.guests} ${item.organizer} ${item.type} ${item.location}`.toLowerCase();
             if (!matchText.includes(searchTerm)) return;
         }
 
@@ -317,8 +332,19 @@ function createEventCardHtml(item) {
         ? `<div class="info-item"><i class="fa-solid fa-building me-1"></i><div>Venue: <span class="highlight">${item.venue}</span></div></div>`
         : '';
 
+    const isMeetLink = /^https?:\/\//i.test(item.address);
     const addressHtml = item.address
-        ? `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>Address: <span class="highlight">${item.address}</span></div></div>`
+        ? (isMeetLink
+            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>Meeting Link: <a href="${item.address}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${item.address}</a></div></div>`
+            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>Address: <span class="highlight">${item.address}</span></div></div>`)
+        : '';
+
+    const speakerHtml = item.speaker
+        ? `<div class="info-item"><i class="fa-solid fa-user-tie me-1"></i><div>Speaker: <span class="highlight">${item.speaker}</span></div></div>`
+        : '';
+
+    const deadlineHtml = (!item.isExpired && item.regDeadline)
+        ? `<div class="info-item"><i class="fa-regular fa-calendar-check me-1"></i><div>Reg. Deadline: <span class="highlight">${item.regDeadline}</span></div></div>`
         : '';
 
     let html = `
@@ -345,6 +371,8 @@ function createEventCardHtml(item) {
                                 ${locationHtml}
                                 ${venueHtml}
                                 ${addressHtml}
+                                ${speakerHtml}
+                                ${deadlineHtml}
                             </div>
                         </div>
                         <div class="action-group mt-2">

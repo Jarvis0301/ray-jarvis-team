@@ -45,8 +45,8 @@ async function initApp() {
 
 function restoreFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    const dim = (params.get('dim') || '').toUpperCase();
-    if (dim && DIMENSION_LABELS[dim]) {
+    const dim = params.get('dim') || '';
+    if (dim) {
         appState.activeDimension = dim;
         $('#publicDimensionPills .filter-pill-btn').removeClass('active');
         $(`#publicDimensionPills .filter-pill-btn[data-dimension="${dim}"]`).addClass('active');
@@ -77,40 +77,42 @@ async function fetchGoogleSheetsData() {
 
         const bundleItems = rawBundleItems.map(r => ({
             bundle_id: getVal(r, 0, ''),
-            product_code: getVal(r, 1, ''),
-            qty: parseInt(getVal(r, 2, '1'), 10) || 1,
-            suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+            product_id: getVal(r, 1, ''),
+            quantity: parseInt(getVal(r, 2, '1'), 10) || 1,
+            usage_days: parseInt(getVal(r, 3, '30'), 10) || 30,
             sort_order: parseInt(getVal(r, 4, '0'), 10) || 0
-        })).filter(i => i.bundle_id && i.product_code);
+        })).filter(i => i.bundle_id && i.product_id);
 
         appState.bundles = rawBundles.map(r => {
             const bundleId = getVal(r, 0, '');
             const bundleCode = getVal(r, 1, '');
             const items = bundleItems
-                .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+                .filter(it => String(it.bundle_id) === String(bundleId))
                 .sort((a, b) => a.sort_order - b.sort_order)
                 .map(it => {
-                    const prd = products.find(p => p.product_code === it.product_code);
+                    const prd = products.find(p => p.product_code === it.product_id);
                     return {
                         ...it,
-                        product_name: prd ? (prd.short_name || prd.name) : it.product_code,
+                        qty: it.quantity,
+                        suggested_days: it.usage_days,
+                        product_name: prd ? (prd.short_name || prd.name) : it.product_id,
                         package_spec: prd ? prd.package_spec : ''
                     };
                 });
 
-            const maxDays = items.length ? Math.max(...items.map(i => i.suggested_days || 30)) : 30;
+            const maxDays = items.length ? Math.max(...items.map(i => i.usage_days || 30)) : 30;
             return {
                 bundle_id: bundleId,
                 bundle_code: bundleCode,
                 name_zh: getVal(r, 2, '精選調理組合'),
                 name_en: getVal(r, 3, ''),
                 summary: getVal(r, 4, ''),
-                target_dimensions: getVal(r, 5, ''),
+                target_health_tag: getVal(r, 5, ''),
                 bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
                 currency: getVal(r, 7, 'TWD'),
-                total_sv: parseFloat(getVal(r, 8, '0')) || 0,
+                bundle_sv: parseInt(getVal(r, 8, '0'), 10) || 0,
                 image_url: getVal(r, 9, ''),
-                sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+                sort_order: parseInt(getVal(r, 10, '0'), 10) || 0,
                 is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
                 days_supply: maxDays,
                 items
@@ -132,7 +134,7 @@ function renderBundles() {
     const $grid = $('#publicBundlesGrid').empty();
     const filtered = appState.bundles.filter(b => {
         if (appState.activeDimension !== 'ALL') {
-            const dims = (b.target_dimensions || '').toUpperCase().split(/[,、\s]+/);
+            const dims = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean);
             if (!dims.includes(appState.activeDimension)) return false;
         }
         if (appState.searchKeyword) {
@@ -156,9 +158,9 @@ function renderBundles() {
     }
 
     filtered.forEach(b => {
-        const isHighlighted = appState.highlightBundleId && (b.bundle_id === appState.highlightBundleId || b.bundle_code === appState.highlightBundleId);
+        const isHighlighted = appState.highlightBundleId && (String(b.bundle_id) === String(appState.highlightBundleId) || b.bundle_code === appState.highlightBundleId);
         const dailyCost = b.days_supply > 0 ? Math.round(b.bundle_price / b.days_supply) : 0;
-        const dimsHtml = (b.target_dimensions || '').split(/[,、\s]+/).filter(Boolean).map(d =>
+        const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
             `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
         ).join('');
 

@@ -727,7 +727,7 @@ function renderProducts() {
                 : '';
 
             const col = document.createElement('div');
-            col.className = 'col col-12 col-sm-6 col-lg-3 mb-4';
+            col.className = 'col col-12 col-sm-6 col-md-4 col-xl-3 mb-4';
             col.innerHTML = `
                 <div class="card h-100 product-card text-light shadow-sm">
                     <div class="product-badge-bar p-2 d-flex flex-wrap gap-1 align-items-start z-2">

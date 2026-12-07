@@ -1,11 +1,15 @@
 // ==========================================================================
 // 沉睡名單溫和喚醒工作台 (team-dormant.js)
 // 資料來源：04_組織 (沉睡夥伴、夥伴主檔、職級主檔、組織關係) + 09_人員 (個人主檔)
+// 欄位對齊：D:\資料庫\生活\工作\葡眾\網站\設計資料\Table schema\04_組織_schema.xlsx
 // ==========================================================================
 
 const DORMANT_STATE = {
     allList: [],
     filteredList: [],
+    partnersMap: {},
+    ranksMap: {},
+    selfPartnerId: '',
     activeTier: 'ALL',
     activePartner: null,
     scriptMode: 'BONUS',
@@ -21,7 +25,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindDormantEvents() {
-    $('#btnSyncDormant').on('click', async function () {
+    $('#btn-manual-sync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadDormantData();
@@ -63,6 +67,22 @@ function bindDormantEvents() {
     });
 }
 
+function resolveDormantLevel(days) {
+    if (days > 150) return '即將除名';
+    if (days > 120) return '重度';
+    if (days > 60) return '中度';
+    return '輕度';
+}
+
+function formatRebatePercent(rawRate) {
+    if (rawRate === undefined || rawRate === null || rawRate === '') return '依職級回饋';
+    const str = String(rawRate).trim();
+    if (str.endsWith('%')) return str;
+    const num = parseFloat(str);
+    if (isNaN(num)) return '依職級回饋';
+    return num <= 1 ? `${Math.round(num * 100)}%` : `${Math.round(num)}%`;
+}
+
 // --------------------------------------------------------------------------
 // 2. 權限視角判別與試算表資料載入
 // --------------------------------------------------------------------------
@@ -87,22 +107,23 @@ async function loadDormantData() {
     }
 
     try {
-        const [dormantRows, partnersRows, ranksRows, personsRows, relationsRows, permissionsRows] = await Promise.all([
+        const [dormantRows, partnersRows, ranksRows, personsRows, relationsRows] = await Promise.all([
             fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.DORMANT_PARTNERS),
             fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.PARTNERS).catch(() => []),
             fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RANKS).catch(() => []),
             fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.SYS, APP_CONFIG.SHEET_NAMES.SYS.PERMISSIONS).catch(() => [])
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(() => [])
         ]);
 
         const sessionCtx = getSessionContext();
         const ranksMap = buildRanksMap(ranksRows);
         const personsMap = buildPersonsMap(personsRows);
         const partnersMap = buildPartnersMap(partnersRows, ranksMap, personsMap);
+        DORMANT_STATE.ranksMap = ranksMap;
+        DORMANT_STATE.partnersMap = partnersMap;
 
-        // 找出目前登入者的 partner_id 及其下線集合（優先查權限主檔，退回個人主檔 email）
-        const myDownlineSet = resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows, permissionsRows);
+        const { downlineSet, selfPartnerId } = resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows);
+        DORMANT_STATE.selfPartnerId = selfPartnerId;
 
         if (sessionCtx.isHubPrivileged) {
             $('#scopeBadge').text('全團隊檢視權限').removeClass('badge-info-subtle').addClass('badge-warning-subtle');
@@ -110,7 +131,7 @@ async function loadDormantData() {
             $('#scopeBadge').text('個人輔導線視角').removeClass('badge-warning-subtle').addClass('badge-info-subtle');
         }
 
-        const parsedList = parseDormantRows(dormantRows, partnersMap, sessionCtx, myDownlineSet);
+        const parsedList = parseDormantRows(dormantRows, partnersMap, ranksMap, sessionCtx, downlineSet);
         DORMANT_STATE.allList = parsedList;
 
         updateMetrics(parsedList);
@@ -138,14 +159,21 @@ async function loadDormantData() {
     }
 }
 
+// 嚴格對齊 04_組織_schema.xlsx -> 職級主檔
 function buildRanksMap(rows) {
     const map = {};
     rows.forEach(r => {
         const id = getVal(r, 0, '');
         const code = getVal(r, 1, '');
         const name = getVal(r, 3, '') || code || '會員';
-        const rebateRaw = getVal(r, 4, '');
-        const info = { name, rebate: rebateRaw ? `${rebateRaw}%` : '依職級回饋' };
+        const rebateRaw = getVal(r, 15, ''); // [15] direct_rebate_rate
+        const rebateDecimal = parseFloat(rebateRaw);
+        const info = {
+            rank_id: id,
+            name,
+            rebate: formatRebatePercent(rebateRaw),
+            rebate_decimal: isNaN(rebateDecimal) ? 0.05 : rebateDecimal
+        };
         if (id) map[id] = info;
         if (code) map[code] = info;
     });
@@ -170,58 +198,52 @@ function buildPartnersMap(rows, ranksMap, personsMap) {
         const pid = getVal(r, 0, '');
         if (!pid) return;
         const personId = getVal(r, 1, '');
-        const rankId = getVal(r, 13, '');
-        const rankInfo = ranksMap[rankId] || { name: rankId || '會員', rebate: '依職級回饋' };
+        const currentRankId = getVal(r, 13, '');
+        const highestRankId = getVal(r, 14, '') || currentRankId;
+        const rankInfo = ranksMap[highestRankId] || ranksMap[currentRankId] || { name: highestRankId || '會員', rebate: '依職級回饋', rebate_decimal: 0.05 };
         const person = personsMap[personId] || {};
 
         map[pid] = {
             partner_id: pid,
+            sponsor_id: getVal(r, 9, ''),
             name: person.name || getVal(r, 3, '') || pid,
+            rank_id: currentRankId,
+            highest_rank_id: highestRankId,
             rank_name: rankInfo.name,
             rebate_rate: rankInfo.rebate,
+            rebate_decimal: rankInfo.rebate_decimal,
             last_order_date: getVal(r, 32, '')
         };
     });
     return map;
 }
 
-function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows, permissionsRows = []) {
+function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relationsRows) {
     const downlineSet = new Set();
-    if (!sessionCtx.email || sessionCtx.isHubPrivileged) return downlineSet;
+    let selfPartnerId = '';
+    if (!sessionCtx.email) return { downlineSet, selfPartnerId };
+
+    const matchedPersonIds = new Set();
+    personsRows.forEach(r => {
+        const email = getVal(r, 17, '').toLowerCase().trim();
+        if (email && email === sessionCtx.email) {
+            matchedPersonIds.add(getVal(r, 0, ''));
+        }
+    });
 
     const myPartnerIds = new Set();
-
-    // 優先從 07_系統「權限主檔」(google_email -> partner_id) 取得綁定夥伴代號
-    if (Array.isArray(permissionsRows)) {
-        const permRow = permissionsRows.find(r => getVal(r, 1, '').toLowerCase().trim() === sessionCtx.email);
-        const boundPid = permRow ? getVal(permRow, 2, '').trim() : '';
-        if (boundPid) {
-            myPartnerIds.add(boundPid);
-            downlineSet.add(boundPid);
+    partnersRows.forEach(r => {
+        const pid = getVal(r, 0, '');
+        const personId = getVal(r, 1, '');
+        if (matchedPersonIds.has(personId)) {
+            if (!selfPartnerId) selfPartnerId = pid;
+            myPartnerIds.add(pid);
+            downlineSet.add(pid);
         }
-    }
+    });
 
-    // 若權限主檔未綁定，退回比對 09_人員「個人主檔」email
-    if (myPartnerIds.size === 0) {
-        const matchedPersonIds = new Set();
-        personsRows.forEach(r => {
-            const email = getVal(r, 17, '').toLowerCase().trim();
-            if (email && email === sessionCtx.email) {
-                matchedPersonIds.add(getVal(r, 0, ''));
-            }
-        });
+    if (sessionCtx.isHubPrivileged) return { downlineSet, selfPartnerId };
 
-        partnersRows.forEach(r => {
-            const pid = getVal(r, 0, '');
-            const personId = getVal(r, 1, '');
-            if (matchedPersonIds.has(personId)) {
-                myPartnerIds.add(pid);
-                downlineSet.add(pid);
-            }
-        });
-    }
-
-    // 從直屬推薦 / 輔導線與組織關係納入下線
     partnersRows.forEach(r => {
         const pid = getVal(r, 0, '');
         const sponsorId = getVal(r, 9, '');
@@ -239,10 +261,11 @@ function resolveDownlinePartnerIds(sessionCtx, personsRows, partnersRows, relati
         }
     });
 
-    return downlineSet;
+    return { downlineSet, selfPartnerId };
 }
 
-function parseDormantRows(rows, partnersMap, sessionCtx, downlineSet) {
+// 嚴格對齊 04_組織_schema.xlsx -> 沉睡夥伴 16 欄位
+function parseDormantRows(rows, partnersMap, ranksMap, sessionCtx, downlineSet) {
     if (!Array.isArray(rows)) return [];
 
     return rows
@@ -251,27 +274,44 @@ function parseDormantRows(rows, partnersMap, sessionCtx, downlineSet) {
             const partnerId = getVal(r, 1, '');
             if (!partnerId) return null;
 
-            // 權限過濾：非核心版授權者且能對應到登入者身分時，僅顯示自己輔導線名單
-            if (!sessionCtx.isHubPrivileged && downlineSet.size > 0 && !downlineSet.has(partnerId)) {
+            const sponsorPartnerId = getVal(r, 2, '');
+            const lastPurchaseDate = getVal(r, 3, '');
+            const dormantDays = parseInt(getVal(r, 4, '0'), 10) || 0;
+            const dormantLevel = getVal(r, 5, '') || resolveDormantLevel(dormantDays);
+            const highestRankId = getVal(r, 6, '');
+            const fixedRebateRaw = getVal(r, 7, '');
+            const careStatus = getVal(r, 8, '') || '待聯繫';
+            const lastContactDate = getVal(r, 9, '');
+            const nextFollowupDate = getVal(r, 10, '');
+            const careNotes = getVal(r, 11, '');
+            const createdBy = getVal(r, 12, 'SYSTEM');
+            const createdAt = getVal(r, 13, '');
+
+            if (!sessionCtx.isHubPrivileged && downlineSet.size > 0 && !downlineSet.has(partnerId) && sponsorPartnerId !== DORMANT_STATE.selfPartnerId) {
                 return null;
             }
 
             const partner = partnersMap[partnerId] || {};
-            const dormantDays = parseInt(getVal(r, 2, '0'), 10) || 0;
-            const careStatus = getVal(r, 3, '') || '待關懷';
-            const lastOrderDate = getVal(r, 4, '') || partner.last_order_date || '--';
-            const notes = getVal(r, 5, '');
+            const rankInfo = ranksMap[highestRankId] || {};
 
             return {
                 dormant_id: dormantId,
                 partner_id: partnerId,
+                sponsor_partner_id: sponsorPartnerId,
                 name: partner.name || partnerId,
-                rank_name: partner.rank_name || '會員',
-                rebate_rate: partner.rebate_rate || '依職級回饋',
+                highest_rank_id: highestRankId || partner.highest_rank_id || '',
+                rank_name: rankInfo.name || partner.rank_name || '會員',
+                fixed_rebate_raw: fixedRebateRaw !== '' ? fixedRebateRaw : (partner.rebate_decimal ?? 0.05),
+                rebate_rate: fixedRebateRaw !== '' ? formatRebatePercent(fixedRebateRaw) : (partner.rebate_rate || '依職級回饋'),
                 dormant_days: dormantDays,
-                last_order_date: lastOrderDate,
+                dormant_level: dormantLevel,
+                last_purchase_date: lastPurchaseDate || partner.last_order_date || '--',
                 care_status: careStatus,
-                notes: notes
+                last_contact_date: lastContactDate,
+                next_followup_date: nextFollowupDate,
+                care_notes: careNotes,
+                created_by: createdBy,
+                created_at: createdAt
             };
         })
         .filter(Boolean)
@@ -286,7 +326,7 @@ function updateMetrics(list) {
     const light = list.filter(d => d.dormant_days <= 60).length;
     const mid = list.filter(d => d.dormant_days > 60 && d.dormant_days <= 120).length;
     const deep = list.filter(d => d.dormant_days > 120).length;
-    const cared = list.filter(d => d.care_status.includes('已關懷') || d.care_status.includes('已聯繫')).length;
+    const cared = list.filter(d => d.care_status === '跟進中' || d.care_status === '已復甦下單').length;
 
     $('#metricTotalDormant').text(`${total} 位`);
     $('#metricGoldenDormant').text(`${light} 位`);
@@ -330,9 +370,10 @@ function renderDormantTable(list) {
         if (item.dormant_days > 60 && item.dormant_days <= 120) dayClass = 'text-warning';
         if (item.dormant_days > 120) dayClass = 'text-danger';
 
-        const statusBadge = (item.care_status.includes('已關懷') || item.care_status.includes('已聯繫'))
-            ? `<span class="badge badge-success-subtle">${escapeHtml(item.care_status)}</span>`
-            : `<span class="badge badge-secondary-subtle">${escapeHtml(item.care_status)}</span>`;
+        let statusBadge = `<span class="badge badge-secondary-subtle">${escapeHtml(item.care_status)}</span>`;
+        if (item.care_status === '已復甦下單') statusBadge = `<span class="badge badge-success-subtle">${escapeHtml(item.care_status)}</span>`;
+        else if (item.care_status === '跟進中') statusBadge = `<span class="badge badge-info-subtle">${escapeHtml(item.care_status)}</span>`;
+        else if (item.care_status === '放棄') statusBadge = `<span class="badge badge-danger-subtle">${escapeHtml(item.care_status)}</span>`;
 
         $tbody.append(`
             <tr>
@@ -341,8 +382,11 @@ function renderDormantTable(list) {
                     <small class="text-muted">${escapeHtml(item.partner_id)}</small>
                 </td>
                 <td><span class="badge badge-info-subtle">${escapeHtml(item.rank_name)}</span></td>
-                <td><span class="fw-bold ${dayClass}">${item.dormant_days} 天</span></td>
-                <td class="text-muted small">${escapeHtml(item.last_order_date)}</td>
+                <td>
+                    <span class="fw-bold ${dayClass}">${item.dormant_days} 天</span>
+                    <div class="small text-muted">${escapeHtml(item.dormant_level)}</div>
+                </td>
+                <td class="text-muted small">${escapeHtml(item.last_purchase_date)}</td>
                 <td>${statusBadge}</td>
                 <td>
                     <button type="button" class="btn btn-sm btn-outline-info btn-load-script" data-id="${escapeHtml(item.dormant_id)}">
@@ -378,7 +422,6 @@ $(document).on('click', '.btn-load-script', function () {
     $('#btnCopyScript').prop('disabled', false);
     $('#btnMarkCared').prop('disabled', false);
 
-    // 依沉睡天數自動推薦最自然的情境模式
     let suggestedMode = 'BONUS';
     if (partner.dormant_days > 120) suggestedMode = 'EXPIRY';
     else if (partner.dormant_days > 60) suggestedMode = 'HEALTH';
@@ -414,21 +457,46 @@ function generateWakeupScript(partner, mode) {
 }
 
 async function markPartnerAsCared(partner) {
-    partner.care_status = '已關懷';
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const operator = DORMANT_STATE.selfPartnerId || getSessionContext().email || 'TEAM_USER';
+
+    partner.care_status = '跟進中';
+    partner.last_contact_date = todayStr;
     updateMetrics(DORMANT_STATE.allList);
     applyTierFilter();
 
     if (typeof SheetAdapter !== 'undefined' && APP_CONFIG?.GAS?.ORG) {
         try {
+            // 嚴格對齊 04_組織_schema.xlsx -> 沉睡夥伴 16 欄位
+            const rowArr = [
+                partner.dormant_id,
+                partner.partner_id,
+                partner.sponsor_partner_id,
+                partner.last_purchase_date === '--' ? '' : partner.last_purchase_date,
+                partner.dormant_days,
+                partner.dormant_level,
+                partner.highest_rank_id,
+                partner.fixed_rebate_raw,
+                '跟進中',
+                todayStr,
+                partner.next_followup_date,
+                partner.care_notes,
+                partner.created_by,
+                partner.created_at,
+                operator,
+                nowStr
+            ];
+
             await SheetAdapter.updateRow(
                 APP_CONFIG.SHEET_NAMES.ORG.DORMANT_PARTNERS,
                 partner.dormant_id,
-                [partner.dormant_id, partner.partner_id, partner.dormant_days, '已關懷', partner.last_order_date, partner.notes],
+                rowArr,
                 APP_CONFIG.GAS.ORG,
                 { silent: true }
             );
             if (typeof AppToast !== 'undefined') {
-                AppToast.success(`已將 ${partner.name} 標記為「已關懷」並同步雲端`);
+                AppToast.success(`已將 ${partner.name} 更新為「跟進中」並同步雲端`);
             }
             return;
         } catch (err) {
@@ -437,7 +505,7 @@ async function markPartnerAsCared(partner) {
     }
 
     if (typeof AppToast !== 'undefined') {
-        AppToast.info(`已於本機標記 ${partner.name} 為「已關懷」`);
+        AppToast.info(`已於本機標記 ${partner.name} 為「跟進中」`);
     }
 }
 

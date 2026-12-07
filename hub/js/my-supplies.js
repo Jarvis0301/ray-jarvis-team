@@ -133,14 +133,14 @@ function parseSuppliesTable(rows) {
             item_id:       getVal(r, 0, ''),
             trip_id:       getVal(r, 1, ''),
             product_id:    getVal(r, 2, ''),
-            item_category: getVal(r, 3, '其他'),
+            item_category: getVal(r, 3, '產品樣品'),
             item_name:     getVal(r, 4, ''),
             carry_method:  getVal(r, 5, '託運行李'),
             target_qty:    parseInt(getVal(r, 6, '0'), 10) || 0,
             packed_qty:    parseInt(getVal(r, 7, '0'), 10) || 0,
             consumed_qty:  parseInt(getVal(r, 8, '0'), 10) || 0,
             returned_qty:  parseInt(getVal(r, 9, '0'), 10) || 0,
-            unit:          getVal(r, 10, '個'),
+            unit:          getVal(r, 10, '盒'),
             owner:         getVal(r, 11, ''),
             is_packed:     getVal(r, 12, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
             deduct_psi:    getVal(r, 13, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
@@ -212,7 +212,7 @@ function getFilteredSupplies() {
 
 function generateSupplyId() {
     const clean = AppDate.toClean8();
-    const prefix = `SUP-${clean}-`;
+    const prefix = `SPL-${clean}-`;
     const count = appState.supplies.filter(s => s.item_id && s.item_id.startsWith(prefix)).length;
     return `${prefix}${String(count + 1).padStart(4, '0')}`;
 }
@@ -375,9 +375,9 @@ function openAddSupplyModal() {
     $('#fieldItemId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
-    $('#fieldCategory').val('試飲包／單包裝');
+    $('#fieldCategory').val('產品樣品');
     $('#fieldCarryMethod').val('託運行李');
-    $('#fieldUnit').val('包');
+    $('#fieldUnit').val('盒');
     $('#fieldIsPacked').prop('checked', false);
     $('#fieldDeductPsi').prop('checked', false);
     $('#fieldCreatedBy').val('');
@@ -394,14 +394,14 @@ function openEditSupplyModal(itemId) {
     $('#fieldItemId').val(s.item_id);
     $('#fieldTripId').val(s.trip_id);
     $('#fieldProductId').val(s.product_id);
-    $('#fieldCategory').val(s.item_category || '其他');
+    $('#fieldCategory').val(s.item_category || '產品樣品');
     $('#fieldItemName').val(s.item_name);
     $('#fieldCarryMethod').val(s.carry_method || '託運行李');
     $('#fieldTargetQty').val(s.target_qty);
     $('#fieldPackedQty').val(s.packed_qty);
     $('#fieldConsumedQty').val(s.consumed_qty);
     $('#fieldReturnedQty').val(s.returned_qty);
-    $('#fieldUnit').val(s.unit);
+    $('#fieldUnit').val(s.unit || '盒');
     $('#fieldOwner').val(s.owner);
     $('#fieldIsPacked').prop('checked', s.is_packed === 'Y');
     $('#fieldDeductPsi').prop('checked', s.deduct_psi === 'Y');
@@ -433,14 +433,14 @@ async function saveSupplyItem() {
         item_id: itemId,
         trip_id: tripId,
         product_id: $('#fieldProductId').val() || '',
-        item_category: $('#fieldCategory').val() || '其他',
+        item_category: $('#fieldCategory').val() || '產品樣品',
         item_name: itemName,
         carry_method: $('#fieldCarryMethod').val() || '託運行李',
         target_qty: parseInt($('#fieldTargetQty').val(), 10) || 0,
         packed_qty: parseInt($('#fieldPackedQty').val(), 10) || 0,
         consumed_qty: parseInt($('#fieldConsumedQty').val(), 10) || 0,
         returned_qty: parseInt($('#fieldReturnedQty').val(), 10) || 0,
-        unit: $('#fieldUnit').val().trim() || '個',
+        unit: $('#fieldUnit').val() || '盒',
         owner: $('#fieldOwner').val().trim(),
         is_packed: $('#fieldIsPacked').is(':checked') ? 'Y' : 'N',
         deduct_psi: $('#fieldDeductPsi').is(':checked') ? 'Y' : 'N',

@@ -68,23 +68,26 @@ async function fetchGoogleSheetsData() {
 
         const bundleItems = rawBundleItems.map(r => ({
             bundle_id: getVal(r, 0, ''),
-            product_code: getVal(r, 1, ''),
-            qty: parseInt(getVal(r, 2, '1'), 10) || 1,
-            suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+            product_id: getVal(r, 1, ''),
+            quantity: parseInt(getVal(r, 2, '1'), 10) || 1,
+            usage_days: parseInt(getVal(r, 3, '30'), 10) || 30,
             sort_order: parseInt(getVal(r, 4, '0'), 10) || 0
-        })).filter(i => i.bundle_id && i.product_code);
+        })).filter(i => i.bundle_id && i.product_id);
 
         appState.bundles = rawBundles.map(r => {
             const bundleId = getVal(r, 0, '');
             const bundleCode = getVal(r, 1, '');
             const items = bundleItems
-                .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+                .filter(it => String(it.bundle_id) === String(bundleId))
                 .sort((a, b) => a.sort_order - b.sort_order)
                 .map(it => {
-                    const prd = appState.products.find(p => p.product_code === it.product_code);
+                    const prd = appState.products.find(p => p.product_code === it.product_id);
                     return {
                         ...it,
-                        product_name: prd ? (prd.short_name || prd.name) : it.product_code,
+                        product_code: it.product_id,
+                        qty: it.quantity,
+                        suggested_days: it.usage_days,
+                        product_name: prd ? (prd.short_name || prd.name) : it.product_id,
                         price: prd ? prd.price : 0,
                         sv_point: prd ? prd.sv_point : 0,
                         currency: prd ? prd.currency : 'TWD'
@@ -96,11 +99,11 @@ async function fetchGoogleSheetsData() {
                 bundle_code: bundleCode,
                 name_zh: getVal(r, 2, '未命名組合'),
                 summary: getVal(r, 4, ''),
-                target_dimensions: getVal(r, 5, ''),
+                target_health_tag: getVal(r, 5, ''),
                 bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
                 currency: getVal(r, 7, 'TWD'),
-                total_sv: parseFloat(getVal(r, 8, '0')) || 0,
-                sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+                bundle_sv: parseInt(getVal(r, 8, '0'), 10) || 0,
+                sort_order: parseInt(getVal(r, 10, '0'), 10) || 0,
                 is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
                 items
             };
@@ -137,7 +140,7 @@ function renderBundlesGrid() {
     const $grid = $('#teamBundlesGrid').empty();
     const filtered = appState.bundles.filter(b => {
         if (appState.activeDimension !== 'ALL') {
-            const dims = (b.target_dimensions || '').toUpperCase().split(/[,、\s]+/);
+            const dims = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean);
             if (!dims.includes(appState.activeDimension)) return false;
         }
         if (appState.searchKeyword) {
@@ -163,7 +166,7 @@ function renderBundlesGrid() {
 
     filtered.forEach(b => {
         const isSelected = appState.selectedBundle && appState.selectedBundle.bundle_id === b.bundle_id;
-        const dimsHtml = (b.target_dimensions || '').split(/[,、\s]+/).filter(Boolean).map(d =>
+        const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
             `<span class="badge bg-info bg-opacity-25 text-info me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
         ).join('');
 
@@ -190,7 +193,7 @@ function renderBundlesGrid() {
                         <div class="border-top border-secondary border-opacity-25 pt-3">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="h5 fw-bold text-warning mb-0">${formatCurrency(b.bundle_price, b.currency)}</span>
-                                <span class="badge bg-primary">${formatSV(b.total_sv)} SV</span>
+                                <span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span>
                             </div>
                             <button type="button" class="btn ${isSelected ? 'btn-info text-dark fw-bold' : 'btn-outline-info'} btn-sm w-100 rounded-pill" onclick="selectBundle('${b.bundle_id}')">
                                 ${isSelected ? '<i class="fa-solid fa-check me-1"></i>已選用此方案' : '選用並試算'}
@@ -290,7 +293,7 @@ function getCurrentSummary() {
             title: b.name_zh,
             items: b.items,
             totalPrice: b.bundle_price,
-            totalSV: b.total_sv,
+            totalSV: b.bundle_sv,
             currency: b.currency,
             days: maxDays
         };

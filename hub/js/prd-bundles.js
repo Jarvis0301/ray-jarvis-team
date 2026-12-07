@@ -95,15 +95,15 @@ function parseProductsTable(rows) {
 function parseBundleItemsTable(rows) {
     return rows.map(r => ({
         bundle_id: getVal(r, 0, ''),
-        product_code: getVal(r, 1, ''),
-        qty: parseInt(getVal(r, 2, '1'), 10) || 1,
-        suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+        product_id: getVal(r, 1, ''),
+        quantity: parseInt(getVal(r, 2, '1'), 10) || 1,
+        usage_days: parseInt(getVal(r, 3, '30'), 10) || 30,
         sort_order: parseInt(getVal(r, 4, '0'), 10) || 0,
         created_by: getVal(r, 5, 'SYSTEM'),
         created_at: getVal(r, 6, ''),
         modified_by: getVal(r, 7, 'SYSTEM'),
         modified_at: getVal(r, 8, '')
-    })).filter(i => i.bundle_id && i.product_code);
+    })).filter(i => i.bundle_id && i.product_id);
 }
 
 function parseBundlesTable(rows, allItems, allProducts) {
@@ -111,13 +111,16 @@ function parseBundlesTable(rows, allItems, allProducts) {
         const bundleId = getVal(r, 0, '');
         const bundleCode = getVal(r, 1, '');
         const items = allItems
-            .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+            .filter(it => String(it.bundle_id) === String(bundleId))
             .sort((a, b) => a.sort_order - b.sort_order)
             .map(it => {
-                const prd = allProducts.find(p => p.product_code === it.product_code);
+                const prd = allProducts.find(p => p.product_code === it.product_id);
                 return {
                     ...it,
-                    product_name: prd ? (prd.short_name || prd.name) : it.product_code,
+                    product_code: it.product_id,
+                    qty: it.quantity,
+                    suggested_days: it.usage_days,
+                    product_name: prd ? (prd.short_name || prd.name) : it.product_id,
                     package_spec: prd ? prd.package_spec : '',
                     unit_price: prd ? prd.price : 0,
                     unit_sv: prd ? prd.sv_point : 0
@@ -130,12 +133,12 @@ function parseBundlesTable(rows, allItems, allProducts) {
             name_zh: getVal(r, 2, '未命名組合'),
             name_en: getVal(r, 3, ''),
             summary: getVal(r, 4, ''),
-            target_dimensions: getVal(r, 5, ''),
+            target_health_tag: getVal(r, 5, ''),
             bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
             currency: getVal(r, 7, 'TWD'),
-            total_sv: parseFloat(getVal(r, 8, '0')) || 0,
+            bundle_sv: parseInt(getVal(r, 8, '0'), 10) || 0,
             image_url: getVal(r, 9, ''),
-            sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+            sort_order: parseInt(getVal(r, 10, '0'), 10) || 0,
             is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
             created_by: getVal(r, 12, 'SYSTEM'),
             created_at: getVal(r, 13, ''),
@@ -151,13 +154,13 @@ function parseBundlesTable(rows, allItems, allProducts) {
 function getFilteredBundles() {
     return appState.bundles.filter(b => {
         if (appState.activeDimension !== 'ALL') {
-            const dims = (b.target_dimensions || '').toUpperCase().split(/[,、\s]+/);
+            const dims = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean);
             if (!dims.includes(appState.activeDimension)) return false;
         }
         if (appState.searchKeyword) {
             const kw = appState.searchKeyword.toLowerCase();
-            const itemText = b.items.map(i => `${i.product_code} ${i.product_name}`).join(' ').toLowerCase();
-            const hay = `${b.bundle_id} ${b.bundle_code} ${b.name_zh} ${b.name_en} ${b.summary} ${itemText}`.toLowerCase();
+            const itemText = b.items.map(i => `${i.product_id} ${i.product_name}`).join(' ').toLowerCase();
+            const hay = `${b.bundle_id} ${b.bundle_code} ${b.name_zh} ${b.name_en} ${b.summary} ${b.target_health_tag} ${itemText}`.toLowerCase();
             if (!hay.includes(kw)) return false;
         }
         return true;
@@ -171,10 +174,10 @@ function refreshView() {
     renderBundleTable(list);
 }
 
-function renderDimensionBadges(dimStr) {
-    if (!dimStr) return '<span class="badge bg-secondary bg-opacity-25 text-secondary">通用調理</span>';
-    return dimStr.split(/[,、\s]+/).filter(Boolean).map(code => {
-        const label = DIMENSION_LABELS[code.toUpperCase()] || code;
+function renderDimensionBadges(tagStr) {
+    if (!tagStr) return '<span class="badge bg-secondary bg-opacity-25 text-secondary">通用調理</span>';
+    return tagStr.split(/[,、\s]+/).filter(Boolean).map(tag => {
+        const label = DIMENSION_LABELS[tag.toUpperCase()] || tag;
         return `<span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 me-1">${label}</span>`;
     }).join('');
 }
@@ -220,7 +223,7 @@ function renderBundleCards(list) {
                             </div>
                             <h5 class="fw-bold text-light mb-1">${b.name_zh}</h5>
                             ${b.name_en ? `<div class="text-muted small mb-2">${b.name_en}</div>` : ''}
-                            <div class="mb-2">${renderDimensionBadges(b.target_dimensions)}</div>
+                            <div class="mb-2">${renderDimensionBadges(b.target_health_tag)}</div>
                             <p class="text-muted small mb-3">${b.summary || '尚未填寫調理訴求簡介'}</p>
                             <div class="mb-3">
                                 <div class="small text-muted mb-1"><i class="fa-solid fa-cubes me-1"></i>組合內容 (${b.items.length} 項)</div>
@@ -235,7 +238,7 @@ function renderBundleCards(list) {
                                 </div>
                                 <div class="text-end">
                                     <div class="text-muted small">累積積分</div>
-                                    <span class="badge bg-primary fs-6">${formatSV(b.total_sv)} SV</span>
+                                    <span class="badge bg-primary fs-6">${formatSV(b.bundle_sv)} SV</span>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
@@ -271,10 +274,10 @@ function renderBundleTable(list) {
                     <div class="fw-bold text-light">${b.name_zh}</div>
                     <div class="small text-muted">${b.summary || ''}</div>
                 </td>
-                <td>${renderDimensionBadges(b.target_dimensions)}</td>
+                <td>${renderDimensionBadges(b.target_health_tag)}</td>
                 <td class="small">${itemsSummary}</td>
                 <td class="fw-bold text-warning">${formatCurrency(b.bundle_price, b.currency)}</td>
-                <td><span class="badge bg-primary">${formatSV(b.total_sv)} SV</span></td>
+                <td><span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span></td>
                 <td>${b.sort_order}</td>
                 <td>${b.is_valid === 'Y' ? '<span class="badge bg-success">有效</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
                 <td class="text-end text-nowrap">
@@ -311,7 +314,7 @@ function viewBundleDetail(bundleId) {
         <p class="text-muted">${b.summary || ''}</p>
         <div class="d-flex gap-3 mb-3">
             <div>售價：<strong class="text-warning">${formatCurrency(b.bundle_price, b.currency)}</strong></div>
-            <div>積分：<strong class="text-info">${formatSV(b.total_sv)} SV</strong></div>
+            <div>積分：<strong class="text-info">${formatSV(b.bundle_sv)} SV</strong></div>
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle">
@@ -324,30 +327,25 @@ function viewBundleDetail(bundleId) {
 }
 
 function generateNextBundleId() {
-    const nums = appState.bundles
-        .map(b => {
-            const m = String(b.bundle_id).match(/(\d+)$/);
-            return m ? parseInt(m[1], 10) : 0;
-        });
-    const next = (nums.length ? Math.max(...nums) : 0) + 1;
-    return `BND-${String(next).padStart(4, '0')}`;
+    const nums = appState.bundles.map(b => parseInt(b.bundle_id, 10) || 0);
+    return String((nums.length ? Math.max(...nums) : 0) + 1);
 }
 
 function openBundleModal(bundleId = null, prefillItems = null) {
     const isEdit = Boolean(bundleId);
-    const b = isEdit ? appState.bundles.find(x => x.bundle_id === bundleId) : null;
+    const b = isEdit ? appState.bundles.find(x => String(x.bundle_id) === String(bundleId)) : null;
 
     $('#formBundleMode').val(isEdit ? 'UPDATE' : 'CREATE');
     $('#bundleFormModalTitle').text(isEdit ? `編輯產品組合 - ${b.name_zh}` : '新增產品組合');
     $('#formBundleId').val(isEdit ? b.bundle_id : generateNextBundleId());
     $('#formBundleCode').val(isEdit ? b.bundle_code : '');
-    $('#formTargetDimensions').val(isEdit ? b.target_dimensions : 'DIGEST');
+    $('#formTargetHealthTag').val(isEdit ? b.target_health_tag : '腸道機能');
     $('#formNameZh').val(isEdit ? b.name_zh : '');
     $('#formNameEn').val(isEdit ? b.name_en : '');
     $('#formSummary').val(isEdit ? b.summary : '');
     $('#formBundlePrice').val(isEdit ? b.bundle_price : 0);
     $('#formCurrency').val(isEdit ? b.currency : 'TWD');
-    $('#formTotalSv').val(isEdit ? b.total_sv : 0);
+    $('#formTotalSv').val(isEdit ? b.bundle_sv : 0);
     $('#formSortOrder').val(isEdit ? b.sort_order : (appState.bundles.length + 1) * 10);
     $('#formIsValid').val(isEdit ? b.is_valid : 'Y');
     $('#formImageUrl').val(isEdit ? b.image_url : '');
@@ -410,17 +408,17 @@ async function handleSaveBundle(e) {
     const existing = appState.bundles.find(b => b.bundle_id === bundleId);
 
     const bundleRow = [
-        bundleId,
-        $('#formBundleCode').val().trim() || bundleId,
+        Number(bundleId) || bundleId,
+        $('#formBundleCode').val().trim() || `BD-${bundleId}`,
         $('#formNameZh').val().trim(),
         $('#formNameEn').val().trim(),
         $('#formSummary').val().trim(),
-        $('#formTargetDimensions').val().trim().toUpperCase(),
+        $('#formTargetHealthTag').val().trim(),
         Number($('#formBundlePrice').val()) || 0,
         $('#formCurrency').val(),
-        Number($('#formTotalSv').val()) || 0,
+        parseInt($('#formTotalSv').val(), 10) || 0,
         $('#formImageUrl').val().trim(),
-        Number($('#formSortOrder').val()) || 10,
+        Number($('#formSortOrder').val()) || 0,
         $('#formIsValid').val(),
         existing ? existing.created_by : user,
         existing ? existing.created_at : now,

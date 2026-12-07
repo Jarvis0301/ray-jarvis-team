@@ -968,15 +968,23 @@ function openDetailModal(productCode) {
         $('#viewPrdPhraseTags').html('<span class="text-muted">暫無短語標籤</span>');
     }
 
+    // 重設深入介紹折疊狀態（預設展開「產品介紹」，其餘收合）
+    $('#collapsePrdDescription').addClass('show');
+    $('#collapsePrdFeatures, #collapsePrdUsageScenarios, #collapsePrdIngredients').removeClass('show');
+    $('#detailCollapseGroup .detail-collapse-trigger').each(function () {
+        const isDesc = $(this).data('bs-target') === '#collapsePrdDescription';
+        $(this).toggleClass('collapsed', !isDesc).attr('aria-expanded', isDesc ? 'true' : 'false');
+    });
+
     $('#viewPrdDescription').html(item.detailed_description ? item.detailed_description.replace(/\n/g, '<br>') : '<span class="text-muted">暫無詳細介紹</span>');
     $('#viewPrdUsageScenarios').html(item.usage_scenarios ? item.usage_scenarios.replace(/\n/g, '<br>') : '<span class="text-muted">請參照專業建議或包裝指示</span>');
     $('#viewPrdFeatures').html(item.features_and_functions ? item.features_and_functions.replace(/\n/g, '<br>') : '<span class="text-muted">暫無特色與功能資料</span>');
     $('#viewPrdIngredients').html(item.ingredients ? item.ingredients.replace(/\n/g, '<br>') : '<span class="text-muted">請參閱產品外包裝標示</span>');
 
     if (item.official_site_url && item.official_site_url.startsWith('http')) {
-        $('#viewPrdOfficialSite').html(`<a href="${item.official_site_url}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>前往官方產品頁面</a>`);
+        $('#viewPrdOfficialBtn').attr('href', item.official_site_url).removeClass('d-none');
     } else {
-        $('#viewPrdOfficialSite').html('<span class="text-muted">未設定官方網站連結</span>');
+        $('#viewPrdOfficialBtn').attr('href', '#').addClass('d-none');
     }
 
     // 綁定「編輯」按鈕

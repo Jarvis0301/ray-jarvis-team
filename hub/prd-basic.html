@@ -24,25 +24,26 @@
         <!-- 主內容核心容器 -->
         <main class="container-fluid p-3 p-md-4">
 
-            <!-- 頂部頁面標題區 -->
+            <!-- 頂部頁面標題區（標準版） -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-8 col-xl-9">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-box-open text-primary me-2"></i>產品資訊
+                        <i class="fa-solid fa-box-open text-primary me-1"></i>產品資訊
                     </h4>
-                    <p class="text-muted small mb-0 mt-1">
-                        統一管理台灣與馬來西亞產品主檔、系列型態體系、跨國定價對照與即時數據分析。
-                    </p>
                 </div>
 
-                <div class="col-12 col-md-4 col-xl-3 text-md-end">
-                    <div class="d-flex gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
-                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-                        </button>
-                        <button class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenNewProductModal">
-                            <i class="fa-solid fa-plus me-1"></i>新增產品
-                        </button>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center g-3">
+                        <div class="col">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenNewProductModal">
+                                <i class="fa-solid fa-plus me-1"></i>新增產品
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -92,8 +93,8 @@
                     </div>
                 </div>
 
-                <!-- 全域多維度篩選導航塢（連動「產品卡片」、「產品列表」與「統計分析」） -->
-                <div class="d-flex flex-column mt-3 border-top border-primary border-opacity-50 pt-3" id="filter-controls-dock">
+                <!-- 全域多維度篩選導航塢（2 排 × 6 欄，連動「產品卡片」、「產品列表」與「統計分析」） -->
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
                     <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
@@ -196,8 +197,8 @@
                     </div>
 
                     <div class="order-1 order-lg-2">
-                        <div class="row align-items-end justify-content-lg-end g-2 g-lg-3">
-                            <div class="col-12 col-lg-5 col-xl-4">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
                                 <label for="filterMasterSearch" class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
                                     <input type="text" class="form-control form-control-sm form-filter-control" id="filterMasterSearch" placeholder="輸入關鍵字搜尋（不限欄位）...">
@@ -206,7 +207,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-6 d-lg-none">
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
@@ -214,7 +215,7 @@
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col-6 col-lg-3 col-xl-2 d-flex align-items-end">
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetMasterFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
@@ -992,42 +993,66 @@
                                 </div>
                             </div>
 
-                            <!-- 深入介紹區塊 -->
+                            <!-- 深入介紹區塊（4 個可折疊區塊） -->
                             <div class="col-12 border-top border-secondary border-opacity-25 pt-3">
-                                <div class="mb-3">
-                                    <h6 class="fw-bold text-primary mb-1"><i class="fa-solid fa-align-left me-1"></i>產品介紹</h6>
-                                    <div class="text-light-subtle bg-dark bg-opacity-50 p-3 rounded border border-secondary border-opacity-25" id="viewPrdDescription">-</div>
-                                </div>
+                                <div class="d-flex flex-column gap-2" id="detailCollapseGroup">
+                                    <div class="detail-collapse-item">
+                                        <button type="button" class="detail-collapse-trigger" data-bs-toggle="collapse" data-bs-target="#collapsePrdDescription" aria-expanded="true" aria-controls="collapsePrdDescription">
+                                            <span class="fw-bold text-primary"><i class="fa-solid fa-align-left me-2"></i>產品介紹</span>
+                                            <i class="fa-solid fa-chevron-down detail-collapse-chevron small"></i>
+                                        </button>
+                                        <div class="collapse show" id="collapsePrdDescription">
+                                            <div class="detail-collapse-body text-light-subtle" id="viewPrdDescription">-</div>
+                                        </div>
+                                    </div>
 
-                                <div class="mb-3">
-                                    <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-list-check me-1"></i>特色與主要功能</h6>
-                                    <div class="text-light-subtle bg-dark bg-opacity-50 p-3 rounded border border-secondary border-opacity-25" id="viewPrdFeatures">-</div>
-                                </div>
+                                    <div class="detail-collapse-item">
+                                        <button type="button" class="detail-collapse-trigger collapsed" data-bs-toggle="collapse" data-bs-target="#collapsePrdFeatures" aria-expanded="false" aria-controls="collapsePrdFeatures">
+                                            <span class="fw-bold text-success"><i class="fa-solid fa-list-check me-2"></i>特色與主要功能</span>
+                                            <i class="fa-solid fa-chevron-down detail-collapse-chevron small"></i>
+                                        </button>
+                                        <div class="collapse" id="collapsePrdFeatures">
+                                            <div class="detail-collapse-body text-light-subtle" id="viewPrdFeatures">-</div>
+                                        </div>
+                                    </div>
 
-                                <div class="mb-3">
-                                    <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-heart me-1"></i>使用情境與食用建議</h6>
-                                    <div class="text-light-subtle bg-dark bg-opacity-50 p-3 rounded border border-secondary border-opacity-25" id="viewPrdUsageScenarios">-</div>
-                                </div>
+                                    <div class="detail-collapse-item">
+                                        <button type="button" class="detail-collapse-trigger collapsed" data-bs-toggle="collapse" data-bs-target="#collapsePrdUsageScenarios" aria-expanded="false" aria-controls="collapsePrdUsageScenarios">
+                                            <span class="fw-bold text-danger"><i class="fa-solid fa-heart me-2"></i>使用情境與食用建議</span>
+                                            <i class="fa-solid fa-chevron-down detail-collapse-chevron small"></i>
+                                        </button>
+                                        <div class="collapse" id="collapsePrdUsageScenarios">
+                                            <div class="detail-collapse-body text-light-subtle" id="viewPrdUsageScenarios">-</div>
+                                        </div>
+                                    </div>
 
-                                <div class="mb-3">
-                                    <h6 class="fw-bold text-warning mb-1"><i class="fa-solid fa-flask me-1"></i>主要成分與完整配方</h6>
-                                    <div class="text-light-subtle bg-dark bg-opacity-50 p-3 rounded border border-secondary border-opacity-25" id="viewPrdIngredients">-</div>
-                                </div>
-
-                                <div>
-                                    <h6 class="fw-bold text-info mb-1"><i class="fa-solid fa-globe me-1"></i>官方網站</h6>
-                                    <div id="viewPrdOfficialSite">-</div>
+                                    <div class="detail-collapse-item">
+                                        <button type="button" class="detail-collapse-trigger collapsed" data-bs-toggle="collapse" data-bs-target="#collapsePrdIngredients" aria-expanded="false" aria-controls="collapsePrdIngredients">
+                                            <span class="fw-bold text-warning"><i class="fa-solid fa-flask me-2"></i>主要成分與完整配方</span>
+                                            <i class="fa-solid fa-chevron-down detail-collapse-chevron small"></i>
+                                        </button>
+                                        <div class="collapse" id="collapsePrdIngredients">
+                                            <div class="detail-collapse-body text-light-subtle" id="viewPrdIngredients">-</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>關閉
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailToEdit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 p-3">
+                        <div>
+                            <a id="viewPrdOfficialBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
+                                <i class="fa-solid fa-globe me-1"></i>前往官方網站
+                            </a>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailToEdit">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

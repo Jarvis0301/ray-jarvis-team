@@ -66,23 +66,25 @@ async function loadReferenceData() {
 
         const bundleItems = rawBundleItems.map(r => ({
             bundle_id: getVal(r, 0, ''),
-            product_code: getVal(r, 1, ''),
-            qty: parseInt(getVal(r, 2, '1'), 10) || 1,
-            suggested_days: parseInt(getVal(r, 3, '30'), 10) || 30,
+            product_id: getVal(r, 1, ''),
+            quantity: parseInt(getVal(r, 2, '1'), 10) || 1,
+            usage_days: parseInt(getVal(r, 3, '30'), 10) || 30,
             sort_order: parseInt(getVal(r, 4, '0'), 10) || 0
-        })).filter(i => i.bundle_id && i.product_code);
+        })).filter(i => i.bundle_id && i.product_id);
 
         appState.bundles = rawBundles.map(r => {
             const bundleId = getVal(r, 0, '');
             const bundleCode = getVal(r, 1, '');
             const items = bundleItems
-                .filter(it => it.bundle_id === bundleId || it.bundle_id === bundleCode)
+                .filter(it => String(it.bundle_id) === String(bundleId))
                 .sort((a, b) => a.sort_order - b.sort_order)
                 .map(it => {
-                    const prd = products.find(p => p.product_code === it.product_code);
+                    const prd = products.find(p => p.product_code === it.product_id);
                     return {
                         ...it,
-                        product_name: prd ? (prd.short_name || prd.name) : it.product_code
+                        qty: it.quantity,
+                        suggested_days: it.usage_days,
+                        product_name: prd ? (prd.short_name || prd.name) : it.product_id
                     };
                 });
 
@@ -91,10 +93,10 @@ async function loadReferenceData() {
                 bundle_code: bundleCode,
                 name_zh: getVal(r, 2, '專屬調理方案'),
                 summary: getVal(r, 4, ''),
-                target_dimensions: getVal(r, 5, ''),
+                target_health_tag: getVal(r, 5, ''),
                 bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
                 currency: getVal(r, 7, 'TWD'),
-                sort_order: parseInt(getVal(r, 10, '99'), 10) || 99,
+                sort_order: parseInt(getVal(r, 10, '0'), 10) || 0,
                 is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
                 items
             };
@@ -104,15 +106,15 @@ async function loadReferenceData() {
             rule_id: getVal(r, 0, ''),
             rule_code: getVal(r, 1, ''),
             rule_name: getVal(r, 2, ''),
-            target_dimension: getVal(r, 3, 'DIGEST').toUpperCase(),
-            min_score: parseInt(getVal(r, 4, '0'), 10) || 0,
-            max_score: parseInt(getVal(r, 5, '99'), 10) || 99,
+            dimension: getVal(r, 3, '腸道機能'),
+            min_score: parseFloat(getVal(r, 4, '0')) || 0,
+            max_score: parseFloat(getVal(r, 5, '59.99')) || 59.99,
             required_tags: getVal(r, 6, ''),
-            primary_bundle_id: getVal(r, 7, ''),
+            target_bundle_code: getVal(r, 7, ''),
             priority: parseInt(getVal(r, 8, '10'), 10) || 10,
-            education_phrase: getVal(r, 9, ''),
-            is_active: getVal(r, 10, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N'
-        })).filter(r => r.rule_id && r.is_active === 'Y').sort((a, b) => a.priority - b.priority);
+            analysis_template: getVal(r, 9, ''),
+            is_valid: getVal(r, 10, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N'
+        })).filter(r => r.rule_id && r.is_valid === 'Y').sort((a, b) => a.priority - b.priority);
     } catch (err) {
         console.warn('載入問卷規則或產品組合失敗:', err);
     }
@@ -180,50 +182,52 @@ function updateStepView() {
 }
 
 function matchRuleAndBundle(scores, concerns) {
-    // 1. 先比對《問卷規則 (crm_assessment_rules)》
+    // 1. 先比對《問卷規則 (crm_assessment_rules)》（0～100 分制，分數愈低愈需保養）
     for (const rule of appState.rules) {
-        const dimScore = scores[rule.target_dimension] || 0;
+        const dimScore = scores[rule.dimension] ?? 100;
         if (dimScore < rule.min_score || dimScore > rule.max_score) continue;
         if (rule.required_tags) {
             const reqs = rule.required_tags.split(/[,、\s]+/).filter(Boolean);
             const hasTag = reqs.some(t => concerns.includes(t));
             if (!hasTag) continue;
         }
-        const matchedBundle = appState.bundles.find(b => b.bundle_id === rule.primary_bundle_id || b.bundle_code === rule.primary_bundle_id);
+        const matchedBundle = appState.bundles.find(b => b.bundle_code === rule.target_bundle_code || String(b.bundle_id) === String(rule.target_bundle_code));
         return { rule, bundle: matchedBundle || null };
     }
 
-    // 2. 若無設定規則或未命中，改依最高風險維度對應《產品組合》
-    const topDim = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-    const dimBundle = appState.bundles.find(b => (b.target_dimensions || '').toUpperCase().includes(topDim));
+    // 2. 若無設定規則或未命中，改依最低健康分維度對應《產品組合》
+    const lowestDim = Object.entries(scores).sort((a, b) => a[1] - b[1])[0][0];
+    const dimBundle = appState.bundles.find(b => (b.target_health_tag || '').includes(lowestDim));
     return { rule: null, bundle: dimBundle || appState.bundles[0] || null };
 }
 
 async function finishAssessment() {
-    const dims = ['DIGEST', 'IMMUNE', 'ENERGY', 'SLEEP', 'METABOLISM', 'CIRCULATION'];
+    const dims = ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'];
     const scores = {};
     const concerns = [];
     const answersRaw = {};
-    let totalDeduction = 0;
+    let scoreSum = 0;
 
     dims.forEach(dim => {
-        let sum = 0;
+        let deduct = 0;
         const selected = [];
         $(`.row[data-dimension="${dim}"] input[type="checkbox"]:checked`).each(function () {
             const val = parseInt($(this).val(), 10) || 0;
-            sum += val;
+            deduct += val;
             const label = $(this).data('label');
             if (val > 0 && label) {
                 concerns.push(label);
                 selected.push(label);
             }
         });
-        scores[dim] = sum;
+        // 轉為 0~100 分健康指標（0 項不適=100、1 項=85、2 項=70、3 項=55）
+        const dimScore = Math.max(25, Math.min(100, Math.round((100 - deduct * 7.5) * 100) / 100));
+        scores[dim] = dimScore;
         answersRaw[dim] = selected;
-        totalDeduction += sum * 3;
+        scoreSum += dimScore;
     });
 
-    const totalScore = Math.max(40, Math.min(100, Math.round(100 - totalDeduction)));
+    const totalScore = Math.round((scoreSum / dims.length) * 100) / 100;
     const { rule, bundle } = matchRuleAndBundle(scores, concerns);
 
     appState.lastResult = { scores, concerns, totalScore, rule, bundle };
@@ -259,8 +263,8 @@ function renderResultUI(totalScore, scores, concerns, rule, bundle) {
         concerns.forEach(c => $pills.append(`<span class="badge bg-warning bg-opacity-25 text-warning">${c}</span>`));
     }
 
-    if (rule && rule.education_phrase) {
-        $('#recEducationBox').removeClass('d-none').html(`<i class="fa-solid fa-user-doctor me-1"></i>${rule.education_phrase}`);
+    if (rule && rule.analysis_template) {
+        $('#recEducationBox').removeClass('d-none').html(`<i class="fa-solid fa-user-doctor me-1"></i>${rule.analysis_template}`);
     } else {
         $('#recEducationBox').addClass('d-none');
     }
@@ -269,7 +273,7 @@ function renderResultUI(totalScore, scores, concerns, rule, bundle) {
         $('#recBundleTitle').text(bundle.name_zh);
         $('#recBundleDesc').text(bundle.summary || '');
         $('#recBundlePrice').text(formatCurrency(bundle.bundle_price, bundle.currency));
-        $('#btnGoToBundlePage').attr('href', `./prd-bundles.html?bundle=${encodeURIComponent(bundle.bundle_id)}`);
+        $('#btnGoToBundlePage').attr('href', `./prd-bundles.html?bundle=${encodeURIComponent(bundle.bundle_code || bundle.bundle_id)}`);
 
         const $items = $('#recBundleItemsList').empty();
         bundle.items.forEach(it => {
@@ -295,7 +299,6 @@ function renderRadarChart(scores) {
     if (!ctx || typeof Chart === 'undefined') return;
     if (radarChartInstance) radarChartInstance.destroy();
 
-    const toHealthVal = (deduct) => Math.max(20, 100 - deduct * 12);
     radarChartInstance = new Chart(ctx, {
         type: 'radar',
         data: {
@@ -303,12 +306,12 @@ function renderRadarChart(scores) {
             datasets: [{
                 label: '體質平衡指數',
                 data: [
-                    toHealthVal(scores.DIGEST),
-                    toHealthVal(scores.IMMUNE),
-                    toHealthVal(scores.ENERGY),
-                    toHealthVal(scores.SLEEP),
-                    toHealthVal(scores.METABOLISM),
-                    toHealthVal(scores.CIRCULATION)
+                    scores['腸道機能'],
+                    scores['免疫調節'],
+                    scores['精神活力'],
+                    scores['睡眠舒壓'],
+                    scores['新陳代謝'],
+                    scores['循環健康']
                 ],
                 backgroundColor: 'rgba(16, 185, 129, 0.25)',
                 borderColor: '#34d399',
@@ -331,11 +334,13 @@ function renderRadarChart(scores) {
 }
 
 async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle) {
-    const visitorName = $('#quizVisitorName').val().trim() || '公開訪客';
+    const visitorName = $('#quizVisitorName').val().trim() || '匿名訪客';
     const phone = $('#quizPhone').val().trim();
     const lineId = $('#quizLineId').val().trim();
     const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    const assessmentId = `HA-${Date.now().toString().slice(-6)}`;
+    const today = now.slice(0, 10).replace(/-/g, '');
+    const seq4 = String(Math.floor(1000 + Math.random() * 9000));
+    const assessmentId = `HLT-${today}-${seq4}`;
 
     const row = [
         assessmentId,
@@ -344,22 +349,22 @@ async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw,
         phone,
         lineId,
         appState.referrerPartnerId,
-        scores.DIGEST,
-        scores.IMMUNE,
-        scores.ENERGY,
-        scores.SLEEP,
-        scores.METABOLISM,
-        scores.CIRCULATION,
+        scores['腸道機能'],
+        scores['免疫調節'],
+        scores['精神活力'],
+        scores['睡眠舒壓'],
+        scores['新陳代謝'],
+        scores['循環健康'],
         totalScore,
         concerns.join(', '),
         JSON.stringify(answersRaw),
         rule ? rule.rule_id : '',
-        bundle ? bundle.bundle_id : '',
-        'NEW',
-        'PUBLIC_QUIZ',
-        'PUBLIC_VISITOR',
+        bundle ? bundle.bundle_code : '',
+        '未聯繫',
+        '官網自測',
+        'ANONYMOUS',
         now,
-        'PUBLIC_VISITOR',
+        'SYSTEM',
         now
     ];
 

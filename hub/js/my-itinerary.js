@@ -166,7 +166,7 @@ function parseItinerariesTable(rows) {
             itinerary_date:   getVal(r, 2, ''),
             start_time:       getVal(r, 3, ''),
             end_time:         getVal(r, 4, ''),
-            schedule_type:    getVal(r, 5, '客戶洽談'),
+            schedule_type:    getVal(r, 5, '陌生開發'),
             subject:          getVal(r, 6, ''),
             location_name:    getVal(r, 7, ''),
             location_address: getVal(r, 8, ''),
@@ -176,7 +176,7 @@ function parseItinerariesTable(rows) {
             transit_method:   getVal(r, 12, ''),
             estimated_fare:   parseFloat(getVal(r, 13, '0').replace(/,/g, '')) || 0,
             agenda:           getVal(r, 14, ''),
-            status:           getVal(r, 15, '已排定'),
+            status:           getVal(r, 15, '未開始'),
             memo:             getVal(r, 16, ''),
             created_by:       getVal(r, 17, ''),
             created_at:       getVal(r, 18, ''),
@@ -312,7 +312,7 @@ function selectDateFilter(d) {
 
 function renderHudStats(list) {
     const total = list.length;
-    const pending = list.filter(s => s.status === '已排定' || s.status === '進行中').length;
+    const pending = list.filter(s => s.status === '未開始' || s.status === '已排定' || s.status === '進行中').length;
     const done = list.filter(s => s.status === '已完成').length;
     const partnerCount = list.filter(s => s.partner_id).length;
     const customerCount = list.filter(s => s.customer_id).length;
@@ -475,8 +475,9 @@ function openAddScheduleModal() {
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
     if (appState.dateFilter !== 'ALL') $('#fieldDate').val(appState.dateFilter);
-    $('#fieldType').val('客戶洽談');
-    $('#fieldStatus').val('已排定');
+    $('#fieldType').val('陌生開發');
+    $('#fieldTransitMethod').val('Grab');
+    $('#fieldStatus').val('未開始');
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
     new bootstrap.Modal(document.getElementById('scheduleModal')).show();
@@ -493,17 +494,17 @@ function openEditScheduleModal(scheduleId) {
     $('#fieldDate').val(normalizeDateForInput(s.itinerary_date));
     $('#fieldStartTime').val(s.start_time);
     $('#fieldEndTime').val(s.end_time);
-    $('#fieldType').val(s.schedule_type || '其他');
+    $('#fieldType').val(s.schedule_type || '陌生開發');
     $('#fieldSubject').val(s.subject);
     $('#fieldLocationName').val(s.location_name);
     $('#fieldLocationAddr').val(s.location_address);
     $('#fieldPartnerId').val(s.partner_id);
     $('#fieldCustomerId').val(s.customer_id);
     $('#fieldAttendees').val(s.attendees);
-    $('#fieldTransitMethod').val(s.transit_method);
+    $('#fieldTransitMethod').val(s.transit_method || 'Grab');
     $('#fieldEstFare').val(s.estimated_fare || '');
     $('#fieldAgenda').val(s.agenda);
-    $('#fieldStatus').val(s.status || '已排定');
+    $('#fieldStatus').val(s.status || '未開始');
     $('#fieldMemo').val(s.memo);
     $('#fieldCreatedBy').val(s.created_by);
     $('#fieldCreatedAt').val(s.created_at);
@@ -537,7 +538,7 @@ async function saveScheduleItem() {
         dateFmt,                                        // Col 2
         $('#fieldStartTime').val(),                     // Col 3
         $('#fieldEndTime').val(),                       // Col 4
-        $('#fieldType').val() || '其他',                // Col 5
+        $('#fieldType').val() || '陌生開發',                // Col 5
         subject,                                        // Col 6
         $('#fieldLocationName').val().trim(),           // Col 7
         $('#fieldLocationAddr').val().trim(),           // Col 8
@@ -547,7 +548,7 @@ async function saveScheduleItem() {
         $('#fieldTransitMethod').val().trim(),          // Col 12
         fareStr,                                        // Col 13
         $('#fieldAgenda').val().trim(),                 // Col 14
-        $('#fieldStatus').val() || '已排定',            // Col 15
+        $('#fieldStatus').val() || '未開始',            // Col 15
         $('#fieldMemo').val().trim(),                   // Col 16
         createdBy,                                      // Col 17
         createdAt,                                      // Col 18

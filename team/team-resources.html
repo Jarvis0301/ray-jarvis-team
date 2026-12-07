@@ -25,7 +25,7 @@
 
             <!-- 頂部標題與同步控制 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-8">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-1">
                         <i class="fa-solid fa-folder-tree text-info me-2"></i>團隊實戰雲端軍備庫
                     </h4>
@@ -33,9 +33,9 @@
                         依使用情境快速取用產品圖卡、OPP 招商簡報與新人培訓教材，支援一鍵搜尋與連結複製
                     </p>
                 </div>
-                <div class="col-12 col-md-4 text-md-end">
-                    <button id="btnSyncResources" class="btn btn-outline-info btn-sm rounded-pill px-3">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步最新資源目錄
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
             </header>
@@ -79,7 +79,7 @@
                             <a href="https://drive.google.com/drive/folders/15tqtypR1-kcxgdyt-RVrXKr7FKI84-qC?usp=sharing" target="_blank" rel="noopener" class="btn btn-outline-warning fw-bold">
                                 <i class="fa-brands fa-google-drive me-1"></i>前往招商簡報專區
                             </a>
-                            <button type="button" class="btn btn-outline-secondary btn-sm btn-quick-filter" data-category="簡報資源">
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-quick-filter" data-category="招商簡報">
                                 <i class="fa-solid fa-magnifying-glass me-1"></i>在下方目錄篩選簡報
                             </button>
                         </div>
@@ -98,8 +98,8 @@
                             </p>
                         </div>
                         <div class="d-grid gap-2 mt-3">
-                            <button type="button" class="btn btn-outline-success fw-bold btn-quick-filter" data-category="培訓教材">
-                                <i class="fa-solid fa-filter me-1"></i>檢視培訓教材清單
+                            <button type="button" class="btn btn-outline-success fw-bold btn-quick-filter" data-category="產品講義">
+                                <i class="fa-solid fa-filter me-1"></i>檢視產品與培訓講義
                             </button>
                             <a href="tuto-basics.html" class="btn btn-outline-secondary btn-sm">
                                 <i class="fa-solid fa-graduation-cap me-1"></i>前往團隊新手教學
@@ -119,12 +119,14 @@
                         <small class="text-muted" id="syncStatus">正在連線至雲端資源資料庫...</small>
                     </div>
 
-                    <!-- 分類快篩膠囊 -->
+                    <!-- 分類快篩膠囊 (對齊 02_培訓_schema.xlsx -> 雲端資源) -->
                     <div class="d-flex flex-wrap gap-2" id="categoryFilterPills">
                         <button type="button" class="btn btn-sm btn-info active" data-category="ALL">全部資源</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" data-category="產品資源">產品資源</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" data-category="簡報資源">簡報資源</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" data-category="培訓教材">培訓教材</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="招商簡報">招商簡報</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="產品講義">產品講義</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="社群圖文">社群圖文</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="影音教材">影音教材</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-category="行政表單">行政表單</button>
                     </div>
                 </div>
 
@@ -132,10 +134,11 @@
                     <table id="resourceTable" class="table table-dark-custom align-middle w-100">
                         <thead>
                             <tr>
-                                <th>編號</th>
-                                <th>資源名稱</th>
+                                <th>資源編號</th>
+                                <th>教材名稱</th>
                                 <th>分類</th>
-                                <th>檔案格式</th>
+                                <th>格式 / 大小</th>
+                                <th>最低職級</th>
                                 <th>更新日期</th>
                                 <th>雲端操作</th>
                             </tr>

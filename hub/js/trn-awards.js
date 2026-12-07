@@ -56,7 +56,19 @@ function parseBoolFlag(raw) {
 function getNowTimestamp() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function formatDateForSheet(dateStr) {
+    const clean = String(dateStr || '').trim();
+    if (!clean) return '';
+    return clean.replace(/-/g, '/');
+}
+
+function formatDateForInput(dateStr) {
+    const clean = String(dateStr || '').trim();
+    if (!clean) return '';
+    return clean.replace(/\//g, '-');
 }
 
 function resolveImageUrl(url) {
@@ -213,13 +225,13 @@ function parseMilestonesTable(rows) {
         milestone_id: getVal(r, 0, `MS_${idx + 1}`),
         country_code: getVal(r, 1, 'TW').toUpperCase(),
         event_year: parseInt(getVal(r, 2, '0'), 10) || 0,
-        exact_date: getVal(r, 3, '').replace(/\//g, '-'),
+        event_date: formatDateForSheet(getVal(r, 3, '')),
         title: getVal(r, 4, ''),
         description: getVal(r, 5, ''),
         image_url: getVal(r, 6, ''),
         highlight_tag: getVal(r, 7, ''),
         display_order: parseInt(getVal(r, 8, '999'), 10) || 999,
-        is_active: parseBoolFlag(getVal(r, 9, 'TRUE')),
+        is_active: parseBoolFlag(getVal(r, 9, 'Y')),
         created_by: getVal(r, 10, 'SYSTEM'),
         created_at: getVal(r, 11, ''),
         modified_by: getVal(r, 12, 'SYSTEM'),
@@ -234,12 +246,12 @@ function parseAwardsTable(rows) {
         award_name: getVal(r, 2, ''),
         issuing_org: getVal(r, 3, ''),
         awarded_year: parseInt(getVal(r, 4, '0'), 10) || 0,
-        announced_date: getVal(r, 5, '').replace(/\//g, '-'),
-        award_category: getVal(r, 6, 'BRAND').toUpperCase(),
-        badge_url: getVal(r, 7, ''),
+        awarded_date: formatDateForSheet(getVal(r, 5, '')),
+        award_category: getVal(r, 6, 'SNQ').toUpperCase(),
+        badge_img_url: getVal(r, 7, ''),
         description: getVal(r, 8, ''),
         display_order: parseInt(getVal(r, 9, '999'), 10) || 999,
-        is_active: parseBoolFlag(getVal(r, 10, 'TRUE')),
+        is_active: parseBoolFlag(getVal(r, 10, 'Y')),
         created_by: getVal(r, 11, 'SYSTEM'),
         created_at: getVal(r, 12, ''),
         modified_by: getVal(r, 13, 'SYSTEM'),
@@ -252,13 +264,13 @@ function buildMilestoneRowArray(item) {
         item.milestone_id,
         item.country_code,
         item.event_year,
-        item.exact_date,
+        formatDateForSheet(item.event_date),
         item.title,
         item.description,
         item.image_url,
         item.highlight_tag,
         item.display_order,
-        item.is_active ? 'TRUE' : 'FALSE',
+        item.is_active ? 'Y' : 'N',
         item.created_by,
         item.created_at,
         item.modified_by,
@@ -273,12 +285,12 @@ function buildAwardRowArray(item) {
         item.award_name,
         item.issuing_org,
         item.awarded_year,
-        item.announced_date,
+        formatDateForSheet(item.awarded_date),
         item.award_category,
-        item.badge_url,
+        item.badge_img_url,
         item.description,
         item.display_order,
-        item.is_active ? 'TRUE' : 'FALSE',
+        item.is_active ? 'Y' : 'N',
         item.created_by,
         item.created_at,
         item.modified_by,
@@ -335,14 +347,14 @@ function getFilteredMilestones() {
             if (f.activeStatus === 'ACTIVE' && !m.is_active) return false;
             if (f.activeStatus === 'INACTIVE' && m.is_active) return false;
             if (f.keyword) {
-                const hay = `${m.milestone_id} ${m.event_year} ${m.exact_date} ${m.title} ${m.highlight_tag} ${m.description}`.toLowerCase();
+                const hay = `${m.milestone_id} ${m.event_year} ${m.event_date} ${m.title} ${m.highlight_tag} ${m.description}`.toLowerCase();
                 if (!hay.includes(f.keyword)) return false;
             }
             return true;
         })
         .sort((a, b) => {
-            const cmp = getSortableDateKey(b.exact_date, b.event_year)
-                .localeCompare(getSortableDateKey(a.exact_date, a.event_year));
+            const cmp = getSortableDateKey(b.event_date, b.event_year)
+                .localeCompare(getSortableDateKey(a.event_date, a.event_year));
             return cmp !== 0 ? cmp : (a.display_order - b.display_order);
         });
 }
@@ -357,14 +369,14 @@ function getFilteredAwards() {
             if (f.activeStatus === 'ACTIVE' && !a.is_active) return false;
             if (f.activeStatus === 'INACTIVE' && a.is_active) return false;
             if (f.keyword) {
-                const hay = `${a.award_id} ${a.awarded_year} ${a.announced_date} ${a.award_name} ${a.issuing_org} ${a.award_category} ${a.description}`.toLowerCase();
+                const hay = `${a.award_id} ${a.awarded_year} ${a.awarded_date} ${a.award_name} ${a.issuing_org} ${a.award_category} ${a.description}`.toLowerCase();
                 if (!hay.includes(f.keyword)) return false;
             }
             return true;
         })
         .sort((a, b) => {
-            const cmp = getSortableDateKey(b.announced_date, b.awarded_year)
-                .localeCompare(getSortableDateKey(a.announced_date, a.awarded_year));
+            const cmp = getSortableDateKey(b.awarded_date, b.awarded_year)
+                .localeCompare(getSortableDateKey(a.awarded_date, a.awarded_year));
             return cmp !== 0 ? cmp : (a.display_order - b.display_order);
         });
 }
@@ -428,7 +440,7 @@ function renderTimeline() {
                         <div class="flex-grow-1">
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                                 <span class="badge badge-warning-subtle fw-bold">${escapeHtml(m.event_year || '----')}</span>
-                                ${m.exact_date ? `<span class="text-muted small"><i class="fa-regular fa-calendar me-1"></i>${escapeHtml(m.exact_date)}</span>` : ''}
+                                ${m.event_date ? `<span class="text-muted small"><i class="fa-regular fa-calendar me-1"></i>${escapeHtml(m.event_date)}</span>` : ''}
                                 ${getCountryBadge(m.country_code)}
                                 ${tagBadge}
                                 ${statusBadge}
@@ -477,7 +489,7 @@ function renderVault() {
     }
 
     const html = list.map(a => {
-        const badgeSrc = resolveImageUrl(a.badge_url);
+        const badgeSrc = resolveImageUrl(a.badge_img_url);
         const badgeVisual = badgeSrc
             ? `<img src="${escapeHtml(badgeSrc)}" alt="${escapeHtml(a.award_name)}" class="award-badge-img" onerror="this.outerHTML='<i class=\\'fa-solid fa-award fa-2x text-warning\\'></i>'">`
             : `<i class="fa-solid fa-award fa-2x text-warning"></i>`;
@@ -552,7 +564,7 @@ function renderMatrixTable() {
             `<span class="font-monospace small">${escapeHtml(a.award_id)}</span>`,
             getCountryBadge(a.country_code),
             `<span class="fw-bold text-warning">${escapeHtml(a.awarded_year)}</span>`,
-            `<span class="small text-muted">${escapeHtml(a.announced_date || '-')}</span>`,
+            `<span class="small text-muted">${escapeHtml(a.awarded_date || '-')}</span>`,
             getAwardCategoryBadge(a.award_category),
             `<span class="fw-semibold text-light">${escapeHtml(a.award_name)}</span>`,
             `<span class="small text-secondary">${escapeHtml(a.issuing_org)}</span>`,
@@ -590,7 +602,7 @@ function renderMatrixTable() {
             `<span class="font-monospace small">${escapeHtml(m.milestone_id)}</span>`,
             getCountryBadge(m.country_code),
             `<span class="fw-bold text-warning">${escapeHtml(m.event_year)}</span>`,
-            `<span class="small text-muted">${escapeHtml(m.exact_date || '-')}</span>`,
+            `<span class="small text-muted">${escapeHtml(m.event_date || '-')}</span>`,
             `<span class="fw-semibold text-light">${escapeHtml(m.title)}</span>`,
             m.highlight_tag ? `<span class="badge badge-primary-subtle">${escapeHtml(m.highlight_tag)}</span>` : '-',
             m.display_order,
@@ -627,7 +639,7 @@ function openMilestoneModalForCreate() {
     $('#ms_title').val('');
     $('#ms_tag').val('');
     $('#ms_order').val(999);
-    $('#ms_active').val('TRUE');
+    $('#ms_active').val('Y');
     $('#ms_desc').val('');
     $('#ms_img').val('');
     $('#ms_audit_box').addClass('d-none');
@@ -644,11 +656,11 @@ function openMilestoneModalForEdit(milestoneId) {
     $('#ms_id').val(item.milestone_id);
     $('#ms_country').val(item.country_code);
     $('#ms_year').val(item.event_year || '');
-    $('#ms_date').val(item.exact_date || '');
+    $('#ms_date').val(formatDateForInput(item.event_date));
     $('#ms_title').val(item.title);
     $('#ms_tag').val(item.highlight_tag);
     $('#ms_order').val(item.display_order);
-    $('#ms_active').val(item.is_active ? 'TRUE' : 'FALSE');
+    $('#ms_active').val(item.is_active ? 'Y' : 'N');
     $('#ms_desc').val(item.description);
     $('#ms_img').val(item.image_url);
 
@@ -666,11 +678,11 @@ async function saveMilestone() {
     const id = $('#ms_id').val().trim();
     const country = $('#ms_country').val();
     const year = parseInt($('#ms_year').val(), 10);
-    const exactDate = $('#ms_date').val().trim();
+    const eventDate = formatDateForSheet($('#ms_date').val());
     const title = $('#ms_title').val().trim();
     const tag = $('#ms_tag').val().trim();
     const order = parseInt($('#ms_order').val(), 10) || 999;
-    const isActive = $('#ms_active').val() === 'TRUE';
+    const isActive = $('#ms_active').val() === 'Y';
     const desc = $('#ms_desc').val().trim();
     const imgUrl = $('#ms_img').val().trim();
 
@@ -698,7 +710,7 @@ async function saveMilestone() {
         milestone_id: id,
         country_code: country,
         event_year: year,
-        exact_date: exactDate,
+        event_date: eventDate,
         title: title,
         description: desc,
         image_url: imgUrl,
@@ -789,7 +801,7 @@ function openAwardModalForCreate() {
     $('#awd_cat').val('SNQ');
     $('#awd_year').val(defaultYear);
     $('#awd_date').val('');
-    $('#awd_active').val('TRUE');
+    $('#awd_active').val('Y');
     $('#awd_name').val('');
     $('#awd_org').val('');
     $('#awd_badge').val('');
@@ -810,11 +822,11 @@ function openAwardModalForEdit(awardId) {
     $('#awd_country').val(item.country_code);
     $('#awd_cat').val(item.award_category);
     $('#awd_year').val(item.awarded_year || '');
-    $('#awd_date').val(item.announced_date || '');
-    $('#awd_active').val(item.is_active ? 'TRUE' : 'FALSE');
+    $('#awd_date').val(formatDateForInput(item.awarded_date));
+    $('#awd_active').val(item.is_active ? 'Y' : 'N');
     $('#awd_name').val(item.award_name);
     $('#awd_org').val(item.issuing_org);
-    $('#awd_badge').val(item.badge_url);
+    $('#awd_badge').val(item.badge_img_url);
     $('#awd_order').val(item.display_order);
     $('#awd_desc').val(item.description);
 
@@ -833,11 +845,11 @@ async function saveAward() {
     const country = $('#awd_country').val();
     const cat = $('#awd_cat').val();
     const year = parseInt($('#awd_year').val(), 10);
-    const announcedDate = $('#awd_date').val().trim();
-    const isActive = $('#awd_active').val() === 'TRUE';
+    const awardedDate = formatDateForSheet($('#awd_date').val());
+    const isActive = $('#awd_active').val() === 'Y';
     const name = $('#awd_name').val().trim();
     const org = $('#awd_org').val().trim();
-    const badgeUrl = $('#awd_badge').val().trim();
+    const badgeImgUrl = $('#awd_badge').val().trim();
     const order = parseInt($('#awd_order').val(), 10) || 999;
     const desc = $('#awd_desc').val().trim();
 
@@ -867,9 +879,9 @@ async function saveAward() {
         award_name: name,
         issuing_org: org,
         awarded_year: year,
-        announced_date: announcedDate,
+        awarded_date: awardedDate,
         award_category: cat,
-        badge_url: badgeUrl,
+        badge_img_url: badgeImgUrl,
         description: desc,
         display_order: order,
         is_active: isActive,

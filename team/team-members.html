@@ -25,7 +25,7 @@
 
             <!-- 頂部標題與同步控制 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-9">
+                <div class="col-12 col-md-9 col-xl-9">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h4 class="fw-bold text-light mb-0">
                             <i class="fa-solid fa-users text-info me-1"></i>團隊成員
@@ -33,8 +33,8 @@
                         <span class="badge badge-info-subtle" id="visibilityScopeBadge">組織視角載入中</span>
                     </div>
                 </div>
-                <div class="col-12 col-md-3 text-md-end">
-                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnRefresh">
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
@@ -87,7 +87,7 @@
 
                 <!-- 篩選導航塢 (對齊核心版下拉選單與樣式) -->
                 <div class="row align-items-center g-3 mt-2 border-top border-info border-opacity-25 pt-2" id="filter-controls-dock">
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">所屬國家市場</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
                             <option value="ALL">全部市場</option>
@@ -95,19 +95,19 @@
                             <option value="MY">🇲🇾 馬來西亞 (MY)</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">現居地</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-current-residence">
                             <option value="ALL" selected>全部地區</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">官方最高職級</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-highest-rank-id">
                             <option value="ALL">全部職級</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">組織關係</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-relation-type">
                             <option value="ALL">全部關係</option>
@@ -117,7 +117,7 @@
                             <option value="旁線">旁線</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">營運狀態</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-operator-status">
                             <option value="ALL">全部狀態</option>
@@ -126,7 +126,7 @@
                             <option value="沉睡">沉睡</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <label class="form-label">職務狀態</label>
                         <select class="form-select form-select-sm form-filter-control" id="filter-work-status">
                             <option value="ALL">全部職務</option>
@@ -137,11 +137,11 @@
                     </div>
                     <div class="col-12">
                         <div class="row align-items-end justify-content-end g-3">
-                            <div class="col-12 col-md-8 col-lg-6 col-xl-4">
+                            <div class="col-12 col-md-9">
                                 <label class="form-label">關鍵字搜尋</label>
                                 <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入夥伴或輔導上線姓名...">
                             </div>
-                            <div class="col-12 col-lg-3 col-xl-2 d-flex align-items-end">
+                            <div class="col-12 col-md-3 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>

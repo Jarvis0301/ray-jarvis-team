@@ -31,7 +31,7 @@ let selectedCategory = 'ALL';
 
 window.addEventListener('AppReady', function () {
     bindRuleEvents();
-    fetchPolicyDocs();
+    fetchGoogleSheetsData();
 });
 
 function bindRuleEvents() {
@@ -49,17 +49,13 @@ function bindRuleEvents() {
         }
     });
 
-    $('#btnRefreshRules').on('click', function () {
-        fetchPolicyDocs();
-    });
-
     $(document).on('click', '.btn-rule-detail', function () {
         const docId = $(this).data('doc-id');
         openRuleDetailDrawer(docId);
     });
 }
 
-async function fetchPolicyDocs() {
+async function fetchGoogleSheetsData() {
     showLoadingState();
 
     try {
@@ -84,7 +80,7 @@ function parsePolicyRows(rows) {
         if (!Array.isArray(row) || row.every(v => !String(v ?? '').trim())) return;
 
         const isActiveRaw = getCell(row, 9).toUpperCase();
-        if (isActiveRaw === 'FALSE' || isActiveRaw === '0') return;
+        if (isActiveRaw === 'N' || isActiveRaw === 'FALSE' || isActiveRaw === '0') return;
 
         const docCode = getCell(row, 1);
         const title = getCell(row, 2);
@@ -97,7 +93,8 @@ function parsePolicyRows(rows) {
         const fileSizeKb = parseInt(getCell(row, 6), 10) || 0;
         const effectiveDate = getCell(row, 7).split(' ')[0] || '-';
         const minRank = getCell(row, 8).toUpperCase() || 'MEM';
-        const updatedAt = getCell(row, 12) || '-';
+        const modifiedBy = getCell(row, 12) || 'SYSTEM';
+        const updatedAt = getCell(row, 13) || getCell(row, 11) || '-';
 
         parsed.push({
             doc_id: docId,
@@ -109,6 +106,7 @@ function parsePolicyRows(rows) {
             file_size_kb: fileSizeKb,
             effective_date: effectiveDate,
             min_required_rank: minRank,
+            modified_by: modifiedBy,
             updated_at: updatedAt
         });
     });

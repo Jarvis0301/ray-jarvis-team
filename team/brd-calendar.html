@@ -25,7 +25,7 @@
 
             <!-- 頂部頁面標題區 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-7 col-xl-8">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-1">
                         <i class="fa-solid fa-calendar-days text-info me-2"></i>榮祥團隊行事曆
                     </h4>
@@ -34,14 +34,18 @@
                     </p>
                 </div>
 
-                <div class="col-12 col-md-5 col-xl-4 text-md-end">
-                    <div class="d-flex flex-wrap justify-content-md-end gap-2">
-                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync">
-                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-                        </button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#syncCalendarModal">
-                            <i class="fa-solid fa-calendar-plus me-1"></i>同步至個人日曆
-                        </button>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center g-3">
+                        <div class="col">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#syncCalendarModal">
+                                <i class="fa-solid fa-calendar-plus me-1"></i>同步日曆
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
