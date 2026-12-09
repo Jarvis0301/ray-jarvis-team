@@ -171,34 +171,81 @@ async function fetchGoogleSheetMenu() {
     }
 }
 
+function isLocalDevEnv() {
+    return window.location.origin === 'http://127.0.0.1:5500' || window.location.href.startsWith('http://127.0.0.1:5500/');
+}
+
+function getCurrentSitePermission(siteKey) {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.permissions && parsed.permissions[siteKey]) {
+                return parsed.permissions[siteKey];
+            }
+        }
+    } catch (e) {}
+    return siteKey === 'public' ? '檢視' : '';
+}
+
+function hasMenuPermission(requiredRole, userPerm) {
+    if (requiredRole === '編輯') {
+        return userPerm === '編輯';
+    }
+    return userPerm === '編輯' || userPerm === '檢視';
+}
+
 /**
- * 依據 sys_menus 17 欄位定義進行精準 0-based 欄位索引映射
+ * 依據 sys_menus 20 欄位定義進行解析（向下相容舊版 17 欄試算表）
  * @param {Array} rows 試算表原始數據陣列
  * @returns {Array} 清洗轉換後的選單物件陣列
  */
 function parseMenusTable(rows) {
+    const devMode = isLocalDevEnv();
+    const userPerm = getCurrentSitePermission('public');
+
     return rows.map((r, idx) => {
+        const id = getVal(r, 0, `M_${String(idx + 1).padStart(4, '0')}`);
+        const level = parseInt(getVal(r, 4, '0'), 10) || 0;
+        const rawParentId = getVal(r, 5, '').trim();
+        const parentId = (rawParentId === '' || rawParentId === 'root' || rawParentId === 'hide') ? '' : rawParentId;
         const isActiveRaw = getVal(r, 9, 'Y').toUpperCase();
         const isActive = (isActiveRaw === 'Y' || isActiveRaw === 'TRUE' || isActiveRaw === '1' || isActiveRaw === '是');
 
+        const visibleRaw = getVal(r, 17, '').toUpperCase();
+        const isVisibleInMenu = visibleRaw
+            ? (visibleRaw === 'Y' || visibleRaw === 'TRUE' || visibleRaw === '1')
+            : (level !== -1 && rawParentId !== 'hide');
+
+        const envRaw = getVal(r, 18, '').toLowerCase().trim();
+        const envMode = envRaw || (/^(PT|TT|HT)/.test(id) ? 'dev' : 'prod');
+
+        const requiredRole = getVal(r, 19, '檢視').trim() || '檢視';
+
         return {
-            id: getVal(r, 0, `M_${String(idx + 1).padStart(4, '0')}`),
+            id: id,
             appTrack: getVal(r, 1, '公開版'),
             titleZh: getVal(r, 2, '未命名選單'),
             titleEn: getVal(r, 3, ''),
-            level: parseInt(getVal(r, 4, '0'), 10) || 0,
-            parentId: getVal(r, 5, 'root'),
+            level: level,
+            parentId: parentId,
+            rawParentId: rawParentId,
             sortOrder: parseInt(getVal(r, 6, String((idx + 1) * 10)), 10) || 0,
             link: getVal(r, 7, '#'),
             icon: getVal(r, 8, 'fa-solid fa-circle'),
             isActive: isActive,
             devStatus: getVal(r, 10, '已完成'),
             relatedTables: getVal(r, 11, ''),
-            functionDesc: getVal(r, 12, '')
+            functionDesc: getVal(r, 12, ''),
+            isVisibleInMenu: isVisibleInMenu,
+            envMode: envMode,
+            requiredRole: requiredRole
         };
     }).filter(item => {
         const isTrackMatch = (item.appTrack === CURRENT_APP_TRACK || item.appTrack === '全版本');
-        return item.id !== '' && item.titleZh !== '未命名選單' && item.isActive && isTrackMatch;
+        const isEnvAllowed = (item.envMode !== 'dev' || devMode);
+        const isRoleAllowed = hasMenuPermission(item.requiredRole, userPerm);
+        return item.id !== '' && item.titleZh !== '未命名選單' && item.isActive && isTrackMatch && isEnvAllowed && isRoleAllowed;
     }).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
@@ -209,7 +256,7 @@ function processAndRenderMenu(items) {
     menuTreeMap.clear();
 
     items.forEach(item => {
-        const pid = item.parentId || 'root';
+        const pid = item.parentId || '__ROOT__';
         if (!menuTreeMap.has(pid)) {
             menuTreeMap.set(pid, []);
         }
@@ -217,7 +264,7 @@ function processAndRenderMenu(items) {
     });
 
     const $menuContainer = $('#dynamicMenuContainer');
-    $menuContainer.empty().append(buildRecursiveMenuHtml('root', 0));
+    $menuContainer.empty().append(buildRecursiveMenuHtml('__ROOT__', 0));
     renderSitemapFooter();
 
     // 綁定父層收折點擊事件
@@ -284,9 +331,9 @@ function buildRecursiveMenuHtml(parentId, depth) {
     let html = `<ul class="${ulClass}" ${ulId}>`;
 
     children.forEach(item => {
-        if (item.level === -1 || item.parentId === 'hide') return;
+        if (!item.isVisibleInMenu || item.level === -1 || item.rawParentId === 'hide') return;
 
-        const subChildren = menuTreeMap.get(item.id) || [];
+        const subChildren = (menuTreeMap.get(item.id) || []).filter(sc => sc.isVisibleInMenu && sc.level !== -1);
         const hasChildren = subChildren.length > 0;
         const isExternal = item.link.startsWith('http://') || item.link.startsWith('https://');
         const badgeHtml = getDevStatusBadgeHtml(item.devStatus);
@@ -567,10 +614,10 @@ function renderSitemapFooter() {
     const $sitemapContainer = $('#sitemapContainer');
     $sitemapContainer.empty();
 
-    const rootNodes = (menuTreeMap.get('root') || []).sort((a, b) => a.sortOrder - b.sortOrder);
+    const rootNodes = (menuTreeMap.get('__ROOT__') || []).sort((a, b) => a.sortOrder - b.sortOrder);
 
     rootNodes.forEach(root => {
-        if (root.level === -1 || root.parentId === 'hide') return;
+        if (!root.isVisibleInMenu || root.level === -1 || root.rawParentId === 'hide') return;
 
         const children = (menuTreeMap.get(root.id) || []).sort((a, b) => a.sortOrder - b.sortOrder);
         const iconClass = root.icon || 'fa-solid fa-circle-dot';
@@ -584,7 +631,7 @@ function renderSitemapFooter() {
         if (children.length > 0) {
             sitemapBlockHtml += `<ul class="sitemap-list">`;
             children.forEach(child => {
-                if (child.level === -1 || child.parentId === 'hide') return;
+                if (!child.isVisibleInMenu || child.level === -1 || child.rawParentId === 'hide') return;
 
                 const childExternal = child.link.startsWith('http://') || child.link.startsWith('https://');
                 const targetAttr = childExternal ? 'target="_blank"' : '';

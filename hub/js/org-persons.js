@@ -351,7 +351,7 @@ async function fetchGoogleSheetsData() {
             related_person_id: getVal(r, 2),
             relation_type: getVal(r, 3),
             household_head_person_id: getVal(r, 4),
-            health_decision_person_id: getVal(r, 5),
+            health_decision_maker_id: getVal(r, 5),
             is_cohabiting: getVal(r, 6),
             notes: getVal(r, 7),
             created_by: getVal(r, 8),
@@ -1164,7 +1164,7 @@ function addFamilyRelationRow(rel = {}) {
 
     // 主決策與健康決策（比照 Select2 模式）
     populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
-    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_person_id || '');
+    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_maker_id || '');
 }
 
 function addLanguageTableRow(lang = {}) {
@@ -1392,7 +1392,7 @@ function addFamilyRelationRow(rel = {}) {
 
     // 主決策與健康決策（比照 Select2 模式）
     populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
-    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_person_id || '');
+    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_maker_id || '');
 }
 
 // ============================================================================
@@ -1603,7 +1603,7 @@ function openPersonModalForView(personId) {
             if (headDisp) {
                 flagBadges.push(`<span class="badge badge-warning-subtle">戶長/主決策：${headDisp}</span>`);
             }
-            const healthDmDisp = formatDecisionMakerDisplay(f.health_decision_person_id);
+            const healthDmDisp = formatDecisionMakerDisplay(f.health_decision_maker_id);
             if (healthDmDisp) {
                 flagBadges.push(`<span class="badge badge-success-subtle">保健決策：${healthDmDisp}</span>`);
             }
@@ -1858,7 +1858,7 @@ async function savePersonRecord() {
                 related_person_id: rowRelatedId,
                 relation_type: relType,
                 household_head_person_id: headPersonId,
-                health_decision_person_id: healthDmPersonId,
+                health_decision_maker_id: healthDmPersonId,
                 is_cohabiting: isCohabiting,
                 notes: relNotes,
                 created_by: relCreatedBy,

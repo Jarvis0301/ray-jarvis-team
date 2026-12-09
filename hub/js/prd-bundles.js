@@ -14,7 +14,8 @@ const GAS_DEPLOY_ID = {
 const SHEET_NAMES = {
     BUNDLES: APP_CONFIG.SHEET_NAMES.PRD.BUNDLES,
     BUNDLE_ITEMS: APP_CONFIG.SHEET_NAMES.PRD.BUNDLE_ITEMS,
-    PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
+    PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS,
+    CATEGORIES: (APP_CONFIG.SHEET_NAMES.PRD && APP_CONFIG.SHEET_NAMES.PRD.CATEGORIES) || '產品主系列'
 };
 
 const DIMENSION_LABELS = {
@@ -30,6 +31,9 @@ let appState = {
     bundles: [],
     bundleItems: [],
     products: [],
+    categories: [],
+    bundleSchemaCols: 16,
+    bundleItemSchemaCols: 9,
     activeDimension: 'ALL',
     searchKeyword: '',
     viewMode: 'cards',
@@ -56,12 +60,15 @@ async function initApp() {
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步產品組合資料庫...', '讀取產品組合、組合明細與產品主檔...');
     try {
-        const [rawBundles, rawBundleItems, rawProducts] = await Promise.all([
+        const [rawBundles, rawBundleItems, rawProducts, rawCategories] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.CATEGORIES).catch(() => [])
         ]);
 
+        appState.categories = parseCategoriesTable(rawCategories);
+        populateCategoryDropdown();
         appState.products = parseProductsTable(rawProducts);
         appState.bundleItems = parseBundleItemsTable(rawBundleItems);
         appState.bundles = parseBundlesTable(rawBundles, appState.bundleItems, appState.products);
@@ -92,24 +99,60 @@ function parseProductsTable(rows) {
     })).filter(p => p.product_code && p.name);
 }
 
-function parseBundleItemsTable(rows) {
+function parseCategoriesTable(rows) {
     return rows.map(r => ({
-        bundle_id: getVal(r, 0, ''),
-        product_id: getVal(r, 1, ''),
-        quantity: parseInt(getVal(r, 2, '1'), 10) || 1,
-        usage_days: parseInt(getVal(r, 3, '30'), 10) || 30,
-        sort_order: parseInt(getVal(r, 4, '0'), 10) || 0,
-        created_by: getVal(r, 5, 'SYSTEM'),
-        created_at: getVal(r, 6, ''),
-        modified_by: getVal(r, 7, 'SYSTEM'),
-        modified_at: getVal(r, 8, '')
-    })).filter(i => i.bundle_id && i.product_id);
+        category_id: getVal(r, 0, ''),
+        name_zh: getVal(r, 1, ''),
+        name_en: getVal(r, 2, '')
+    })).filter(c => c.category_id && c.name_zh);
+}
+
+function populateCategoryDropdown() {
+    const $sel = $('#formCategoryId');
+    if (!$sel.length) return;
+    $sel.empty().append('<option value="ALL">ALL（跨系列組合）</option>');
+    appState.categories.forEach(c => {
+        if (c.category_id === 'ALL') return;
+        $sel.append(`<option value="${c.category_id}">${c.category_id} - ${c.name_zh}</option>`);
+    });
+}
+
+function isExtendedBundleRow(r) {
+    if (!Array.isArray(r)) return false;
+    if (r.length >= 18) return true;
+    return /^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 9, '')) && !/^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 7, ''));
+}
+
+function parseBundleItemsTable(rows) {
+    const hasExtended = rows.some(r => r.length >= 10 || String(getVal(r, 0, '')).startsWith('BDI-'));
+    appState.bundleItemSchemaCols = hasExtended ? 10 : 9;
+    return rows.map(r => {
+        const hasItemId = r.length >= 10 || String(getVal(r, 0, '')).startsWith('BDI-');
+        const offset = hasItemId ? 1 : 0;
+        return {
+            bundle_item_id: hasItemId ? getVal(r, 0, '') : '',
+            bundle_id: getVal(r, offset, ''),
+            product_id: getVal(r, offset + 1, ''),
+            quantity: parseInt(getVal(r, offset + 2, '1'), 10) || 1,
+            usage_days: parseInt(getVal(r, offset + 3, '30'), 10) || 30,
+            sort_order: parseInt(getVal(r, offset + 4, '0'), 10) || 0,
+            created_by: getVal(r, offset + 5, 'SYSTEM'),
+            created_at: getVal(r, offset + 6, ''),
+            modified_by: getVal(r, offset + 7, 'SYSTEM'),
+            modified_at: getVal(r, offset + 8, '')
+        };
+    }).filter(i => i.bundle_id && i.product_id);
 }
 
 function parseBundlesTable(rows, allItems, allProducts) {
+    appState.bundleSchemaCols = rows.some(isExtendedBundleRow) ? 18 : 16;
     return rows.map(r => {
         const bundleId = getVal(r, 0, '');
         const bundleCode = getVal(r, 1, '');
+        const hasExtCols = isExtendedBundleRow(r);
+        const offset = hasExtCols ? 2 : 0;
+        const categoryId = (hasExtCols ? getVal(r, 2, 'ALL') : getVal(r, 16, 'ALL')) || 'ALL';
+        const regionCode = (hasExtCols ? getVal(r, 3, '') : getVal(r, 17, '')) || (getVal(r, 7 + offset, 'TWD') === 'MYR' ? 'MY' : 'TW');
         const items = allItems
             .filter(it => String(it.bundle_id) === String(bundleId))
             .sort((a, b) => a.sort_order - b.sort_order)
@@ -130,20 +173,22 @@ function parseBundlesTable(rows, allItems, allProducts) {
         return {
             bundle_id: bundleId,
             bundle_code: bundleCode,
-            name_zh: getVal(r, 2, '未命名組合'),
-            name_en: getVal(r, 3, ''),
-            summary: getVal(r, 4, ''),
-            target_health_tag: getVal(r, 5, ''),
-            bundle_price: parseFloat(getVal(r, 6, '0')) || 0,
-            currency: getVal(r, 7, 'TWD'),
-            bundle_sv: parseInt(getVal(r, 8, '0'), 10) || 0,
-            image_url: getVal(r, 9, ''),
-            sort_order: parseInt(getVal(r, 10, '0'), 10) || 0,
-            is_valid: getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
-            created_by: getVal(r, 12, 'SYSTEM'),
-            created_at: getVal(r, 13, ''),
-            modified_by: getVal(r, 14, 'SYSTEM'),
-            modified_at: getVal(r, 15, ''),
+            category_id: categoryId,
+            region_code: regionCode,
+            name_zh: getVal(r, 2 + offset, '未命名組合'),
+            name_en: getVal(r, 3 + offset, ''),
+            summary: getVal(r, 4 + offset, ''),
+            target_health_tag: getVal(r, 5 + offset, ''),
+            bundle_price: parseFloat(getVal(r, 6 + offset, '0')) || 0,
+            currency: getVal(r, 7 + offset, 'TWD'),
+            bundle_sv: parseInt(getVal(r, 8 + offset, '0'), 10) || 0,
+            image_url: getVal(r, 9 + offset, ''),
+            sort_order: parseInt(getVal(r, 10 + offset, '0'), 10) || 0,
+            is_valid: getVal(r, 11 + offset, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+            created_by: getVal(r, 12 + offset, 'SYSTEM'),
+            created_at: getVal(r, 13 + offset, ''),
+            modified_by: getVal(r, 14 + offset, 'SYSTEM'),
+            modified_at: getVal(r, 15 + offset, ''),
             items
         };
     })
@@ -218,7 +263,10 @@ function renderBundleCards(list) {
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-start mb-2">
-                                <span class="badge bg-secondary bg-opacity-25 text-muted">${b.bundle_code || b.bundle_id}</span>
+                                <div class="d-flex align-items-center gap-1 flex-wrap">
+                                    <span class="badge bg-secondary bg-opacity-25 text-muted">${b.bundle_code || b.bundle_id}</span>
+                                    <span class="badge bg-dark border border-secondary border-opacity-25 text-info">${b.region_code || 'TW'}</span>
+                                </div>
                                 ${statusBadge}
                             </div>
                             <h5 class="fw-bold text-light mb-1">${b.name_zh}</h5>
@@ -339,6 +387,8 @@ function openBundleModal(bundleId = null, prefillItems = null) {
     $('#bundleFormModalTitle').text(isEdit ? `編輯產品組合 - ${b.name_zh}` : '新增產品組合');
     $('#formBundleId').val(isEdit ? b.bundle_id : generateNextBundleId());
     $('#formBundleCode').val(isEdit ? b.bundle_code : '');
+    $('#formCategoryId').val(isEdit ? (b.category_id || 'ALL') : 'ALL');
+    $('#formRegionCode').val(isEdit ? (b.region_code || 'TW') : 'TW');
     $('#formTargetHealthTag').val(isEdit ? b.target_health_tag : '腸道機能');
     $('#formNameZh').val(isEdit ? b.name_zh : '');
     $('#formNameEn').val(isEdit ? b.name_en : '');
@@ -407,30 +457,53 @@ async function handleSaveBundle(e) {
     const user = getCurrentUser();
     const existing = appState.bundles.find(b => b.bundle_id === bundleId);
 
-    const bundleRow = [
-        Number(bundleId) || bundleId,
-        $('#formBundleCode').val().trim() || `BD-${bundleId}`,
-        $('#formNameZh').val().trim(),
-        $('#formNameEn').val().trim(),
-        $('#formSummary').val().trim(),
-        $('#formTargetHealthTag').val().trim(),
-        Number($('#formBundlePrice').val()) || 0,
-        $('#formCurrency').val(),
-        parseInt($('#formTotalSv').val(), 10) || 0,
-        $('#formImageUrl').val().trim(),
-        Number($('#formSortOrder').val()) || 0,
-        $('#formIsValid').val(),
-        existing ? existing.created_by : user,
-        existing ? existing.created_at : now,
-        user,
-        now
-    ];
+    const categoryId = ($('#formCategoryId').val() || 'ALL').trim();
+    const regionCode = ($('#formRegionCode').val() || 'TW').trim();
+    const bundleRow = appState.bundleSchemaCols >= 18
+        ? [
+            Number(bundleId) || bundleId,
+            $('#formBundleCode').val().trim() || `BD-${bundleId}`,
+            categoryId,
+            regionCode,
+            $('#formNameZh').val().trim(),
+            $('#formNameEn').val().trim(),
+            $('#formSummary').val().trim(),
+            $('#formTargetHealthTag').val().trim(),
+            Number($('#formBundlePrice').val()) || 0,
+            $('#formCurrency').val(),
+            parseInt($('#formTotalSv').val(), 10) || 0,
+            $('#formImageUrl').val().trim(),
+            Number($('#formSortOrder').val()) || 0,
+            $('#formIsValid').val(),
+            existing ? existing.created_by : user,
+            existing ? existing.created_at : now,
+            user,
+            now
+        ]
+        : [
+            Number(bundleId) || bundleId,
+            $('#formBundleCode').val().trim() || `BD-${bundleId}`,
+            $('#formNameZh').val().trim(),
+            $('#formNameEn').val().trim(),
+            $('#formSummary').val().trim(),
+            $('#formTargetHealthTag').val().trim(),
+            Number($('#formBundlePrice').val()) || 0,
+            $('#formCurrency').val(),
+            parseInt($('#formTotalSv').val(), 10) || 0,
+            $('#formImageUrl').val().trim(),
+            Number($('#formSortOrder').val()) || 0,
+            $('#formIsValid').val(),
+            existing ? existing.created_by : user,
+            existing ? existing.created_at : now,
+            user,
+            now
+        ];
 
     const itemRows = [];
     $('#bundleItemsEditorList .bundle-item-editor-row').each(function (idx) {
         const prodCode = $(this).find('.item-product-select').val();
         if (!prodCode) return;
-        itemRows.push([
+        const baseItemCols = [
             bundleId,
             prodCode,
             Number($(this).find('.item-qty-input').val()) || 1,
@@ -440,7 +513,13 @@ async function handleSaveBundle(e) {
             now,
             user,
             now
-        ]);
+        ];
+        if (appState.bundleItemSchemaCols >= 10) {
+            const itemId = `BDI-${bundleId}-${String(idx + 1).padStart(2, '0')}`;
+            itemRows.push([itemId, ...baseItemCols]);
+        } else {
+            itemRows.push(baseItemCols);
+        }
     });
 
     try {

@@ -154,26 +154,44 @@
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
                                         <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-folder-tree me-1"></i>父節點 (parent_id)</div>
-                                            <div class="fw-semibold text-light small" id="inspectParentId">root</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-folder-tree me-1"></i> 父節點 (parent_id)</div>
+                                            <div class="fw-semibold text-light small" id="inspectParentId">-</div>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-link me-1"></i>路由連結 (route_url)</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-link me-1"></i> 路由連結 (route_url)</div>
                                             <div class="fw-semibold text-info small" id="inspectRouteUrl">home.html</div>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-icons me-1"></i>圖示 (fa_icon)</div>
-                                            <div class="fw-semibold text-warning small" id="inspectFaIcon"><i class="fa-solid fa-chart-line me-1"></i>fa-solid fa-chart-line</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-icons me-1"></i> 圖示 (fa_icon)</div>
+                                            <div class="fw-semibold text-warning small" id="inspectFaIcon"><i class="fa-solid fa-chart-line me-1"></i> fa-solid fa-chart-line</div>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-layer-group me-1"></i>階層深度 (menu_level)</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-layer-group me-1"></i> 階層深度 (menu_level)</div>
                                             <div class="fw-semibold text-danger-subtle small" id="inspectMenuLevel">0 (頂層大類)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-eye me-1"></i> 側邊欄顯示</div>
+                                            <div class="fw-semibold text-light small" id="inspectVisibleMenu">Y</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-server me-1"></i> 運行環境</div>
+                                            <div class="fw-semibold text-info small" id="inspectEnvMode">prod</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
+                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-shield-halved me-1"></i> 最低權限</div>
+                                            <div class="fw-semibold text-warning small" id="inspectRequiredRole">檢視</div>
                                         </div>
                                     </div>
                                 </div>
@@ -280,10 +298,9 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-network-wired me-1"></i>父節點</label>
+                                    <label class="form-label"><i class="fa-solid fa-network-wired me-1"></i> 父節點</label>
                                     <select class="form-select form-select-sm" id="fieldParentId">
-                                        <option value="root">root (最頂層根節點)</option>
-                                        <option value="hide">hide (隱藏落地頁)</option>
+                                        <option value="">NULL (頂層根節點 / 獨立落地頁)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
@@ -311,15 +328,36 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-8">
-                                    <label class="form-label"><i class="fa-solid fa-database me-1"></i>對應資料表</label>
-                                    <input type="text" class="form-control form-control-sm" id="fieldRelatedTables" placeholder="如: prd_items, prd_details">
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa-solid fa-database me-1"></i> 對應資料表</label>
+                                    <input type="text" class="form-control form-control-sm" id="fieldRelatedTables" placeholder="如: prd_products, prd_details">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-toggle-on me-1"></i>全域啟用開關</label>
-                                    <div class="form-check form-switch pt-2">
+                                <div class="col-md-3">
+                                    <label class="form-label"><i class="fa-solid fa-server me-1"></i> 運行環境</label>
+                                    <select class="form-select form-select-sm" id="fieldEnvMode">
+                                        <option value="prod">prod (正式)</option>
+                                        <option value="dev">dev (僅本機測試)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><i class="fa-solid fa-shield-halved me-1"></i> 最低權限</label>
+                                    <select class="form-select form-select-sm" id="fieldRequiredRole">
+                                        <option value="檢視">檢視</option>
+                                        <option value="編輯">編輯</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa-solid fa-toggle-on me-1"></i> 路由啟用開關</label>
+                                    <div class="form-check form-switch pt-1">
                                         <input class="form-check-input" type="checkbox" id="fieldIsActive" checked>
-                                        <label class="form-check-label text-light small" for="fieldIsActive">啟用顯示 (Y)</label>
+                                        <label class="form-check-label text-light small" for="fieldIsActive">路由有效 (Y)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa-solid fa-eye me-1"></i> 側邊欄導覽顯示</label>
+                                    <div class="form-check form-switch pt-1">
+                                        <input class="form-check-input" type="checkbox" id="fieldIsVisibleInMenu" checked>
+                                        <label class="form-check-label text-light small" for="fieldIsVisibleInMenu">顯示於側邊欄與 Sitemap (Y)</label>
                                     </div>
                                 </div>
 

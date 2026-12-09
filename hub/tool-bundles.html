@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-bs-theme="dark-purple">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>組合推薦 | 榮祥團隊 - 核心版</title>
+
+        <!-- 認證守衛 -->
+        <script src="../assets/js/auth-guard.js"></script>
+
+        <!-- 第三方函式庫載入器 -->
+        <script src="../assets/js/vendor-loader.js"></script>
+
+        <!-- 共用核心模組 -->
+        <script src="../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../assets/css/common.css">
+
+        <!-- 頁面專屬 -->
+        <script src="./js/tool-bundles.js" defer></script>
+        <link rel="stylesheet" href="./css/tool-bundles.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4" style="padding-bottom: 110px !important;">
+            <!-- 頂部控制台標頭 -->
+            <header class="card mb-4">
+                <div class="row g-3 align-items-center justify-content-between">
+                    <div class="col-12 col-md-7">
+                        <h4 class="fw-bold text-light mb-0">
+                            <i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i> 組合推薦與客製配盤
+                        </h4>
+                        <p class="text-muted small mb-0 mt-1">
+                            直接對接《產品組合 (prd_bundles)》與《產品主檔 (prd_products)》，支援依體質維度推薦、單品微調與一鍵複製 LINE 話術。
+                        </p>
+                    </div>
+                    <div class="col-12 col-md-5 text-md-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 active" id="btnModeClassic">
+                                <i class="fa-solid fa-layer-group me-1"></i> 經典組合
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="btnModeCustom">
+                                <i class="fa-solid fa-sliders me-1"></i> 客製配盤
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i> 同步試算表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 經典組合模式 -->
+            <section id="viewClassicMode">
+                <div class="card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex flex-wrap gap-2" id="teamDimensionTags">
+                            <button type="button" class="filter-pill-btn active" data-dimension="ALL">
+                                <i class="fa-solid fa-layer-group me-1"></i> 全部維度
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="腸道機能">
+                                <i class="fa-solid fa-bacteria me-1"></i> 腸道機能
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="免疫調節">
+                                <i class="fa-solid fa-shield-halved me-1"></i> 免疫調節
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="精神活力">
+                                <i class="fa-solid fa-bolt me-1"></i> 精神活力
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="睡眠舒壓">
+                                <i class="fa-solid fa-moon me-1"></i> 睡眠舒壓
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="新陳代謝">
+                                <i class="fa-solid fa-fire me-1"></i> 新陳代謝
+                            </button>
+                            <button type="button" class="filter-pill-btn" data-dimension="循環健康">
+                                <i class="fa-solid fa-heart-pulse me-1"></i> 循環健康
+                            </button>
+                        </div>
+                        <span class="small text-muted" id="bundlesCountText">共 0 組配方</span>
+                    </div>
+                    <input type="text" id="teamBundleSearch" class="form-control form-control-sm" placeholder="搜尋組合名稱、代碼或內含單品...">
+                </div>
+
+                <div class="row g-3" id="teamBundlesGrid"></div>
+            </section>
+
+            <!-- 客製配盤模式 -->
+            <section id="viewCustomMode" class="d-none">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold text-light mb-0">從《產品主檔》挑選單品</h6>
+                                <input type="text" id="customProdSearch" class="form-control form-control-sm w-50" placeholder="搜尋產品...">
+                            </div>
+                            <div class="row g-2 custom-prod-pool" id="customProdPool"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-5">
+                        <div class="card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold text-light mb-0">目前客製配盤清單</h6>
+                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="btnClearCustomItems">清空</button>
+                            </div>
+                            <div id="customWorkingList" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部懸浮戰術效益列 -->
+        <footer class="floating-tactical-bar py-2 px-3 px-md-4">
+            <div class="container-fluid">
+                <div class="row align-items-center g-2">
+                    <div class="col-12 col-lg-5">
+                        <div class="small text-muted">目前選定方案</div>
+                        <div class="fw-bold text-info text-truncate" id="barBundleTitle">尚未選擇方案</div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="d-flex gap-3">
+                            <div>
+                                <div class="small text-muted">合計金額</div>
+                                <div class="fw-bold text-warning" id="barTotalPrice">NT$ 0</div>
+                            </div>
+                            <div>
+                                <div class="small text-muted">合計 SV</div>
+                                <div class="fw-bold text-light" id="barTotalSV">0 SV</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-4 text-end">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnOpenPrescription">
+                                <i class="fa-solid fa-clipboard-list me-1"></i> 推薦方案
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 fw-bold" id="btnCopyLineScript">
+                                <i class="fa-brands fa-line me-1"></i> 複製話術
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- 推薦方案 Modal -->
+        <div class="modal fade" id="modalPrescription" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold text-light" id="modalPlanTitle">推薦方案</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+                    <div class="modal-body p-4">
+                        <div class="table-responsive mb-3">
+                            <table class="table table-dark-custom w-100 align-middle" id="modalItemsTable">
+                                <thead>
+                                    <tr>
+                                        <th>產品名稱</th>
+                                        <th>數量</th>
+                                        <th>建議天數</th>
+                                        <th>小計</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between p-3 rounded bg-dark bg-opacity-50 border border-info border-opacity-25">
+                            <div>合計金額：<strong class="text-warning" id="modalTotalPrice">NT$ 0</strong></div>
+                            <div>平均每日：<strong class="text-info" id="modalCostDay">NT$ 0 / 天</strong></div>
+                            <div>合計積分：<strong class="text-light" id="modalTotalSV">0 SV</strong></div>
+                        </div>
+                    </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark me-1"></i> 關閉
+                        </button>
+                    </footer>
+                </section>
+            </div>
+        </div>
+    </body>
+</html>

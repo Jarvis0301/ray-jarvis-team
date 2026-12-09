@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-bs-theme="dark-purple">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>官方資訊 | 榮祥團隊 - 核心版</title>
+
+        <!-- 認證守衛與第三方載入器 -->
+        <script src="../assets/js/auth-guard.js"></script>
+        <script src="../assets/js/vendor-loader.js"></script>
+
+        <!-- 共用核心模組與樣式 -->
+        <script src="../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../assets/css/common.css">
+
+        <style>
+            .insights-frame {
+                width: 100%;
+                min-height: 900px;
+                border: 0;
+                background: transparent;
+                display: block;
+            }
+        </style>
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+            <header class="row align-items-center g-2 mb-3">
+                <div class="col-12 col-md-8">
+                    <h4 class="fw-bold text-light mb-0">
+                        <i class="fa-solid fa-chart-pie text-primary me-1"></i> 官方資訊戰情中心
+                    </h4>
+                    <div class="text-muted small mt-1">
+                        整合台灣傳銷產業年報、葡萄王（1707）公司財報、DSN 全球百大排名與保健市場趨勢
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 text-md-end">
+                    <span class="badge badge-secondary-subtle">
+                        <i class="fa-solid fa-layer-group me-1"></i> 四維官方數據頁籤
+                    </span>
+                </div>
+            </header>
+
+            <section class="glass-panel p-2 p-md-3">
+                <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" id="officialInsightsTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active text-nowrap" id="tab-industry-btn" data-bs-toggle="tab" data-bs-target="#pane-industry" type="button" role="tab" data-frame="frame-industry" data-src="off-industry.html">
+                            <i class="fa-solid fa-building-columns me-1"></i> 傳銷產業
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tab-financials-btn" data-bs-toggle="tab" data-bs-target="#pane-financials" type="button" role="tab" data-frame="frame-financials" data-src="off-financials.html">
+                            <i class="fa-solid fa-file-invoice me-1"></i> 公司報表
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tab-dsnrank-btn" data-bs-toggle="tab" data-bs-target="#pane-dsnrank" type="button" role="tab" data-frame="frame-dsnrank" data-src="off-dsnrank.html">
+                            <i class="fa-solid fa-trophy me-1"></i> 全球百大
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tab-trends-btn" data-bs-toggle="tab" data-bs-target="#pane-trends" type="button" role="tab" data-frame="frame-trends" data-src="off-trends.html">
+                            <i class="fa-solid fa-arrow-trend-up me-1"></i> 市場趨勢
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="officialInsightsTabContent">
+                    <div class="tab-pane fade show active" id="pane-industry" role="tabpanel">
+                        <iframe id="frame-industry" class="insights-frame" src="off-industry.html" scrolling="no" title="傳銷產業統計"></iframe>
+                    </div>
+                    <div class="tab-pane fade" id="pane-financials" role="tabpanel">
+                        <iframe id="frame-financials" class="insights-frame" data-src="off-financials.html" scrolling="no" title="公司財務報表"></iframe>
+                    </div>
+                    <div class="tab-pane fade" id="pane-dsnrank" role="tabpanel">
+                        <iframe id="frame-dsnrank" class="insights-frame" data-src="off-dsnrank.html" scrolling="no" title="DSN 全球百大排名"></iframe>
+                    </div>
+                    <div class="tab-pane fade" id="pane-trends" role="tabpanel">
+                        <iframe id="frame-trends" class="insights-frame" data-src="off-trends.html" scrolling="no" title="保健食品市場趨勢"></iframe>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            function syncInnerFrameHeight(frame) {
+                if (!frame) return;
+                try {
+                    const doc = frame.contentWindow && frame.contentWindow.document;
+                    if (!doc || !doc.body) return;
+                    const update = () => {
+                        const h = Math.max(doc.body.scrollHeight || 0, doc.documentElement.scrollHeight || 0, 900);
+                        frame.style.height = h + 'px';
+                    };
+                    update();
+                    if (frame.contentWindow.ResizeObserver && !frame._innerObserver) {
+                        const obs = new frame.contentWindow.ResizeObserver(() => {
+                            frame.contentWindow.requestAnimationFrame(update);
+                        });
+                        obs.observe(doc.body);
+                        frame._innerObserver = obs;
+                    }
+                } catch (e) {
+                    frame.style.height = '1400px';
+                }
+            }
+
+            window.addEventListener('AppReady', function () {
+                const firstFrame = document.getElementById('frame-industry');
+                if (firstFrame) {
+                    firstFrame.addEventListener('load', () => syncInnerFrameHeight(firstFrame));
+                    syncInnerFrameHeight(firstFrame);
+                }
+
+                $('#officialInsightsTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+                    const $btn = $(e.target);
+                    const frameId = $btn.data('frame');
+                    const src = $btn.data('src');
+                    const frame = document.getElementById(frameId);
+                    if (!frame) return;
+
+                    if (!frame.getAttribute('src') && src) {
+                        frame.addEventListener('load', () => syncInnerFrameHeight(frame));
+                        frame.setAttribute('src', src);
+                    } else {
+                        syncInnerFrameHeight(frame);
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

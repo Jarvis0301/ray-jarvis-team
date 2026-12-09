@@ -404,12 +404,13 @@ function parseAllData(data) {
         };
     }).filter(it => it.id !== '');
 
-    // 7. 解析銷貨主檔 (表 305: psi_outbound_orders，標準 35 欄位，無 performance_month)
+    // 7. 解析銷貨主檔 (表 305: psi_outbound_orders，標準 35 欄位，毛利不含代收運費)
     appState.outbounds = (data.rawOutbounds || []).map(r => {
+        const prodAmt = parseFloat(getVal(r, 12, '0')) || 0;
         const salesAmt = parseFloat(getVal(r, 14, '0')) || 0;
         const costAmt = parseFloat(getVal(r, 15, '0')) || 0;
         const rawProfit = getVal(r, 16);
-        const profitAmt = (rawProfit !== '') ? (parseFloat(rawProfit) || 0) : AppCalc.sub(salesAmt, costAmt);
+        const profitAmt = (rawProfit !== '') ? (parseFloat(rawProfit) || 0) : AppCalc.sub(prodAmt, costAmt);
 
         return {
             id: getVal(r, 0),
@@ -1069,7 +1070,8 @@ function calculateFinancials() {
     const curr = $('#fieldCurrencyCode').val() || 'TWD';
 
     const totalSales = AppCalc.add(rawProd, rawShip);
-    const totalProfit = AppCalc.sub(totalSales, rawCost);
+    // 實質毛利僅計算商品實收扣除進貨成本，代收運費獨立核算
+    const totalProfit = AppCalc.sub(rawProd, rawCost);
 
     $('#fieldRawTotalSalesAmount').val(totalSales);
     $('#fieldTotalSalesAmount').val(formatCurrency(totalSales, curr));
@@ -1160,6 +1162,7 @@ function openEditOutboundModal(id) {
     let totalBoxes = 0;
     let totalPieces = 0;
     let costAmt = 0;
+    let profitAmt = 0;
     let totalSv = 0;
 
     if (matchedItems.length > 0) {
@@ -1174,6 +1177,7 @@ function openEditOutboundModal(id) {
                 if (isBox) totalBoxes = AppCalc.add(totalBoxes, qty);
                 else totalPieces = AppCalc.add(totalPieces, qty);
                 costAmt = AppCalc.add(costAmt, parseFloat(it.subtotal_cost) || 0);
+                profitAmt = AppCalc.add(profitAmt, parseFloat(it.subtotal_profit) || 0);
                 totalSv = AppCalc.add(totalSv, parseFloat(it.subtotal_sv) || 0);
             }
         });
@@ -1183,11 +1187,14 @@ function openEditOutboundModal(id) {
         totalBoxes = item.total_boxes || 0;
         totalPieces = item.total_pieces || 0;
         costAmt = parseFloat(item.total_cost_amount) || 0;
+        profitAmt = (item.total_profit_amount !== undefined && item.total_profit_amount !== '')
+            ? (parseFloat(item.total_profit_amount) || 0)
+            : AppCalc.sub(prodAmt, costAmt);
         totalSv = parseFloat(item.total_sv) || 0;
     }
 
     const totalSales = AppCalc.add(prodAmt, feeAmt);
-    const totalProfit = AppCalc.sub(totalSales, costAmt);
+    const totalProfit = profitAmt;
 
     $('#fieldTotalBoxes').val(totalBoxes);
     $('#fieldTotalPieces').val(totalPieces);
@@ -2122,7 +2129,8 @@ async function saveOutboundOrder() {
     const totalSales = parseFloat($('#fieldRawTotalSalesAmount').val()) || AppCalc.add(productAmount, shippingFee);
     const totalCost = parseFloat($('#fieldRawTotalCostAmount').val()) || 0;
     const totalSv = parseFloat($('#fieldRawTotalSv').val()) || 0;
-    const totalProfit = parseFloat($('#fieldRawTotalProfitAmount').val()) || AppCalc.sub(totalSales, totalCost);
+    const rawProfitInput = $('#fieldRawTotalProfitAmount').val();
+    const totalProfit = (rawProfitInput !== '') ? (parseFloat(rawProfitInput) || 0) : AppCalc.sub(productAmount, totalCost);
 
     // 表 305: psi_outbound_orders 標準 35 欄位（絕對物理順序 0 ~ 34，無 performance_month）
     const rowDataArray = [
@@ -2348,6 +2356,7 @@ async function autoRecalculateParentOutbound(orderId) {
     let calcProductAmount = 0;
     let calcShippingFee = 0;
     let calcTotalCost = 0;
+    let calcTotalProfit = 0;
     let calcTotalSv = 0;
 
     matchedItems.forEach(it => {
@@ -2364,12 +2373,12 @@ async function autoRecalculateParentOutbound(orderId) {
             }
             calcProductAmount = AppCalc.add(calcProductAmount, parseFloat(it.subtotal_amount) || 0);
             calcTotalCost = AppCalc.add(calcTotalCost, parseFloat(it.subtotal_cost) || 0);
+            calcTotalProfit = AppCalc.add(calcTotalProfit, parseFloat(it.subtotal_profit) || 0);
             calcTotalSv = AppCalc.add(calcTotalSv, parseFloat(it.subtotal_sv) || 0);
         }
     });
 
     const calcTotalSales = AppCalc.add(calcProductAmount, calcShippingFee);
-    const calcTotalProfit = AppCalc.sub(calcTotalSales, calcTotalCost);
 
     parentOrder.total_boxes = calcTotalBoxes;
     parentOrder.total_pieces = calcTotalPieces;

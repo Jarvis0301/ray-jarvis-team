@@ -86,13 +86,24 @@ async function fetchGoogleSheetsData() {
 
 function parseMenusTable(rows) {
     return rows.map((r, idx) => {
+        const menuId = getVal(r, 0, `M_${String(idx + 1).padStart(3, '0')}`);
+        const menuLevel = parseInt(getVal(r, 4, '0'), 10) || 0;
+        const rawParent = getVal(r, 5, '').trim();
+        const parentId = (rawParent === 'root' || rawParent === 'hide') ? '' : rawParent;
+        const visibleRaw = getVal(r, 17, '').toUpperCase();
+        const isVisibleInMenu = visibleRaw
+            ? (visibleRaw === 'Y' ? 'Y' : 'N')
+            : ((menuLevel === -1 || rawParent === 'hide') ? 'N' : 'Y');
+        const envMode = getVal(r, 18, '').toLowerCase().trim() || (/^(PT|TT|HT)/.test(menuId) ? 'dev' : 'prod');
+        const requiredRole = getVal(r, 19, '檢視').trim() || '檢視';
+
         return {
-            menu_id: getVal(r, 0, `M_${String(idx + 1).padStart(3, '0')}`),
+            menu_id: menuId,
             app_track: getVal(r, 1, '公開版'),
             menu_name_zh: getVal(r, 2, '未命名選單'),
             menu_name_en: getVal(r, 3, 'Menu Item'),
-            menu_level: parseInt(getVal(r, 4, '0'), 10) || 0,
-            parent_id: getVal(r, 5, 'root'),
+            menu_level: menuLevel,
+            parent_id: parentId,
             sort_order: parseInt(getVal(r, 6, String((idx + 1) * 10)), 10) || ((idx + 1) * 10),
             route_url: getVal(r, 7, '#'),
             fa_icon: getVal(r, 8, 'fa-solid fa-circle'),
@@ -103,7 +114,10 @@ function parseMenusTable(rows) {
             created_by: getVal(r, 13, 'ADMIN'),
             created_at: getVal(r, 14, '2026-01-01 00:00:00'),
             updated_by: getVal(r, 15, 'ADMIN'),
-            updated_at: getVal(r, 16, '2026-01-01 00:00:00')
+            updated_at: getVal(r, 16, '2026-01-01 00:00:00'),
+            is_visible_in_menu: isVisibleInMenu,
+            env_mode: envMode,
+            required_role: requiredRole
         };
     }).filter(item => item.menu_name_zh !== '未命名選單');
 }
@@ -149,7 +163,7 @@ function renderStats() {
     let completed = 0, testing = 0, fixing = 0, hidden = 0;
 
     list.forEach(m => {
-        if (m.menu_level === -1 || m.parent_id === 'hide') hidden++;
+        if (m.menu_level === -1 || m.is_visible_in_menu === 'N') hidden++;
         if (m.dev_status === '已完成') completed++;
         else if (m.dev_status === '測試中') testing++;
         else if (m.dev_status === '修復中') fixing++;
@@ -165,8 +179,8 @@ function renderTreeTopology() {
     const $container = $('#treeContainer').empty();
     const list = appState.menus.filter(m => m.app_track === appState.currentPortal);
 
-    const roots = list.filter(m => m.parent_id === 'root' && m.menu_level === 0).sort((a, b) => a.sort_order - b.sort_order);
-    const hiddenNodes = list.filter(m => m.menu_level === -1 || m.parent_id === 'hide').sort((a, b) => a.sort_order - b.sort_order);
+    const roots = list.filter(m => !m.parent_id && m.menu_level === 0).sort((a, b) => a.sort_order - b.sort_order);
+    const hiddenNodes = list.filter(m => m.menu_level === -1 || m.is_visible_in_menu === 'N').sort((a, b) => a.sort_order - b.sort_order);
 
     if (roots.length === 0 && hiddenNodes.length === 0) {
         $container.html('<div class="text-center text-muted p-4"><i class="fa-solid fa-circle-exclamation me-1"></i>該版本尚無選單節點</div>');
@@ -245,6 +259,9 @@ function renderInspector() {
         $('#inspectMenuLevel').text('-');
         $('#inspectRelatedTables').text('-');
         $('#inspectFunctionDesc').text('-');
+        $('#inspectVisibleMenu').text('-');
+        $('#inspectEnvMode').text('-');
+        $('#inspectRequiredRole').text('-');
         $('#inspectActiveBadge').attr('class', 'badge badge-secondary').html('<i class="fa-solid fa-circle-question me-1"></i>未選取');
         $('#inspectDevStatusBadge').attr('class', 'badge badge-secondary').text('-');
         $('#inspectAuditTrail').text('最後異動：-');
@@ -258,12 +275,15 @@ function renderInspector() {
     
     $('#inspectMenuNameZh').text(node.menu_name_zh);
     $('#inspectMenuNameEn').text(node.menu_name_en || 'None');
-    $('#inspectParentId').text(node.parent_id);
+    $('#inspectParentId').text(node.parent_id || 'NULL (頂層/獨立頁)');
     $('#inspectRouteUrl').text(node.route_url);
     $('#inspectFaIcon').html(`<i class="${node.fa_icon} me-1"></i>${node.fa_icon}`);
     $('#inspectMenuLevel').text(`${node.menu_level} (${node.menu_level === 0 ? '頂層大類' : node.menu_level === 1 ? '二級子功能' : '隱藏落地頁'})`);
     $('#inspectRelatedTables').text(node.related_tables || '無對應資料表 (靜態)');
     $('#inspectFunctionDesc').text(node.function_desc || '無特定業務說明');
+    $('#inspectVisibleMenu').text(node.is_visible_in_menu === 'N' ? 'N (隱藏)' : 'Y (顯示)');
+    $('#inspectEnvMode').text(node.env_mode === 'dev' ? 'dev (測試)' : 'prod (正式)');
+    $('#inspectRequiredRole').text(node.required_role || '檢視');
 
     if (node.is_active === 'Y') {
         $('#inspectActiveBadge')
@@ -286,7 +306,7 @@ function renderInspector() {
 
 function renderNavbarSandbox() {
     const $sandbox = $('#navbarSandbox').empty();
-    const visibleRoots = appState.menus.filter(m => m.app_track === appState.currentPortal && m.menu_level === 0 && m.is_active === 'Y').sort((a, b) => a.sort_order - b.sort_order);
+    const visibleRoots = appState.menus.filter(m => m.app_track === appState.currentPortal && m.menu_level === 0 && m.is_active === 'Y' && m.is_visible_in_menu !== 'N').sort((a, b) => a.sort_order - b.sort_order);
 
     if (visibleRoots.length === 0) {
         $sandbox.html('<span class="text-muted small">此站點目前無任何 Level 0 啟用項目</span>');
@@ -304,8 +324,7 @@ function renderNavbarSandbox() {
 
 function populateParentSelect() {
     const $select = $('#fieldParentId').empty();
-    $select.append('<option value="root">root (最頂層根節點)</option>');
-    $select.append('<option value="hide">hide (隱藏落地頁)</option>');
+    $select.append('<option value="">NULL (頂層根節點 / 獨立落地頁)</option>');
 
     const roots = appState.menus.filter(m => m.app_track === appState.currentPortal && m.menu_level === 0);
     roots.forEach(r => {
@@ -352,7 +371,7 @@ function formatTableRow(m) {
         names: `<div>${m.menu_name_zh}</div><div class="text-muted small">${m.menu_name_en || ''}</div>`,
         track: UIBadges.system.track(m.app_track),
         level: `<span class="badge badge-secondary-subtle">${m.menu_level}</span>`,
-        parent: `<code class="text-info">${m.parent_id}</code>`,
+        parent: `<code class="text-info">${m.parent_id || 'NULL'}</code>`,
         sort: m.sort_order,
         url: `<span class="small">${m.route_url}</span>`,
         icon: `<i class="${m.fa_icon} me-1"></i>`,
@@ -372,10 +391,13 @@ function openAddMenuModal() {
     $('#fieldMenuId').prop('readonly', false).val('');
     $('#fieldAppTrack').val(appState.currentPortal);
     $('#fieldMenuLevel').val('0');
-    $('#fieldParentId').val('root');
+    $('#fieldParentId').val('');
     $('#fieldSortOrder').val(10);
     $('#fieldDevStatus').val('已完成');
     $('#fieldIsActive').prop('checked', true);
+    $('#fieldIsVisibleInMenu').prop('checked', true);
+    $('#fieldEnvMode').val('prod');
+    $('#fieldRequiredRole').val('檢視');
     $('#iconPreview').html('<i class="fa-solid fa-bars"></i>');
     populateParentSelect();
     new bootstrap.Modal(document.getElementById('menuModal')).show();
@@ -399,7 +421,7 @@ function openEditModal(menuId) {
     $('#fieldAppTrack').val(node.app_track);
     populateParentSelect();
     $('#fieldMenuLevel').val(node.menu_level);
-    $('#fieldParentId').val(node.parent_id);
+    $('#fieldParentId').val(node.parent_id || '');
     $('#fieldMenuNameZh').val(node.menu_name_zh);
     $('#fieldMenuNameEn').val(node.menu_name_en);
     $('#fieldRouteUrl').val(node.route_url);
@@ -409,6 +431,9 @@ function openEditModal(menuId) {
     $('#fieldRelatedTables').val(node.related_tables || '');
     $('#fieldFunctionDesc').val(node.function_desc || '');
     $('#fieldIsActive').prop('checked', node.is_active === 'Y');
+    $('#fieldIsVisibleInMenu').prop('checked', node.is_visible_in_menu !== 'N');
+    $('#fieldEnvMode').val(node.env_mode || 'prod');
+    $('#fieldRequiredRole').val(node.required_role || '檢視');
     $('#iconPreview').html(`<i class="${node.fa_icon || 'fa-solid fa-bars'}"></i>`);
 
     new bootstrap.Modal(document.getElementById('menuModal')).show();
@@ -450,13 +475,18 @@ async function saveMenuItem() {
     const createdBy = (mode === 'edit' && existingNode) ? (existingNode.created_by || currentUser) : currentUser;
     const createdAt = (mode === 'edit' && existingNode) ? (existingNode.created_at || nowStr) : nowStr;
 
+    const isVisibleInMenu = $('#fieldIsVisibleInMenu').is(':checked') ? 'Y' : 'N';
+    const envMode = $('#fieldEnvMode').val() || 'prod';
+    const requiredRole = $('#fieldRequiredRole').val() || '檢視';
+    const parentId = ($('#fieldParentId').val() || '').trim();
+
     const rowDataArray = [
         menuId,
         appTrack,
         menuNameZh,
         $('#fieldMenuNameEn').val().trim(),
         parseInt($('#fieldMenuLevel').val(), 10) || 0,
-        $('#fieldParentId').val(),
+        parentId,
         parseInt($('#fieldSortOrder').val(), 10) || 10,
         $('#fieldRouteUrl').val().trim() || '#',
         $('#fieldFaIcon').val().trim() || 'fa-solid fa-circle',
@@ -467,7 +497,10 @@ async function saveMenuItem() {
         createdBy,
         createdAt,
         currentUser,
-        nowStr
+        nowStr,
+        isVisibleInMenu,
+        envMode,
+        requiredRole
     ];
 
     const updatedNodeObj = {
@@ -476,7 +509,7 @@ async function saveMenuItem() {
         menu_name_zh: menuNameZh,
         menu_name_en: $('#fieldMenuNameEn').val().trim(),
         menu_level: parseInt($('#fieldMenuLevel').val(), 10) || 0,
-        parent_id: $('#fieldParentId').val(),
+        parent_id: parentId,
         sort_order: parseInt($('#fieldSortOrder').val(), 10) || 10,
         route_url: routeUrl || '#',
         fa_icon: $('#fieldFaIcon').val().trim() || 'fa-solid fa-circle',
@@ -487,7 +520,10 @@ async function saveMenuItem() {
         created_by: createdBy,
         created_at: createdAt,
         updated_by: currentUser,
-        updated_at: nowStr
+        updated_at: nowStr,
+        is_visible_in_menu: isVisibleInMenu,
+        env_mode: envMode,
+        required_role: requiredRole
     };
 
     const $btnSave = $('button[onclick="saveMenuItem()"]');

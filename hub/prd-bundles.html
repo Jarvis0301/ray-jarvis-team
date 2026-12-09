@@ -204,23 +204,36 @@
                         <div class="modal-body p-4">
                             <input type="hidden" id="formBundleMode" value="CREATE">
                             <div class="row g-3">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label class="form-label small">組合主鍵 ID (bundle_id) <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="formBundleId" required readonly>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small">套裝唯一代碼 (bundle_code) <span class="text-danger">*</span></label>
+                                <div class="col-md-3">
+                                    <label class="form-label small">套裝唯一編碼 (bundle_code) <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="formBundleCode" placeholder="例如 BD-SANAN-01" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">產品主系列 (category_id)</label>
+                                    <select class="form-select form-select-sm" id="formCategoryId">
+                                        <option value="ALL">ALL（跨系列組合）</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small">適用地區 (region_code)</label>
+                                    <select class="form-select form-select-sm" id="formRegionCode">
+                                        <option value="TW">TW (台灣)</option>
+                                        <option value="MY">MY (馬來西亞)</option>
+                                    </select>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small">目標健康維度標籤 (target_health_tag)</label>
                                     <input type="text" class="form-control form-control-sm" id="formTargetHealthTag" placeholder="腸道機能, 免疫調節">
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label class="form-label small">組合方案中文品名 <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="formNameZh" required>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label class="form-label small">組合方案英文名稱</label>
                                     <input type="text" class="form-control form-control-sm" id="formNameEn">
                                 </div>
