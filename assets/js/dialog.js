@@ -22,6 +22,9 @@ class AppViewportTracker {
                 visibleBottom: scrollY + vh,
                 visibleCenter: scrollY + (vh / 2),
                 visibleHeight: vh,
+                screenVisibleBottom: scrollY + vh,
+                screenVisibleHeight: vh,
+                screenVisibleCenter: scrollY + (vh / 2),
                 toastLeft: vw / 2,
                 parentWin: window
             };
@@ -44,6 +47,11 @@ class AppViewportTracker {
             const effectiveHeight = Math.max(200, visibleBottomInIframe - visibleTopInIframe);
             const visibleCenterYInIframe = visibleTopInIframe + (effectiveHeight / 2);
 
+            // 彈窗專用：以父視窗實際可視底部為準，避免頁面內容較短時被 totalIframeHeight 壓扁
+            const screenBottomInIframe = Math.max(visibleTopInIframe + 200, parentInnerHeight - frameRect.top);
+            const screenVisibleHeight = Math.max(200, screenBottomInIframe - visibleTopInIframe);
+            const screenVisibleCenterYInIframe = visibleTopInIframe + (screenVisibleHeight / 2);
+
             // 雙軌水平座標計算：
             // 電腦版 (>= 992px)：以 iframe 本體為基準置中
             // 手機/平板 (< 992px)：以整個螢幕 (Parent Screen) 為基準置中
@@ -61,6 +69,9 @@ class AppViewportTracker {
                 visibleBottom: visibleBottomInIframe,
                 visibleCenter: visibleCenterYInIframe,
                 visibleHeight: effectiveHeight,
+                screenVisibleBottom: screenBottomInIframe,
+                screenVisibleHeight: screenVisibleHeight,
+                screenVisibleCenter: screenVisibleCenterYInIframe,
                 toastLeft: targetToastLeft,
                 parentWin: parentWin
             };
@@ -72,6 +83,9 @@ class AppViewportTracker {
                 visibleBottom: vh,
                 visibleCenter: vh / 2,
                 visibleHeight: vh,
+                screenVisibleBottom: vh,
+                screenVisibleHeight: vh,
+                screenVisibleCenter: vh / 2,
                 toastLeft: iframeWidth / 2,
                 parentWin: window
             };
@@ -93,25 +107,43 @@ class AppDialog {
             const metrics = AppViewportTracker.getMetrics();
             $dialog.removeClass('modal-dialog-centered');
 
-            // 動態安全高度限制：防止超長表單超出螢幕可視區
-            const maxModalHeight = Math.max(280, metrics.visibleHeight - 60);
-            $dialog.find('.modal-content').css({
+            const availableHeight = metrics.screenVisibleHeight || metrics.visibleHeight;
+            const visibleCenter = metrics.screenVisibleCenter || metrics.visibleCenter;
+            const visibleBottom = metrics.screenVisibleBottom || metrics.visibleBottom;
+
+            // 動態安全高度限制：防止超長表單超出螢幕可視區，並以 Flexbox 確保 header/footer 不被裁切
+            const maxModalHeight = Math.max(280, availableHeight - 60);
+            const $content = $dialog.find('.modal-content');
+            $content.css({
                 'max-height': maxModalHeight + 'px',
                 'display': 'flex',
                 'flex-direction': 'column'
             });
+            $content.children('form').css({
+                'display': 'flex',
+                'flex-direction': 'column',
+                'flex': '1 1 auto',
+                'min-height': '0',
+                'max-height': '100%'
+            });
+            $dialog.find('.modal-header, .modal-footer').css({
+                'flex-shrink': '0'
+            });
             $dialog.find('.modal-body').css({
+                'flex': '1 1 auto',
+                'min-height': '0',
                 'overflow-y': 'auto',
-                'max-height': (maxModalHeight - 130) + 'px'
+                'max-height': 'none'
             });
 
             // 重新量測套用限制後的真實高度
             const dialogHeight = $dialog.outerHeight() || defaultHeight;
-            let targetMarginTop = metrics.visibleCenter - (dialogHeight / 2);
+            let targetMarginTop = visibleCenter - (dialogHeight / 2);
 
-            // 邊界防護：避免貼齊或衝出頂部
-            const maxIframeHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-            targetMarginTop = Math.max(metrics.visibleTop + 15, Math.min(targetMarginTop, maxIframeHeight - dialogHeight - 20));
+            // 邊界防護：避免貼齊或衝出頂部與可視底部（iFrame 會自動撐高容納彈窗）
+            const minTop = metrics.visibleTop + 15;
+            const maxTop = Math.max(minTop, visibleBottom - dialogHeight - 15);
+            targetMarginTop = Math.max(minTop, Math.min(targetMarginTop, maxTop));
 
             $dialog.css({
                 'margin-top': targetMarginTop + 'px',
@@ -455,6 +487,13 @@ $(document).ready(function () {
             };
             metrics.parentWin.addEventListener('scroll', activeModalScrollHandler, { passive: true });
             metrics.parentWin.addEventListener('resize', activeModalScrollHandler, { passive: true });
+        }
+    });
+
+    $(document).on('shown.bs.tab', '.modal [data-bs-toggle="tab"], .modal [data-bs-toggle="pill"]', function () {
+        const $openModal = $(this).closest('.modal.show');
+        if ($openModal.length) {
+            AppDialog.centerInViewport($openModal.find('.modal-dialog'));
         }
     });
 

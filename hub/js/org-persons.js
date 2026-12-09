@@ -1560,27 +1560,8 @@ function openPersonModalForView(personId) {
         $cWrap.append('<span class="text-secondary small">暫無通訊管道資料</span>');
     }
 
-    const $lWrap = $('#view-languages-list-wrap');
-    $lWrap.empty();
     const langs = personLanguagesList.filter(l => l.person_id === personId);
-    if (langs.length > 0) {
-        langs.forEach(l => {
-            $lWrap.append(`
-                <div class="p-2 bg-black bg-opacity-30 rounded border border-secondary border-opacity-10">
-                    <div class="d-flex gap-2">
-                        <strong class="text-white">${l.language_name}</strong>
-                        ${l.notes ? `<span class="text-muted" style="font-size: 0.72rem;">${l.notes}</span>` : ''}
-                        <span class="text-secondary">聽：${UIBadges.person.languageProficiency(l.listening_level)}</span>
-                        <span class="text-secondary">說：${UIBadges.person.languageProficiency(l.speaking_level)}</span>
-                        <span class="text-secondary">讀：${UIBadges.person.languageProficiency(l.reading_level)}</span>
-                        <span class="text-secondary">寫：${UIBadges.person.languageProficiency(l.writing_level)}</span>
-                    </div>
-                </div>
-            `);
-        });
-    } else {
-        $lWrap.append('<span class="text-secondary small">暫無語言評級紀錄</span>');
-    }
+    UI.renderLanguageList('#view-languages-list-wrap', langs, '暫無語言評級紀錄');
 
     // 2.5 家庭關係網絡（單筆儲存、雙向顯示）
     const $fWrap = $('#view-family-relations-wrap');

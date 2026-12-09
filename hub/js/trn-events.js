@@ -73,6 +73,10 @@ window.addEventListener('AppReady', async () => {
     await fetchGoogleSheetsData();
 });
 
+window.addEventListener('PerfCalendarReady', () => {
+    renderCalendarView();
+});
+
 function bindUIEvents() {
     $('.form-filter-control').on('change', function () {
         refreshAllViews();
@@ -80,6 +84,10 @@ function bindUIEvents() {
 
     $('#filter-event-keyword').on('input', function () {
         refreshAllViews();
+    });
+
+    $('#perfCalendarRegionSelect').on('change', function () {
+        renderCalendarView();
     });
 
     $('#btn-reset-filters').on('click', function () {
@@ -521,11 +529,14 @@ function renderCalendarView(filteredInput) {
     $('#calendar-month-label').text(`${year} 年 ${month + 1} 月`);
 
     const calcMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const regionCode = ($('#perfCalendarRegionSelect').val() || 'TW').toUpperCase();
     const perfCal = (window.AppDate && typeof AppDate.getPerfCalendar === 'function')
-        ? AppDate.getPerfCalendar(calcMonthStr)
+        ? AppDate.getPerfCalendar(calcMonthStr, regionCode)
         : null;
     const closingDayStr = perfCal ? AppDate.toInput(perfCal.closing_date) : '';
     const suppDayStr = perfCal ? AppDate.toInput(perfCal.supp_date) : '';
+
+    renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr, regionCode);
 
     // 依日期分組活動 (YYYY-MM-DD)
     const eventsByDate = {};
@@ -580,6 +591,38 @@ function renderCalendarView(filteredInput) {
     }
 
     $('#calendarGridBody').html(cellsHtml.join(''));
+}
+
+function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr, regionCode = 'TW') {
+    const $banner = $('#perf-calendar-banner');
+    if (!$banner.length) return;
+    const marketBadge = regionCode === 'MY'
+        ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-earth-asia me-1"></i>馬來西亞市場 (MY)</span>'
+        : '<span class="badge badge-info-subtle"><i class="fa-solid fa-location-dot me-1"></i>台灣市場 (TW)</span>';
+
+    if (!perfCal || (!closingDayStr && !suppDayStr && !perfCal.holiday_notes)) {
+        $banner
+            .html(`${marketBadge}<span class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>尚未設定 ${escapeHtml(calcMonthStr)} 該市場業績日曆，暫以自然月份顯示</span>`)
+            .removeClass('d-none')
+            .addClass('d-flex');
+        return;
+    }
+
+    const parts = [
+        marketBadge,
+        `<span class="fw-bold text-info"><i class="fa-solid fa-calendar-check me-1"></i>${escapeHtml(calcMonthStr)} 業績節奏</span>`
+    ];
+    if (closingDayStr) {
+        parts.push(`<span><i class="fa-solid fa-flag-checkered text-success me-1"></i>結業績日：<strong class="text-light">${escapeHtml(closingDayStr)}</strong></span>`);
+    }
+    if (suppDayStr) {
+        parts.push(`<span><i class="fa-solid fa-file-circle-plus text-warning me-1"></i>補單截止日：<strong class="text-light">${escapeHtml(suppDayStr)}</strong></span>`);
+    }
+    if (perfCal.holiday_notes) {
+        parts.push(`<span class="text-secondary"><i class="fa-solid fa-circle-info me-1"></i>${escapeHtml(perfCal.holiday_notes)}</span>`);
+    }
+
+    $banner.html(parts.join('')).removeClass('d-none').addClass('d-flex');
 }
 
 // ============================================================================

@@ -677,14 +677,7 @@ function bindUIEvents() {
         });
 
     $('#fieldOrderDate').on('change input', function () {
-        const orderDate = $(this).val();
-        if (!orderDate) return;
-
-        const targetMonth = (window.AppDate && typeof AppDate.resolvePerfMonth === 'function')
-            ? AppDate.resolvePerfMonth(orderDate)
-            : orderDate.substring(0, 7);
-
-        $('#fieldPerformanceMonth').val(targetMonth);
+        recalcInboundPerfMonth();
     });
 
     $('#inboundViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -740,16 +733,11 @@ function openAddInboundModal() {
     const todayInput = AppDate.now('input');
     $('#fieldOrderDate').val(todayInput);
 
-    const initPerfMonth = (window.AppDate && typeof AppDate.resolvePerfMonth === 'function')
-        ? AppDate.resolvePerfMonth(todayInput)
-        : AppDate.now('month');
-    $('#fieldPerformanceMonth').val(initPerfMonth);
-
     $('#fieldDeliveryMethod').val('運送');
 
     const defaultCenter = '網路 (TW)';
     $('#fieldOrderCenter').val(defaultCenter).trigger('change.select2');
-    syncCurrencyAndDeliveryByCenter(defaultCenter);
+    syncCurrencyAndDeliveryByCenter(defaultCenter, true);
 
     const firstPrivateWh = appState.warehouses.find(w => {
         const type = String(w.warehouse_type || '').toUpperCase();
@@ -786,12 +774,14 @@ function openEditModal(orderId) {
     $('#fieldId').val(item.id);
     $('#fieldOfficialOrderNo').val(item.official_order_no);
     $('#fieldOrderCategory').val(item.order_category);
-    $('#fieldPerformanceMonth').val(AppDate.toInputMonth(item.performance_month));
+    const savedPerfMonth = AppDate.toInputMonth(item.performance_month);
+    $('#fieldPerformanceMonth').val(savedPerfMonth);
     $('#fieldOrderDate').val(AppDate.toInput(item.order_date));
 
     const targetCenterId = normalizeOrderCenterId(item.order_center);
     $('#fieldOrderCenter').val(targetCenterId).trigger('change.select2');
-    syncCurrencyAndDeliveryByCenter(targetCenterId);
+    syncCurrencyAndDeliveryByCenter(targetCenterId, false);
+    updateInboundPerfMarketHint(savedPerfMonth, getInboundMarketRegion());
     $('#fieldDeliveryMethod').val(item.delivery_method);
 
     $('#fieldWarehouseId').val(item.warehouse_id).trigger('change.select2');
@@ -1442,7 +1432,61 @@ function populateOrderCenterOptions(selectedValue = '網路 (TW)') {
     });
 }
 
-function syncCurrencyAndDeliveryByCenter(centerVal) {
+function getInboundMarketRegion() {
+    const centerVal = String($('#fieldOrderCenter').val() || '');
+    const curr = String($('#fieldCurrencyCode').val() || '').toUpperCase();
+    return (curr === 'MYR' || centerVal.includes('(MY)') || centerVal.includes('吉隆坡') || centerVal.includes('大馬'))
+        ? 'MY'
+        : 'TW';
+}
+
+function updateInboundPerfMarketHint(targetMonth, regionCode) {
+    const $hint = $('#perfCalendarMarketHint');
+    if (!$hint.length) return;
+    if (!targetMonth) {
+        $hint.empty();
+        return;
+    }
+    const region = (regionCode || 'TW').toUpperCase();
+    const marketLabel = region === 'MY' ? '馬來西亞 (MY)' : '台灣 (TW)';
+    const perfCal = (window.AppDate && typeof AppDate.getPerfCalendar === 'function')
+        ? AppDate.getPerfCalendar(targetMonth, region)
+        : null;
+
+    if (perfCal && perfCal.closing_date) {
+        $hint
+            .removeClass('text-warning')
+            .addClass('text-info')
+            .html(`<i class="fa-solid fa-calendar-check me-1"></i>依 <strong>${marketLabel}</strong> 業績日曆（結算日 ${AppDate.toInput(perfCal.closing_date)}）計算`);
+    } else if (region === 'MY') {
+        $hint
+            .removeClass('text-info')
+            .addClass('text-warning')
+            .html(`<i class="fa-solid fa-triangle-exclamation me-1"></i>尚未設定 ${marketLabel} ${targetMonth} 業績日曆，暫以自然月份帶入`);
+    } else {
+        $hint
+            .removeClass('text-warning')
+            .addClass('text-info')
+            .html(`<i class="fa-solid fa-circle-info me-1"></i>依 ${marketLabel} 自然月份帶入`);
+    }
+}
+
+function recalcInboundPerfMonth() {
+    const orderDate = $('#fieldOrderDate').val();
+    if (!orderDate) {
+        $('#perfCalendarMarketHint').empty();
+        return;
+    }
+    const regionCode = getInboundMarketRegion();
+    const targetMonth = (window.AppDate && typeof AppDate.resolvePerfMonth === 'function')
+        ? AppDate.resolvePerfMonth(orderDate, undefined, false, regionCode)
+        : orderDate.substring(0, 7);
+
+    $('#fieldPerformanceMonth').val(targetMonth);
+    updateInboundPerfMarketHint(targetMonth, regionCode);
+}
+
+function syncCurrencyAndDeliveryByCenter(centerVal, shouldRecalcPerfMonth = true) {
     const val = String(centerVal || '');
     const isMalaysia = val.includes('(MY)') || val.includes('吉隆坡') || val.includes('大馬');
     const curr = isMalaysia ? 'MYR' : 'TWD';
@@ -1461,6 +1505,10 @@ function syncCurrencyAndDeliveryByCenter(centerVal) {
     $('#fieldProductAmount').val(formatCurrency(prodAmt, curr));
     $('#fieldShippingFee').val(formatCurrency(feeAmt, curr));
     calculateTotalCost();
+
+    if (shouldRecalcPerfMonth) {
+        recalcInboundPerfMonth();
+    }
 }
 
 // ==========================================================================

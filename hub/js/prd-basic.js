@@ -70,6 +70,7 @@ let masterDataTableInstance = null;
 let isInitialized = false;
 let currentFxRate = APP_CONFIG.FIN?.EXCHANGE_RATE?.MYR_TWD || 8.00;           // 基準結算匯率狀態變數 (預設 1 MYR = 8.00 TWD)
 let matrixTableInstance = null;
+let filterDockController = null;
 
 // ==========================================================================
 // 3. 系統生命週期與事件初始化
@@ -285,15 +286,14 @@ function bindUIEvents() {
         applyMasterFilters();
     });
 
-    // 關鍵字即時搜尋與清除按鈕
-    $('#filterMasterSearch').on('input', function () {
-        const hasVal = $(this).val().trim().length > 0;
-        $('#btnClearKeyword').toggleClass('d-none', !hasVal);
-        applyMasterFilters();
+    // 響應式篩選導航塢（同步進階篩選數量徽章、已套用條件 Chips 與關鍵字一鍵清除）
+    filterDockController = UI.initResponsiveFilterDock({
+        keywordSelector: '#filterMasterSearch'
     });
 
-    $('#btnClearKeyword').on('click', function () {
-        $('#filterMasterSearch').val('').trigger('input').focus();
+    // 關鍵字即時搜尋
+    $('#filterMasterSearch').on('input', () => {
+        applyMasterFilters();
     });
 
     // 重設所有篩選條件
@@ -390,6 +390,7 @@ function refreshView() {
     renderTaxonomyTables();
     renderCrossBorderMatrix();
     renderAnalyticsCharts();
+    if (filterDockController) filterDockController.refresh();
 
     setTimeout(() => {
         $(window).trigger('resize');
@@ -541,7 +542,6 @@ function updateMasterHudStats() {
 
 function resetMasterFilters() {
     $('#filterMasterSearch').val('');
-    $('#btnClearKeyword').addClass('d-none');
     $('#filterMasterRegion').val('ALL');
     $('#filterMasterCategory').val('ALL').trigger('change.select2');
     updateFilterSubcategorySelect('ALL');
@@ -555,31 +555,8 @@ function resetMasterFilters() {
     $('#filterMasterPriceRange').val('ALL');
     $('#filterMasterSvRange').val('ALL');
 
+    if (filterDockController) filterDockController.refresh();
     applyMasterFilters();
-}
-
-function updateAdvancedFilterCountBadge() {
-    const values = [
-        $('#filterMasterRegion').val() || 'ALL',
-        $('#filterMasterCategory').val() || 'ALL',
-        $('#filterMasterSubcategory').val() || 'ALL',
-        $('#filterMasterType').val() || 'ALL',
-        $('#filterMasterLaunchStatus').val() || 'ALL',
-        $('#filterMasterStock').val() || 'ALL',
-        $('#filterMasterCertification').val() || 'ALL',
-        $('#filterMasterFeatured').val() || 'ALL',
-        $('#filterMasterValid').val() || 'ALL',
-        $('#filterMasterAllowDecant').val() || 'ALL',
-        $('#filterMasterPriceRange').val() || 'ALL',
-        $('#filterMasterSvRange').val() || 'ALL'
-    ];
-    const activeCount = values.filter(v => v && v !== 'ALL').length;
-    const $badge = $('#advancedFilterCountBadge');
-    if (activeCount > 0) {
-        $badge.text(activeCount).removeClass('d-none');
-    } else {
-        $badge.text('0').addClass('d-none');
-    }
 }
 
 function getFilteredMasterProducts() {
@@ -872,7 +849,7 @@ function formatMasterTableRow(p) {
 }
 
 function applyMasterFilters() {
-    updateAdvancedFilterCountBadge();
+    if (filterDockController) filterDockController.refresh();
     const filtered = getFilteredMasterProducts();
     renderMasterCards(filtered);
 

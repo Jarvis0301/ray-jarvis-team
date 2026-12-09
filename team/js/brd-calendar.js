@@ -46,6 +46,7 @@ let eventsList = [];
 let eventsDataTable = null;
 let distributionChart = null;
 let tempCopyText = '';
+let userMarketRegion = 'TW';
 
 const nowInit = new Date();
 let calendarCursor = {
@@ -57,10 +58,38 @@ let calendarCursor = {
 // 3. 系統生命週期與事件初始化
 // ============================================================================
 window.addEventListener('AppReady', async function () {
+    await resolveUserMarketRegion();
     bindUIEvents();
     initCalendarThemeToggle();
     await fetchGoogleSheetsData();
 });
+
+async function resolveUserMarketRegion() {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        if (!raw) return 'TW';
+        const session = JSON.parse(raw);
+        const directRegion = String(session.region_code || session.region || session.market || '').toUpperCase().trim();
+        if (directRegion === 'TW' || directRegion === 'MY') {
+            userMarketRegion = directRegion;
+            return userMarketRegion;
+        }
+        const partnerId = String(session.partner_id || '').trim();
+        const orgSheetId = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.ORG) ? APP_CONFIG.SHEETS.ORG : '';
+        const partnersSheet = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.ORG?.PARTNERS) ? APP_CONFIG.SHEET_NAMES.ORG.PARTNERS : '夥伴主檔';
+        if (partnerId && orgSheetId && typeof fetchGoogleSheetCsv === 'function') {
+            const rows = await fetchGoogleSheetCsv(orgSheetId, partnersSheet).catch(() => []);
+            const matched = rows.find(r => String(r[0] || '').trim() === partnerId);
+            if (matched) {
+                const reg = String(matched[1] || '').toUpperCase().trim();
+                if (reg === 'TW' || reg === 'MY') {
+                    userMarketRegion = reg;
+                }
+            }
+        }
+    } catch (e) {}
+    return userMarketRegion;
+}
 
 window.addEventListener('PerfCalendarReady', function () {
     renderCalendarView();
@@ -342,12 +371,12 @@ function renderCalendarView(filteredInput) {
 
     const calcMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
     const perfCal = (window.AppDate && typeof AppDate.getPerfCalendar === 'function')
-        ? AppDate.getPerfCalendar(calcMonthStr)
+        ? AppDate.getPerfCalendar(calcMonthStr, userMarketRegion)
         : null;
     const closingDayStr = perfCal ? AppDate.toInput(perfCal.closing_date) : '';
     const suppDayStr = perfCal ? AppDate.toInput(perfCal.supp_date) : '';
 
-    renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr);
+    renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr, userMarketRegion);
 
     const eventsByDate = {};
     filtered.forEach(item => {
@@ -401,14 +430,23 @@ function renderCalendarView(filteredInput) {
     $('#calendarGridBody').html(cellsHtml.join(''));
 }
 
-function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr) {
+function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr, regionCode = 'TW') {
     const $banner = $('#perf-calendar-banner');
+    const marketBadge = regionCode === 'MY'
+        ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-earth-asia me-1"></i>馬來西亞市場 (MY)</span>'
+        : '<span class="badge badge-info-subtle"><i class="fa-solid fa-location-dot me-1"></i>台灣市場 (TW)</span>';
+
     if (!perfCal || (!closingDayStr && !suppDayStr && !perfCal.holiday_notes)) {
-        $banner.addClass('d-none').empty();
+        $banner
+            .html(`${marketBadge}<span class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>尚未設定 ${escapeHtml(calcMonthStr)} 該市場業績日曆，暫以自然月份顯示</span>`)
+            .removeClass('d-none');
         return;
     }
 
-    const parts = [`<span class="fw-bold text-info"><i class="fa-solid fa-calendar-check me-1"></i>${escapeHtml(calcMonthStr)} 業績節奏</span>`];
+    const parts = [
+        marketBadge,
+        `<span class="fw-bold text-info"><i class="fa-solid fa-calendar-check me-1"></i>${escapeHtml(calcMonthStr)} 業績節奏</span>`
+    ];
     if (closingDayStr) {
         parts.push(`<span><i class="fa-solid fa-flag-checkered text-success me-1"></i>結業績日：<strong class="text-light">${escapeHtml(closingDayStr)}</strong></span>`);
     }

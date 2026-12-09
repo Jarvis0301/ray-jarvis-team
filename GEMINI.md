@@ -39,34 +39,64 @@
 </header>
 ```
 
-## 篩選區「關鍵字搜尋」與「重設篩選」標準排版
+## 篩選區標準規範（篩選條件較多時統一比照「人員管理」`hub/org-persons.html`）
 
-在各頁面的篩選控制列（`#filter-controls-dock`）中：
+當頁面篩選條件較多時，篩選導航塢（`#filter-controls-dock`）須統一採用「人員管理」（`hub/org-persons.html` + `assets/js/ui.js`）的響應式篩選樣式作為標準：
 
-- **一般篩選條件欄位**：`col-6 col-md-3 col-xl-2`（手機 1 行 2 個、平板 1 行 4 個、電腦 1 行 6 個）
-- **「關鍵字搜尋」與「重設篩選」**：須獨立成一列並靠右對齊（`justify-content-end`），在平板與電腦版固定分別佔 `3/4` 與 `1/4`：
-  - **外層容器**：`<div class="col-12"><div class="row align-items-end justify-content-end g-3">...</div></div>`
-  - **關鍵字搜尋欄**：`col-12 col-md-9`
-    - 標籤：`<label class="form-label">關鍵字搜尋</label>`（可視頁面需求決定是否於前方加入放大鏡圖示 `<i class="fa-solid fa-magnifying-glass me-1"></i>` 或使用 `input-group` 搭配放大鏡）
-    - 輸入框：`class="form-control form-control-sm form-filter-control"`
-  - **重設篩選按鈕**：`col-12 col-md-3 d-flex align-items-end`
-    - 按鈕：`class="btn btn-sm btn-outline-secondary w-100"`，圖示使用 `<i class="fa-solid fa-rotate-left me-1"></i>重設篩選`
+- **進階篩選折疊容器**：`<div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">`
+  - 內部欄位格線：`<div class="row align-items-center g-3">`
+  - 一般篩選條件欄位：`col-6 col-md-4 col-lg-3 col-xl-2`（手機 1 行 2 個、平板 1 行 3～4 個、電腦 1 行 6 個），下拉選單加上 `form-select form-select-sm form-filter-control`
+- **關鍵字搜尋、進階篩選按鈕與重設篩選**：置於 `<div class="order-1 order-lg-2">`
+  - **關鍵字搜尋欄**：`col-12 col-md-9`（平板與電腦版固定佔 `3/4`），使用 `.filter-keyword-wrap` 包裹輸入框（`.form-control.form-control-sm.form-filter-control`）與一鍵清除按鈕（`#btnClearKeyword.btn-clear-keyword.d-none`）
+  - **行動端進階篩選開關**：`col-6 col-md-12 d-lg-none`（`#btnToggleAdvancedFilters`），內含已套用數量徽章 `#advancedFilterCountBadge` 與 `.toggle-chevron`
+  - **重設篩選按鈕**：`col-6 col-md-3 d-flex align-items-end`（平板與電腦版固定佔 `1/4`），使用 `btn btn-sm btn-outline-secondary w-100`
+- **已套用條件膠囊（Badges / Chips）**：`<div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>`
+  - 顯示目前正在套用的篩選條件與關鍵字，點擊單一膠囊即可取消該條件並觸發重新篩選
+- **JS 初始化標準**：統一呼叫共用模組 `assets/js/ui.js` 的 `UI.initResponsiveFilterDock({ keywordSelector: '#...' })`，並在「重設篩選」或資料重繪後呼叫回傳控制器的 `.refresh()`
 
 ### 參考範例
 
 ```html
-<div class="col-12">
-    <div class="row align-items-end justify-content-end g-3">
-        <div class="col-12 col-md-9">
-            <label class="form-label">關鍵字搜尋</label>
-            <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字...">
-        </div>
-        <div class="col-12 col-md-3 d-flex align-items-end">
-            <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
-                <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
-            </button>
+<div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
+    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+        <div class="row align-items-center g-3">
+            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">篩選條件</label>
+                <select class="form-select form-select-sm form-filter-control" id="filter-example">
+                    <option value="ALL">全部</option>
+                </select>
+            </div>
         </div>
     </div>
+
+    <div class="order-1 order-lg-2">
+        <div class="row align-items-end g-2 g-lg-3">
+            <div class="col-12 col-md-9 order-1">
+                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                <div class="filter-keyword-wrap">
+                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
+                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>進階篩選</span>
+                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                </button>
+            </div>
+            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
 </div>
 ```
 
@@ -123,6 +153,7 @@
   - **04_組織**：來源 `1o11HzlRiVEfVbpaGfMT5gLGlM_25P-WMrF0FrbcswhA` → 執行期 `1N-HniBDo7wJHidfsKyG-dr7kh0-UTNtFpM7nyFDL3eg`
   - **06_財務**：來源 `1j_0Ok4fFdtWM5CN32uB2mSuWURlttChLjZUG6Ub2CW8` → 執行期 `1UvCd-xcIbwgK5bK_WR3g-yIofkFs0OfPT8F0Fv5GTcU`
   - **07_系統（選單架構）**：來源 `11yONIoKD3OW81H9oEYgF-ss4n40WDWJFGs5dHjkFEqw` → 執行期 `1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw`
+  - **07_系統（業績日曆）**：來源 `1L5v3Azrhbt2yZ-lRvRtEi8NtvyzDDSYyBu57KU790IA` → 執行期 `1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw`
   - **08_馬來西亞**：來源 `10tYT-Ix_O4KFfjFr_SOFBubp1t6-e_vi1xh-N4DfKWA` → 執行期 `1ggHPMcA3OFTnN62LPl3khTckpaOtHlwnjHKmOHRyTnM`
   - **09_人員**：來源 `1qaW2-dWtiPCATP_Bji3Lj2pO_c2Ev1hG0ph2ywG65DY` → 執行期 `1RB0czTwlWP1021OUVYHc__-0vtqOcE9ltSPxrY8jH_4`
 

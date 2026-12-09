@@ -113,18 +113,25 @@ class UI {
             badgeSelector = '#advancedFilterCountBadge',
             chipsSelector = '#activeFilterChips',
             keywordSelector = '#filter-keyword',
-            clearKeywordSelector = '#btnClearKeyword'
+            clearKeywordSelector = '#btnClearKeyword',
+            resetBtnSelector = '#btnResetFilters'
         } = options;
 
         const $dock = $(dockSelector);
         if (!$dock.length) return { refresh: () => {} };
+        $dock.data('respDockInit', true);
 
         const $collapse = $(collapseSelector);
         const $toggleBtn = $(toggleBtnSelector);
         const $badge = $(badgeSelector);
         const $chips = $(chipsSelector);
-        const $keyword = $(keywordSelector);
+        const $keyword = $(keywordSelector).length
+            ? $(keywordSelector)
+            : $dock.find('input[type="text"], input[type="search"]').first();
         const $clearKw = $(clearKeywordSelector);
+        const $resetBtn = $(resetBtnSelector).length
+            ? $(resetBtnSelector)
+            : $dock.find('#btnResetFilters, #btnResetMasterFilters, #btn-reset-filters').first();
 
         const escapeHtml = (str) => String(str)
             .replace(/&/g, '&amp;')
@@ -134,6 +141,9 @@ class UI {
 
         const refreshState = () => {
             const kwVal = ($keyword.val() || '').trim();
+            if ($keyword.length) {
+                $keyword.toggleClass('is-filter-active', Boolean(kwVal));
+            }
             if ($clearKw.length) {
                 $clearKw.toggleClass('d-none', !kwVal);
             }
@@ -141,18 +151,33 @@ class UI {
             const activeItems = [];
             if (kwVal) {
                 activeItems.push({
-                    target: keywordSelector,
+                    target: $keyword.attr('id') ? `#${$keyword.attr('id')}` : keywordSelector,
                     label: '關鍵字',
                     text: kwVal,
                     isKeyword: true
                 });
             }
 
+            let hasAnySelectFilter = false;
+            $dock.find('select').each(function () {
+                const $sel = $(this);
+                const val = $sel.val();
+                const isActive = Array.isArray(val) ? val.length > 0 : Boolean(val && val !== 'ALL');
+                $sel.toggleClass('is-filter-active', isActive);
+                if ($sel.hasClass('select2-hidden-accessible')) {
+                    $sel.next('.select2-container').toggleClass('is-filter-active', isActive);
+                }
+                if (isActive) {
+                    hasAnySelectFilter = true;
+                }
+            });
+
             let advancedCount = 0;
             $collapse.find('select.form-filter-control').each(function () {
                 const $sel = $(this);
                 const val = $sel.val();
-                if (val && val !== 'ALL') {
+                const isActive = Array.isArray(val) ? val.length > 0 : Boolean(val && val !== 'ALL');
+                if (isActive) {
                     advancedCount++;
                     const label = ($sel.closest('[class*="col-"]').find('label.form-label').first().text() || '').trim();
                     const selectedText = ($sel.find('option:selected').text() || val).trim();
@@ -173,6 +198,12 @@ class UI {
                     .toggleClass('btn-outline-info', advancedCount > 0)
                     .toggleClass('btn-outline-secondary', advancedCount === 0);
             }
+            if ($resetBtn.length) {
+                const hasAnyFilter = Boolean(kwVal) || hasAnySelectFilter;
+                $resetBtn
+                    .toggleClass('btn-outline-info', hasAnyFilter)
+                    .toggleClass('btn-outline-secondary', !hasAnyFilter);
+            }
 
             if ($chips.length) {
                 if (activeItems.length === 0) {
@@ -189,8 +220,14 @@ class UI {
             }
         };
 
-        $dock.off('change.respDock input.respDock', '.form-filter-control')
-            .on('change.respDock input.respDock', '.form-filter-control', refreshState);
+        $dock.off('change.respDock input.respDock', 'select, input[type="text"], input[type="search"]')
+            .on('change.respDock input.respDock', 'select, input[type="text"], input[type="search"]', refreshState);
+
+        if ($resetBtn.length) {
+            $resetBtn.off('click.respDockReset').on('click.respDockReset', () => {
+                setTimeout(refreshState, 0);
+            });
+        }
 
         if ($clearKw.length) {
             $clearKw.off('click.respDock').on('click.respDock', function () {
@@ -229,6 +266,49 @@ class UI {
 
         refreshState();
         return { refresh: refreshState };
+    }
+
+    /**
+     * 渲染詳細資料彈窗內的語言溝通列表（兩段式卡片：上方能力列 + 下方獨立備註列）
+     */
+    static renderLanguageList(container, langs, emptyText = '暫無語言評級紀錄') {
+        const $wrap = (typeof container === 'string') ? $(container) : container;
+        if (!$wrap || !$wrap.length) return;
+        $wrap.empty();
+
+        if (!Array.isArray(langs) || langs.length === 0) {
+            $wrap.append(`<span class="text-secondary small">${emptyText}</span>`);
+            return;
+        }
+
+        const esc = (str) => String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        langs.forEach(l => {
+            const notesHtml = l.notes && String(l.notes).trim()
+                ? `<div class="mt-2 pt-2 border-top border-secondary border-opacity-15 small text-secondary lh-sm text-break">
+                       <i class="fa-regular fa-note-sticky text-info me-1"></i>${esc(String(l.notes).trim())}
+                   </div>`
+                : '';
+
+            $wrap.append(`
+                <div class="p-2 bg-black bg-opacity-30 rounded border border-secondary border-opacity-10">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <strong class="text-white">${esc(l.language_name)}</strong>
+                        <div class="d-flex flex-wrap align-items-center gap-2 small">
+                            <span class="text-secondary">聽：${UIBadges.person.languageProficiency(l.listening_level)}</span>
+                            <span class="text-secondary">說：${UIBadges.person.languageProficiency(l.speaking_level)}</span>
+                            <span class="text-secondary">讀：${UIBadges.person.languageProficiency(l.reading_level)}</span>
+                            <span class="text-secondary">寫：${UIBadges.person.languageProficiency(l.writing_level)}</span>
+                        </div>
+                    </div>
+                    ${notesHtml}
+                </div>
+            `);
+        });
     }
 
     static handleImgError(imgElement, config = {}, height, width) {
@@ -284,4 +364,15 @@ window.imgError = function(imgElement, config, height, width) {
 
 if (typeof window !== 'undefined') {
     window.UI = UI;
+
+    const autoInitFilterDock = () => {
+        if (typeof $ === 'undefined') return;
+        const $dock = $('#filter-controls-dock');
+        if ($dock.length && !$dock.data('respDockInit')) {
+            UI.initResponsiveFilterDock();
+        }
+    };
+
+    window.addEventListener('AppReady', autoInitFilterDock);
+    document.addEventListener('DOMContentLoaded', autoInitFilterDock);
 }

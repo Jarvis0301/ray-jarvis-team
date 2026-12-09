@@ -284,20 +284,23 @@ const AppDate = (function () {
          * @param {string|Date} dateVal 下單日期
          * @param {string} [timeVal] 下單時間 (HH:mm:ss)
          * @param {boolean} [isSupplementAllowed=false] 是否具備補業績核准資格 (珍珠級以上且已填報備表)
+         * @param {string} [regionCode='TW'] 市場別代碼 ('TW' | 'MY')
          * @returns {string} 實質業績月份 (YYYY-MM)
          */
-        resolvePerfMonth: function (dateVal, timeVal, isSupplementAllowed = false) {
+        resolvePerfMonth: function (dateVal, timeVal, isSupplementAllowed = false, regionCode = 'TW') {
             const inputDate = this.toInput(dateVal);
             if (!inputDate) return this.toYearMonth(dateVal, '-');
             if (!_perfCalendars || _perfCalendars.length === 0) {
                 return this.toYearMonth(inputDate, '-');
             }
 
+            const targetRegion = (regionCode || 'TW').toUpperCase();
+            const regionRows = _perfCalendars.filter(row => (row.region_code || 'TW').toUpperCase() === targetRegion);
             const timeStr = (timeVal && /^\d{2}:\d{2}/.test(timeVal.trim())) ? timeVal.trim() : '12:00:00';
             const targetTs = new Date(`${inputDate}T${timeStr}`).getTime();
 
-            for (let i = 0; i < _perfCalendars.length; i++) {
-                const row = _perfCalendars[i];
+            for (let i = 0; i < regionRows.length; i++) {
+                const row = regionRows[i];
                 if (!row.period_start_at || !row.closing_cutoff_at || !row.supp_cutoff_at) continue;
 
                 const startTs = new Date(row.period_start_at.replace(/\//g, '-').replace(' ', 'T')).getTime();
@@ -322,10 +325,12 @@ const AppDate = (function () {
         /**
          * 取得指定月份（或當前營運中月份）的日曆排程明細
          * @param {string} [calcMonth] 指定月份 (如 '2026-09')，未傳則自動推導今日
+         * @param {string} [regionCode='TW'] 市場別代碼 ('TW' | 'MY')
          */
-        getPerfCalendar: function (calcMonth) {
-            const targetMonth = calcMonth || this.resolvePerfMonth(this.now('input'));
-            return _perfCalendars.find(row => row.calc_month === targetMonth) || null;
+        getPerfCalendar: function (calcMonth, regionCode = 'TW') {
+            const targetRegion = (regionCode || 'TW').toUpperCase();
+            const targetMonth = calcMonth || this.resolvePerfMonth(this.now('input'), undefined, false, targetRegion);
+            return _perfCalendars.find(row => row.calc_month === targetMonth && (row.region_code || 'TW').toUpperCase() === targetRegion) || null;
         },
 
         /**

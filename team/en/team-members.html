@@ -85,70 +85,89 @@
                     </div>
                 </div>
 
-                <!-- Filter Controls Dock -->
-                <div class="row align-items-center g-3 mt-2 border-top border-info border-opacity-25 pt-2" id="filter-controls-dock">
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Market</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
-                            <option value="ALL">All Markets</option>
-                            <option value="TW">🇹🇼 Taiwan (TW)</option>
-                            <option value="MY">🇲🇾 Malaysia (MY)</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Location</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-current-residence">
-                            <option value="ALL" selected>All Locations</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Highest Rank</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-highest-rank-id">
-                            <option value="ALL">All Ranks</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Relationship</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-relation-type">
-                            <option value="ALL">All Relations</option>
-                            <option value="本人">Self</option>
-                            <option value="下線">Downline</option>
-                            <option value="上線">Upline</option>
-                            <option value="旁線">Sideline</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Status</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-operator-status">
-                            <option value="ALL">All Statuses</option>
-                            <option value="活躍">Active</option>
-                            <option value="停滯">Stagnant</option>
-                            <option value="沉睡">Dormant</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-3 col-xl-2">
-                        <label class="form-label">Work Mode</label>
-                        <select class="form-select form-select-sm form-filter-control" id="filter-work-status">
-                            <option value="ALL">All Modes</option>
-                            <option value="全職">Full-Time</option>
-                            <option value="專職">Dedicated</option>
-                            <option value="兼職">Part-Time</option>
-                        </select>
+                <!-- Filter Controls Dock (Responsive + Active Filter Chips) -->
+                <div class="d-flex flex-column mt-2 border-top border-info border-opacity-25 pt-3" id="filter-controls-dock">
+                    <div class="collapse d-md-block order-3 order-md-1 mt-3 mt-md-0 mb-md-3" id="filter-advanced-collapse">
+                        <div class="row align-items-center g-3">
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Market</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
+                                    <option value="ALL">All Markets</option>
+                                    <option value="TW">🇹🇼 Taiwan (TW)</option>
+                                    <option value="MY">🇲🇾 Malaysia (MY)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Location</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-current-residence">
+                                    <option value="ALL" selected>All Locations</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Highest Rank</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-highest-rank-id">
+                                    <option value="ALL">All Ranks</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Relationship</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-relation-type">
+                                    <option value="ALL">All Relations</option>
+                                    <option value="本人">Self</option>
+                                    <option value="下線">Downline</option>
+                                    <option value="上線">Upline</option>
+                                    <option value="旁線">Sideline</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Status</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-operator-status">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="活躍">Active</option>
+                                    <option value="停滯">Stagnant</option>
+                                    <option value="沉睡">Dormant</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label class="form-label">Work Mode</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-work-status">
+                                    <option value="ALL">All Modes</option>
+                                    <option value="全職">Full-Time</option>
+                                    <option value="專職">Dedicated</option>
+                                    <option value="兼職">Part-Time</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-12">
-                        <div class="row align-items-end justify-content-end g-3">
+                    <div class="order-1 order-md-2">
+                        <div class="row align-items-end g-2 g-md-3">
                             <div class="col-12 col-md-9">
-                                <label class="form-label">Keyword Search</label>
-                                <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="Search partner or mentor name...">
+                                <label class="form-label d-none d-md-block">Keyword Search</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="Search partner or mentor name...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="Clear keyword">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-12 col-md-3 d-flex align-items-end">
+                            <div class="col-6 d-md-none">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>Filters</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>Reset Filters
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    <div class="filter-active-chips order-2 d-md-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 

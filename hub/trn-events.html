@@ -248,6 +248,10 @@
                                         <i class="fa-solid fa-chevron-right"></i>
                                     </button>
                                     <button type="button" class="btn btn-outline-info btn-sm ms-1" id="btn-cal-today">今天</button>
+                                    <select class="form-select form-select-sm w-auto ms-1" id="perfCalendarRegionSelect" title="切換業績日曆市場別">
+                                        <option value="TW" selected>台灣業績日曆 (TW)</option>
+                                        <option value="MY">馬來西亞業績日曆 (MY)</option>
+                                    </select>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2 calendar-legend-badges">
                                     <span class="badge badge-info-subtle"><i class="fa-solid fa-laptop me-1"></i>線上講座</span>
@@ -258,6 +262,8 @@
                                     <span class="badge badge-success-subtle"><i class="fa-solid fa-flag-checkered me-1"></i>業績結算 / 補單日</span>
                                 </div>
                             </div>
+
+                            <div id="perf-calendar-banner" class="alert alert-dark border border-secondary border-opacity-25 d-none flex-wrap align-items-center gap-3 py-2 px-3 mb-3 small"></div>
 
                             <div class="calendar-weekdays mb-1">
                                 <div class="calendar-weekday-cell text-danger">日</div>

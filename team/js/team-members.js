@@ -35,8 +35,13 @@ const TEAM_MEMBERS_STATE = {
 // --------------------------------------------------------------------------
 // 1. 生命週期初始化
 // --------------------------------------------------------------------------
+let filterDockController = null;
+
 window.addEventListener('AppReady', async () => {
     bindTeamMemberEvents();
+    if (typeof AppUI !== 'undefined' && AppUI.initResponsiveFilterDock) {
+        filterDockController = AppUI.initResponsiveFilterDock();
+    }
     initOrgChartPan();
     await loadTeamMembersData();
 });
@@ -62,6 +67,7 @@ function bindTeamMemberEvents() {
         $('#filter-work-status').val('ALL');
         $('#filter-keyword').val('');
         applyFiltersAndRender();
+        if (filterDockController) filterDockController.refresh();
     });
 
     $('input[name="treeLineMode"]').on('change', function () {

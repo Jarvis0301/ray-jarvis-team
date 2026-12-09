@@ -379,6 +379,8 @@ function autoResizeIframe(frame) {
         const win = frame.contentWindow;
 
         const calculateRealContentHeight = () => {
+            let baseHeight = 800;
+
             // 1. 若頁面具備語意化 <main> 容器，優先以 <main> 幾何高度為基準
             const mainEl = doc.querySelector('main');
             if (mainEl) {
@@ -386,30 +388,48 @@ function autoResizeIframe(frame) {
                 const style = win.getComputedStyle(mainEl);
                 const mt = parseFloat(style.marginTop) || 0;
                 const mb = parseFloat(style.marginBottom) || 0;
-                return Math.ceil(rect.height + mt + mb + 20);
+                baseHeight = Math.ceil(rect.height + mt + mb + 20);
+            } else {
+                // 2. 若頁面無 <main>（直接使用多個 <section>）：遍歷計算所有非 Modal 元素的真實底部 (Max Bottom)
+                let maxBottom = 0;
+                const children = doc.body.children;
+                for (let i = 0; i < children.length; i++) {
+                    const el = children[i];
+                    // 排除 Bootstrap Modal 遮罩彈窗與隱藏元素
+                    if (el.classList.contains('modal') || el.style.display === 'none') continue;
+
+                    const rect = el.getBoundingClientRect();
+                    const style = win.getComputedStyle(el);
+                    const mb = parseFloat(style.marginBottom) || 0;
+                    const bottom = el.offsetTop + rect.height + mb;
+                    if (bottom > maxBottom) {
+                        maxBottom = bottom;
+                    }
+                }
+
+                // 3. 雙軌回退：取實體佔位 maxBottom 與 scrollHeight 的安全最大值
+                const scrollH = doc.body.scrollHeight || 0;
+                const finalH = Math.max(maxBottom + 0, scrollH);
+                baseHeight = finalH > 100 ? finalH : 800; // 最低安全高度 800px
             }
 
-            // 2. 若頁面無 <main>（直接使用多個 <section>）：遍歷計算所有非 Modal 元素的真實底部 (Max Bottom)
-            let maxBottom = 0;
-            const children = doc.body.children;
-            for (let i = 0; i < children.length; i++) {
-                const el = children[i];
-                // 排除 Bootstrap Modal 遮罩彈窗與隱藏元素
-                if (el.classList.contains('modal') || el.style.display === 'none') continue;
-
-                const rect = el.getBoundingClientRect();
-                const style = win.getComputedStyle(el);
-                const mb = parseFloat(style.marginBottom) || 0;
-                const bottom = el.offsetTop + rect.height + mb;
-                if (bottom > maxBottom) {
-                    maxBottom = bottom;
+            // 4. 若有開啟中的 Modal，確保 iframe 高度能完整容納彈窗底部，避免被截斷
+            let modalBottom = 0;
+            const openModals = doc.querySelectorAll('.modal.show');
+            for (let i = 0; i < openModals.length; i++) {
+                const dialog = openModals[i].querySelector('.modal-dialog');
+                if (dialog) {
+                    const dRect = dialog.getBoundingClientRect();
+                    const dStyle = win.getComputedStyle(dialog);
+                    const dMb = parseFloat(dStyle.marginBottom) || 0;
+                    const bottom = dRect.bottom + (win.scrollY || 0) + dMb + 20;
+                    if (bottom > modalBottom) {
+                        modalBottom = Math.ceil(bottom);
+                    }
                 }
             }
 
-            // 3. 雙軌回退：取實體佔位 maxBottom 與 scrollHeight 的安全最大值
-            const scrollH = doc.body.scrollHeight || 0;
-            const finalH = Math.max(maxBottom + 0, scrollH);
-            return finalH > 100 ? finalH : 800; // 最低安全高度 800px
+            return Math.max(baseHeight, modalBottom);
         };
 
         const syncHeight = () => {

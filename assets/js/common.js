@@ -476,17 +476,18 @@ async function loadPerformanceCalendar() {
             return String(row.c[idx].f || row.c[idx].v || '').trim();
         };
 
-        // 依欄位 0-Based 順序組裝資料物件
+        // 依欄位 0-Based 順序組裝資料物件（含 region_code 市場別）
         const calendarList = rows.map(row => ({
             calendar_id:       getCellVal(row, 0),
-            calc_month:        getCellVal(row, 1),
-            period_start_at:   getCellVal(row, 2),
-            closing_date:      getCellVal(row, 3),
-            closing_cutoff_at: getCellVal(row, 4),
-            supp_date:         getCellVal(row, 5),
-            supp_cutoff_at:    getCellVal(row, 6),
-            holiday_notes:     getCellVal(row, 7),
-            is_sealed:         getCellVal(row, 8) || 'N'
+            region_code:       (getCellVal(row, 1) || 'TW').toUpperCase(),
+            calc_month:        getCellVal(row, 2),
+            period_start_at:   getCellVal(row, 3),
+            closing_date:      getCellVal(row, 4),
+            closing_cutoff_at: getCellVal(row, 5),
+            supp_date:         getCellVal(row, 6),
+            supp_cutoff_at:    getCellVal(row, 7),
+            holiday_notes:     getCellVal(row, 8),
+            is_sealed:         getCellVal(row, 9) || 'N'
         })).filter(item => /^\d{4}-\d{2}$/.test(item.calc_month)); // 嚴格保留合規年月，自動略過表頭與空白列
 
         // 注入全域 AppDate 記憶體快取

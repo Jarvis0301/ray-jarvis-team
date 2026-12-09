@@ -1342,26 +1342,8 @@ function openCustomerModalForView(customerId) {
     }
 
     // 語言溝通列表 (比照 org-partners)
-    const $langsWrap = $('#view-languages-list-wrap').empty();
     const langs = personLanguagesList.filter(l => l.person_id === person.person_id);
-    if (langs.length > 0) {
-        langs.forEach(l => {
-            $langsWrap.append(`
-                <div class="p-2 bg-black bg-opacity-30 rounded border border-secondary border-opacity-10">
-                    <div class="d-flex gap-2">
-                        <strong class="text-white">${l.language_name}</strong>
-                        ${l.notes ? `<span class="text-muted" style="font-size: 0.72rem;">${l.notes}</span>` : ''}
-                        <span class="text-secondary">聽：${UIBadges.person.languageProficiency(l.listening_level)}</span>
-                        <span class="text-secondary">說：${UIBadges.person.languageProficiency(l.speaking_level)}</span>
-                        <span class="text-secondary">讀：${UIBadges.person.languageProficiency(l.reading_level)}</span>
-                        <span class="text-secondary">寫：${UIBadges.person.languageProficiency(l.writing_level)}</span>
-                    </div>
-                </div>
-            `);
-        });
-    } else {
-        $langsWrap.append('<span class="text-muted small">暫無語言評級紀錄</span>');
-    }
+    UI.renderLanguageList('#view-languages-list-wrap', langs, '暫無語言評級紀錄');
 
     // 學經歷背景 (比照 org-partners)
     const educationHtml = `${formatEmpty(person.graduated_school, '未填寫')} / ${formatEmpty(person.highest_education, '未填寫')} / ${UIBadges.person.graduationStatus(person.graduation_status)}`;

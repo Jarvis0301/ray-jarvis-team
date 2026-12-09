@@ -9747,6 +9747,15 @@ body {
   box-shadow: 0 0 0 0.25rem var(--uvaco-border-glow);
 }
 
+/* 響應式篩選導航塢：已套用條件欄位醒目提醒 */
+#filter-controls-dock .form-filter-control.is-filter-active,
+#filter-controls-dock .select2-container.is-filter-active .select2-selection--single,
+#filter-controls-dock .select2-container.is-filter-active .select2-selection--multiple {
+  border-color: rgba(var(--bs-info-rgb, 56, 189, 248), 0.85) !important;
+  background-color: rgba(var(--bs-info-rgb, 56, 189, 248), 0.1) !important;
+  box-shadow: 0 0 0 1px rgba(var(--bs-info-rgb, 56, 189, 248), 0.25) !important;
+}
+
 /* ==========================================================================
    Select2 深度對齊 Bootstrap 5 (.form-select) 戰情控制台深色主題樣式庫
    ========================================================================== */
