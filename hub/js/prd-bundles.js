@@ -32,8 +32,6 @@ let appState = {
     bundleItems: [],
     products: [],
     categories: [],
-    bundleSchemaCols: 16,
-    bundleItemSchemaCols: 9,
     activeDimension: 'ALL',
     searchKeyword: '',
     viewMode: 'cards',
@@ -117,42 +115,25 @@ function populateCategoryDropdown() {
     });
 }
 
-function isExtendedBundleRow(r) {
-    if (!Array.isArray(r)) return false;
-    if (r.length >= 18) return true;
-    return /^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 9, '')) && !/^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 7, ''));
-}
-
 function parseBundleItemsTable(rows) {
-    const hasExtended = rows.some(r => r.length >= 10 || String(getVal(r, 0, '')).startsWith('BDI-'));
-    appState.bundleItemSchemaCols = hasExtended ? 10 : 9;
-    return rows.map(r => {
-        const hasItemId = r.length >= 10 || String(getVal(r, 0, '')).startsWith('BDI-');
-        const offset = hasItemId ? 1 : 0;
-        return {
-            bundle_item_id: hasItemId ? getVal(r, 0, '') : '',
-            bundle_id: getVal(r, offset, ''),
-            product_id: getVal(r, offset + 1, ''),
-            quantity: parseInt(getVal(r, offset + 2, '1'), 10) || 1,
-            usage_days: parseInt(getVal(r, offset + 3, '30'), 10) || 30,
-            sort_order: parseInt(getVal(r, offset + 4, '0'), 10) || 0,
-            created_by: getVal(r, offset + 5, 'SYSTEM'),
-            created_at: getVal(r, offset + 6, ''),
-            modified_by: getVal(r, offset + 7, 'SYSTEM'),
-            modified_at: getVal(r, offset + 8, '')
-        };
-    }).filter(i => i.bundle_id && i.product_id);
+    return rows.map(r => ({
+        bundle_item_id: getVal(r, 0, ''),
+        bundle_id: getVal(r, 1, ''),
+        product_id: getVal(r, 2, ''),
+        quantity: parseInt(getVal(r, 3, '1'), 10) || 1,
+        usage_days: parseInt(getVal(r, 4, '30'), 10) || 30,
+        sort_order: parseInt(getVal(r, 5, '0'), 10) || 0,
+        created_by: getVal(r, 6, 'SYSTEM'),
+        created_at: getVal(r, 7, ''),
+        modified_by: getVal(r, 8, 'SYSTEM'),
+        modified_at: getVal(r, 9, '')
+    })).filter(i => i.bundle_id && i.product_id);
 }
 
 function parseBundlesTable(rows, allItems, allProducts) {
-    appState.bundleSchemaCols = rows.some(isExtendedBundleRow) ? 18 : 16;
     return rows.map(r => {
         const bundleId = getVal(r, 0, '');
         const bundleCode = getVal(r, 1, '');
-        const hasExtCols = isExtendedBundleRow(r);
-        const offset = hasExtCols ? 2 : 0;
-        const categoryId = (hasExtCols ? getVal(r, 2, 'ALL') : getVal(r, 16, 'ALL')) || 'ALL';
-        const regionCode = (hasExtCols ? getVal(r, 3, '') : getVal(r, 17, '')) || (getVal(r, 7 + offset, 'TWD') === 'MYR' ? 'MY' : 'TW');
         const items = allItems
             .filter(it => String(it.bundle_id) === String(bundleId))
             .sort((a, b) => a.sort_order - b.sort_order)
@@ -173,22 +154,22 @@ function parseBundlesTable(rows, allItems, allProducts) {
         return {
             bundle_id: bundleId,
             bundle_code: bundleCode,
-            category_id: categoryId,
-            region_code: regionCode,
-            name_zh: getVal(r, 2 + offset, '未命名組合'),
-            name_en: getVal(r, 3 + offset, ''),
-            summary: getVal(r, 4 + offset, ''),
-            target_health_tag: getVal(r, 5 + offset, ''),
-            bundle_price: parseFloat(getVal(r, 6 + offset, '0')) || 0,
-            currency: getVal(r, 7 + offset, 'TWD'),
-            bundle_sv: parseInt(getVal(r, 8 + offset, '0'), 10) || 0,
-            image_url: getVal(r, 9 + offset, ''),
-            sort_order: parseInt(getVal(r, 10 + offset, '0'), 10) || 0,
-            is_valid: getVal(r, 11 + offset, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
-            created_by: getVal(r, 12 + offset, 'SYSTEM'),
-            created_at: getVal(r, 13 + offset, ''),
-            modified_by: getVal(r, 14 + offset, 'SYSTEM'),
-            modified_at: getVal(r, 15 + offset, ''),
+            category_id: getVal(r, 2, 'ALL') || 'ALL',
+            region_code: getVal(r, 3, 'TW') || 'TW',
+            name_zh: getVal(r, 4, '未命名組合'),
+            name_en: getVal(r, 5, ''),
+            summary: getVal(r, 6, ''),
+            target_health_tag: getVal(r, 7, ''),
+            bundle_price: parseFloat(getVal(r, 8, '0')) || 0,
+            currency: getVal(r, 9, 'TWD'),
+            bundle_sv: parseInt(getVal(r, 10, '0'), 10) || 0,
+            image_url: getVal(r, 11, ''),
+            sort_order: parseInt(getVal(r, 12, '0'), 10) || 0,
+            is_valid: getVal(r, 13, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+            created_by: getVal(r, 14, 'SYSTEM'),
+            created_at: getVal(r, 15, ''),
+            modified_by: getVal(r, 16, 'SYSTEM'),
+            modified_at: getVal(r, 17, ''),
             items
         };
     })
@@ -459,51 +440,34 @@ async function handleSaveBundle(e) {
 
     const categoryId = ($('#formCategoryId').val() || 'ALL').trim();
     const regionCode = ($('#formRegionCode').val() || 'TW').trim();
-    const bundleRow = appState.bundleSchemaCols >= 18
-        ? [
-            Number(bundleId) || bundleId,
-            $('#formBundleCode').val().trim() || `BD-${bundleId}`,
-            categoryId,
-            regionCode,
-            $('#formNameZh').val().trim(),
-            $('#formNameEn').val().trim(),
-            $('#formSummary').val().trim(),
-            $('#formTargetHealthTag').val().trim(),
-            Number($('#formBundlePrice').val()) || 0,
-            $('#formCurrency').val(),
-            parseInt($('#formTotalSv').val(), 10) || 0,
-            $('#formImageUrl').val().trim(),
-            Number($('#formSortOrder').val()) || 0,
-            $('#formIsValid').val(),
-            existing ? existing.created_by : user,
-            existing ? existing.created_at : now,
-            user,
-            now
-        ]
-        : [
-            Number(bundleId) || bundleId,
-            $('#formBundleCode').val().trim() || `BD-${bundleId}`,
-            $('#formNameZh').val().trim(),
-            $('#formNameEn').val().trim(),
-            $('#formSummary').val().trim(),
-            $('#formTargetHealthTag').val().trim(),
-            Number($('#formBundlePrice').val()) || 0,
-            $('#formCurrency').val(),
-            parseInt($('#formTotalSv').val(), 10) || 0,
-            $('#formImageUrl').val().trim(),
-            Number($('#formSortOrder').val()) || 0,
-            $('#formIsValid').val(),
-            existing ? existing.created_by : user,
-            existing ? existing.created_at : now,
-            user,
-            now
-        ];
+    const bundleRow = [
+        Number(bundleId) || bundleId,
+        $('#formBundleCode').val().trim() || `BD-${bundleId}`,
+        categoryId,
+        regionCode,
+        $('#formNameZh').val().trim(),
+        $('#formNameEn').val().trim(),
+        $('#formSummary').val().trim(),
+        $('#formTargetHealthTag').val().trim(),
+        Number($('#formBundlePrice').val()) || 0,
+        $('#formCurrency').val(),
+        parseInt($('#formTotalSv').val(), 10) || 0,
+        $('#formImageUrl').val().trim(),
+        Number($('#formSortOrder').val()) || 0,
+        $('#formIsValid').val(),
+        existing ? existing.created_by : user,
+        existing ? existing.created_at : now,
+        user,
+        now
+    ];
 
     const itemRows = [];
     $('#bundleItemsEditorList .bundle-item-editor-row').each(function (idx) {
         const prodCode = $(this).find('.item-product-select').val();
         if (!prodCode) return;
-        const baseItemCols = [
+        const itemId = `BDI-${bundleId}-${String(idx + 1).padStart(2, '0')}`;
+        itemRows.push([
+            itemId,
             bundleId,
             prodCode,
             Number($(this).find('.item-qty-input').val()) || 1,
@@ -513,13 +477,7 @@ async function handleSaveBundle(e) {
             now,
             user,
             now
-        ];
-        if (appState.bundleItemSchemaCols >= 10) {
-            const itemId = `BDI-${bundleId}-${String(idx + 1).padStart(2, '0')}`;
-            itemRows.push([itemId, ...baseItemCols]);
-        } else {
-            itemRows.push(baseItemCols);
-        }
+        ]);
     });
 
     try {

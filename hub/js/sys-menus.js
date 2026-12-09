@@ -88,14 +88,10 @@ function parseMenusTable(rows) {
     return rows.map((r, idx) => {
         const menuId = getVal(r, 0, `M_${String(idx + 1).padStart(3, '0')}`);
         const menuLevel = parseInt(getVal(r, 4, '0'), 10) || 0;
-        const rawParent = getVal(r, 5, '').trim();
-        const parentId = (rawParent === 'root' || rawParent === 'hide') ? '' : rawParent;
-        const visibleRaw = getVal(r, 17, '').toUpperCase();
-        const isVisibleInMenu = visibleRaw
-            ? (visibleRaw === 'Y' ? 'Y' : 'N')
-            : ((menuLevel === -1 || rawParent === 'hide') ? 'N' : 'Y');
-        const envMode = getVal(r, 18, '').toLowerCase().trim() || (/^(PT|TT|HT)/.test(menuId) ? 'dev' : 'prod');
-        const requiredRole = getVal(r, 19, '檢視').trim() || '檢視';
+        const parentId = getVal(r, 5, '').trim();
+        const isVisibleInMenu = getVal(r, 11, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N';
+        const envMode = getVal(r, 12, 'prod').toLowerCase().trim() || 'prod';
+        const requiredRole = getVal(r, 13, '檢視').trim() || '檢視';
 
         return {
             menu_id: menuId,
@@ -109,15 +105,15 @@ function parseMenusTable(rows) {
             fa_icon: getVal(r, 8, 'fa-solid fa-circle'),
             is_active: getVal(r, 9, 'Y').toUpperCase(),
             dev_status: getVal(r, 10, '已完成'),
-            related_tables: getVal(r, 11, ''),
-            function_desc: getVal(r, 12, ''),
-            created_by: getVal(r, 13, 'ADMIN'),
-            created_at: getVal(r, 14, '2026-01-01 00:00:00'),
-            updated_by: getVal(r, 15, 'ADMIN'),
-            updated_at: getVal(r, 16, '2026-01-01 00:00:00'),
             is_visible_in_menu: isVisibleInMenu,
             env_mode: envMode,
-            required_role: requiredRole
+            required_role: requiredRole,
+            related_tables: getVal(r, 14, ''),
+            function_desc: getVal(r, 15, ''),
+            created_by: getVal(r, 16, 'ADMIN'),
+            created_at: getVal(r, 17, '2026-01-01 00:00:00'),
+            updated_by: getVal(r, 18, 'ADMIN'),
+            updated_at: getVal(r, 19, '2026-01-01 00:00:00')
         };
     }).filter(item => item.menu_name_zh !== '未命名選單');
 }
@@ -492,15 +488,15 @@ async function saveMenuItem() {
         $('#fieldFaIcon').val().trim() || 'fa-solid fa-circle',
         $('#fieldIsActive').is(':checked') ? 'Y' : 'N',
         $('#fieldDevStatus').val(),
+        isVisibleInMenu,
+        envMode,
+        requiredRole,
         $('#fieldRelatedTables').val().trim(),
         $('#fieldFunctionDesc').val().trim(),
         createdBy,
         createdAt,
         currentUser,
-        nowStr,
-        isVisibleInMenu,
-        envMode,
-        requiredRole
+        nowStr
     ];
 
     const updatedNodeObj = {
@@ -515,15 +511,15 @@ async function saveMenuItem() {
         fa_icon: $('#fieldFaIcon').val().trim() || 'fa-solid fa-circle',
         is_active: $('#fieldIsActive').is(':checked') ? 'Y' : 'N',
         dev_status: $('#fieldDevStatus').val(),
+        is_visible_in_menu: isVisibleInMenu,
+        env_mode: envMode,
+        required_role: requiredRole,
         related_tables: $('#fieldRelatedTables').val().trim(),
         function_desc: $('#fieldFunctionDesc').val().trim(),
         created_by: createdBy,
         created_at: createdAt,
         updated_by: currentUser,
-        updated_at: nowStr,
-        is_visible_in_menu: isVisibleInMenu,
-        env_mode: envMode,
-        required_role: requiredRole
+        updated_at: nowStr
     };
 
     const $btnSave = $('button[onclick="saveMenuItem()"]');

@@ -196,7 +196,7 @@ function hasMenuPermission(requiredRole, userPerm) {
 }
 
 /**
- * 依據 sys_menus 20 欄位定義進行解析（向下相容舊版 17 欄試算表）
+ * 依據 sys_menus 20 欄位定義進行解析
  * @param {Array} rows 試算表原始數據陣列
  * @returns {Array} 清洗轉換後的選單物件陣列
  */
@@ -207,20 +207,13 @@ function parseMenusTable(rows) {
     return rows.map((r, idx) => {
         const id = getVal(r, 0, `M_${String(idx + 1).padStart(4, '0')}`);
         const level = parseInt(getVal(r, 4, '0'), 10) || 0;
-        const rawParentId = getVal(r, 5, '').trim();
-        const parentId = (rawParentId === '' || rawParentId === 'root' || rawParentId === 'hide') ? '' : rawParentId;
+        const parentId = getVal(r, 5, '').trim();
         const isActiveRaw = getVal(r, 9, 'Y').toUpperCase();
         const isActive = (isActiveRaw === 'Y' || isActiveRaw === 'TRUE' || isActiveRaw === '1' || isActiveRaw === '是');
-
-        const visibleRaw = getVal(r, 17, '').toUpperCase();
-        const isVisibleInMenu = visibleRaw
-            ? (visibleRaw === 'Y' || visibleRaw === 'TRUE' || visibleRaw === '1')
-            : (level !== -1 && rawParentId !== 'hide');
-
-        const envRaw = getVal(r, 18, '').toLowerCase().trim();
-        const envMode = envRaw || (/^(PT|TT|HT)/.test(id) ? 'dev' : 'prod');
-
-        const requiredRole = getVal(r, 19, '檢視').trim() || '檢視';
+        const visibleRaw = getVal(r, 11, 'Y').toUpperCase();
+        const isVisibleInMenu = (visibleRaw === 'Y' || visibleRaw === 'TRUE' || visibleRaw === '1');
+        const envMode = getVal(r, 12, 'prod').toLowerCase().trim() || 'prod';
+        const requiredRole = getVal(r, 13, '檢視').trim() || '檢視';
 
         return {
             id: id,
@@ -229,17 +222,16 @@ function parseMenusTable(rows) {
             titleEn: getVal(r, 3, ''),
             level: level,
             parentId: parentId,
-            rawParentId: rawParentId,
             sortOrder: parseInt(getVal(r, 6, String((idx + 1) * 10)), 10) || 0,
             link: getVal(r, 7, '#'),
             icon: getVal(r, 8, 'fa-solid fa-circle'),
             isActive: isActive,
             devStatus: getVal(r, 10, '已完成'),
-            relatedTables: getVal(r, 11, ''),
-            functionDesc: getVal(r, 12, ''),
             isVisibleInMenu: isVisibleInMenu,
             envMode: envMode,
-            requiredRole: requiredRole
+            requiredRole: requiredRole,
+            relatedTables: getVal(r, 14, ''),
+            functionDesc: getVal(r, 15, '')
         };
     }).filter(item => {
         const isTrackMatch = (item.appTrack === CURRENT_APP_TRACK || item.appTrack === '全版本');

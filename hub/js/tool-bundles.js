@@ -66,28 +66,18 @@ async function fetchGoogleSheetsData() {
             is_valid: getVal(r, 23, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N'
         })).filter(p => p.product_code && p.name);
 
-        // 相容 9 欄舊結構與 10 欄新結構 (含 bundle_item_id)
-        const bundleItems = rawBundleItems.map(r => {
-            const hasItemId = r.length >= 10 || String(getVal(r, 0, '')).startsWith('BDI-');
-            const offset = hasItemId ? 1 : 0;
-            return {
-                bundle_id: getVal(r, offset, ''),
-                product_id: getVal(r, offset + 1, ''),
-                quantity: parseInt(getVal(r, offset + 2, '1'), 10) || 1,
-                usage_days: parseInt(getVal(r, offset + 3, '30'), 10) || 30,
-                sort_order: parseInt(getVal(r, offset + 4, '0'), 10) || 0
-            };
-        }).filter(i => i.bundle_id && i.product_id);
+        const bundleItems = rawBundleItems.map(r => ({
+            bundle_item_id: getVal(r, 0, ''),
+            bundle_id: getVal(r, 1, ''),
+            product_id: getVal(r, 2, ''),
+            quantity: parseInt(getVal(r, 3, '1'), 10) || 1,
+            usage_days: parseInt(getVal(r, 4, '30'), 10) || 30,
+            sort_order: parseInt(getVal(r, 5, '0'), 10) || 0
+        })).filter(i => i.bundle_id && i.product_id);
 
-        // 相容 16 欄舊結構與 18 欄新結構 (含 category_id, region_code)
         appState.bundles = rawBundles.map(r => {
             const bundleId = getVal(r, 0, '');
             const bundleCode = getVal(r, 1, '');
-            const hasExtCols = r.length >= 18 || (/^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 9, '')) && !/^(TWD|MYR|USD|SGD)$/i.test(getVal(r, 7, '')));
-            const offset = hasExtCols ? 2 : 0;
-            const categoryId = hasExtCols ? getVal(r, 2, 'ALL') : getVal(r, 16, 'ALL');
-            const regionCode = hasExtCols ? getVal(r, 3, 'TW') : getVal(r, 17, 'TW');
-
             const items = bundleItems
                 .filter(it => String(it.bundle_id) === String(bundleId))
                 .sort((a, b) => a.sort_order - b.sort_order)
@@ -108,16 +98,16 @@ async function fetchGoogleSheetsData() {
             return {
                 bundle_id: bundleId,
                 bundle_code: bundleCode,
-                category_id: categoryId || 'ALL',
-                region_code: regionCode || 'TW',
-                name_zh: getVal(r, 2 + offset, '未命名組合'),
-                summary: getVal(r, 4 + offset, ''),
-                target_health_tag: getVal(r, 5 + offset, ''),
-                bundle_price: parseFloat(getVal(r, 6 + offset, '0')) || 0,
-                currency: getVal(r, 7 + offset, 'TWD'),
-                bundle_sv: parseInt(getVal(r, 8 + offset, '0'), 10) || 0,
-                sort_order: parseInt(getVal(r, 10 + offset, '0'), 10) || 0,
-                is_valid: getVal(r, 11 + offset, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
+                category_id: getVal(r, 2, 'ALL') || 'ALL',
+                region_code: getVal(r, 3, 'TW') || 'TW',
+                name_zh: getVal(r, 4, '未命名組合'),
+                summary: getVal(r, 6, ''),
+                target_health_tag: getVal(r, 7, ''),
+                bundle_price: parseFloat(getVal(r, 8, '0')) || 0,
+                currency: getVal(r, 9, 'TWD'),
+                bundle_sv: parseInt(getVal(r, 10, '0'), 10) || 0,
+                sort_order: parseInt(getVal(r, 12, '0'), 10) || 0,
+                is_valid: getVal(r, 13, 'Y').toUpperCase() === 'Y' ? 'Y' : 'N',
                 items
             };
         }).filter(b => b.bundle_id && b.is_valid === 'Y').sort((a, b) => a.sort_order - b.sort_order);

@@ -128,37 +128,31 @@ async function fetchGoogleSheetsData() {
 }
 
 function parseSuppliesTable(rows) {
-    const hasPsiAdjCol = rows.some(r => Array.isArray(r) && r.length >= 22);
-    if (!appState.supplySchemaCols) appState.supplySchemaCols = hasPsiAdjCol ? 22 : 21;
     return rows
-        .map(r => {
-            const isExt = Array.isArray(r) && r.length >= 22;
-            const offset = isExt ? 1 : 0;
-            return {
-                item_id:           getVal(r, 0, ''),
-                trip_id:           getVal(r, 1, ''),
-                product_id:        getVal(r, 2, ''),
-                item_category:     getVal(r, 3, '產品樣品'),
-                item_name:         getVal(r, 4, ''),
-                carry_method:      getVal(r, 5, '託運行李'),
-                target_qty:        parseInt(getVal(r, 6, '0'), 10) || 0,
-                packed_qty:        parseInt(getVal(r, 7, '0'), 10) || 0,
-                consumed_qty:      parseInt(getVal(r, 8, '0'), 10) || 0,
-                returned_qty:      parseInt(getVal(r, 9, '0'), 10) || 0,
-                unit:              getVal(r, 10, '盒'),
-                owner:             getVal(r, 11, ''),
-                is_packed:         getVal(r, 12, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
-                deduct_psi:        getVal(r, 13, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
-                psi_adjustment_id: isExt ? getVal(r, 14, '') : '',
-                storage_memo:      getVal(r, 14 + offset, ''),
-                expiry_date:       getVal(r, 15 + offset, ''),
-                customs_memo:      getVal(r, 16 + offset, ''),
-                created_by:        getVal(r, 17 + offset, ''),
-                created_at:        getVal(r, 18 + offset, ''),
-                updated_by:        getVal(r, 19 + offset, ''),
-                updated_at:        getVal(r, 20 + offset, '')
-            };
-        })
+        .map(r => ({
+            item_id:           getVal(r, 0, ''),
+            trip_id:           getVal(r, 1, ''),
+            product_id:        getVal(r, 2, ''),
+            item_category:     getVal(r, 3, '產品樣品'),
+            item_name:         getVal(r, 4, ''),
+            carry_method:      getVal(r, 5, '託運行李'),
+            target_qty:        parseInt(getVal(r, 6, '0'), 10) || 0,
+            packed_qty:        parseInt(getVal(r, 7, '0'), 10) || 0,
+            consumed_qty:      parseInt(getVal(r, 8, '0'), 10) || 0,
+            returned_qty:      parseInt(getVal(r, 9, '0'), 10) || 0,
+            unit:              getVal(r, 10, '盒'),
+            owner:             getVal(r, 11, ''),
+            is_packed:         getVal(r, 12, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
+            deduct_psi:        getVal(r, 13, 'N').toUpperCase() === 'Y' ? 'Y' : 'N',
+            psi_adjustment_id: getVal(r, 14, ''),
+            storage_memo:      getVal(r, 15, ''),
+            expiry_date:       getVal(r, 16, ''),
+            customs_memo:      getVal(r, 17, ''),
+            created_by:        getVal(r, 18, ''),
+            created_at:        getVal(r, 19, ''),
+            updated_by:        getVal(r, 20, ''),
+            updated_at:        getVal(r, 21, '')
+        }))
         .filter(s => s.item_id !== '');
 }
 
@@ -325,7 +319,7 @@ function renderDataTable(list) {
 // 7. 快速打包切換與 Modal CRUD (嚴格對齊表 807 Index 0 ~ 20)
 // ==========================================================================
 function buildSupplyRowArray(s) {
-    const baseHead = [
+    return [
         s.item_id,                                  // Col 0
         s.trip_id,                                  // Col 1
         s.product_id,                               // Col 2
@@ -339,21 +333,16 @@ function buildSupplyRowArray(s) {
         s.unit,                                     // Col 10
         s.owner,                                    // Col 11
         s.is_packed,                                // Col 12
-        s.deduct_psi                                // Col 13
+        s.deduct_psi,                               // Col 13
+        s.psi_adjustment_id || '',                  // Col 14
+        s.storage_memo,                             // Col 15
+        formatDateDisplay(s.expiry_date) === '-' ? '' : formatDateDisplay(s.expiry_date), // Col 16
+        s.customs_memo,                             // Col 17
+        s.created_by,                               // Col 18
+        s.created_at,                               // Col 19
+        s.updated_by,                               // Col 20
+        s.updated_at                                // Col 21
     ];
-    const tail = [
-        s.storage_memo,
-        formatDateDisplay(s.expiry_date) === '-' ? '' : formatDateDisplay(s.expiry_date),
-        s.customs_memo,
-        s.created_by,
-        s.created_at,
-        s.updated_by,
-        s.updated_at
-    ];
-    if ((appState.supplySchemaCols || 21) >= 22) {
-        return [...baseHead, s.psi_adjustment_id || '', ...tail];
-    }
-    return [...baseHead, ...tail];
 }
 
 async function toggleSupplyPacked(itemId, checked) {

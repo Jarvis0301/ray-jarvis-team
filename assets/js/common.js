@@ -236,22 +236,58 @@ const APP_CONFIG = {
         });
     }
 
+    // 記錄 AppReady 狀態，避免晚執行的頁面腳本（如 defer）漏接事件
+    window.__APP_READY__ = false;
+
+    const origWindowAddEventListener = window.addEventListener.bind(window);
+    window.addEventListener = function(type, listener, options) {
+        if (type === 'AppReady' && window.__APP_READY__ && listener) {
+            queueMicrotask(() => {
+                const evt = new CustomEvent('AppReady');
+                if (typeof listener === 'function') {
+                    listener.call(window, evt);
+                } else if (typeof listener.handleEvent === 'function') {
+                    listener.handleEvent(evt);
+                }
+            });
+            return;
+        }
+        return origWindowAddEventListener(type, listener, options);
+    };
+
+    window.onAppReady = function(callback) {
+        if (typeof callback !== 'function') return;
+        if (window.__APP_READY__) {
+            queueMicrotask(() => callback(new CustomEvent('AppReady')));
+        } else {
+            window.addEventListener('AppReady', callback, { once: true });
+        }
+    };
+
+    function waitForDomReady() {
+        if (document.readyState !== 'loading') {
+            return Promise.resolve();
+        }
+        return new Promise(resolve => {
+            document.addEventListener('DOMContentLoaded', resolve, { once: true });
+        });
+    }
+
     /**
      * 啟動內部模組載入鏈
      */
+    let isInternalAppStarted = false;
     function initInternalApp() {
+        if (isInternalAppStarted) return;
+        isInternalAppStarted = true;
 
-        Promise.all(internalModules.map(src => loadInternalModule(src)))
+        Promise.all([
+            Promise.all(internalModules.map(src => loadInternalModule(src))),
+            waitForDomReady()
+        ])
             .then(() => {
-                
-                // 全域 UI 工具與事件綁定
-                if (window.jQuery) {
-                    $(document).ready(function() {
-                        
-                    });
-                }
-
                 // 發送最終全域 READY 事件
+                window.__APP_READY__ = true;
                 window.dispatchEvent(new CustomEvent('AppReady'));
             })
             .catch(err => {
@@ -259,10 +295,12 @@ const APP_CONFIG = {
             });
     }
 
-    // 監聽來自 vendor-loader.js 的 VendorReady 事件
-    window.addEventListener('VendorReady', function() {
+    // 監聽來自 vendor-loader.js 的 VendorReady 事件（若已觸發則直接執行）
+    if (window.__VENDOR_READY__) {
         initInternalApp();
-    });
+    } else {
+        window.addEventListener('VendorReady', initInternalApp, { once: true });
+    }
 })();
 
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
