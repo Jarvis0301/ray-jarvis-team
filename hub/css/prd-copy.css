@@ -1,0 +1,107 @@
+/* ==========================================================================
+ * 核心版：行銷文案模組專屬樣式 (hub/css/prd-copy.css)
+ * 共用樣式由 assets/css/common.css 提供，此處僅定義實境模擬器與文案卡片專屬排版
+ * ========================================================================== */
+
+.copy-card-content {
+    background-color: rgba(10, 5, 24, 0.45);
+    border: 1px solid rgba(139, 92, 246, 0.18);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.copy-token-highlight {
+    color: #ec4899;
+    background: rgba(236, 72, 153, 0.14);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.copy-card-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    flex-shrink: 0;
+}
+
+/* 右側社群實境預覽 */
+.simulator-sticky {
+    position: sticky;
+    top: 1rem;
+}
+
+.simulator-phone {
+    border: 2px solid rgba(139, 92, 246, 0.35);
+    border-radius: 1.25rem;
+    background: #0d1117;
+    padding: 0.625rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.simulator-screen {
+    background: #7292b8;
+    border-radius: 0.875rem;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #111827;
+}
+
+.line-chat-header {
+    background: #2b3544;
+    color: #ffffff;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.simulator-time-badge {
+    font-size: 0.7rem;
+}
+
+.simulator-chat-img {
+    max-width: 78%;
+    max-height: 130px;
+    border-radius: 0.625rem;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.line-bubble {
+    background: #8de055;
+    color: #111827;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
+    max-width: 90%;
+    margin-left: auto;
+    font-size: 0.825rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.form-img-preview {
+    max-height: 160px;
+    max-width: 100%;
+    border-radius: 0.5rem;
+    object-fit: contain;
+}
+
+.chart-box-280 {
+    position: relative;
+    height: 280px;
+}

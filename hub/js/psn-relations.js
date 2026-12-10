@@ -536,7 +536,7 @@ function renderHouseholdCards(filteredList) {
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-2 py-0 flex-shrink-0" onclick="focusPersonInGraph('${escapeHtml(pid)}')" title="於人脈圖檢視">
+                    <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 flex-shrink-0" onclick="focusPersonInGraph('${escapeHtml(pid)}')" title="於人脈圖檢視">
                         <i class="fa-solid fa-diagram-project"></i>
                     </button>
                 </div>
@@ -553,9 +553,11 @@ function renderHouseholdCards(filteredList) {
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
                     ${getCohabitingBadgeHtml(rel.is_cohabiting)}
-                    <button type="button" class="btn btn-link btn-sm text-info p-0 ms-1" onclick="openRelationViewModal('${escapeHtml(rel.relation_id)}')" title="檢視詳情">
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
+                    <div class="btn-group btn-group-sm ms-1">
+                        <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openRelationViewModal('${escapeHtml(rel.relation_id)}')" title="檢視詳情"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(rel.relation_id)}')" title="編輯關係"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteRelation('${escapeHtml(rel.relation_id)}')" title="刪除關係"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
                 </div>
             </div>
         `).join('');
@@ -685,20 +687,10 @@ function renderRelationsDataTable(filteredList) {
                 orderable: false,
                 className: 'text-end',
                 render: (id) => `
-                    <div class="d-inline-flex align-items-center gap-1">
-                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-2" onclick="openRelationViewModal('${escapeHtml(id)}')" title="查看詳情">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                        <div class="dropdown d-inline-block">
-                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2" data-bs-toggle="dropdown" aria-expanded="false" title="更多操作">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="openRelationModalForEdit('${escapeHtml(id)}')"><i class="fa-solid fa-pen-to-square text-warning me-1"></i> 編輯關係</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteRelation('${escapeHtml(id)}')"><i class="fa-solid fa-trash-can me-1"></i> 刪除關係</a></li>
-                            </ul>
-                        </div>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openRelationViewModal('${escapeHtml(id)}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRelation('${escapeHtml(id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `
             }

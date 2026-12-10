@@ -22,9 +22,19 @@
 - **共用 CSS / JS 優先**：以 `assets/js/common.js` 與 `assets/css/scss/common.scss` 所定義的共用 CSS、JS 為設計準則（除非特別指定）。若單一頁面有客製化 CSS（包含 `badge`）或 JS 需求，可先撰寫，並主動提出討論是否需要抽取成共用元件標準。
 - **共用核心元件與按需選用**：優先共用 `AppDialog`、`AppToast`、`AppLoading`、`AppChart`、`AppDate`、`EntityResolver`、`UIBadges` 等 CSS 與 JS；但部分工具元件須依實際業務情況使用（例如 `AppCalc` 僅用在需要高精度運算的情境）。
 - **Badge 樣式共用**：除非特別指定，否則全站 `badge` 樣式均使用共用 CSS（並優先搭配 `UIBadges`）。
-- **DataTables 共用規範**：
+- **DataTables 與表格設計共用規範**：
+  - HTML 表格一律套用 `.table.table-dark-custom`（子表格搭配 `table-sm`），嚴守 `_tables.scss` 規範（`thead th` 與 `tbody td` 左右 `padding` 一致、強制 `white-space: nowrap`、圖片固定尺寸）。
   - `.dataTable` 均套用共用 CSS 樣式（除非特別指定）。
-  - `.DataTable({})` 的設定（包含繁體中文語系），除非確實有特殊需求，否則皆套用共用 JS 設定。
+  - `.DataTable({})` 的設定（包含繁體中文語系、`pageLength: 10`、`scrollX: true`、`autoWidth: true`、`responsive: false`、`deferRender: true` 等已於 `assets/js/common.js` 定義之全域預設值），除非確實有特殊需求（如 `order` 預設排序或 `columns` 定義），否則皆直接沿用共用 JS 設定。
+  - 表格繪製一律採用「**物件資料直接載入（`data` + `columns`）**」模式；重新整理資料時呼叫 `instance.clear().rows.add(formatted).draw()`，並在頁籤（Tab）切換顯示表格時呼叫 `instance.columns.adjust().draw(false)` 防錯位。
+- **小 Icon 操作按鈕設計規範**（比照 `hub/org-persons.html`、`hub/psi-outbound.html`）：
+  - 表格最右側操作欄或卡片操作區統一包在 `<div class="d-flex align-items-center justify-content-end gap-1">` 中，且該欄 DataTables 設定 `orderable: false`。
+  - 統一使用 `btn btn-sm btn-outline-*`（可搭配 `py-1 px-2`；子明細刪除列如需要可用 `py-0 px-2`），**僅放圖示、不加 `me-1` 與文字**，並必須加上清楚的 `title` 屬性說明。
+  - **語意配色與圖示對應**：
+    - 檢視詳情：`btn-outline-info` + `fa-solid fa-magnifying-glass`（細項清單可用 `fa-solid fa-list-ul`）
+    - 編輯：`btn-outline-secondary` 或 `btn-outline-primary` + `fa-solid fa-pen-to-square` / `fa-solid fa-pen`
+    - 刪除／移除：`btn-outline-danger` + `fa-solid fa-trash-can`（破壞性動作前須搭配 `AppDialog` 二次確認）
+    - 已結案／鎖定狀態之按鈕須加上 `disabled` 與說明性 `title`。
 - **彈出視窗與按鈕樣式一致**：全站彈出視窗（Modal）與按鈕（`btn-sm rounded-pill` 等）的樣式規則須維持一致，實作時比照現有已完成頁面（如 `hub/org-persons.html`、`hub/psi-outbound.html`、`hub/prd-basic.html`）。
 
 ---

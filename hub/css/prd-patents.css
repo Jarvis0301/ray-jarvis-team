@@ -1,0 +1,122 @@
+/* ==========================================================================
+   榮祥團隊核心版 - 專利認證管理模組專用樣式 (prd-patents.css)
+   收斂至全域 --uvaco-* 變數，支援 common.css 多主題切換
+   ========================================================================== */
+
+.patent-card {
+    background: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-l, 20px);
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+}
+
+.patent-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--uvaco-primary, #8b5cf6);
+}
+
+.patent-card.type-snq::before {
+    background: #14b8a6;
+}
+
+.patent-card.type-gold::before {
+    background: #f59e0b;
+}
+
+.patent-card.type-other::before {
+    background: #94a3b8;
+}
+
+.patent-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--uvaco-primary, #8b5cf6);
+    background: var(--uvaco-bg-card-hover);
+}
+
+.patent-card.is-inactive {
+    opacity: 0.6;
+    border-style: dashed;
+}
+
+.patent-cert-thumb {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--m3-shape-corner-m, 12px);
+    border: 1px solid var(--uvaco-border-glow);
+    background: var(--uvaco-bg-card-inner);
+    object-fit: cover;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.patent-cert-thumb:hover {
+    transform: scale(1.05);
+    border-color: var(--uvaco-primary);
+}
+
+.patent-cert-placeholder {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--m3-shape-corner-m, 12px);
+    border: 1px dashed var(--uvaco-border-color);
+    background: var(--uvaco-bg-card-inner);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--uvaco-text-muted);
+    flex-shrink: 0;
+}
+
+.patent-rel-checklist {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-m, 12px);
+    background: var(--uvaco-bg-card-inner);
+}
+
+.patent-rel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.patent-rel-row:last-child {
+    border-bottom: none;
+}
+
+.cert-preview-frame {
+    min-height: 280px;
+    max-height: 65vh;
+    border: 1px dashed var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-m, 12px);
+    background: var(--uvaco-bg-card-inner);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0.75rem;
+}
+
+.cert-preview-frame img {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: 8px;
+}

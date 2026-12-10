@@ -1,0 +1,130 @@
+/* ==========================================================================
+   核心版：見證管理中台專屬樣式 (hub/css/prd-testimonials.css)
+   共用色彩與玻璃擬態元件全面繼承 assets/css/common.css
+   ========================================================================== */
+
+.testimonial-card {
+    background-color: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-l, 20px);
+    transition: var(--m3-motion-standard, all 0.25s ease);
+}
+
+.testimonial-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--uvaco-primary);
+    background-color: var(--uvaco-bg-card-hover);
+}
+
+.testimonial-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--uvaco-border-glow);
+    flex-shrink: 0;
+}
+
+.testimonial-avatar-fallback {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    background: rgba(168, 85, 247, 0.2);
+    color: var(--uvaco-secondary, #c084fc);
+    border: 1px solid var(--uvaco-border-glow);
+    flex-shrink: 0;
+}
+
+/* 見證圖片展示框 (1:N 圖庫 / Before-After) */
+.ba-compare-box {
+    position: relative;
+    border-radius: var(--m3-shape-corner-m, 12px);
+    overflow: hidden;
+    background: rgba(10, 6, 18, 0.8);
+    border: 1px solid var(--uvaco-border-color);
+    aspect-ratio: 16 / 10;
+}
+
+.ba-compare-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ba-tag {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    max-width: calc(100% - 12px);
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    font-weight: 600;
+    background: rgba(10, 6, 18, 0.82);
+    color: #f8fafc;
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.testimonial-content-preview {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.65;
+}
+
+/* 產品複選區 */
+.product-checkbox-pool {
+    max-height: 140px;
+    overflow-y: auto;
+    background-color: var(--uvaco-bg-card-inner);
+    border: 1px solid var(--uvaco-border-color);
+    border-radius: var(--m3-shape-corner-m, 12px);
+}
+
+/* 敏感詞警示膠囊 */
+.compliance-warning-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px dashed rgba(244, 63, 94, 0.65);
+    color: #fecdd3;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    margin: 2px 4px 2px 0;
+}
+
+.compliance-replace-btn {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.compliance-replace-btn:hover {
+    background: rgba(16, 185, 129, 0.35);
+    color: #ffffff;
+}
+
+/* 圖片編輯列縮圖 */
+.img-editor-thumb {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--uvaco-border-color);
+    background: rgba(0, 0, 0, 0.35);
+}

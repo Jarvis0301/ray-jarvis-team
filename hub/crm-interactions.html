@@ -24,11 +24,13 @@
         <!-- 主內容容器 -->
         <main class="container-fluid p-3 p-md-4">
 
-            <!-- 1. 頂部標題列 -->
+            <!-- ==========================================================================
+                 1. 頂部標題與操作列（對齊 org-persons.html / psn-followups.html 標準）
+                 ========================================================================== -->
             <header class="row align-items-center g-3 mb-3">
                 <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-comments text-primary me-1"></i>關懷紀錄
+                        <i class="fa-solid fa-heart-pulse text-primary me-1"></i> 關懷紀錄
                     </h4>
                 </div>
 
@@ -36,57 +38,59 @@
                     <div class="row align-items-center g-3">
                         <div class="col">
                             <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
-                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                                <i class="fa-solid fa-arrows-rotate me-1"></i> 同步資料庫
                             </button>
                         </div>
                         <div class="col">
                             <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openInteractionModalForCreate()">
-                                <i class="fa-solid fa-plus me-1"></i>登錄關懷
+                                <i class="fa-solid fa-plus me-1"></i> 登錄關懷
                             </button>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <!-- 2. HUD 戰況指標與多維度快篩導航塢 -->
+            <!-- ==========================================================================
+                 2. 戰情 HUD 指標與多維度篩選導航塢
+                 ========================================================================== -->
             <section class="glass-panel hud-bar g-3 mb-3">
-                <!-- HUD 指標列 -->
+                <!-- 2.1 HUD 戰況指標列 -->
                 <div class="row align-items-center g-3 mb-3">
                     <div class="col-12">
                         <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-layer-group text-primary me-1"></i>紀錄總數</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-layer-group text-primary me-1"></i> 紀錄總數</span>
                                     <span class="fw-bold text-primary fs-6 text-end tabular-nums" id="hud-total-interactions">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-thumbtack text-warning me-1"></i>置頂重點</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-thumbtack text-warning me-1"></i> 置頂重點</span>
                                     <span class="fw-bold text-warning fs-6 text-end tabular-nums" id="hud-pinned-interactions">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-bell text-info me-1"></i>待跟進／到期</span>
-                                    <span class="fw-bold text-info fs-6 text-end tabular-nums" id="hud-due-followups">0</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-clock text-info me-1"></i> 待跟進排程</span>
+                                    <span class="fw-bold text-info fs-6 text-end tabular-nums" id="hud-upcoming-followups">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>觀望／疑慮</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> 觀望／疑慮</span>
                                     <span class="fw-bold text-danger fs-6 text-end tabular-nums" id="hud-mood-alerts">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-calendar-check text-success me-1"></i>本月關懷</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-calendar-check text-success me-1"></i> 本月關懷</span>
                                     <span class="fw-bold text-success fs-6 text-end tabular-nums" id="hud-month-interactions">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-handshake text-accent me-1"></i>制度／招商</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-handshake text-accent me-1"></i> 制度／招商</span>
                                     <span class="fw-bold text-accent fs-6 text-end tabular-nums" id="hud-care-focus">0</span>
                                 </div>
                             </div>
@@ -94,7 +98,7 @@
                     </div>
                 </div>
 
-                <!-- 響應式多維度篩選導航塢 -->
+                <!-- 2.2 多維度篩選導航塢 -->
                 <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
                     <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
                         <div class="row align-items-center g-3">
@@ -107,50 +111,35 @@
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label class="form-label" for="filter-partner">執行夥伴</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-partner">
-                                    <option value="ALL">全體夥伴</option>
+                                    <option value="ALL">全部夥伴</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label class="form-label" for="filter-type">溝通管道</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-type">
                                     <option value="ALL">全部管道</option>
-                                    <option value="文字訊息">文字訊息</option>
-                                    <option value="電話通話">電話通話</option>
-                                    <option value="實體拜訪">實體拜訪</option>
-                                    <option value="茶會聚會">茶會聚會</option>
-                                    <option value="線上會議">線上會議</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label class="form-label" for="filter-purpose">關懷目的</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-purpose">
                                     <option value="ALL">全部目的</option>
-                                    <option value="常規關懷">常規關懷</option>
-                                    <option value="試用3日回訪">試用3日回訪</option>
-                                    <option value="好轉反應解答">好轉反應解答</option>
-                                    <option value="耗盡回購提醒">耗盡回購提醒</option>
-                                    <option value="沉睡喚醒">沉睡喚醒</option>
-                                    <option value="事業招商">事業招商</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label class="form-label" for="filter-mood">顧客情緒</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-mood">
                                     <option value="ALL">全部情緒</option>
-                                    <option value="滿意正面">滿意正面</option>
-                                    <option value="平淡普通">平淡普通</option>
-                                    <option value="產生疑慮">產生疑慮</option>
-                                    <option value="抱怨客訴">抱怨客訴</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-followup-state">追蹤／置頂</label>
+                                <label class="form-label" for="filter-followup-state">排程／置頂</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-followup-state">
                                     <option value="ALL">全部紀錄</option>
-                                    <option value="PINNED">僅看置頂重點</option>
-                                    <option value="DUE_SOON">7日內待跟進</option>
-                                    <option value="OVERDUE">已逾期未跟進</option>
-                                    <option value="HAS_FOLLOWUP">已排定下次跟進</option>
+                                    <option value="PINNED">僅看置頂</option>
+                                    <option value="UPCOMING">待跟進</option>
+                                    <option value="OVERDUE">已逾期</option>
+                                    <option value="NONE">無排程</option>
                                 </select>
                             </div>
                         </div>
@@ -161,7 +150,7 @@
                             <div class="col-12 col-md-9 order-1">
                                 <label class="form-label d-none d-lg-block" for="filter-keyword">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
-                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="搜尋對象姓名、執行夥伴、溝通主旨、詳細筆記或追蹤事項...">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="搜尋客戶姓名、編號、執行夥伴、溝通主旨、詳細筆記或追蹤事項...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
@@ -177,7 +166,7 @@
                             </div>
                             <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
-                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                    <i class="fa-solid fa-rotate-left me-1"></i> 重設篩選
                                 </button>
                             </div>
                         </div>
@@ -187,49 +176,36 @@
                 </div>
             </section>
 
-            <!-- 3. 可折疊：近期跟進雷達 -->
-            <section class="glass-panel p-3 mb-3 d-none" id="followup-radar-panel">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-radar text-info me-1"></i>待跟進與逾期提醒雷達
-                        <span class="badge badge-info-subtle ms-1 tabular-nums" id="radar-count-badge">0</span>
-                    </h6>
-                    <button type="button" class="btn btn-outline-secondary btn-xs rounded-pill" data-bs-toggle="collapse" data-bs-target="#followup-radar-collapse" aria-expanded="true">
-                        <i class="fa-solid fa-chevron-up me-1"></i>收合／展開
-                    </button>
-                </div>
-                <div class="collapse show" id="followup-radar-collapse">
-                    <div class="row g-2" id="followup-radar-grid"></div>
-                </div>
-            </section>
-
-            <!-- 4. 主工作區分頁切換 -->
+            <!-- ==========================================================================
+                 3. 三大視圖展示區（關懷時間軸 / 關懷清冊 DataTable / 統計圖表）
+                 ========================================================================== -->
             <section class="views-wrapper">
                 <nav aria-label="關懷紀錄視圖頁籤" class="mb-3">
-                    <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
+                    <ul class="nav nav-tabs flex-nowrap overflow-x-auto" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-cards" data-bs-toggle="tab" data-bs-target="#container-cards-view" type="button" role="tab">
-                                <i class="fa-solid fa-timeline me-1"></i>關懷時間軸
+                            <button class="nav-link active text-nowrap" id="tab-cards" data-bs-toggle="tab" data-bs-target="#container-cards-view" type="button" role="tab">
+                                <i class="fa-solid fa-timeline me-1"></i> 關懷時間軸
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab">
-                                <i class="fa-solid fa-table-list me-1"></i>關懷列表
+                            <button class="nav-link text-nowrap" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab">
+                                <i class="fa-solid fa-table-list me-1"></i> 關懷清冊
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab">
-                                <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
+                            <button class="nav-link text-nowrap" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab">
+                                <i class="fa-solid fa-chart-pie me-1"></i> 統計圖表
                             </button>
                         </li>
                     </ul>
                 </nav>
 
                 <div class="tab-content" id="viewModeTabContent">
-                    <!-- 視圖 1：關懷時間軸／卡片 -->
+                    <!-- 視圖 1：關懷時間軸卡片 -->
                     <div class="tab-pane fade show active" id="container-cards-view" role="tabpanel">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small">顯示 <strong class="text-light tabular-nums" id="interactionCardsCount">0</strong> 筆關懷紀錄（置頂優先，依時間降冪排列）</span>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <span class="text-muted small">顯示 <strong class="text-light tabular-nums" id="interactionCardsCount">0</strong> 筆符合條件的關懷紀錄</span>
+                            <span class="text-secondary small d-none" id="activeCustomerFilterBanner"></span>
                         </div>
                         <div class="row g-3" id="interaction-cards-grid">
                             <div class="col-12 text-center text-muted py-5">
@@ -239,22 +215,22 @@
                         </div>
                     </div>
 
-                    <!-- 視圖 2：DataTable 列表 -->
+                    <!-- 視圖 2：關懷清冊 DataTable -->
                     <div class="tab-pane fade" id="container-table-view" role="tabpanel">
                         <div class="glass-panel p-3">
                             <div class="table-responsive">
-                                <table id="interaction-datatable" class="table table-dark-custom w-100">
+                                <table id="interaction-datatable" class="table table-dark-custom">
                                     <thead>
                                         <tr>
-                                            <th>互動時間</th>
+                                            <th>紀錄編號</th>
                                             <th>關懷對象</th>
-                                            <th>執行夥伴</th>
                                             <th>溝通管道</th>
                                             <th>關懷目的</th>
                                             <th>顧客情緒</th>
+                                            <th>互動時間</th>
                                             <th>溝通主旨</th>
                                             <th>下次跟進日</th>
-                                            <th>置頂</th>
+                                            <th>執行夥伴</th>
                                             <th>操作</th>
                                         </tr>
                                     </thead>
@@ -264,38 +240,40 @@
                         </div>
                     </div>
 
-                    <!-- 視圖 3：統計分析圖表 -->
+                    <!-- 視圖 3：統計圖表 -->
                     <div class="tab-pane fade" id="container-charts-view" role="tabpanel">
                         <div class="row g-3">
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-comments text-info me-1"></i>溝通管道分佈</h6>
-                                    <div class="card-chart-container"><canvas id="chart-interaction-type"></canvas></div>
-                                </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-tower-broadcast text-info me-1"></i> 溝通管道分佈</h6>
+                                    <div class="chart-box">
+                                        <canvas id="chart-interaction-type"></canvas>
+                                    </div>
+                                </article>
                             </div>
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-bullseye text-primary me-1"></i>關懷業務目的分佈</h6>
-                                    <div class="card-chart-container"><canvas id="chart-interaction-purpose"></canvas></div>
-                                </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-bullseye text-primary me-1"></i> 關懷業務目的</h6>
+                                    <div class="chart-box">
+                                        <canvas id="chart-interaction-purpose"></canvas>
+                                    </div>
+                                </article>
                             </div>
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card-chart h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-face-smile text-success me-1"></i>顧客情緒反饋分佈</h6>
-                                    <div class="card-chart-container"><canvas id="chart-customer-mood"></canvas></div>
-                                </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-face-smile text-success me-1"></i> 顧客情緒反饋</h6>
+                                    <div class="chart-box">
+                                        <canvas id="chart-customer-mood"></canvas>
+                                    </div>
+                                </article>
                             </div>
-                            <div class="col-12 col-xl-6">
-                                <div class="card-chart h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-chart-line text-warning me-1"></i>近 6 個月關懷互動趨勢</h6>
-                                    <div class="card-chart-container"><canvas id="chart-monthly-trend"></canvas></div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-xl-6">
-                                <div class="card-chart h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-user-check text-accent me-1"></i>各夥伴關懷執行量</h6>
-                                    <div class="card-chart-container"><canvas id="chart-partner-volume"></canvas></div>
-                                </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <article class="glass-panel p-3 h-100">
+                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-user-check text-warning me-1"></i> 執行夥伴量能</h6>
+                                    <div class="chart-box">
+                                        <canvas id="chart-partner-volume"></canvas>
+                                    </div>
+                                </article>
                             </div>
                         </div>
                     </div>
@@ -303,153 +281,174 @@
             </section>
         </main>
 
-        <!-- ======================================================================
+        <!-- ==========================================================================
              Modal 1：新增 / 編輯關懷紀錄
-             ====================================================================== -->
-        <div class="modal fade" id="interactionDetailModal" tabindex="-1" aria-labelledby="interactionModalTitle" aria-hidden="true">
+             ========================================================================== -->
+        <div class="modal fade" id="interactionEditModal" tabindex="-1" aria-labelledby="interactionEditModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="interactionModalTitle">
-                            <i class="fa-solid fa-pen-to-square text-primary me-1"></i>登錄關懷紀錄
+                <div class="modal-content glass-panel border-primary">
+                    <header class="modal-header border-bottom border-primary border-opacity-25">
+                        <h5 class="modal-title fw-bold text-light" id="interactionEditModalLabel">
+                            <i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
-                    </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
 
-                    <form id="interactionForm">
-                        <div class="modal-body">
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="interactionForm" novalidate>
                             <input type="hidden" id="form-mode" value="CREATE">
 
-                            <div class="row g-3">
-                                <!-- 系統主鍵 & 互動時間 -->
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
-                                    <label class="form-label" for="form-interaction-id">紀錄代碼 (系統鎖定)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="form-interaction-id" readonly>
+                                    <label class="form-label" for="form-interaction-id">紀錄編號 <span class="badge badge-secondary-subtle small">自動配發</span></label>
+                                    <input type="text" class="form-control form-control-sm text-key" id="form-interaction-id" readonly placeholder="自動配發">
                                 </div>
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label" for="form-customer-id">關懷對象 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="form-customer-id" required></select>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-5">
                                     <label class="form-label" for="form-interaction-time">互動日期時間</label>
                                     <input type="datetime-local" class="form-control form-control-sm" id="form-interaction-time">
                                 </div>
-                                <div class="col-12 col-md-4 d-flex align-items-end">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="form-partner-id">執行夥伴 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="form-partner-id" required></select>
+                                </div>
+                                <div class="col-12 col-md-3 d-flex align-items-end">
                                     <div class="form-check form-switch mb-1">
                                         <input class="form-check-input" type="checkbox" role="switch" id="form-is-pinned">
-                                        <label class="form-check-label text-warning fw-semibold" for="form-is-pinned">
-                                            <i class="fa-solid fa-thumbtack me-1"></i>置頂為重要筆記
+                                        <label class="form-check-label text-warning small fw-semibold" for="form-is-pinned">
+                                            <i class="fa-solid fa-thumbtack me-1"></i> 置頂重點
                                         </label>
                                     </div>
                                 </div>
+                            </div>
 
-                                <!-- 關懷對象 & 執行夥伴 -->
-                                <div class="col-12 col-md-6">
-                                    <label class="form-label" for="form-customer-id">關懷對象 (客戶) <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-customer-id" required>
-                                        <option value="">請選擇客戶...</option>
-                                    </select>
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <label class="form-label" for="form-partner-id">執行關懷夥伴 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-partner-id" required>
-                                        <option value="">請選擇夥伴...</option>
-                                    </select>
-                                </div>
-
-                                <!-- 溝通管道、關懷目的、顧客情緒 -->
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-interaction-type">溝通管道 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-interaction-type" required>
-                                        <option value="線下">線下</option>
-                                        <option value="文字訊息">文字訊息</option>
-                                        <option value="電話通話">電話通話</option>
-                                        <option value="實體拜訪">實體拜訪</option>
-                                        <option value="茶會聚會">茶會聚會</option>
-                                        <option value="線上會議">線上會議</option>
-                                        <option value="未紀錄">未紀錄</option>
-                                    </select>
+                                    <select class="form-select form-select-sm" id="form-interaction-type" required></select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-interaction-purpose">關懷業務目的 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-interaction-purpose" required>
-                                        <option value="初識破冰">初識破冰</option>
-                                        <option value="產品試用">產品試用</option>
-                                        <option value="產品銷售">產品銷售</option>
-                                        <option value="後續跟進">後續跟進</option>
-                                        <option value="制度說明">制度說明</option>
-                                        <option value="產品與制度說明">產品與制度說明</option>
-                                        <option value="初識與制度說明">初識與制度說明</option>
-                                        <option value="觀察追蹤">觀察追蹤</option>
-                                        <option value="常規關懷">常規關懷</option>
-                                        <option value="試用3日回訪">試用3日回訪</option>
-                                        <option value="好轉反應解答">好轉反應解答</option>
-                                        <option value="耗盡回購提醒">耗盡回購提醒</option>
-                                        <option value="沉睡喚醒">沉睡喚醒</option>
-                                        <option value="事業招商">事業招商</option>
-                                    </select>
+                                    <select class="form-select form-select-sm" id="form-interaction-purpose" required></select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-customer-mood">顧客情緒反饋 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-customer-mood" required>
-                                        <option value="正向">正向</option>
-                                        <option value="中性">中性</option>
-                                        <option value="觀望">觀望</option>
-                                        <option value="滿意正面">滿意正面</option>
-                                        <option value="平淡普通">平淡普通</option>
-                                        <option value="產生疑慮">產生疑慮</option>
-                                        <option value="抱怨客訴">抱怨客訴</option>
-                                    </select>
+                                    <select class="form-select form-select-sm" id="form-customer-mood" required></select>
                                 </div>
+                            </div>
 
-                                <!-- 溝通主旨 & 詳細筆記 -->
+                            <div class="row g-2 mb-2">
                                 <div class="col-12">
                                     <label class="form-label" for="form-summary">溝通主旨與對話摘要 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-summary" maxlength="255" required placeholder="例如：排便頻率增加但微痛，已說明益生菌調整期與補水原則">
+                                    <input type="text" class="form-control form-control-sm" id="form-summary" maxlength="255" placeholder="例如：購買護手霜一盒、協助說明制度與贈車門檻" required>
                                 </div>
+                            </div>
+
+                            <div class="row g-2 mb-2">
                                 <div class="col-12">
                                     <label class="form-label" for="form-details">詳細談話筆記、體感反應與衛教說明</label>
-                                    <textarea class="form-control form-control-sm" id="form-details" rows="4" placeholder="記錄客戶實際食用回饋、產品反應、異議點與給予的衛教建議..."></textarea>
+                                    <textarea class="form-control form-control-sm" id="form-details" rows="4" placeholder="紀錄客戶實際反應、產品體驗回饋、異議點與衛教說明..."></textarea>
                                 </div>
+                            </div>
 
-                                <!-- 下次跟進排程 -->
+                            <div class="row g-2">
                                 <div class="col-12 col-md-4">
-                                    <label class="form-label" for="form-next-followup-date">約定下次跟進日期</label>
+                                    <label class="form-label" for="form-next-followup-date">約定下次跟進日</label>
                                     <input type="date" class="form-control form-control-sm" id="form-next-followup-date">
                                 </div>
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="form-next-followup-topic">下次預計追蹤事項</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-next-followup-topic" maxlength="255" placeholder="例如：追蹤衛傑減量後之胃脹改善情況">
+                                    <input type="text" class="form-control form-control-sm" id="form-next-followup-topic" maxlength="255" placeholder="例如：追蹤牙膏使用體感、協助辦理入會">
                                 </div>
                             </div>
-                        </div>
+                        </form>
+                    </div>
 
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
-                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4" id="btn-save-interaction">
-                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存關懷紀錄
-                            </button>
-                        </div>
-                    </form>
+                    <footer class="modal-footer border-top border-primary border-opacity-25">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btn-save-interaction" onclick="saveInteractionRecord()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存紀錄
+                        </button>
+                    </footer>
                 </div>
             </div>
         </div>
 
-        <!-- ======================================================================
-             Modal 2：單筆關懷詳情檢視
-             ====================================================================== -->
-        <div class="modal fade" id="interactionViewModal" tabindex="-1" aria-labelledby="interactionViewTitle" aria-hidden="true">
+        <!-- ==========================================================================
+             Modal 2：關懷紀錄詳情檢視
+             ========================================================================== -->
+        <div class="modal fade" id="interactionDetailModal" tabindex="-1" aria-labelledby="interactionDetailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="interactionViewTitle">
-                            <i class="fa-solid fa-file-lines text-info me-1"></i>關懷紀錄詳情
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                <div class="modal-content glass-panel border-primary">
+                    <header class="modal-header border-bottom border-primary border-opacity-25">
+                        <div>
+                            <h5 class="modal-title fw-bold text-light mb-0" id="interactionDetailModalLabel">
+                                <i class="fa-solid fa-file-lines text-info me-1"></i> 關懷紀錄詳情
+                            </h5>
+                            <div class="small text-key mt-1" id="view-interaction-id">CARE-</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
+
+                    <div class="modal-body p-3 p-md-4">
+                        <div class="interaction-detail-hero mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <h5 class="fw-bold text-white mb-1" id="view-customer-name">-</h5>
+                                    <div class="small text-secondary" id="view-customer-meta">-</div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1" id="view-badges"></div>
+                            </div>
+                            <div class="row g-2 small text-secondary mt-2 pt-2 border-top border-primary border-opacity-25">
+                                <div class="col-6 col-md-4"><i class="fa-regular fa-calendar text-primary me-1"></i> 互動時間：<span class="text-light" id="view-interaction-time">-</span></div>
+                                <div class="col-6 col-md-4"><i class="fa-solid fa-location-dot text-info me-1"></i> 溝通管道：<span class="text-light" id="view-interaction-type">-</span></div>
+                                <div class="col-12 col-md-4"><i class="fa-solid fa-user-tie text-warning me-1"></i> 執行夥伴：<span class="text-light" id="view-partner-name">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small fw-bold text-secondary mb-1"><i class="fa-solid fa-comment-dots text-primary me-1"></i> 溝通主旨與對話摘要</div>
+                            <div class="interaction-text-block fw-semibold text-white" id="view-summary">-</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small fw-bold text-secondary mb-1"><i class="fa-solid fa-notes-medical text-info me-1"></i> 詳細談話筆記與衛教說明</div>
+                            <div class="interaction-text-block" id="view-details">-</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small fw-bold text-secondary mb-1"><i class="fa-solid fa-list-check text-success me-1"></i> 下次跟進排程</div>
+                            <div class="interaction-text-block">
+                                <div class="text-warning mb-1" id="view-next-date">-</div>
+                                <div id="view-next-topic">-</div>
+                            </div>
+                        </div>
+
+                        <div class="small text-secondary d-flex flex-wrap justify-content-between gap-2 pt-2 border-top border-primary border-opacity-25">
+                            <span>建立：<span id="view-created-meta">-</span></span>
+                            <span>最後異動：<span id="view-modified-meta">-</span></span>
+                        </div>
                     </div>
-                    <div class="modal-body" id="interactionViewBody"></div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">關閉</button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-view-to-edit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯此紀錄
+
+                    <footer class="modal-footer border-top border-primary border-opacity-25 justify-content-between">
+                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btn-detail-delete">
+                            <i class="fa-solid fa-trash-can me-1"></i> 刪除
                         </button>
-                    </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-detail-care-again">
+                                <i class="fa-solid fa-plus me-1"></i> 同對象再記一筆
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" id="btn-detail-edit">
+                                <i class="fa-solid fa-pen-to-square me-1"></i> 編輯
+                            </button>
+                        </div>
+                    </footer>
                 </div>
             </div>
         </div>

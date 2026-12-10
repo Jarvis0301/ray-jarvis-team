@@ -110,7 +110,10 @@ function bindUIEvents() {
             dataTableInstance.columns.adjust().draw(false);
         } else if (target === '#tab-stats-view') {
             requestAnimationFrame(() => {
-                renderStatsCharts(getFilteredRecords());
+                setTimeout(() => {
+                    renderStatsCharts(getFilteredRecords());
+                    $(window).trigger('resize');
+                }, 60);
             });
         }
     });
@@ -429,10 +432,7 @@ function refreshAllViews() {
     const filtered = getFilteredRecords();
     updateHudSummary(filtered);
     renderDataTableView(filtered);
-    renderMatrixView(filtered);
-    if ($('#tab-stats-view').hasClass('active')) {
-        renderStatsCharts(filtered);
-    }
+    renderStatsCharts(filtered);
     if (filterDockController) {
         filterDockController.refresh();
     }
@@ -502,134 +502,40 @@ function renderDataTableView(records) {
 
     if (dataTableInstance) {
         dataTableInstance.clear().rows.add(formatted).draw();
-        return;
+    } else {
+        dataTableInstance = $('#training-datatable').DataTable({
+            data: formatted,
+            order: [[5, 'desc']],
+            columns: [
+                { data: 'partner' },
+                { data: 'rank', className: 'text-center' },
+                { data: 'course' },
+                { data: 'instructor', className: 'text-center' },
+                { data: 'format', className: 'text-center' },
+                { data: 'attended_date', className: 'text-center' },
+                { data: 'status', className: 'text-center' },
+                { data: 'actions', className: 'text-end', orderable: false }
+            ]
+        });
     }
 
-    dataTableInstance = $('#training-datatable').DataTable({
-        data: formatted,
-        order: [[5, 'desc']],
-        columns: [
-            { data: 'partner' },
-            { data: 'rank', className: 'text-center' },
-            { data: 'course' },
-            { data: 'instructor', className: 'text-center' },
-            { data: 'format', className: 'text-center' },
-            { data: 'attended_date', className: 'text-center' },
-            { data: 'status', className: 'text-center' },
-            { data: 'actions', className: 'text-end', orderable: false }
-        ]
-    });
+    setTimeout(() => {
+        if (dataTableInstance) {
+            dataTableInstance.columns.adjust();
+        }
+    }, 50);
 }
 
 // ============================================================================
-// 8. 夥伴培訓矩陣渲染
-// ============================================================================
-function renderMatrixView(records) {
-    const $container = $('#training-matrix-container');
-    const dataCourses = [...new Set(records.map(r => r.course_title).filter(Boolean))];
-    const courses = dataCourses.length > 0 ? dataCourses : DEFAULT_CORE_COURSES;
-
-    const partnerFilter = $('#filter-partner-id').val() || 'ALL';
-    const countryFilter = $('#filter-country-code').val() || 'ALL';
-
-    const targetPartners = partnersList.filter(p => {
-        if (partnerFilter !== 'ALL' && p.partner_id !== partnerFilter) return false;
-        if (countryFilter !== 'ALL' && p.country_code !== countryFilter) return false;
-        return p.is_our_team === 'Y' || records.some(r => r.partner_id === p.partner_id);
-    });
-
-    if (targetPartners.length === 0) {
-        $container.html('<div class="text-center text-muted py-5"><i class="fa-solid fa-inbox fa-2x mb-2 d-block"></i>尚無符合條件的夥伴培訓資料</div>');
-        return;
-    }
-
-    const recordMap = new Map();
-    records.forEach(r => {
-        recordMap.set(`${r.partner_id}__${r.course_title}`, r);
-    });
-
-    const headerCols = courses.map(c => `<th class="text-center">${escapeHtml(c)}</th>`).join('');
-    const bodyRows = targetPartners.map(p => {
-        const dispName = getPartnerDisplayName(p.partner_id, p.person_id);
-        let doneCount = 0;
-
-        const cells = courses.map(courseTitle => {
-            const rec = recordMap.get(`${p.partner_id}__${courseTitle}`);
-            if (!rec) {
-                return `
-                    <td class="text-center">
-                        <button type="button" class="matrix-cell-btn text-muted" title="點擊新增培訓紀錄"
-                            onclick="openTrainingModalForPreset('${escapeHtml(p.partner_id)}', '${escapeHtml(courseTitle)}')">
-                            <i class="fa-solid fa-minus"></i>
-                        </button>
-                    </td>
-                `;
-            }
-
-            if (rec.completion_status === '已完成') doneCount++;
-            const meta = STATUS_META[rec.completion_status] || STATUS_META['未開始'];
-            const iconColor = rec.completion_status === '已完成'
-                ? 'text-success'
-                : rec.completion_status === '進行中'
-                    ? 'text-info'
-                    : rec.completion_status === '待補課'
-                        ? 'text-warning'
-                        : 'text-muted';
-
-            return `
-                <td class="text-center">
-                    <button type="button" class="matrix-cell-btn ${iconColor}" title="${escapeHtml(rec.completion_status)}（${escapeHtml(rec.attended_date || '未填日期')}）"
-                        onclick="openTrainingModalForEdit('${escapeHtml(rec.progress_id)}')">
-                        <i class="fa-solid ${meta.icon}"></i>
-                    </button>
-                </td>
-            `;
-        }).join('');
-
-        const pct = courses.length > 0 ? Math.round((doneCount / courses.length) * 100) : 0;
-
-        return `
-            <tr>
-                <td class="matrix-sticky-col">
-                    <div class="fw-bold text-light">${escapeHtml(dispName)}</div>
-                    <small class="text-muted">${escapeHtml(p.member_no || p.partner_id)}</small>
-                </td>
-                <td class="matrix-progress-wrap">
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">${doneCount}/${courses.length}</span>
-                        <span class="fw-bold text-accent">${pct}%</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-primary" style="width: ${pct}%"></div>
-                    </div>
-                </td>
-                ${cells}
-            </tr>
-        `;
-    }).join('');
-
-    $container.html(`
-        <table class="table table-hover align-middle training-matrix-table mb-0">
-            <thead>
-                <tr>
-                    <th class="matrix-sticky-col">夥伴</th>
-                    <th class="text-center">完成度</th>
-                    ${headerCols}
-                </tr>
-            </thead>
-            <tbody>${bodyRows}</tbody>
-        </table>
-    `);
-}
-
-// ============================================================================
-// 9. 統計圖表 (AppChart)
+// 8. 統計圖表 (AppChart)
 // ============================================================================
 function renderStatsCharts(records) {
-    if (!window.AppChart) return;
+    if (typeof AppChart === 'undefined') return;
+    const dataset = Array.isArray(records) ? records : [];
 
+    // 1. 學習狀態分佈
     const statusLabels = ['已完成', '進行中', '待補課', '未開始'];
-    const statusData = statusLabels.map(l => records.filter(r => r.completion_status === l).length);
+    const statusData = statusLabels.map(l => dataset.filter(r => r.completion_status === l).length);
 
     AppChart.render('chart-status-dist', AppChart.createDoughnut({
         labels: statusLabels,
@@ -638,12 +544,33 @@ function renderStatsCharts(records) {
         unit: '筆',
         centerKpi: {
             label: '總紀錄',
-            value: String(records.length)
+            value: `${dataset.length} 筆`
         }
     }));
 
+    // 2. 上課形式佔比
+    const formatLabels = ['線上', '線上講座', '線下'];
+    const formatCounts = formatLabels.map(l => dataset.filter(r => r.attendance_format === l).length);
+    const otherFormatCount = dataset.filter(r => r.attendance_format && !formatLabels.includes(r.attendance_format)).length;
+    if (otherFormatCount > 0) {
+        formatLabels.push('其他');
+        formatCounts.push(otherFormatCount);
+    }
+
+    AppChart.render('chart-format-dist', AppChart.createDoughnut({
+        labels: formatLabels,
+        data: formatCounts,
+        colors: ['#38bdf8', '#06b6d4', '#fbbf24', '#64748b'],
+        unit: '筆',
+        centerKpi: {
+            label: '完課率',
+            value: dataset.length > 0 ? `${Math.round((statusData[0] / dataset.length) * 100)}%` : '0%'
+        }
+    }));
+
+    // 3. 講師來源場次統計
     const sourceCounts = {};
-    records.forEach(r => {
+    dataset.forEach(r => {
         const key = r.instructor_source || '未指定';
         sourceCounts[key] = (sourceCounts[key] || 0) + 1;
     });
@@ -660,7 +587,7 @@ function renderStatsCharts(records) {
 }
 
 // ============================================================================
-// 10. 新增 / 編輯 / 檢視 / 刪除 (C/R/U/D)
+// 9. 新增 / 編輯 / 檢視 / 刪除 (C/R/U/D)
 // ============================================================================
 function generateNextProgressId() {
     const seqs = trainingList
@@ -706,12 +633,6 @@ function openTrainingModalForCreate() {
     $('#form-notes').val('');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).show();
-}
-
-function openTrainingModalForPreset(partnerId, courseTitle) {
-    openTrainingModalForCreate();
-    $('#form-partner-id').val(partnerId).trigger('change');
-    $('#form-course-title').val(courseTitle);
 }
 
 function openTrainingModalForEdit(progressId) {

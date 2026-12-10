@@ -208,6 +208,21 @@ async function fetchGoogleSheetsData() {
 // 4. 下拉選單與工具函式
 // ============================================================================
 function populateFilterDropdowns() {
+    // 當時階段篩選（Schema 預設 + 現有資料不重複彙整）
+    const stageSet = new Set(['夥伴', '夥伴_其他', '客戶', '潛在對象', '觀察對象', '已拒絕', '無回應']);
+    followLogsList.forEach(item => {
+        if (item.stage_snapshot) stageSet.add(item.stage_snapshot);
+    });
+    const $stageFilter = $('#filter-stage');
+    const prevStage = $stageFilter.val() || 'ALL';
+    $stageFilter.empty().append('<option value="ALL">全部階段</option>');
+    Array.from(stageSet).forEach(s => {
+        $stageFilter.append(`<option value="${escHtml(s)}">${escHtml(s)}</option>`);
+    });
+    if ($stageFilter.find(`option[value="${CSS.escape(prevStage)}"]`).length) {
+        $stageFilter.val(prevStage);
+    }
+
     // 談話主題篩選（預設主題 + 現有資料不重複彙整）
     const topicSet = new Set(DEFAULT_TOPICS);
     followLogsList.forEach(item => {
@@ -293,7 +308,13 @@ function getTodayIso() {
 
 function normalizeIsoDate(dateVal) {
     const input = AppDate.toInput(dateVal);
-    return input || '';
+    if (input) return input;
+    const raw = String(dateVal || '').trim();
+    if (/^\d{4}[\/\-]\d{1,2}$/.test(raw)) {
+        const [y, m] = raw.split(/[\/\-]/);
+        return `${y}-${m.padStart(2, '0')}`;
+    }
+    return '';
 }
 
 function getScheduleStatus(nextFollowDate) {
@@ -303,14 +324,13 @@ function getScheduleStatus(nextFollowDate) {
     return iso < today ? 'OVERDUE' : 'UPCOMING';
 }
 
-function generateNextFollowLogId(followDateInput) {
-    const iso = normalizeIsoDate(followDateInput) || getTodayIso();
-    const ymd = iso.replace(/-/g, '');
-    const prefix = `FLW-${ymd}-`;
+function generateNextFollowLogId() {
+    const prefix = 'LOG-';
     let maxSeq = 0;
     followLogsList.forEach(item => {
-        if (item.log_id && item.log_id.startsWith(prefix)) {
-            const seq = parseInt(item.log_id.slice(prefix.length), 10);
+        const id = String(item.log_id || '').trim().toUpperCase();
+        if (id.startsWith(prefix)) {
+            const seq = parseInt(id.slice(prefix.length), 10);
             if (!Number.isNaN(seq) && seq > maxSeq) maxSeq = seq;
         }
     });
@@ -324,17 +344,16 @@ function getMarketBadge(market) {
 }
 
 function getStageBadge(stage) {
-    const map = {
-        '觀察對象': 'badge-secondary-subtle',
-        '潛在對象': 'badge-info-subtle',
-        '客戶': 'badge-success-subtle',
-        '夥伴': 'badge-primary-subtle',
-        '夥伴_其他': 'badge-accent-subtle',
-        '已拒絕': 'badge-danger-subtle',
-        '無回應': 'badge-warning-subtle'
-    };
-    const cls = map[stage] || 'badge-secondary-subtle';
-    return `<span class="badge ${cls}">${escHtml(stage || '未設定')}</span>`;
+    const s = String(stage || '').trim();
+    let cls = 'badge-secondary-subtle';
+    if (s.includes('夥伴_其他')) cls = 'badge-accent-subtle';
+    else if (s.includes('夥伴') || s.includes('團隊成員')) cls = 'badge-primary-subtle';
+    else if (s.includes('已拒絕')) cls = 'badge-danger-subtle';
+    else if (s.includes('無回應')) cls = 'badge-warning-subtle';
+    else if (s.includes('潛在')) cls = 'badge-info-subtle';
+    else if (s.includes('客戶')) cls = 'badge-success-subtle';
+    else if (s.includes('觀察')) cls = 'badge-secondary-subtle';
+    return `<span class="badge ${cls}">${escHtml(s || '未設定')}</span>`;
 }
 
 function getContactModeBadge(mode) {

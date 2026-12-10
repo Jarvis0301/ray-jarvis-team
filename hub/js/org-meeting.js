@@ -169,7 +169,7 @@ function bindUIEvents() {
         }
     });
 
-    // 表單送出
+    // 表單送出（原生 form 已設 novalidate，統一由 AppToast 驗證提示）
     $('#meetingForm').on('submit', async function (e) {
         e.preventDefault();
         await saveMeetingRecord();
@@ -223,17 +223,6 @@ async function fetchGoogleSheetsData() {
         refreshAllViews();
     } finally {
         AppLoading.hide();
-    }
-}
-
-async function manualSyncSheetsData(btn) {
-    const $btn = $(btn);
-    const originHtml = $btn.html();
-    $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
-    try {
-        await fetchGoogleSheetsData();
-    } finally {
-        $btn.prop('disabled', false).html(originHtml);
     }
 }
 
@@ -357,7 +346,14 @@ function getPartnerDisplayName(partnerId) {
 }
 
 function extractMonthKey(dateStr) {
-    const match = String(dateStr || '').trim().replace(/\//g, '-').match(/^(\d{4}-\d{2})/);
+    if (!dateStr) return '';
+    if (window.AppDate && typeof AppDate.parse === 'function') {
+        const parsed = AppDate.parse(dateStr);
+        if (parsed && parsed.year && parsed.month) {
+            return `${parsed.year}-${parsed.month}`;
+        }
+    }
+    const match = String(dateStr).trim().replace(/\//g, '-').match(/^(\d{4}-\d{2})/);
     return match ? match[1] : '';
 }
 
@@ -389,7 +385,7 @@ function populateFilterDropdowns() {
         'ALL',
         '全部主持人',
         hostIds.map(id => ({ value: id, label: getPartnerDisplayName(id) }))
-            .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'))
+            .sort((a, b) => a.label.localeCompare(b.label, 'zh-TW'))
     );
 
     const recorderIds = [...new Set(meetingsList.map(r => r.recorder_partner_id).filter(Boolean))];
@@ -398,7 +394,7 @@ function populateFilterDropdowns() {
         'ALL',
         '全部記錄人',
         recorderIds.map(id => ({ value: id, label: getPartnerDisplayName(id) }))
-            .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'))
+            .sort((a, b) => a.label.localeCompare(b.label, 'zh-TW'))
     );
 
     const months = [...new Set(meetingsList.map(r => extractMonthKey(r.meeting_date)).filter(Boolean))].sort().reverse();
@@ -406,14 +402,36 @@ function populateFilterDropdowns() {
 }
 
 function populatePartnerSelectsInModal() {
+    if (window.UISelectOptions && UISelectOptions.partner) {
+        UISelectOptions.partner.populate({
+            target: '#form-host-partner-id',
+            partners: partnersList,
+            persons: personMasterList,
+            displayMode: 2,
+            placeholder: '（未指定／外部顧問）',
+            searchable: true,
+            dropdownParent: '#meetingFormModal'
+        });
+        UISelectOptions.partner.populate({
+            target: '#form-recorder-partner-id',
+            partners: partnersList,
+            persons: personMasterList,
+            displayMode: 2,
+            placeholder: '（未指定）',
+            searchable: true,
+            dropdownParent: '#meetingFormModal'
+        });
+        return;
+    }
+
     const partnerOptions = partnersList
         .map(p => ({
             value: p.partner_id,
             label: `${getPartnerDisplayName(p.partner_id)} (${p.member_no || p.partner_id})`
         }))
-        .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'));
+        .sort((a, b) => a.label.localeCompare(b.label, 'zh-TW'));
 
-    fillSelectOptions('#form-host-partner-id', '', '（未指定 / 外部顧問）', partnerOptions);
+    fillSelectOptions('#form-host-partner-id', '', '（未指定／外部顧問）', partnerOptions);
     fillSelectOptions('#form-recorder-partner-id', '', '（未指定）', partnerOptions);
 }
 
@@ -513,12 +531,12 @@ function updateHudSummary(records) {
         r.meeting_status === '已結束' || r.meeting_status === '待辦全結案' || r.meeting_status === '已完成'
     ).length;
 
-    $('#hud-total-meetings').text(totalMeetings);
-    $('#hud-month-meetings').text(monthMeetings);
-    $('#hud-total-actions').text(totalActions);
-    $('#hud-pending-actions').text(pendingActions);
+    $('#hud-total-meetings').text(totalMeetings.toLocaleString('zh-TW'));
+    $('#hud-month-meetings').text(monthMeetings.toLocaleString('zh-TW'));
+    $('#hud-total-actions').text(totalActions.toLocaleString('zh-TW'));
+    $('#hud-pending-actions').text(pendingActions.toLocaleString('zh-TW'));
     $('#hud-avg-execution-rate').text(`${avgRate}%`);
-    $('#hud-closed-meetings').text(closedMeetings);
+    $('#hud-closed-meetings').text(closedMeetings.toLocaleString('zh-TW'));
 }
 
 // ============================================================================
@@ -610,7 +628,7 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
     const topButtons = showWorkspaceActions
         ? `
             <div class="d-flex gap-2 align-items-center">
-                <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="openMeetingModalForEdit('${escapeHtml(rec.meeting_id)}')">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="openMeetingModalForEdit('${escapeHtml(rec.meeting_id)}')">
                     <i class="fa-solid fa-pen-to-square me-1"></i>編輯
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteMeetingRecord('${escapeHtml(rec.meeting_id)}')">
@@ -624,7 +642,7 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom border-secondary">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge badge-gray-subtle font-monospace">${escapeHtml(rec.meeting_no || rec.meeting_id)}</span>
+                    <span class="text-key small">${escapeHtml(rec.meeting_no || rec.meeting_id)}</span>
                     ${renderTypeBadge(rec.meeting_type)}
                     ${renderStatusBadge(rec.meeting_status)}
                 </div>
@@ -669,7 +687,7 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
 
         <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="text-warning fw-bold mb-0 small"><i class="fa-solid fa-bars-progress me-1"></i>會後待辦行動清單 (Action Items)</h6>
+                <h6 class="text-warning fw-bold mb-0 small"><i class="fa-solid fa-bars-progress me-1"></i>會後待辦行動清單</h6>
                 <span class="badge badge-warning-subtle">${actionSummary}</span>
             </div>
             <div class="d-flex flex-column gap-2">${actionsHtml}</div>
@@ -689,55 +707,90 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
 }
 
 // ============================================================================
-// 8. 視圖渲染：會議紀錄總表 (Tab 2 DataTable)
+// 8. 視圖渲染：會議紀錄總表 (Tab 2 DataTable - 物件資料 + columns 模式)
 // ============================================================================
 function renderDataTableView(records) {
-    const tableData = records.map(rec => {
-        const hostName = getPartnerDisplayName(rec.host_partner_id);
-        const actionCount = rec.action_items.length;
-        const rate = rec.execution_rate || 0;
-
-        return [
-            `<span class="font-monospace text-info fw-semibold">${escapeHtml(rec.meeting_no || rec.meeting_id)}</span>`,
-            renderTypeBadge(rec.meeting_type),
-            `<div class="fw-semibold text-light">${escapeHtml(rec.meeting_title)}</div><div class="text-muted small">${escapeHtml(rec.meeting_venue || '')}</div>`,
-            `<span class="tabular-nums text-muted">${escapeHtml(rec.meeting_date || '-')}</span>`,
-            escapeHtml(hostName),
-            `<span class="badge badge-gray-subtle tabular-nums">${actionCount}</span>`,
-            `<div class="meeting-progress-wrap d-flex align-items-center gap-2">
-                <div class="progress flex-grow-1"><div class="progress-bar bg-primary" style="width: ${rate}%"></div></div>
-                <span class="small text-muted tabular-nums">${rate}%</span>
-            </div>`,
-            renderStatusBadge(rec.meeting_status),
-            `<div class="d-flex justify-content-end gap-1">
-                <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-2" title="檢視詳情" onclick="openMeetingDetailModal('${escapeHtml(rec.meeting_id)}')">
-                    <i class="fa-solid fa-eye"></i>
-                </button>
-                <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-2" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(rec.meeting_id)}')">
-                    <i class="fa-solid fa-pen"></i>
-                </button>
-                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-2" title="刪除" onclick="deleteMeetingRecord('${escapeHtml(rec.meeting_id)}')">
-                    <i class="fa-solid fa-trash-can"></i>
-                </button>
-            </div>`
-        ];
-    });
-
     if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(tableData).draw(false);
+        dataTableInstance.clear().rows.add(records).draw(false);
         return;
     }
 
     dataTableInstance = $('#meeting-datatable').DataTable({
-        data: tableData,
-        responsive: true,
+        data: records,
         order: [[3, 'desc']],
-        pageLength: 10,
-        columnDefs: [
-            { targets: [5, 7], className: 'text-center' },
-            { targets: [8], orderable: false, searchable: false, className: 'text-end' }
+        columns: [
+            {
+                data: 'meeting_no',
+                render: (data, type, row) => `<span class="text-key fw-semibold">${escapeHtml(data || row.meeting_id)}</span>`
+            },
+            {
+                data: 'meeting_type',
+                render: data => renderTypeBadge(data)
+            },
+            {
+                data: 'meeting_title',
+                render: (data, type, row) => `
+                    <div class="fw-semibold text-light">${escapeHtml(data)}</div>
+                    <div class="text-muted small">${escapeHtml(row.meeting_venue || '')}</div>
+                `
+            },
+            {
+                data: 'meeting_date',
+                render: data => `<span class="tabular-nums text-muted">${escapeHtml(data || '-')}</span>`
+            },
+            {
+                data: 'host_partner_id',
+                render: data => escapeHtml(getPartnerDisplayName(data))
+            },
+            {
+                data: 'action_items',
+                className: 'text-center',
+                render: data => `<span class="badge badge-gray-subtle tabular-nums">${Array.isArray(data) ? data.length : 0}</span>`
+            },
+            {
+                data: 'execution_rate',
+                render: data => {
+                    const rate = Number(data) || 0;
+                    return `
+                        <div class="meeting-progress-wrap d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1"><div class="progress-bar bg-primary" style="width: ${rate}%"></div></div>
+                            <span class="small text-muted tabular-nums">${rate}%</span>
+                        </div>
+                    `;
+                }
+            },
+            {
+                data: 'meeting_status',
+                className: 'text-center',
+                render: data => renderStatusBadge(data)
+            },
+            {
+                data: 'meeting_id',
+                orderable: false,
+                searchable: false,
+                className: 'text-end',
+                render: id => `
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-info" title="檢視詳情" onclick="openMeetingDetailModal('${escapeHtml(id)}')">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(id)}')">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" title="刪除" onclick="deleteMeetingRecord('${escapeHtml(id)}')">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `
+            }
         ]
     });
+
+    setTimeout(() => {
+        if (dataTableInstance) {
+            dataTableInstance.columns.adjust();
+        }
+    }, 50);
 }
 
 // ============================================================================
@@ -781,7 +834,7 @@ function renderCrossActionView(records) {
                     ${renderPriorityBadge(action.priority)}
                     ${action.assignee ? `<span class="text-secondary"><i class="fa-solid fa-user-check me-1"></i>${escapeHtml(action.assignee)}</span>` : ''}
                     ${action.deadline ? `<span class="text-muted tabular-nums"><i class="fa-regular fa-calendar me-1"></i>${escapeHtml(action.deadline)}</span>` : ''}
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2 btn-jump-meeting" data-meeting-id="${escapeHtml(meeting.meeting_id)}">
+                    <button type="button" class="btn btn-sm btn-outline-info btn-jump-meeting" title="前往該場會議" data-meeting-id="${escapeHtml(meeting.meeting_id)}">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </button>
                 </div>
@@ -828,7 +881,7 @@ function appendFormActionRow(item = null) {
     const rowHtml = `
         <div class="form-action-row row g-2 align-items-center border border-secondary border-opacity-25 rounded p-2" data-action-id="${escapeHtml(actionId)}">
             <div class="col-12 col-md-4">
-                <input type="text" class="form-control form-control-sm action-input-title" placeholder="待辦任務內容..." value="${escapeHtml(title)}" required>
+                <input type="text" class="form-control form-control-sm action-input-title" placeholder="待辦任務內容..." value="${escapeHtml(title)}">
             </div>
             <div class="col-6 col-md-2">
                 <input type="text" class="form-control form-control-sm action-input-assignee" placeholder="負責人" value="${escapeHtml(assignee)}">
@@ -886,8 +939,8 @@ function openMeetingModalForCreate() {
     $('#form-meeting-status').val('已完成');
     $('#form-meeting-title').val('');
     $('#form-meeting-date').val(`${todayStr} 20:00`);
-    $('#form-host-partner-id').val('PTN-0001');
-    $('#form-recorder-partner-id').val('PTN-0002');
+    $('#form-host-partner-id').val('PTN-0001').trigger('change');
+    $('#form-recorder-partner-id').val('PTN-0002').trigger('change');
     $('#form-meeting-venue').val('Google Meet');
     $('#form-attendees-summary').val('');
     $('#form-agenda-topics').val('');
@@ -913,8 +966,8 @@ function openMeetingModalForEdit(meetingId) {
     $('#form-meeting-status').val(rec.meeting_status || '已完成');
     $('#form-meeting-title').val(rec.meeting_title);
     $('#form-meeting-date').val(rec.meeting_date);
-    $('#form-host-partner-id').val(rec.host_partner_id || '');
-    $('#form-recorder-partner-id').val(rec.recorder_partner_id || '');
+    $('#form-host-partner-id').val(rec.host_partner_id || '').trigger('change');
+    $('#form-recorder-partner-id').val(rec.recorder_partner_id || '').trigger('change');
     $('#form-meeting-venue').val(rec.meeting_venue || '');
     $('#form-attendees-summary').val(rec.attendees_summary || '');
     $('#form-agenda-topics').val(rec.agenda_topics || '');
@@ -976,10 +1029,31 @@ async function saveMeetingRecord() {
     const meetingTitle = ($('#form-meeting-title').val() || '').trim();
     const meetingType = ($('#form-meeting-type').val() || '').trim();
     const meetingDate = ($('#form-meeting-date').val() || '').trim();
+    const meetingVenue = ($('#form-meeting-venue').val() || '').trim();
     const agendaTopics = ($('#form-agenda-topics').val() || '').trim();
 
-    if (!meetingNo || !meetingTitle || !meetingType || !meetingDate || !agendaTopics) {
-        AppToast.warning('請填寫會議編號、類型、主題、召開時間與核心議程');
+    if (!meetingNo) {
+        AppToast.warning('請填寫會議編號');
+        return;
+    }
+    if (!meetingType) {
+        AppToast.warning('請選擇或輸入會議類型');
+        return;
+    }
+    if (!meetingTitle) {
+        AppToast.warning('請填寫會議主題名稱');
+        return;
+    }
+    if (!meetingDate) {
+        AppToast.warning('請填寫召開日期與時間');
+        return;
+    }
+    if (!meetingVenue) {
+        AppToast.warning('請填寫會議地點');
+        return;
+    }
+    if (!agendaTopics) {
+        AppToast.warning('請填寫會議核心議程與討論重點');
         return;
     }
 
@@ -997,7 +1071,7 @@ async function saveMeetingRecord() {
         meeting_date: meetingDate,
         host_partner_id: $('#form-host-partner-id').val() || '',
         recorder_partner_id: $('#form-recorder-partner-id').val() || '',
-        meeting_venue: ($('#form-meeting-venue').val() || '').trim(),
+        meeting_venue: meetingVenue,
         attendees_summary: ($('#form-attendees-summary').val() || '').trim(),
         agenda_topics: agendaTopics,
         decisions_summary: ($('#form-decisions-summary').val() || '').trim(),
@@ -1036,7 +1110,7 @@ async function saveMeetingRecord() {
         console.error('儲存會議紀錄失敗:', err);
         AppToast.error(err.message || '儲存失敗，請確認試算表工作表與權限');
     } finally {
-        $btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1"></i>儲存紀錄');
+        $btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1"></i>儲存');
     }
 }
 

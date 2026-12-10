@@ -193,11 +193,6 @@
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-matrix-link" data-bs-toggle="tab" data-bs-target="#tab-matrix-view" type="button" role="tab">
-                                <i class="fa-solid fa-grid-2 me-1"></i>夥伴培訓矩陣
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
                             <button class="nav-link" id="tab-stats-link" data-bs-toggle="tab" data-bs-target="#tab-stats-view" type="button" role="tab">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計分析
                             </button>
@@ -210,74 +205,62 @@
 
                     <!-- Tab 1: 培訓清單 DataTable -->
                     <div class="tab-pane fade show active" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
-                        <div class="glass-panel p-3">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle w-100" id="training-datatable">
+                        <article class="glass-panel p-3">
+                            <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                                <div>
+                                    <span class="fw-bold text-light"><i class="fa-solid fa-list-check text-primary me-1"></i>夥伴培訓進度清冊</span>
+                                </div>
+                            </header>
+                            <div class="table-responsive w-100">
+                                <table id="training-datatable" class="table table-dark-custom">
                                     <thead>
                                         <tr>
                                             <th>夥伴</th>
-                                            <th class="text-center">目前職級</th>
+                                            <th>目前職級</th>
                                             <th>課程主題</th>
-                                            <th class="text-center">講師來源</th>
-                                            <th class="text-center">上課形式</th>
-                                            <th class="text-center">上課日期</th>
-                                            <th class="text-center">學習狀態</th>
-                                            <th class="text-end">操作</th>
+                                            <th>講師來源</th>
+                                            <th>上課形式</th>
+                                            <th>上課日期</th>
+                                            <th>學習狀態</th>
+                                            <th>操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody></tbody>
+                                    <tbody id="training-table-body"></tbody>
                                 </table>
                             </div>
-                        </div>
+                        </article>
                     </div>
 
-                    <!-- Tab 2: 夥伴培訓矩陣 -->
-                    <div class="tab-pane fade" id="tab-matrix-view" role="tabpanel" aria-labelledby="tab-matrix-link">
-                        <div class="glass-panel p-3">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                <div>
-                                    <h6 class="fw-bold text-light mb-1">
-                                        <i class="fa-solid fa-layer-group text-secondary me-1"></i>夥伴核心課程完成矩陣
-                                    </h6>
-                                    <p class="text-muted small mb-0">點擊任一格可快速檢視或切換／補登該夥伴的課程完成狀態</p>
-                                </div>
-                                <div class="d-flex flex-wrap gap-2 small">
-                                    <span class="badge badge-success-subtle"><i class="fa-solid fa-check me-1"></i>已完成</span>
-                                    <span class="badge badge-info-subtle"><i class="fa-solid fa-spinner me-1"></i>進行中</span>
-                                    <span class="badge badge-warning-subtle"><i class="fa-solid fa-clock me-1"></i>待補課</span>
-                                    <span class="badge badge-muted-subtle"><i class="fa-solid fa-minus me-1"></i>未開始／無紀錄</span>
-                                </div>
-                            </div>
-                            <div class="table-responsive" id="training-matrix-container">
-                                <!-- 由 JS 動態渲染矩陣 -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 3: 統計分析 -->
+                    <!-- Tab 2: 統計分析 -->
                     <div class="tab-pane fade" id="tab-stats-view" role="tabpanel" aria-labelledby="tab-stats-link">
-                        <div class="row g-3">
-                            <div class="col-12 col-lg-5">
-                                <div class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-3">
-                                        <i class="fa-solid fa-chart-pie text-primary me-1"></i>學習狀態分佈
-                                    </h6>
-                                    <div style="position: relative; height: 280px;">
-                                        <canvas id="chart-status-dist"></canvas>
+                        <article class="glass-panel p-3 mb-4">
+                            <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                                <div>
+                                    <span class="fw-bold text-white fs-6"><i class="fa-solid fa-chart-pie text-primary me-1"></i>培訓進度多維統計分析</span>
+                                    <span class="text-secondary small ms-2 d-none d-md-inline-block">即時統計學習狀態、上課形式、講師來源與月度參與趨勢</span>
+                                </div>
+                            </header>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6 col-xl-4">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-circle-check text-success me-1"></i>學習狀態分佈</h6>
+                                        <div class="card-chart-container"><canvas id="chart-status-dist"></canvas></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-4">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-laptop text-info me-1"></i>上課形式佔比</h6>
+                                        <div class="card-chart-container"><canvas id="chart-format-dist"></canvas></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-4">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-chalkboard-user text-warning me-1"></i>講師來源場次統計</h6>
+                                        <div class="card-chart-container"><canvas id="chart-instructor-dist"></canvas></div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-lg-7">
-                                <div class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-3">
-                                        <i class="fa-solid fa-chalkboard-user text-info me-1"></i>講師來源與課程場次統計
-                                    </h6>
-                                    <div style="position: relative; height: 280px;">
-                                        <canvas id="chart-instructor-dist"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        </article>
                     </div>
 
                 </div>

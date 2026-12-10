@@ -2,72 +2,72 @@
    榮祥團隊核心版戰情室 - 會議紀錄樣式庫 (org-meeting.css)
    ========================================================================== */
 
-/* 會議演進時間軸脈絡 */
 .timeline-stream {
     position: relative;
     padding-left: 1.5rem;
     max-height: 680px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.45rem;
+        top: 0.5rem;
+        bottom: 0.5rem;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(168, 85, 247, 0.7) 0%, rgba(168, 85, 247, 0.1) 100%);
+    }
+
+    .timeline-item {
+        position: relative;
+        cursor: pointer;
+        margin-bottom: 0.85rem;
+        transition: transform 0.2s ease;
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: -1.38rem;
+            top: 1.15rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #a855f7;
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.8);
+            border: 2px solid #0f0720;
+        }
+
+        .timeline-card {
+            background: rgba(25, 18, 51, 0.55);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+            border-radius: 0.85rem;
+            padding: 0.85rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        &:hover {
+            transform: translateX(3px);
+
+            .timeline-card {
+                border-color: rgba(192, 132, 252, 0.5);
+                background: rgba(34, 24, 68, 0.75);
+            }
+        }
+
+        &.active {
+            &::before {
+                background: #fde047;
+                box-shadow: 0 0 10px #fde047;
+            }
+
+            .timeline-card {
+                border-color: #c084fc;
+                background: rgba(45, 28, 86, 0.85);
+                box-shadow: 0 0 18px rgba(168, 85, 247, 0.28);
+            }
+        }
+    }
 }
 
-.timeline-stream::before {
-    content: '';
-    position: absolute;
-    left: 0.45rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 2px;
-    background: linear-gradient(180deg, rgba(168, 85, 247, 0.7) 0%, rgba(168, 85, 247, 0.1) 100%);
-}
-
-.timeline-item {
-    position: relative;
-    cursor: pointer;
-    margin-bottom: 0.85rem;
-    transition: transform 0.2s ease;
-}
-
-.timeline-item:hover {
-    transform: translateX(3px);
-}
-
-.timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -1.38rem;
-    top: 1.15rem;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #a855f7;
-    box-shadow: 0 0 8px rgba(168, 85, 247, 0.8);
-    border: 2px solid #0f0720;
-}
-
-.timeline-card {
-    background: rgba(25, 18, 51, 0.55);
-    border: 1px solid rgba(139, 92, 246, 0.22);
-    border-radius: 0.85rem;
-    padding: 0.85rem 1rem;
-    transition: all 0.2s ease;
-}
-
-.timeline-item:hover .timeline-card {
-    border-color: rgba(192, 132, 252, 0.5);
-    background: rgba(34, 24, 68, 0.75);
-}
-
-.timeline-item.active .timeline-card {
-    border-color: #c084fc;
-    background: rgba(45, 28, 86, 0.85);
-    box-shadow: 0 0 18px rgba(168, 85, 247, 0.28);
-}
-
-.timeline-item.active::before {
-    background: #fde047;
-    box-shadow: 0 0 10px #fde047;
-}
-
-/* 詳情卡片與待辦清單卡片 */
 .dossier-sub-card {
     background: rgba(25, 18, 51, 0.6);
     border: 1px solid rgba(139, 92, 246, 0.22);
@@ -81,10 +81,10 @@
     border-radius: 0 0.75rem 0.75rem 0;
     padding: 0.85rem 1rem;
     white-space: pre-line;
-}
 
-.decision-quote-box.is-decisions {
-    border-left-color: #38bdf8;
+    &.is-decisions {
+        border-left-color: #38bdf8;
+    }
 }
 
 .action-item-card {
@@ -93,18 +93,18 @@
     border-radius: 0.65rem;
     padding: 0.65rem 0.9rem;
     transition: all 0.2s ease;
-}
 
-.action-item-card:hover {
-    background: rgba(30, 19, 58, 0.85);
-    border-color: rgba(192, 132, 252, 0.45);
+    &:hover {
+        background: rgba(30, 19, 58, 0.85);
+        border-color: rgba(192, 132, 252, 0.45);
+    }
 }
 
 .meeting-progress-wrap {
     min-width: 90px;
-}
 
-.meeting-progress-wrap .progress {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.08);
+    .progress {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.08);
+    }
 }

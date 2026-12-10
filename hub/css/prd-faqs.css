@@ -1,0 +1,67 @@
+/* ==========================================================================
+   hub/css/prd-faqs.css
+   核心版產品常見問答管理專屬樣式（對齊 dark-purple 主題與 common.css 共用規範）
+   ========================================================================== */
+
+.stat-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    font-size: 0.85rem;
+}
+
+.faq-question-text {
+    font-weight: 600;
+    color: var(--bs-light, #f8fafc);
+    line-height: 1.45;
+}
+
+.faq-answer-snippet {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* 顧客端折疊預覽 Accordion */
+.faq-preview-accordion .accordion-item {
+    background: rgba(20, 14, 42, 0.65);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 0.75rem !important;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+
+.faq-preview-accordion .accordion-button {
+    background: rgba(28, 20, 58, 0.75);
+    color: #f8fafc;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.faq-preview-accordion .accordion-button:not(.collapsed) {
+    background: rgba(139, 92, 246, 0.18);
+    color: #e9d5ff;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+.faq-preview-accordion .accordion-button::after {
+    filter: invert(0.85) sepia(0.2) saturate(2) hue-rotate(230deg);
+}
+
+.faq-preview-accordion .accordion-body {
+    color: #cbd5e1;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.faq-chart-box {
+    position: relative;
+    height: 320px;
+}

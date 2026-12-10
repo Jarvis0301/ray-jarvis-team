@@ -9748,12 +9748,13 @@ body {
 }
 
 /* 響應式篩選導航塢：已套用條件欄位醒目提醒 */
+#filter-controls-dock .form-select.is-filter-active,
+#filter-controls-dock .form-control.is-filter-active,
 #filter-controls-dock .form-filter-control.is-filter-active,
 #filter-controls-dock .select2-container.is-filter-active .select2-selection--single,
 #filter-controls-dock .select2-container.is-filter-active .select2-selection--multiple {
-  border-color: rgba(var(--bs-info-rgb, 56, 189, 248), 0.85) !important;
-  background-color: rgba(var(--bs-info-rgb, 56, 189, 248), 0.1) !important;
-  box-shadow: 0 0 0 1px rgba(var(--bs-info-rgb, 56, 189, 248), 0.25) !important;
+  border-color: var(--uvaco-accent, var(--bs-accent)) !important;
+  box-shadow: 0 0 0 1px rgba(var(--bs-accent-rgb, 236, 72, 153), 0.35) !important;
 }
 
 /* ==========================================================================
