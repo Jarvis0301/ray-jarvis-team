@@ -46,16 +46,16 @@
 | 0 | `log_id` | `log_id` | 主鍵，格式 `FLW-YYYYMMDD-0001` |
 | 1 | `person_id` | `person_id` | 外鍵，關聯 `psn_persons`（`PSN-xxxxxx`） |
 | 2 | `market_code` | `market_code` | 市場別（`TW` / `MY`） |
-| 3 | `stage_snapshot` | `stage_snapshot` | 當時對象階段（`觀察`／`潛在`／`客戶`／`夥伴`／`已拒絕`／`無回應`） |
-| 4 | `follow_date` | `follow_date` | 跟進日期（`YYYY/MM/DD`） |
-| 5 | `contact_mode` | `contact_mode` | 接觸方式（`線上`／`線下`） |
-| 6 | `channel_or_location` | `channel_or_location` | 聯繫管道或見面地點 |
-| 7 | `topic_type` | `topic_type` | 談話主題類型（`日常寒暄`／`健康諮詢`／`產品體驗`／`事業說明`／`異議排除`／`售後跟進`／`其他`） |
-| 8 | `summary` | `summary` | 談話重點摘要 |
-| 9 | `samples_given` | `samples_given` | 提供試用／體驗品項 |
-| 10 | `next_follow_date` | `next_follow_date` | 預計下次跟進日（`YYYY/MM/DD`） |
-| 11 | `next_action_plan` | `next_action_plan` | 下次跟進計畫／待辦 |
-| 12 | `owner_partner_id` | `owner_partner_id` | 負責夥伴 `PTN-xxxx`（關聯 `org_partners`） |
+| 3 | `stage_snapshot` | `stage_snapshot` | 當時對象階段快照（`夥伴`／`夥伴_其他`／`客戶`／`潛在對象`／`觀察對象`／`已拒絕`／`無回應`，預設 `觀察對象`） |
+| 4 | `follow_date` | `follow_date` | 跟進／談話日期（`YYYY-MM-DD`） |
+| 5 | `contact_mode` | `contact_mode` | 互動形式（`線上`／`線下`，預設 `線上`） |
+| 6 | `channel_or_location` | `channel_or_location` | 聯繫管道或實體地點（如 `Discord`、`LINE`、`WhatsApp`、`Grab`、`大城堡`、`台中創說會`） |
+| 7 | `topic_type` | `topic_type` | 談話主題類型（`初識`／`初談`／`入會`／`創說會`／`解釋制度`／`湊單`／`晉級攻略`／`課程安排`／`日常聊天`／`其他`，預設 `日常聊天`） |
+| 8 | `summary` | `summary` | 談話重點與對象反應摘要 |
+| 9 | `samples_given` | `samples_given` | 現場提供之試用／體驗品項紀錄（如 `牙膏`、`口噴`、`蘆薈膠`、`益生菌`） |
+| 10 | `next_follow_date` | `next_follow_date` | 預計下次跟進日期 |
+| 11 | `next_action_plan` | `next_action_plan` | 下一步跟進行動計畫 |
+| 12 | `owner_partner_id` | `owner_partner_id` | 主導跟進負責人 `PTN-xxxx`（必填，關聯 `org_partners`） |
 | 13 | `created_by` | `created_by` | 建立者 |
 | 14 | `created_at` | `created_at` | 建立時間 |
 | 15 | `modified_by` | `modified_by` | 最後異動者 |

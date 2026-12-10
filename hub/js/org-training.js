@@ -1,8 +1,10 @@
 /**
  * ============================================================================
  * 榮祥團隊核心版戰情室 - 培訓進度模組 (org-training.js)
- * 對應資料表：04_組織 -> 培訓進度 (org_training_progress)
- * 關聯主檔：夥伴主檔 (org_partners)、個人主檔 (psn_person)、職級主檔 (org_ranks)
+ * 對應選單：H23000 培訓進度
+ * 對應資料表：04_組織 -> 培訓進度 (org_training_progress, 15 欄)
+ * 關聯主檔：夥伴主檔 (org_partners)、個人主檔 (psn_person)、職級主檔 (org_ranks)、
+ *          活動講座 (res_events)、雲端資源 (res_resources)
  * ============================================================================
  */
 
@@ -11,7 +13,8 @@
 // ============================================================================
 const SPREADSHEET_ID = {
     ORG: APP_CONFIG.SHEETS.ORG,
-    PSN: APP_CONFIG.SHEETS.PSN
+    PSN: APP_CONFIG.SHEETS.PSN,
+    RES: APP_CONFIG.SHEETS.RES
 };
 
 const GAS_DEPLOY_ID = {
@@ -22,16 +25,18 @@ const SHEET_NAMES = {
     TRAINING_PROGRESS: APP_CONFIG.SHEET_NAMES.ORG.TRAINING_PROGRESS,
     PARTNERS: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS,
     RANKS: APP_CONFIG.SHEET_NAMES.ORG.RANKS,
-    PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON
+    PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON,
+    EVENTS: APP_CONFIG.SHEET_NAMES.RES.EVENTS,
+    RESOURCES: APP_CONFIG.SHEET_NAMES.RES.RESOURCES
 };
 
 const DEFAULT_CORE_COURSES = [
-    '新人 30 天基礎入門',
-    '葡眾企業背景與優勢',
-    '核心產品與見證分享',
-    '九大職級與獎金制度',
-    '線上開發與邀約實戰',
-    '客戶關懷與復購追蹤'
+    '菲姐上線時間',
+    '益生菌、磐石計畫',
+    '我和榮祥的開發實例',
+    '為什麼要做葡眾',
+    '榮祥葡眾故事分享',
+    '健康密碼'
 ];
 
 const STATUS_META = {
@@ -41,13 +46,10 @@ const STATUS_META = {
     '未開始': { label: '未開始', icon: 'fa-circle-minus', className: 'badge-muted-subtle' }
 };
 
-const INSTRUCTOR_META = {
-    '團隊上線導師': { className: 'badge-primary-subtle' },
-    '公司官方': { className: 'badge-info-subtle' },
-    '線上講座': { className: 'badge-cyan-subtle' },
-    '線上回放': { className: 'badge-secondary-subtle' },
-    '系統自學': { className: 'badge-success-subtle' },
-    '外部課程': { className: 'badge-warning-subtle' }
+const FORMAT_META = {
+    '線上': { label: '線上', icon: 'fa-video', className: 'badge-info-subtle' },
+    '線上講座': { label: '線上講座', icon: 'fa-laptop', className: 'badge-cyan-subtle' },
+    '線下': { label: '線下', icon: 'fa-location-dot', className: 'badge-warning-subtle' }
 };
 
 // ============================================================================
@@ -57,6 +59,8 @@ let trainingList = [];
 let partnersList = [];
 let personMasterList = [];
 let ranksList = [];
+let eventsList = [];
+let resourcesList = [];
 
 let dataTableInstance = null;
 let filterDockController = null;
@@ -91,6 +95,7 @@ function bindUIEvents() {
         $('#filter-completion-status').val('ALL');
         $('#filter-instructor-source').val('ALL');
         $('#filter-course-title').val('ALL');
+        $('#filter-attendance-format').val('ALL');
         $('#filter-country-code').val('ALL');
         $('#filter-partner-id').val('ALL');
         $('#filter-attended-month').val('ALL');
@@ -137,20 +142,24 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入培訓進度與組織主檔...');
 
     try {
-        const [trainingRows, partnerRows, personRows, rankRows] = await Promise.all([
+        const [trainingRows, partnerRows, personRows, rankRows, eventRows, resourceRows] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.TRAINING_PROGRESS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.RESOURCES).catch(() => [])
         ]);
 
         personMasterList = parsePersonsTable(personRows);
         partnersList = parsePartnersTable(partnerRows);
         ranksList = parseRanksTable(rankRows);
+        eventsList = parseEventsTable(eventRows);
+        resourcesList = parseResourcesTable(resourceRows);
         trainingList = parseTrainingTable(trainingRows);
 
         populateFilterDropdowns();
-        populatePartnerSelectModal();
+        populateModalSelects();
         refreshAllViews();
         AppToast.success(`已同步 ${trainingList.length} 筆培訓進度紀錄`);
     } catch (err) {
@@ -188,11 +197,11 @@ function parsePartnersTable(rows) {
         partner_id: getVal(r, 0, `PTN-${String(idx + 1).padStart(4, '0')}`),
         person_id: getVal(r, 1, ''),
         member_no: getVal(r, 2, ''),
-        country_code: getVal(r, 3, 'TW'),
-        is_our_team: getVal(r, 4, 'Y'),
-        current_rank_id: getVal(r, 12, 'MEM'),
-        highest_rank_id: getVal(r, 13, 'MEM'),
-        member_status: getVal(r, 19, '有效')
+        current_rank_id: getVal(r, 13, 'RANK_01_MEMBER'),
+        highest_rank_id: getVal(r, 14, 'RANK_01_MEMBER'),
+        country_code: getVal(r, 17, 'TW'),
+        is_our_team: getVal(r, 18, 'Y'),
+        member_status: getVal(r, 21, '有效')
     }));
 }
 
@@ -200,20 +209,46 @@ function parseRanksTable(rows) {
     return rows.map(r => ({
         rank_id: getVal(r, 0, ''),
         rank_code: getVal(r, 1, ''),
-        rank_name_zh: getVal(r, 2, '')
+        rank_name_zh: getVal(r, 3, '')
     }));
+}
+
+function parseEventsTable(rows) {
+    return rows
+        .map(r => ({
+            event_id: getVal(r, 0, ''),
+            title: getVal(r, 1, '')
+        }))
+        .filter(e => e.event_id);
+}
+
+function parseResourcesTable(rows) {
+    return rows
+        .map(r => ({
+            resource_id: getVal(r, 0, ''),
+            title: getVal(r, 1, '')
+        }))
+        .filter(r => r.resource_id);
 }
 
 function parseTrainingTable(rows) {
     return rows
         .map((r, idx) => ({
-            progress_id: getVal(r, 0, `TRN-PRG-${String(idx + 1).padStart(4, '0')}`),
+            progress_id: getVal(r, 0, `PRG-${String(idx + 1).padStart(4, '0')}`),
             person_id: getVal(r, 1, ''),
             partner_id: getVal(r, 2, ''),
-            attended_date: normalizeDateInput(getVal(r, 3, '')),
-            instructor_source: getVal(r, 4, '團隊上線導師'),
+            attended_date: normalizeDateToDash(getVal(r, 3, '')),
+            instructor_source: getVal(r, 4, ''),
             course_title: getVal(r, 5, ''),
-            completion_status: getVal(r, 6, '未開始')
+            attendance_format: getVal(r, 6, '線上'),
+            related_event_id: getVal(r, 7, ''),
+            related_resource_id: getVal(r, 8, ''),
+            completion_status: getVal(r, 9, '未開始'),
+            notes: getVal(r, 10, ''),
+            created_by: getVal(r, 11, ''),
+            created_at: getVal(r, 12, ''),
+            modified_by: getVal(r, 13, ''),
+            modified_at: getVal(r, 14, '')
         }))
         .filter(rec => rec.progress_id && (rec.partner_id || rec.course_title));
 }
@@ -221,7 +256,7 @@ function parseTrainingTable(rows) {
 // ============================================================================
 // 5. 輔助解析與下拉選單填充
 // ============================================================================
-function normalizeDateInput(val) {
+function normalizeDateToDash(val) {
     if (!val || val === '-') return '';
     if (window.AppDate && typeof AppDate.parse === 'function') {
         const parsed = AppDate.parse(val);
@@ -230,6 +265,11 @@ function normalizeDateInput(val) {
         }
     }
     return String(val).trim().replace(/\//g, '-').slice(0, 10);
+}
+
+function formatDateToSlash(val) {
+    if (!val) return '';
+    return String(val).trim().replace(/-/g, '/');
 }
 
 function getPartnerDisplayName(partnerId, personId) {
@@ -264,10 +304,15 @@ function renderStatusBadge(status) {
     return `<span class="badge ${meta.className}"><i class="fa-solid ${meta.icon} me-1"></i>${escapeHtml(meta.label)}</span>`;
 }
 
+function renderFormatBadge(format) {
+    if (!format) return '<span class="text-muted small">-</span>';
+    const meta = FORMAT_META[format] || { label: format, icon: 'fa-tag', className: 'badge-gray-subtle' };
+    return `<span class="badge ${meta.className}"><i class="fa-solid ${meta.icon} me-1"></i>${escapeHtml(meta.label)}</span>`;
+}
+
 function renderInstructorBadge(source) {
-    const label = source || '未分類';
-    const meta = INSTRUCTOR_META[label] || { className: 'badge-gray-subtle' };
-    return `<span class="badge ${meta.className}">${escapeHtml(label)}</span>`;
+    const label = source || '未指定';
+    return `<span class="badge badge-primary-subtle">${escapeHtml(label)}</span>`;
 }
 
 function escapeHtml(str) {
@@ -297,7 +342,7 @@ function populateFilterDropdowns() {
     fillSelectOptions('#filter-partner-id', 'ALL', '全部夥伴', partnerOptions);
 }
 
-function populatePartnerSelectModal() {
+function populateModalSelects() {
     const partnerOptions = partnersList
         .map(p => ({
             value: p.partner_id,
@@ -305,6 +350,22 @@ function populatePartnerSelectModal() {
         }))
         .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'));
     fillSelectOptions('#form-partner-id', '', '請選擇夥伴...', partnerOptions);
+
+    fillSelectOptions('#form-related-event-id', '', '無關聯活動', eventsList.map(e => ({
+        value: e.event_id,
+        label: `${e.event_id}${e.title ? ` - ${e.title}` : ''}`
+    })));
+
+    fillSelectOptions('#form-related-resource-id', '', '無關聯資源', resourcesList.map(r => ({
+        value: r.resource_id,
+        label: `${r.resource_id}${r.title ? ` - ${r.title}` : ''}`
+    })));
+
+    const existingCourses = [...new Set([...DEFAULT_CORE_COURSES, ...trainingList.map(r => r.course_title).filter(Boolean)])];
+    $('#courseTitleSuggestions').html(existingCourses.map(c => `<option value="${escapeHtml(c)}">`).join(''));
+
+    const existingInstructors = [...new Set(['翁榮祥', '菲姐（廖櫻妃）', '葡眾官方', '團隊線上培訓', ...trainingList.map(r => r.instructor_source).filter(Boolean)])];
+    $('#instructorSourceSuggestions').html(existingInstructors.map(i => `<option value="${escapeHtml(i)}">`).join(''));
 }
 
 function fillSelectOptions(selector, defaultVal, defaultLabel, items) {
@@ -326,6 +387,7 @@ function getFilteredRecords() {
     const status = $('#filter-completion-status').val() || 'ALL';
     const instructor = $('#filter-instructor-source').val() || 'ALL';
     const course = $('#filter-course-title').val() || 'ALL';
+    const format = $('#filter-attendance-format').val() || 'ALL';
     const country = $('#filter-country-code').val() || 'ALL';
     const partnerId = $('#filter-partner-id').val() || 'ALL';
     const month = $('#filter-attended-month').val() || 'ALL';
@@ -336,6 +398,7 @@ function getFilteredRecords() {
         if (status !== 'ALL' && rec.completion_status !== status) return false;
         if (instructor !== 'ALL' && rec.instructor_source !== instructor) return false;
         if (course !== 'ALL' && rec.course_title !== course) return false;
+        if (format !== 'ALL' && rec.attendance_format !== format) return false;
         if (partnerId !== 'ALL' && rec.partner_id !== partnerId) return false;
         if (country !== 'ALL' && (partner?.country_code || '') !== country) return false;
         if (month !== 'ALL' && !(rec.attended_date || '').startsWith(month)) return false;
@@ -351,8 +414,10 @@ function getFilteredRecords() {
                 memberNo,
                 rec.course_title,
                 rec.instructor_source,
+                rec.attendance_format,
                 rec.completion_status,
-                rec.attended_date
+                rec.attended_date,
+                rec.notes
             ].join(' ').toLowerCase();
             if (!haystack.includes(keyword)) return false;
         }
@@ -406,8 +471,14 @@ function formatTableRow(rec) {
             </div>
         `,
         rank: getRankBadgeHtml(partner?.current_rank_id || ''),
-        course: `<span class="fw-semibold text-light">${escapeHtml(rec.course_title || '-')}</span>`,
+        course: `
+            <div class="d-flex flex-column">
+                <span class="fw-semibold text-light">${escapeHtml(rec.course_title || '-')}</span>
+                ${rec.notes ? `<small class="text-muted text-truncate" style="max-width: 240px;">${escapeHtml(rec.notes)}</small>` : ''}
+            </div>
+        `,
         instructor: renderInstructorBadge(rec.instructor_source),
+        format: renderFormatBadge(rec.attendance_format),
         attended_date: rec.attended_date ? `<span class="text-light">${escapeHtml(rec.attended_date)}</span>` : '<span class="text-muted">-</span>',
         status: renderStatusBadge(rec.completion_status),
         actions: `
@@ -436,12 +507,13 @@ function renderDataTableView(records) {
 
     dataTableInstance = $('#training-datatable').DataTable({
         data: formatted,
-        order: [[4, 'desc']],
+        order: [[5, 'desc']],
         columns: [
             { data: 'partner' },
             { data: 'rank', className: 'text-center' },
             { data: 'course' },
             { data: 'instructor', className: 'text-center' },
+            { data: 'format', className: 'text-center' },
             { data: 'attended_date', className: 'text-center' },
             { data: 'status', className: 'text-center' },
             { data: 'actions', className: 'text-end', orderable: false }
@@ -460,7 +532,7 @@ function renderMatrixView(records) {
     const partnerFilter = $('#filter-partner-id').val() || 'ALL';
     const countryFilter = $('#filter-country-code').val() || 'ALL';
 
-    let targetPartners = partnersList.filter(p => {
+    const targetPartners = partnersList.filter(p => {
         if (partnerFilter !== 'ALL' && p.partner_id !== partnerFilter) return false;
         if (countryFilter !== 'ALL' && p.country_code !== countryFilter) return false;
         return p.is_our_team === 'Y' || records.some(r => r.partner_id === p.partner_id);
@@ -572,7 +644,7 @@ function renderStatsCharts(records) {
 
     const sourceCounts = {};
     records.forEach(r => {
-        const key = r.instructor_source || '未分類';
+        const key = r.instructor_source || '未指定';
         sourceCounts[key] = (sourceCounts[key] || 0) + 1;
     });
 
@@ -598,7 +670,24 @@ function generateNextProgressId() {
         })
         .filter(n => !isNaN(n));
     const maxSeq = seqs.length > 0 ? Math.max(...seqs) : 0;
-    return `TRN-PRG-${String(maxSeq + 1).padStart(4, '0')}`;
+    return `PRG-${String(maxSeq + 1).padStart(4, '0')}`;
+}
+
+function getCurrentOperatorName() {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        if (!raw) return 'SYSTEM';
+        const parsed = JSON.parse(raw);
+        return parsed.name || parsed.user || 'SYSTEM';
+    } catch (e) {
+        return 'SYSTEM';
+    }
+}
+
+function formatNowTimestamp() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 function openTrainingModalForCreate() {
@@ -608,9 +697,13 @@ function openTrainingModalForCreate() {
     $('#form-partner-id').val('');
     $('#form-person-hint').text('關聯自然人代碼：-');
     $('#form-course-title').val('');
-    $('#form-instructor-source').val('團隊上線導師');
+    $('#form-instructor-source').val('');
+    $('#form-attendance-format').val('線上');
     $('#form-attended-date').val(new Date().toISOString().slice(0, 10));
     $('#form-completion-status').val('已完成');
+    $('#form-related-event-id').val('');
+    $('#form-related-resource-id').val('');
+    $('#form-notes').val('');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).show();
 }
@@ -633,9 +726,13 @@ function openTrainingModalForEdit(progressId) {
     $('#form-progress-id').val(rec.progress_id);
     $('#form-partner-id').val(rec.partner_id).trigger('change');
     $('#form-course-title').val(rec.course_title);
-    $('#form-instructor-source').val(rec.instructor_source || '團隊上線導師');
-    $('#form-attended-date').val(normalizeDateInput(rec.attended_date));
+    $('#form-instructor-source').val(rec.instructor_source || '');
+    $('#form-attendance-format').val(rec.attendance_format || '線上');
+    $('#form-attended-date').val(normalizeDateToDash(rec.attended_date));
     $('#form-completion-status').val(rec.completion_status || '未開始');
+    $('#form-related-event-id').val(rec.related_event_id || '');
+    $('#form-related-resource-id').val(rec.related_resource_id || '');
+    $('#form-notes').val(rec.notes || '');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).show();
 }
@@ -648,6 +745,8 @@ function openTrainingDetailModal(progressId) {
     const partner = getPartnerMeta(rec.partner_id);
     const dispName = getPartnerDisplayName(rec.partner_id, rec.person_id);
     const countryHtml = window.UIBadges && UIBadges.common ? UIBadges.common.country(partner?.country_code || 'TW') : '';
+    const eventObj = eventsList.find(e => e.event_id === rec.related_event_id);
+    const resObj = resourcesList.find(r => r.resource_id === rec.related_resource_id);
 
     $('#detail-progress-id').text(rec.progress_id);
     $('#detail-partner-name').text(dispName);
@@ -655,7 +754,11 @@ function openTrainingDetailModal(progressId) {
     $('#detail-partner-badges').html(`${countryHtml} ${getRankBadgeHtml(partner?.current_rank_id || '')}`);
     $('#detail-course-title').text(rec.course_title || '-');
     $('#detail-instructor-source').html(renderInstructorBadge(rec.instructor_source));
+    $('#detail-attendance-format').html(renderFormatBadge(rec.attendance_format));
     $('#detail-attended-date').text(rec.attended_date || '未填寫');
+    $('#detail-related-event').text(rec.related_event_id ? `${rec.related_event_id}${eventObj?.title ? ` (${eventObj.title})` : ''}` : '無');
+    $('#detail-related-resource').text(rec.related_resource_id ? `${rec.related_resource_id}${resObj?.title ? ` (${resObj.title})` : ''}` : '無');
+    $('#detail-notes').text(rec.notes || '無備註');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingDetailModal')).show();
 }
@@ -666,34 +769,57 @@ async function saveTrainingRecord() {
     const partnerId = ($('#form-partner-id').val() || '').trim();
     const courseTitle = ($('#form-course-title').val() || '').trim();
     const instructorSource = ($('#form-instructor-source').val() || '').trim();
-    const attendedDate = ($('#form-attended-date').val() || '').trim();
+    const attendanceFormat = ($('#form-attendance-format').val() || '線上').trim();
+    const attendedDateDash = ($('#form-attended-date').val() || '').trim();
     const completionStatus = ($('#form-completion-status').val() || '').trim();
+    const relatedEventId = ($('#form-related-event-id').val() || '').trim();
+    const relatedResourceId = ($('#form-related-resource-id').val() || '').trim();
+    const notes = ($('#form-notes').val() || '').trim();
 
-    if (!partnerId || !courseTitle) {
-        AppToast.warning('請選擇事業夥伴並填寫課程主題');
+    if (!partnerId || !courseTitle || !instructorSource) {
+        AppToast.warning('請填寫事業夥伴、課程主題與講師來源');
         return;
     }
 
     const partner = getPartnerMeta(partnerId);
-    const personId = partner?.person_id || '';
+    const existing = trainingList.find(r => r.progress_id === progressId);
+    const operator = getCurrentOperatorName();
+    const nowStr = formatNowTimestamp();
+
     const recordObj = {
         progress_id: progressId,
-        person_id: personId,
+        person_id: partner?.person_id || existing?.person_id || '',
         partner_id: partnerId,
-        attended_date: attendedDate,
+        attended_date: attendedDateDash,
         instructor_source: instructorSource,
         course_title: courseTitle,
-        completion_status: completionStatus
+        attendance_format: attendanceFormat,
+        related_event_id: relatedEventId,
+        related_resource_id: relatedResourceId,
+        completion_status: completionStatus,
+        notes: notes,
+        created_by: mode === 'add' ? operator : (existing?.created_by || operator),
+        created_at: mode === 'add' ? nowStr : (existing?.created_at || nowStr),
+        modified_by: operator,
+        modified_at: nowStr
     };
 
     const rowDataArray = [
         recordObj.progress_id,
         recordObj.person_id,
         recordObj.partner_id,
-        recordObj.attended_date,
+        formatDateToSlash(recordObj.attended_date),
         recordObj.instructor_source,
         recordObj.course_title,
-        recordObj.completion_status
+        recordObj.attendance_format,
+        recordObj.related_event_id,
+        recordObj.related_resource_id,
+        recordObj.completion_status,
+        recordObj.notes,
+        recordObj.created_by,
+        recordObj.created_at,
+        recordObj.modified_by,
+        recordObj.modified_at
     ];
 
     const $btn = $('#btn-save-training');
@@ -715,6 +841,7 @@ async function saveTrainingRecord() {
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).hide();
         populateFilterDropdowns();
+        populateModalSelects();
         refreshAllViews();
     } catch (err) {
         console.error('儲存培訓紀錄失敗:', err);
@@ -739,6 +866,7 @@ async function deleteTrainingRecord(progressId) {
         await SheetAdapter.deleteRow(SHEET_NAMES.TRAINING_PROGRESS, progressId, GAS_DEPLOY_ID.ORG);
         trainingList = trainingList.filter(r => r.progress_id !== progressId);
         populateFilterDropdowns();
+        populateModalSelects();
         refreshAllViews();
         AppToast.success(`培訓紀錄【${progressId}】已成功刪除！`);
     } catch (err) {

@@ -121,6 +121,15 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label for="filter-attendance-format" class="form-label">上課形式</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-attendance-format">
+                                    <option value="ALL">全部形式</option>
+                                    <option value="線上">線上</option>
+                                    <option value="線上講座">線上講座</option>
+                                    <option value="線下">線下</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label for="filter-country-code" class="form-label">所屬市場</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
                                     <option value="ALL">全部市場</option>
@@ -210,6 +219,7 @@
                                             <th class="text-center">目前職級</th>
                                             <th>課程主題</th>
                                             <th class="text-center">講師來源</th>
+                                            <th class="text-center">上課形式</th>
                                             <th class="text-center">上課日期</th>
                                             <th class="text-center">學習狀態</th>
                                             <th class="text-end">操作</th>
@@ -314,28 +324,50 @@
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label for="form-instructor-source" class="form-label">講師來源 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-instructor-source" required>
-                                        <option value="團隊上線導師">團隊上線導師</option>
-                                        <option value="公司官方">公司官方</option>
+                                    <input type="text" class="form-control form-control-sm" id="form-instructor-source" list="instructorSourceSuggestions" required placeholder="例如：翁榮祥、菲姐（廖櫻妃）、葡眾官方">
+                                    <datalist id="instructorSourceSuggestions">
+                                        <option value="翁榮祥">
+                                        <option value="菲姐（廖櫻妃）">
+                                        <option value="葡眾官方">
+                                        <option value="團隊線上培訓">
+                                    </datalist>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label for="form-attendance-format" class="form-label">上課形式 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="form-attendance-format" required>
+                                        <option value="線上">線上</option>
                                         <option value="線上講座">線上講座</option>
-                                        <option value="線上回放">線上回放</option>
-                                        <option value="系統自學">系統自學</option>
-                                        <option value="外部課程">外部課程</option>
+                                        <option value="線下">線下</option>
                                     </select>
                                 </div>
-
-                                <div class="col-12 col-md-6">
+                                <div class="col-12 col-md-4">
                                     <label for="form-attended-date" class="form-label">上課日期</label>
                                     <input type="date" class="form-control form-control-sm" id="form-attended-date">
                                 </div>
-                                <div class="col-12 col-md-6">
+                                <div class="col-12 col-md-4">
                                     <label for="form-completion-status" class="form-label">學習狀態 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="form-completion-status" required>
-                                        <option value="未開始">未開始</option>
-                                        <option value="進行中">進行中</option>
                                         <option value="已完成">已完成</option>
+                                        <option value="進行中">進行中</option>
+                                        <option value="未開始">未開始</option>
                                         <option value="待補課">待補課</option>
                                     </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="form-related-event-id" class="form-label">關聯活動 ID（選填）</label>
+                                    <select class="form-select form-select-sm" id="form-related-event-id">
+                                        <option value="">無關聯活動</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="form-related-resource-id" class="form-label">關聯資源 ID（選填）</label>
+                                    <select class="form-select form-select-sm" id="form-related-resource-id">
+                                        <option value="">無關聯資源</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="form-notes" class="form-label">備註說明</label>
+                                    <textarea class="form-control form-control-sm" id="form-notes" rows="2" placeholder="記錄上課重點、時段或輔導備註..."></textarea>
                                 </div>
                             </div>
                         </div>
@@ -379,16 +411,40 @@
                                     <span class="fw-bold text-light text-end" id="detail-course-title">-</span>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-4">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-chalkboard-user me-1"></i>講師來源</div>
                                     <div id="detail-instructor-source">-</div>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-4">
+                                <div class="card-incard">
+                                    <div class="text-muted mb-1"><i class="fa-solid fa-laptop me-1"></i>上課形式</div>
+                                    <div id="detail-attendance-format">-</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-calendar-day me-1"></i>上課日期</div>
                                     <div class="fw-bold text-light" id="detail-attended-date">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card-incard">
+                                    <div class="text-muted mb-1"><i class="fa-solid fa-calendar-check me-1"></i>關聯活動</div>
+                                    <div class="text-light" id="detail-related-event">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card-incard">
+                                    <div class="text-muted mb-1"><i class="fa-solid fa-folder-open me-1"></i>關聯資源</div>
+                                    <div class="text-light" id="detail-related-resource">-</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="card-incard">
+                                    <div class="text-muted mb-1"><i class="fa-solid fa-note-sticky me-1"></i>備註說明</div>
+                                    <div class="text-light" id="detail-notes">-</div>
                                 </div>
                             </div>
                         </div>

@@ -25,12 +25,15 @@ const SHEET_NAMES = {
 };
 
 const DEFAULT_TOPICS = [
-    '日常寒暄',
-    '健康諮詢',
-    '產品體驗',
-    '事業說明',
-    '異議排除',
-    '售後跟進',
+    '初識',
+    '初談',
+    '入會',
+    '創說會',
+    '解釋制度',
+    '湊單',
+    '晉級攻略',
+    '課程安排',
+    '日常聊天',
     '其他'
 ];
 
@@ -114,9 +117,9 @@ function bindEvents() {
             '夥伴': '夥伴',
             '團隊成員': '夥伴',
             '客戶': '客戶',
-            '潛在團隊成員': '潛在',
-            '潛在客戶': '潛在',
-            '親友家屬': '觀察'
+            '潛在團隊成員': '潛在對象',
+            '潛在客戶': '潛在對象',
+            '親友家屬': '觀察對象'
         };
         if (stageMap[person.identity_type]) {
             $('#form-stage-snapshot').val(stageMap[person.identity_type]);
@@ -151,11 +154,11 @@ async function fetchGoogleSheetsData() {
             log_id: getVal(r, 0),
             person_id: getVal(r, 1),
             market_code: getVal(r, 2, 'TW'),
-            stage_snapshot: getVal(r, 3, '觀察'),
+            stage_snapshot: getVal(r, 3, '觀察對象'),
             follow_date: getVal(r, 4),
             contact_mode: getVal(r, 5, '線上'),
             channel_or_location: getVal(r, 6),
-            topic_type: getVal(r, 7, '日常寒暄'),
+            topic_type: getVal(r, 7, '日常聊天'),
             summary: getVal(r, 8),
             samples_given: getVal(r, 9),
             next_follow_date: getVal(r, 10),
@@ -322,10 +325,11 @@ function getMarketBadge(market) {
 
 function getStageBadge(stage) {
     const map = {
-        '觀察': 'badge-secondary-subtle',
-        '潛在': 'badge-info-subtle',
+        '觀察對象': 'badge-secondary-subtle',
+        '潛在對象': 'badge-info-subtle',
         '客戶': 'badge-success-subtle',
         '夥伴': 'badge-primary-subtle',
+        '夥伴_其他': 'badge-accent-subtle',
         '已拒絕': 'badge-danger-subtle',
         '無回應': 'badge-warning-subtle'
     };
@@ -608,11 +612,11 @@ function renderChartsView(filteredDataset = null) {
         return map;
     };
 
-    const stageMap = buildCountMap('stage_snapshot', ['觀察', '潛在', '客戶', '夥伴', '已拒絕', '無回應']);
+    const stageMap = buildCountMap('stage_snapshot', ['觀察對象', '潛在對象', '客戶', '夥伴', '夥伴_其他', '已拒絕', '無回應']);
     AppChart.render('chart-stage-snapshot', AppChart.createDoughnut({
         labels: Object.keys(stageMap),
         data: Object.values(stageMap),
-        colors: ['#64748b', '#38bdf8', '#10b981', '#8b5cf6', '#f43f5e', '#f59e0b'],
+        colors: ['#64748b', '#38bdf8', '#10b981', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b'],
         unit: '筆',
         centerKpi: { label: '總紀錄', value: dataset.length.toLocaleString() }
     }));
@@ -653,10 +657,10 @@ function openFollowupModalForCreate(prefillPersonId = '') {
     $('#form-follow-date').val(todayIso);
     $('#form-log-id').val(generateNextFollowLogId(todayIso));
     $('#form-market-code').val('TW');
-    $('#form-stage-snapshot').val('觀察');
+    $('#form-stage-snapshot').val('觀察對象');
     $('#form-contact-mode').val('線上');
     $('#form-channel-or-location').val('');
-    $('#form-topic-type').val('日常寒暄');
+    $('#form-topic-type').val('日常聊天');
     $('#form-summary').val('');
     $('#form-samples-given').val('');
     $('#form-next-follow-date').val('');
@@ -682,10 +686,10 @@ function openFollowupModalForEdit(logId) {
     $('#form-log-id').val(item.log_id);
     $('#form-follow-date').val(normalizeIsoDate(item.follow_date));
     $('#form-market-code').val(item.market_code || 'TW');
-    $('#form-stage-snapshot').val(item.stage_snapshot || '觀察');
+    $('#form-stage-snapshot').val(item.stage_snapshot || '觀察對象');
     $('#form-contact-mode').val(item.contact_mode || '線上');
     $('#form-channel-or-location').val(item.channel_or_location || '');
-    $('#form-topic-type').val(item.topic_type || '日常寒暄');
+    $('#form-topic-type').val(item.topic_type || '日常聊天');
     $('#form-summary').val(item.summary || '');
     $('#form-samples-given').val(item.samples_given || '');
     $('#form-next-follow-date').val(normalizeIsoDate(item.next_follow_date));
@@ -747,6 +751,7 @@ async function saveFollowupRecord() {
     const mode = $('#form-mode').val();
     const personId = ($('#form-person-id').val() || '').trim();
     const followDateRaw = ($('#form-follow-date').val() || '').trim();
+    const ownerPartnerId = ($('#form-owner-partner-id').val() || '').trim();
     const summary = ($('#form-summary').val() || '').trim();
 
     if (!personId) {
@@ -755,6 +760,10 @@ async function saveFollowupRecord() {
     }
     if (!followDateRaw) {
         AppToast.warning('請填寫「跟進日期」！');
+        return;
+    }
+    if (!ownerPartnerId) {
+        AppToast.warning('請選擇「負責夥伴」！');
         return;
     }
     if (!summary) {
@@ -777,16 +786,16 @@ async function saveFollowupRecord() {
         log_id: logId,
         person_id: personId,
         market_code: $('#form-market-code').val() || 'TW',
-        stage_snapshot: $('#form-stage-snapshot').val() || '觀察',
+        stage_snapshot: $('#form-stage-snapshot').val() || '觀察對象',
         follow_date: AppDate.toSheet(followDateRaw),
         contact_mode: $('#form-contact-mode').val() || '線上',
         channel_or_location: $('#form-channel-or-location').val().trim(),
-        topic_type: $('#form-topic-type').val() || '日常寒暄',
+        topic_type: $('#form-topic-type').val() || '日常聊天',
         summary: summary,
         samples_given: $('#form-samples-given').val().trim(),
         next_follow_date: AppDate.toSheet($('#form-next-follow-date').val().trim()),
         next_action_plan: $('#form-next-action-plan').val().trim(),
-        owner_partner_id: ($('#form-owner-partner-id').val() || '').trim(),
+        owner_partner_id: ownerPartnerId,
         created_by: createdBy,
         created_at: createdAt,
         modified_by: currentUser,

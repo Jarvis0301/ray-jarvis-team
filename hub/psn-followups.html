@@ -114,10 +114,11 @@
                                 <label class="form-label" for="filter-stage">當時階段</label>
                                 <select class="form-select form-select-sm form-filter-control" id="filter-stage">
                                     <option value="ALL">全部階段</option>
-                                    <option value="觀察">觀察</option>
-                                    <option value="潛在">潛在</option>
-                                    <option value="客戶">客戶</option>
                                     <option value="夥伴">夥伴</option>
+                                    <option value="夥伴_其他">夥伴_其他</option>
+                                    <option value="客戶">客戶</option>
+                                    <option value="潛在對象">潛在對象</option>
+                                    <option value="觀察對象">觀察對象</option>
                                     <option value="已拒絕">已拒絕</option>
                                     <option value="無回應">無回應</option>
                                 </select>
@@ -329,10 +330,11 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-stage-snapshot">當時對象階段</label>
                                     <select class="form-select form-select-sm" id="form-stage-snapshot">
-                                        <option value="觀察">觀察</option>
-                                        <option value="潛在">潛在</option>
+                                        <option value="觀察對象">觀察對象</option>
+                                        <option value="潛在對象">潛在對象</option>
                                         <option value="客戶">客戶</option>
                                         <option value="夥伴">夥伴</option>
+                                        <option value="夥伴_其他">夥伴_其他</option>
                                         <option value="已拒絕">已拒絕</option>
                                         <option value="無回應">無回應</option>
                                     </select>
@@ -347,24 +349,27 @@
                                 </div>
                                 <div class="col-6 col-md-8">
                                     <label class="form-label" for="form-channel-or-location">聯繫管道或見面地點</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-channel-or-location" placeholder="例如：LINE 文字、Zoom 會議、台北車站星巴克、吉隆坡 KLCC">
+                                    <input type="text" class="form-control form-control-sm" id="form-channel-or-location" placeholder="例如：Discord、LINE、WhatsApp、Grab、大城堡、台中創說會">
                                 </div>
 
                                 <div class="col-12 col-md-6">
                                     <label class="form-label" for="form-topic-type">談話主題類型</label>
                                     <select class="form-select form-select-sm" id="form-topic-type">
-                                        <option value="日常寒暄">日常寒暄</option>
-                                        <option value="健康諮詢">健康諮詢</option>
-                                        <option value="產品體驗">產品體驗</option>
-                                        <option value="事業說明">事業說明</option>
-                                        <option value="異議排除">異議排除</option>
-                                        <option value="售後跟進">售後跟進</option>
+                                        <option value="初識">初識</option>
+                                        <option value="初談">初談</option>
+                                        <option value="入會">入會</option>
+                                        <option value="創說會">創說會</option>
+                                        <option value="解釋制度">解釋制度</option>
+                                        <option value="湊單">湊單</option>
+                                        <option value="晉級攻略">晉級攻略</option>
+                                        <option value="課程安排">課程安排</option>
+                                        <option value="日常聊天">日常聊天</option>
                                         <option value="其他">其他</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label" for="form-owner-partner-id">負責夥伴</label>
-                                    <select class="form-select form-select-sm" id="form-owner-partner-id"></select>
+                                    <label class="form-label" for="form-owner-partner-id">負責夥伴 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="form-owner-partner-id" required></select>
                                 </div>
 
                                 <div class="col-12">
@@ -374,7 +379,7 @@
 
                                 <div class="col-12">
                                     <label class="form-label" for="form-samples-given">提供試用 / 體驗品項</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-samples-given" placeholder="例如：康爾喜 N x3 包、餐包 x2 包（無則留空）">
+                                    <input type="text" class="form-control form-control-sm" id="form-samples-given" placeholder="例如：牙膏、口噴、蘆薈膠、益生菌（無則留空）">
                                 </div>
 
                                 <div class="col-12 col-md-4">

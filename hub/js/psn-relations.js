@@ -27,6 +27,12 @@ const SHEET_NAMES = {
     CUSTOMERS: APP_CONFIG.SHEET_NAMES.CRM.CUSTOMERS
 };
 
+const BASE_RELATION_TYPES = [
+    '配偶', '母子', '母女', '父子', '父女',
+    '兄弟', '姊妹', '兄妹', '姊弟', '祖孫',
+    '婆媳', '岳婿', '親戚', '親友', '合夥人', '其他'
+];
+
 const DEFAULT_AVATARS = {
     '男': 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
     '女': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
@@ -286,6 +292,19 @@ function generateNextFamilyRelationId() {
 }
 
 function initDropdowns() {
+    // 關係類型（合併基準選單與雲端現有值）
+    const existingTypes = familyRelationsList.map(f => (f.relation_type || '').trim()).filter(Boolean);
+    const mergedTypes = Array.from(new Set([...BASE_RELATION_TYPES, ...existingTypes]));
+    const curFilterType = $('#filter-relation-type').val() || 'ALL';
+    $('#filter-relation-type').empty().append('<option value="ALL">全部類型</option>');
+    $('#form-relation-type').empty().append('<option value="">請選擇關係類型</option>');
+    mergedTypes.forEach(t => {
+        const safeT = escapeHtml(t);
+        $('#filter-relation-type').append(`<option value="${safeT}">${safeT}</option>`);
+        $('#form-relation-type').append(`<option value="${safeT}">${safeT}</option>`);
+    });
+    $('#filter-relation-type').val(mergedTypes.includes(curFilterType) ? curFilterType : 'ALL');
+
     // 地區篩選
     const regionSelect = $('#filter-region');
     const currentRegion = regionSelect.val() || 'ALL';
@@ -1005,7 +1024,7 @@ function syncHouseholdAndDecisionDropdowns(presetHeadId = '', presetDmId = '') {
 
 function openRelationModalForCreate() {
     $('#edit-mode').val('CREATE');
-    $('#relationEditModalLabel').html('<i class="fa-solid fa-diagram-project text-primary me-1"></i> 新增人脈關係');
+    $('#relationEditModalLabel').html('<i class="fa-solid fa-people-arrows text-primary me-1"></i> 新增人脈關係');
     $('#form-relation-id').val(generateNextFamilyRelationId());
     $('#form-relation-type').val('');
     $('#form-is-cohabiting').val('');

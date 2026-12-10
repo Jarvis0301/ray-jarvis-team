@@ -74,7 +74,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>疑慮／客訴</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>觀望／疑慮</span>
                                     <span class="fw-bold text-danger fs-6 text-end tabular-nums" id="hud-mood-alerts">0</span>
                                 </div>
                             </div>
@@ -86,7 +86,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-heart-pulse text-accent me-1"></i>好轉／回購</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-handshake text-accent me-1"></i>制度／招商</span>
                                     <span class="fw-bold text-accent fs-6 text-end tabular-nums" id="hud-care-focus">0</span>
                                 </div>
                             </div>
@@ -327,8 +327,8 @@
                                     <input type="text" class="form-control form-control-sm font-monospace" id="form-interaction-id" readonly>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label class="form-label" for="form-interaction-time">互動日期時間 <span class="text-danger">*</span></label>
-                                    <input type="datetime-local" class="form-control form-control-sm" id="form-interaction-time" required>
+                                    <label class="form-label" for="form-interaction-time">互動日期時間</label>
+                                    <input type="datetime-local" class="form-control form-control-sm" id="form-interaction-time">
                                 </div>
                                 <div class="col-12 col-md-4 d-flex align-items-end">
                                     <div class="form-check form-switch mb-1">
@@ -357,16 +357,26 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-interaction-type">溝通管道 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="form-interaction-type" required>
+                                        <option value="線下">線下</option>
                                         <option value="文字訊息">文字訊息</option>
                                         <option value="電話通話">電話通話</option>
                                         <option value="實體拜訪">實體拜訪</option>
                                         <option value="茶會聚會">茶會聚會</option>
                                         <option value="線上會議">線上會議</option>
+                                        <option value="未紀錄">未紀錄</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-interaction-purpose">關懷業務目的 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="form-interaction-purpose" required>
+                                        <option value="初識破冰">初識破冰</option>
+                                        <option value="產品試用">產品試用</option>
+                                        <option value="產品銷售">產品銷售</option>
+                                        <option value="後續跟進">後續跟進</option>
+                                        <option value="制度說明">制度說明</option>
+                                        <option value="產品與制度說明">產品與制度說明</option>
+                                        <option value="初識與制度說明">初識與制度說明</option>
+                                        <option value="觀察追蹤">觀察追蹤</option>
                                         <option value="常規關懷">常規關懷</option>
                                         <option value="試用3日回訪">試用3日回訪</option>
                                         <option value="好轉反應解答">好轉反應解答</option>
@@ -378,6 +388,9 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="form-customer-mood">顧客情緒反饋 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="form-customer-mood" required>
+                                        <option value="正向">正向</option>
+                                        <option value="中性">中性</option>
+                                        <option value="觀望">觀望</option>
                                         <option value="滿意正面">滿意正面</option>
                                         <option value="平淡普通">平淡普通</option>
                                         <option value="產生疑慮">產生疑慮</option>

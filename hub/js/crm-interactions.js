@@ -97,13 +97,6 @@ function bindEvents() {
         }
     });
 
-    $('#form-interaction-time').on('change', function () {
-        if ($('#form-mode').val() === 'CREATE') {
-            const datePart = String($(this).val() || '').split('T')[0];
-            $('#form-interaction-id').val(generateNextInteractionId(datePart));
-        }
-    });
-
     $('#interactionForm').on('submit', submitInteractionForm);
 
     $('#btn-view-to-edit').on('click', function () {
@@ -157,10 +150,10 @@ function getNowTimestampStr() {
 }
 
 function toDateTimeLocalValue(rawStr) {
-    if (!rawStr) return getNowDateTimeLocal();
+    if (!rawStr) return '';
     const clean = String(rawStr).trim();
     const dateIso = AppDate.toInput(clean);
-    if (!dateIso) return getNowDateTimeLocal();
+    if (!dateIso) return '';
 
     const timeMatch = clean.match(/(\d{1,2}):(\d{2})/);
     const hh = timeMatch ? String(timeMatch[1]).padStart(2, '0') : '09';
@@ -169,9 +162,10 @@ function toDateTimeLocalValue(rawStr) {
 }
 
 function toSheetTimestamp(localVal) {
-    if (!localVal) return getNowTimestampStr();
+    if (!localVal) return '';
     const [datePart, timePart] = String(localVal).split('T');
-    const sheetDate = AppDate.toSheet(datePart, AppDate.toSheet(getTodayIso()));
+    const sheetDate = AppDate.toSheet(datePart, '');
+    if (!sheetDate) return '';
     const hhmm = timePart ? `${timePart}:00` : '00:00:00';
     return `${sheetDate} ${hhmm}`;
 }
@@ -199,22 +193,18 @@ function getFollowupStatus(nextFollowupDate) {
     return 'SCHEDULED';
 }
 
-function generateNextInteractionId(dateIsoStr) {
-    const targetIso = dateIsoStr && /^\d{4}-\d{2}-\d{2}$/.test(dateIsoStr) ? dateIsoStr : getTodayIso();
-    const compactDate = targetIso.replace(/-/g, '');
-    const prefix = `INT-${compactDate}-`;
-
+function generateNextInteractionId() {
+    if (!interactionsList || interactionsList.length === 0) return 'CARE-0001';
     const seqs = interactionsList
         .map(item => {
-            const id = String(item.interaction_id || '');
-            if (!id.startsWith(prefix)) return 0;
-            const m = id.match(/(\d{4})$/);
+            const id = String(item.interaction_id || '').trim();
+            const m = id.match(/^CARE-(\d+)$/i);
             return m ? parseInt(m[1], 10) : 0;
         })
         .filter(n => !isNaN(n));
 
     const nextSeq = (seqs.length > 0 ? Math.max(...seqs) : 0) + 1;
-    return `${prefix}${String(nextSeq).padStart(4, '0')}`;
+    return `CARE-${String(nextSeq).padStart(4, '0')}`;
 }
 
 // ============================================================================
@@ -353,6 +343,60 @@ function populateDynamicSelects() {
         searchable: true,
         dropdownParent: '#interactionDetailModal'
     });
+
+    // 5. 動態合併實際資料中的溝通管道 / 關懷目的 / 顧客情緒選項
+    syncDynamicChoiceOptions('#filter-type', '#form-interaction-type', '全部管道', [
+        '線下', '文字訊息', '電話通話', '實體拜訪', '茶會聚會', '線上會議', '未紀錄'
+    ], interactionsList.map(i => i.interaction_type));
+
+    syncDynamicChoiceOptions('#filter-purpose', '#form-interaction-purpose', '全部目的', [
+        '初識破冰', '產品試用', '產品銷售', '後續跟進', '制度說明', '產品與制度說明', '初識與制度說明', '觀察追蹤',
+        '常規關懷', '試用3日回訪', '好轉反應解答', '耗盡回購提醒', '沉睡喚醒', '事業招商'
+    ], interactionsList.map(i => i.interaction_purpose));
+
+    syncDynamicChoiceOptions('#filter-mood', '#form-customer-mood', '全部情緒', [
+        '正向', '中性', '觀望', '滿意正面', '平淡普通', '產生疑慮', '抱怨客訴'
+    ], interactionsList.map(i => i.customer_mood));
+
+    initTagSelect2('#form-interaction-type');
+    initTagSelect2('#form-interaction-purpose');
+    initTagSelect2('#form-customer-mood');
+}
+
+function syncDynamicChoiceOptions(filterSelector, formSelector, allLabel, baseOptions, actualValues) {
+    const merged = Array.from(new Set([
+        ...baseOptions,
+        ...actualValues.map(v => String(v || '').trim()).filter(Boolean)
+    ]));
+
+    const currentFilterVal = $(filterSelector).val() || 'ALL';
+    const filterHtml = [`<option value="ALL">${escapeHtml(allLabel)}</option>`]
+        .concat(merged.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`))
+        .join('');
+    $(filterSelector).html(filterHtml);
+    if (merged.includes(currentFilterVal)) {
+        $(filterSelector).val(currentFilterVal);
+    }
+
+    const currentFormVal = $(formSelector).val();
+    const formHtml = merged.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    $(formSelector).html(formHtml);
+    if (currentFormVal && merged.includes(currentFormVal)) {
+        $(formSelector).val(currentFormVal);
+    }
+}
+
+function initTagSelect2(selector) {
+    const $el = $(selector);
+    if ($el.hasClass('select2-hidden-accessible')) {
+        $el.select2('destroy');
+    }
+    $el.select2({
+        theme: 'bootstrap-5',
+        tags: true,
+        width: '100%',
+        dropdownParent: $('#interactionDetailModal')
+    });
 }
 
 // ============================================================================
@@ -435,11 +479,16 @@ function updateHudStats(dataset) {
         const s = getFollowupStatus(i.next_followup_date);
         return s === 'OVERDUE' || s === 'TODAY' || s === 'DUE_SOON';
     }).length;
-    const moodAlerts = dataset.filter(i => i.customer_mood === '產生疑慮' || i.customer_mood === '抱怨客訴').length;
+    const moodAlerts = dataset.filter(i =>
+        ['觀望', '產生疑慮', '抱怨客訴', '負面'].includes(i.customer_mood)
+    ).length;
 
     const currentMonthPrefix = getTodayIso().substring(0, 7); // YYYY-MM
     const monthCount = dataset.filter(i => AppDate.toInput(i.interaction_time).startsWith(currentMonthPrefix)).length;
-    const careFocus = dataset.filter(i => i.interaction_purpose === '好轉反應解答' || i.interaction_purpose === '耗盡回購提醒').length;
+    const careFocus = dataset.filter(i => {
+        const p = String(i.interaction_purpose || '');
+        return p.includes('制度') || p.includes('招商');
+    }).length;
 
     $('#hud-total-interactions').text(total);
     $('#hud-pinned-interactions').text(pinned);
@@ -453,36 +502,38 @@ function updateHudStats(dataset) {
 // 7. 標籤樣式渲染 (Badges)
 // ============================================================================
 function renderTypeBadge(type) {
-    const map = {
-        '文字訊息': { icon: 'fa-solid fa-comment-dots', cls: 'badge-info-subtle' },
-        '電話通話': { icon: 'fa-solid fa-phone', cls: 'badge-primary-subtle' },
-        '實體拜訪': { icon: 'fa-solid fa-house-user', cls: 'badge-success-subtle' },
-        '茶會聚會': { icon: 'fa-solid fa-mug-hot', cls: 'badge-warning-subtle' },
-        '線上會議': { icon: 'fa-solid fa-video', cls: 'badge-secondary-subtle' }
-    };
-    const cfg = map[type] || { icon: 'fa-solid fa-comments', cls: 'badge-gray-subtle' };
-    return UIBadges.common.custom({ text: type || '未設定', icon: cfg.icon, className: cfg.cls });
+    const val = String(type || '').trim();
+    let cfg = { icon: 'fa-solid fa-comments', cls: 'badge-gray-subtle' };
+    if (val.includes('文字')) cfg = { icon: 'fa-solid fa-comment-dots', cls: 'badge-info-subtle' };
+    else if (val.includes('電話')) cfg = { icon: 'fa-solid fa-phone', cls: 'badge-primary-subtle' };
+    else if (val.includes('線下') || val.includes('拜訪')) cfg = { icon: 'fa-solid fa-location-dot', cls: 'badge-success-subtle' };
+    else if (val.includes('茶會')) cfg = { icon: 'fa-solid fa-mug-hot', cls: 'badge-warning-subtle' };
+    else if (val.includes('線上')) cfg = { icon: 'fa-solid fa-video', cls: 'badge-secondary-subtle' };
+    return UIBadges.common.custom({ text: val || '未設定', icon: cfg.icon, className: cfg.cls });
 }
 
 function renderPurposeBadge(purpose) {
-    const map = {
-        '常規關懷': 'badge-outline-primary',
-        '試用3日回訪': 'badge-outline-info',
-        '好轉反應解答': 'badge-outline-warning',
-        '耗盡回購提醒': 'badge-outline-success',
-        '沉睡喚醒': 'badge-outline-secondary',
-        '事業招商': 'badge-outline-danger'
-    };
-    const cls = map[purpose] || 'badge-outline-gray';
-    return UIBadges.common.custom({ text: purpose || '未設定', className: cls });
+    const val = String(purpose || '').trim();
+    let cls = 'badge-outline-gray';
+    if (val.includes('制度') || val.includes('招商')) cls = 'badge-outline-danger';
+    else if (val.includes('銷售') || val.includes('回購')) cls = 'badge-outline-success';
+    else if (val.includes('試用') || val.includes('回訪')) cls = 'badge-outline-info';
+    else if (val.includes('好轉')) cls = 'badge-outline-warning';
+    else if (val.includes('破冰') || val.includes('常規')) cls = 'badge-outline-primary';
+    else if (val.includes('跟進') || val.includes('追蹤') || val.includes('喚醒')) cls = 'badge-outline-secondary';
+    return UIBadges.common.custom({ text: val || '未設定', className: cls });
 }
 
 function renderMoodBadge(mood) {
     const map = {
+        '正向': { icon: 'fa-solid fa-face-laugh-beam', cls: 'badge-success-subtle' },
         '滿意正面': { icon: 'fa-solid fa-face-laugh-beam', cls: 'badge-success-subtle' },
+        '中性': { icon: 'fa-solid fa-face-meh', cls: 'badge-secondary-subtle' },
         '平淡普通': { icon: 'fa-solid fa-face-meh', cls: 'badge-secondary-subtle' },
+        '觀望': { icon: 'fa-solid fa-circle-question', cls: 'badge-warning-subtle' },
         '產生疑慮': { icon: 'fa-solid fa-circle-question', cls: 'badge-warning-subtle' },
-        '抱怨客訴': { icon: 'fa-solid fa-triangle-exclamation', cls: 'badge-danger-subtle' }
+        '抱怨客訴': { icon: 'fa-solid fa-triangle-exclamation', cls: 'badge-danger-subtle' },
+        '負面': { icon: 'fa-solid fa-triangle-exclamation', cls: 'badge-danger-subtle' }
     };
     const cfg = map[mood] || { icon: 'fa-solid fa-face-meh', cls: 'badge-gray-subtle' };
     return UIBadges.common.custom({ text: mood || '未設定', icon: cfg.icon, className: cfg.cls });
@@ -578,7 +629,7 @@ function renderInteractionCards(list) {
         const partName = escapeHtml(EntityResolver.partner(item.partner_id, partnerMasterList, personMasterList, 1));
         const timeDisp = formatDisplayDateTime(item.interaction_time);
         const isPinned = item.is_pinned === 'Y';
-        const isMoodAlert = item.customer_mood === '產生疑慮' || item.customer_mood === '抱怨客訴';
+        const isMoodAlert = ['觀望', '產生疑慮', '抱怨客訴', '負面'].includes(item.customer_mood);
         const followupStatus = getFollowupStatus(item.next_followup_date);
         const isDue = followupStatus === 'OVERDUE' || followupStatus === 'TODAY';
 
@@ -755,10 +806,14 @@ function renderChartsView(dataset) {
     // 3. 顧客情緒反饋分佈
     const moodStat = buildCountMap(dataset, i => i.customer_mood);
     const moodColorMap = {
+        '正向': '#10b981',
         '滿意正面': '#10b981',
+        '中性': '#94a3b8',
         '平淡普通': '#94a3b8',
+        '觀望': '#f59e0b',
         '產生疑慮': '#f59e0b',
-        '抱怨客訴': '#f43f5e'
+        '抱怨客訴': '#f43f5e',
+        '負面': '#f43f5e'
     };
     AppChart.render('chart-customer-mood', AppChart.createDoughnut({
         labels: moodStat.labels,
@@ -807,16 +862,25 @@ function openInteractionModalForCreate(presetCustomerId = '') {
 
     const nowLocal = getNowDateTimeLocal();
     $('#form-interaction-time').val(nowLocal);
-    $('#form-interaction-id').val(generateNextInteractionId(nowLocal.split('T')[0]));
+    $('#form-interaction-id').val(generateNextInteractionId());
     $('#form-is-pinned').prop('checked', false);
 
     $('#form-customer-id').val(presetCustomerId || '').trigger('change');
     $('#form-partner-id').val('').trigger('change');
-    $('#form-interaction-type').val('文字訊息');
-    $('#form-interaction-purpose').val('常規關懷');
-    $('#form-customer-mood').val('滿意正面');
+    $('#form-interaction-type').val('線下').trigger('change');
+    $('#form-interaction-purpose').val('初識破冰').trigger('change');
+    $('#form-customer-mood').val('正向').trigger('change');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('interactionDetailModal')).show();
+}
+
+function ensureSelectOption(selector, value) {
+    if (!value) return;
+    const $el = $(selector);
+    if ($el.find(`option[value="${CSS.escape(value)}"]`).length === 0) {
+        $el.append(new Option(value, value, true, true));
+    }
+    $el.val(value).trigger('change');
 }
 
 function openInteractionModalForEdit(interactionId) {
@@ -832,9 +896,9 @@ function openInteractionModalForEdit(interactionId) {
 
     $('#form-customer-id').val(item.customer_id).trigger('change');
     $('#form-partner-id').val(item.partner_id).trigger('change');
-    $('#form-interaction-type').val(item.interaction_type || '文字訊息');
-    $('#form-interaction-purpose').val(item.interaction_purpose || '常規關懷');
-    $('#form-customer-mood').val(item.customer_mood || '滿意正面');
+    ensureSelectOption('#form-interaction-type', item.interaction_type || '線下');
+    ensureSelectOption('#form-interaction-purpose', item.interaction_purpose || '後續跟進');
+    ensureSelectOption('#form-customer-mood', item.customer_mood || '中性');
 
     $('#form-summary').val(item.summary || '');
     $('#form-details').val(item.details || '');
@@ -960,12 +1024,12 @@ async function submitInteractionForm(e) {
         interaction_id: interactionId,
         customer_id: customerId,
         partner_id: partnerId,
-        interaction_type: $('#form-interaction-type').val() || '文字訊息',
-        interaction_purpose: $('#form-interaction-purpose').val() || '常規關懷',
+        interaction_type: $('#form-interaction-type').val() || '線下',
+        interaction_purpose: $('#form-interaction-purpose').val() || '後續跟進',
         interaction_time: toSheetTimestamp($('#form-interaction-time').val()),
         summary: summary,
         details: $('#form-details').val().trim(),
-        customer_mood: $('#form-customer-mood').val() || '滿意正面',
+        customer_mood: $('#form-customer-mood').val() || '中性',
         next_followup_date: AppDate.toSheet($('#form-next-followup-date').val(), ''),
         next_followup_topic: $('#form-next-followup-topic').val().trim(),
         is_pinned: $('#form-is-pinned').is(':checked') ? 'Y' : 'N',
