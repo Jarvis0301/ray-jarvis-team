@@ -1,5 +1,34 @@
 # 榮祥團隊網站開發與 UI 規範 (`ray-jarvis-team`)
 
+## 基本操作、資料安全與開發總則
+
+### 1. 資料安全、雲端硬碟與測試鐵律
+- **禁止擅動檔案與資料**：禁止隨意刪除、修改 Google 雲端硬碟或電腦中的資料與檔案。
+- **異動前必先抓取最新狀態**：異動任何試算表或程式碼之前，**必須先抓取該試算表、程式碼檔案的最新資料與檔案**。
+- **雲端與本機同步詢問**：日後異動 Google 雲端硬碟的試算表等資料庫內容時，須同步詢問使用者是否同步異動本機端的資料。
+- **雲端硬碟範圍界定**：雲端硬碟的資料夾除非有特別指明是電腦、筆電的備份資料，否則皆指「我的雲端硬碟」或「與我共用」中的資料。
+- **測試操作邊界**：測試過程中，除非確認為測試資料，否則一律只能測試「查詢」，不能測試「新增」、「刪除」、「修改」。
+
+### 2. 語言與設計基準文件
+- **語言規範**：除非有指定，否則全站文案、註解與回覆皆以**繁體中文（台灣商業繁體 `zh-TW`）**為主，嚴禁中國大陸軟體工程與互聯網黑話。
+- **基準規範文件**：開發與設計本網站專案時，須嚴格依據 `D:\資料庫\生活\工作\葡眾\網站\設計資料\` 內的以下文件作為最高準則（除非有需要提出討論或修正）：
+  - `設計規範.docx`
+  - `資料庫架構.xlsx`
+  - `選單架構.xlsx`
+  - `code_artifact.md`（系統架構與開發準則）
+  - `BUSINESS_LOGIC_GUIDE.md`（全域業務邏輯指引與規則）
+
+### 3. 共用元件、樣式與客製化準則
+- **共用 CSS / JS 優先**：以 `assets/js/common.js` 與 `assets/css/scss/common.scss` 所定義的共用 CSS、JS 為設計準則（除非特別指定）。若單一頁面有客製化 CSS（包含 `badge`）或 JS 需求，可先撰寫，並主動提出討論是否需要抽取成共用元件標準。
+- **共用核心元件與按需選用**：優先共用 `AppDialog`、`AppToast`、`AppLoading`、`AppChart`、`AppDate`、`EntityResolver`、`UIBadges` 等 CSS 與 JS；但部分工具元件須依實際業務情況使用（例如 `AppCalc` 僅用在需要高精度運算的情境）。
+- **Badge 樣式共用**：除非特別指定，否則全站 `badge` 樣式均使用共用 CSS（並優先搭配 `UIBadges`）。
+- **DataTables 共用規範**：
+  - `.dataTable` 均套用共用 CSS 樣式（除非特別指定）。
+  - `.DataTable({})` 的設定（包含繁體中文語系），除非確實有特殊需求，否則皆套用共用 JS 設定。
+- **彈出視窗與按鈕樣式一致**：全站彈出視窗（Modal）與按鈕（`btn-sm rounded-pill` 等）的樣式規則須維持一致，實作時比照現有已完成頁面（如 `hub/org-persons.html`、`hub/psi-outbound.html`、`hub/prd-basic.html`）。
+
+---
+
 ## 權限與功能邊界
 
 - **團隊版（`team/`）沒有新增／編輯／刪除資料的權限**：團隊版頁面僅供檢視與日常工具輔助，**不可**加入「新增」按鈕（如 `#btn-open-create-modal`）、新增／編輯 Modal 或 `SheetAdapter.createRow` 等寫入試算表功能；資料異動統一由核心版（`hub/`）負責。
@@ -154,6 +183,7 @@
   - **06_財務**：來源 `1j_0Ok4fFdtWM5CN32uB2mSuWURlttChLjZUG6Ub2CW8` → 執行期 `1UvCd-xcIbwgK5bK_WR3g-yIofkFs0OfPT8F0Fv5GTcU`
   - **07_系統（選單架構）**：來源 `11yONIoKD3OW81H9oEYgF-ss4n40WDWJFGs5dHjkFEqw` → 執行期 `1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw`
   - **07_系統（業績日曆）**：來源 `1L5v3Azrhbt2yZ-lRvRtEi8NtvyzDDSYyBu57KU790IA` → 執行期 `1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw`
+  - **07_系統（全域參數）**：來源 `1L5v3Azrhbt2yZ-lRvRtEi8NtvyzDDSYyBu57KU790IA` → 執行期 `1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw`
   - **08_馬來西亞**：來源 `10tYT-Ix_O4KFfjFr_SOFBubp1t6-e_vi1xh-N4DfKWA` → 執行期 `1ggHPMcA3OFTnN62LPl3khTckpaOtHlwnjHKmOHRyTnM`
   - **09_人員**：來源 `1qaW2-dWtiPCATP_Bji3Lj2pO_c2Ev1hG0ph2ywG65DY` → 執行期 `1RB0czTwlWP1021OUVYHc__-0vtqOcE9ltSPxrY8jH_4`
 

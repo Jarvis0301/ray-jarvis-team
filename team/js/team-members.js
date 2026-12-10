@@ -25,11 +25,7 @@ const TEAM_MEMBERS_STATE = {
     selfUplineSet: new Set(),
     lineMode: 'placement', // 'placement' | 'sponsor' | 'mentor'
     zoom: 1.0,
-    dataTable: null,
-    chartRank: null,
-    chartMarket: null,
-    chartLocation: null,
-    chartStatus: null
+    dataTable: null
 };
 
 // --------------------------------------------------------------------------
@@ -1036,9 +1032,10 @@ function renderTreeView() {
     $container.append($forest);
 }
 
-// 視圖 4：統計圖表 (4 張表：職級由大到小、所屬市場、駐點區域、營運狀態)
+// 視圖 4：統計圖表 (4 張表：職級由大到小、所屬市場、駐點區域、營運狀態，統一使用 AppChart)
 function renderChartsView() {
     const list = TEAM_MEMBERS_STATE.filteredPartners;
+    if (typeof AppChart === 'undefined') return;
 
     // 1. 職級結構分佈 (依 rank_level 由大到小排序)
     const rankStats = {};
@@ -1051,27 +1048,12 @@ function renderChartsView() {
     });
     const sortedRanks = Object.entries(rankStats).sort((a, b) => b[1].level - a[1].level);
 
-    const rankCtx = document.getElementById('chartRank')?.getContext('2d');
-    if (rankCtx) {
-        if (TEAM_MEMBERS_STATE.chartRank) TEAM_MEMBERS_STATE.chartRank.destroy();
-        TEAM_MEMBERS_STATE.chartRank = new Chart(rankCtx, {
-            type: 'doughnut',
-            data: {
-                labels: sortedRanks.map(e => e[0]),
-                datasets: [{
-                    data: sortedRanks.map(e => e[1].count),
-                    backgroundColor: ['#facc15', '#38bdf8', '#0284c7', '#10b981', '#a855f7', '#f97316', '#64748b'],
-                    borderWidth: 2,
-                    borderColor: '#0f172a'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
-            }
-        });
-    }
+    AppChart.render('chartRank', AppChart.createDoughnut({
+        labels: sortedRanks.map(e => e[0]),
+        data: sortedRanks.map(e => e[1].count),
+        colors: ['#facc15', '#38bdf8', '#0284c7', '#10b981', '#a855f7', '#f97316', '#64748b'],
+        unit: '位'
+    }));
 
     // 2. 所屬國家市場分佈
     const marketCounts = { '台灣 (TW)': 0, '馬來西亞 (MY)': 0 };
@@ -1080,61 +1062,28 @@ function renderChartsView() {
         else marketCounts['台灣 (TW)'] += 1;
     });
 
-    const marketCtx = document.getElementById('chartMarket')?.getContext('2d');
-    if (marketCtx) {
-        if (TEAM_MEMBERS_STATE.chartMarket) TEAM_MEMBERS_STATE.chartMarket.destroy();
-        TEAM_MEMBERS_STATE.chartMarket = new Chart(marketCtx, {
-            type: 'doughnut',
-            data: {
-                labels: Object.keys(marketCounts),
-                datasets: [{
-                    data: Object.values(marketCounts),
-                    backgroundColor: ['#38bdf8', '#facc15'],
-                    borderWidth: 2,
-                    borderColor: '#0f172a'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
-            }
-        });
-    }
+    AppChart.render('chartMarket', AppChart.createDoughnut({
+        labels: Object.keys(marketCounts),
+        data: Object.values(marketCounts),
+        colors: ['#38bdf8', '#facc15'],
+        unit: '位'
+    }));
 
     // 3. 駐點區域分佈 (依人數由多到少排序)
     const locCounts = {};
     list.forEach(p => {
-        const loc = p.location || '未設定';
+        const loc = p.location || '未填';
         locCounts[loc] = (locCounts[loc] || 0) + 1;
     });
     const sortedLocs = Object.entries(locCounts).sort((a, b) => b[1] - a[1]);
 
-    const locCtx = document.getElementById('chartLocation')?.getContext('2d');
-    if (locCtx) {
-        if (TEAM_MEMBERS_STATE.chartLocation) TEAM_MEMBERS_STATE.chartLocation.destroy();
-        TEAM_MEMBERS_STATE.chartLocation = new Chart(locCtx, {
-            type: 'bar',
-            data: {
-                labels: sortedLocs.map(e => e[0]),
-                datasets: [{
-                    label: '人數',
-                    data: sortedLocs.map(e => e[1]),
-                    backgroundColor: '#38bdf8',
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { ticks: { color: '#cbd5e1' }, grid: { display: false } },
-                    y: { ticks: { color: '#cbd5e1', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
-    }
+    AppChart.render('chartLocation', AppChart.createBar({
+        labels: sortedLocs.map(e => e[0]),
+        data: sortedLocs.map(e => e[1]),
+        datasetLabel: '人數',
+        colors: '#38bdf8',
+        unit: '位'
+    }));
 
     // 4. 營運狀態分佈
     const statusCounts = {};
@@ -1143,31 +1092,13 @@ function renderChartsView() {
         statusCounts[st] = (statusCounts[st] || 0) + 1;
     });
 
-    const statusCtx = document.getElementById('chartStatus')?.getContext('2d');
-    if (statusCtx) {
-        if (TEAM_MEMBERS_STATE.chartStatus) TEAM_MEMBERS_STATE.chartStatus.destroy();
-        TEAM_MEMBERS_STATE.chartStatus = new Chart(statusCtx, {
-            type: 'bar',
-            data: {
-                labels: Object.keys(statusCounts),
-                datasets: [{
-                    label: '人數',
-                    data: Object.values(statusCounts),
-                    backgroundColor: ['#10b981', '#f59e0b', '#64748b', '#ef4444'],
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { ticks: { color: '#cbd5e1' }, grid: { display: false } },
-                    y: { ticks: { color: '#cbd5e1', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
-    }
+    AppChart.render('chartStatus', AppChart.createBar({
+        labels: Object.keys(statusCounts),
+        data: Object.values(statusCounts),
+        datasetLabel: '人數',
+        colors: ['#10b981', '#f59e0b', '#64748b', '#ef4444'],
+        unit: '位'
+    }));
 }
 
 function escapeHtml(str) {

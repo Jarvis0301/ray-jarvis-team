@@ -22,15 +22,6 @@ const SHEET_NAMES = {
     PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON
 };
 
-const DIMENSION_LABELS = {
-    DIGEST: '腸道機能',
-    IMMUNE: '免疫調節',
-    ENERGY: '精神活力',
-    SLEEP: '睡眠舒壓',
-    METABOLISM: '新陳代謝',
-    CIRCULATION: '循環健康'
-};
-
 let appState = {
     assessments: [],
     rules: [],
@@ -315,7 +306,7 @@ function renderRulesTable() {
     appState.rules.forEach(r => {
         $tbody.append(`
             <tr>
-                <td><span class="badge bg-dark border border-secondary">${r.priority}</span></td>
+                <td><span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25">${r.priority}</span></td>
                 <td>
                     <div class="fw-bold text-light">${r.rule_name}</div>
                     <div class="small font-monospace text-muted">${r.rule_code || r.rule_id}</div>
@@ -336,7 +327,7 @@ function renderRulesTable() {
 }
 
 function nextDatedId(list, key, prefix) {
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const today = AppDate.now('input').replace(/-/g, '');
     const nums = list
         .filter(x => String(x[key]).startsWith(`${prefix}-${today}-`))
         .map(x => {
@@ -370,7 +361,7 @@ async function handleSaveAssessment(e) {
     const mode = $('#formAssessmentMode').val();
     const id = $('#formAssessmentId').val();
     const existing = appState.assessments.find(x => x.assessment_id === id);
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const now = AppDate.now('full');
     const user = getCurrentUser();
 
     const row = [
@@ -413,15 +404,20 @@ async function handleSaveAssessment(e) {
     }
 }
 
-async function deleteAssessment(id) {
-    if (!confirm(`確定要刪除問卷 ${id} 嗎？`)) return;
-    try {
-        await SheetAdapter.deleteRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, GAS_DEPLOY_ID.CRM);
-        AppToast.success('已刪除問卷紀錄');
-        await fetchGoogleSheetsData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    }
+function deleteAssessment(id) {
+    AppDialog.confirm(
+        `確定要刪除健康問卷【${id}】嗎？`,
+        async function () {
+            try {
+                await SheetAdapter.deleteRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, GAS_DEPLOY_ID.CRM);
+                AppToast.success('已刪除問卷紀錄');
+                await fetchGoogleSheetsData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            }
+        },
+        { title: '確認刪除問卷紀錄', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 function openRuleModal(id = null) {
@@ -448,7 +444,7 @@ async function handleSaveRule(e) {
     const mode = $('#formRuleMode').val();
     const id = $('#formRuleId').val();
     const existing = appState.rules.find(x => x.rule_id === id);
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const now = AppDate.now('full');
     const user = getCurrentUser();
 
     const row = [
@@ -483,15 +479,20 @@ async function handleSaveRule(e) {
     }
 }
 
-async function deleteRule(id) {
-    if (!confirm(`確定要刪除規則 ${id} 嗎？`)) return;
-    try {
-        await SheetAdapter.deleteRow(SHEET_NAMES.ASSESSMENT_RULES, id, GAS_DEPLOY_ID.CRM);
-        AppToast.success('已刪除推薦規則');
-        await fetchGoogleSheetsData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    }
+function deleteRule(id) {
+    AppDialog.confirm(
+        `確定要刪除推薦規則【${id}】嗎？`,
+        async function () {
+            try {
+                await SheetAdapter.deleteRow(SHEET_NAMES.ASSESSMENT_RULES, id, GAS_DEPLOY_ID.CRM);
+                AppToast.success('已刪除推薦規則');
+                await fetchGoogleSheetsData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            }
+        },
+        { title: '確認刪除推薦規則', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 function bindEvents() {

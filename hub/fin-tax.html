@@ -833,109 +833,52 @@
             return resolved;
         }
 
-        /**
-         * =========================================================================
-         * 2. 生產級稅務健保與匯率參數資料庫 (Mock Database on Schema 605)
-         * =========================================================================
-         */
-        let taxConfigsDatabase = [
-            {
-                config_id: 1,
-                country_code: "TW",
-                tax_type: "TW_INCOME_TAX",
-                tax_name: "台灣執行業務所得稅代扣",
-                tax_rate: 0.1000,
-                threshold_amount: 20000.00,
-                upper_limit_amount: null,
-                fx_rate_to_twd: 1.0000,
-                effective_date: "2026-01-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "所得稅法第88條，執行業務所得 (9A/9B) 單筆達 20,000 元代扣 10%"
-            },
-            {
-                config_id: 2,
-                country_code: "TW",
-                tax_type: "TW_NHI_2ND",
-                tax_name: "台灣二代健保補充保費",
-                tax_rate: 0.0211,
-                threshold_amount: 20000.00,
-                upper_limit_amount: 10000000.00,
-                fx_rate_to_twd: 1.0000,
-                effective_date: "2026-01-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "全民健康保險法第31條，執行業務收入單筆達 20,000 元扣 2.11%，單筆上限 1,000 萬元"
-            },
-            {
-                config_id: 3,
-                country_code: "MY",
-                tax_type: "MY_WITHHOLDING_107D",
-                tax_name: "馬來西亞 107D 代理扣繳稅",
-                tax_rate: 0.0200,
-                threshold_amount: 0.00,
-                upper_limit_amount: null,
-                fx_rate_to_twd: 7.2500,
-                effective_date: "2026-01-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "Income Tax Act 1967 Section 107D，支付個人代理人/直銷商佣金扣繳 2%"
-            },
-            {
-                config_id: 4,
-                country_code: "GLOBAL",
-                tax_type: "OFFICIAL_FX_RATE",
-                tax_name: "台馬官方月度結算匯率",
-                tax_rate: 0.0000,
-                threshold_amount: 0.00,
-                upper_limit_amount: null,
-                fx_rate_to_twd: 7.2500,
-                effective_date: "2026-08-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "榮祥團隊 2026-08 業績期官方鎖定結算基準匯率 (1 MYR = 7.2500 TWD)"
-            },
-            {
-                config_id: 5,
-                country_code: "GLOBAL",
-                tax_type: "OFFICIAL_FX_RATE",
-                tax_name: "台美官方主機/軟體匯率",
-                tax_rate: 0.0000,
-                threshold_amount: 0.00,
-                upper_limit_amount: null,
-                fx_rate_to_twd: 32.1000,
-                effective_date: "2026-08-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "團隊雲端主機與全球 API 費用折算基準匯率 (1 USD = 32.1000 TWD)"
-            },
-            {
-                config_id: 6,
-                country_code: "TW",
-                tax_type: "TW_INCOME_TAX_NON_RESIDENT",
-                tax_name: "台灣非境內居住者扣繳稅",
-                tax_rate: 0.2000,
-                threshold_amount: 0.00,
-                upper_limit_amount: null,
-                fx_rate_to_twd: 1.0000,
-                effective_date: "2026-01-01",
-                expiration_date: null,
-                is_active: "Y",
-                description: "在華無居所且未住滿 183 天之外籍個人，各類所得扣繳率 20%"
-            }
-        ];
+        const FIN_SHEET_ID = "1UvCd-xcIbwgK5bK_WR3g-yIofkFs0OfPT8F0Fv5GTcU";
+        const FIN_TAX_SHEET = "稅務健保";
+        const FIN_GAS_URL = "https://script.google.com/macros/s/AKfycbwb-U04K5dY0H2nKtHEfZODp6KvwbsTbsqpEIS5CpHXy3N6sca4SIj3KIdrsYzOUB0jzQ/exec";
 
+        let taxConfigsDatabase = [];
         let dataTableInstance = null;
         let fxChartInstance = null;
+
+        async function syncTaxConfigsFromCloud() {
+            const url = `https://docs.google.com/spreadsheets/d/${FIN_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(FIN_TAX_SHEET)}`;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const csv = await res.text();
+                const parsed = Papa.parse(csv, { header: false, skipEmptyLines: true });
+                const rows = (parsed.data || []).slice(1);
+                taxConfigsDatabase = rows.map(r => ({
+                    config_id:          String(r[0] || '').trim(),
+                    country_code:       String(r[1] || 'TW').trim().toUpperCase(),
+                    tax_type:           String(r[2] || '').trim(),
+                    tax_name:           String(r[3] || '').trim(),
+                    tax_rate:           parseFloat(r[4]) || 0,
+                    threshold_amount:   parseFloat(r[5]) || 0,
+                    upper_limit_amount: r[6] ? parseFloat(r[6]) : null,
+                    fx_rate_to_twd:     parseFloat(r[7]) || 1.0,
+                    effective_date:     String(r[8] || '').trim(),
+                    expiration_date:    String(r[9] || '').trim() || null,
+                    is_active:          String(r[10] || 'Y').trim().toUpperCase(),
+                    description:        String(r[11] || '').trim()
+                })).filter(c => c.config_id && c.tax_name);
+                if (dataTableInstance) reloadDataTable();
+                if (typeof updateOrbitMetrics === 'function') updateOrbitMetrics();
+            } catch (err) {
+                console.warn('無法自試算表讀取稅務健保資料:', err);
+            }
+        }
 
         /**
          * =========================================================================
          * 3. 頁面初始化與互動綁定
          * =========================================================================
          */
-        $(document).ready(function() {
+        $(document).ready(async function() {
             initDataTable();
             initFxChart();
+            await syncTaxConfigsFromCloud();
             runSandboxCalculation();
 
             // 沙盒動態事件監聽
@@ -975,44 +918,62 @@
                 runSandboxCalculation();
             });
 
-            // 儲存新參數
-            $('#btnSaveTaxConfig').on('click', function() {
+            // 儲存新參數並寫入 06_財務 -> 稅務健保
+            $('#btnSaveTaxConfig').on('click', async function() {
                 const form = $('#formTaxConfig')[0];
-                if (form.checkValidity()) {
-                    const newConfig = {
-                        config_id: taxConfigsDatabase.length + 1,
-                        country_code: $('#formCountryCode').val(),
-                        tax_type: $('#formTaxType').val(),
-                        tax_name: $('#formTaxName').val(),
-                        tax_rate: parseFloat($('#formTaxRate').val()) || 0,
-                        threshold_amount: parseFloat($('#formThresholdAmount').val()) || 0,
-                        upper_limit_amount: parseFloat($('#formUpperLimitAmount').val()) || null,
-                        fx_rate_to_twd: parseFloat($('#formFxRateToTwd').val()) || 1.0,
-                        effective_date: $('#formEffectiveDate').val(),
-                        expiration_date: null,
-                        is_active: $('#formIsActive').val(),
-                        description: $('#formDescription').val()
-                    };
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                const nextId = String((taxConfigsDatabase.reduce((m, c) => Math.max(m, parseInt(c.config_id, 10) || 0), 0)) + 1);
+                const effDate = ($('#formEffectiveDate').val() || '').replace(/-/g, '/');
+                const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+                const newConfig = {
+                    config_id: nextId,
+                    country_code: $('#formCountryCode').val(),
+                    tax_type: $('#formTaxType').val(),
+                    tax_name: $('#formTaxName').val(),
+                    tax_rate: parseFloat($('#formTaxRate').val()) || 0,
+                    threshold_amount: parseFloat($('#formThresholdAmount').val()) || 0,
+                    upper_limit_amount: parseFloat($('#formUpperLimitAmount').val()) || 0,
+                    fx_rate_to_twd: parseFloat($('#formFxRateToTwd').val()) || 1.0,
+                    effective_date: effDate,
+                    expiration_date: '',
+                    is_active: $('#formIsActive').val(),
+                    description: $('#formDescription').val()
+                };
+                const rowData = [
+                    newConfig.config_id, newConfig.country_code, newConfig.tax_type, newConfig.tax_name,
+                    newConfig.tax_rate, newConfig.threshold_amount, newConfig.upper_limit_amount,
+                    newConfig.fx_rate_to_twd, newConfig.effective_date, '', newConfig.is_active,
+                    newConfig.description, 'SYSTEM', nowStr, 'SYSTEM', nowStr
+                ];
 
-                    taxConfigsDatabase.unshift(newConfig);
-                    reloadDataTable();
-                    updateOrbitMetrics();
+                const btn = $(this).prop('disabled', true);
+                try {
+                    await fetch(FIN_GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'create', sheetName: FIN_TAX_SHEET, key: nextId, rowData })
+                    });
+                    await syncTaxConfigsFromCloud();
                     bootstrap.Modal.getInstance($('#modalNewTaxConfig')[0]).hide();
                     form.reset();
-                    alert(`✅ 參數「${newConfig.tax_name}」發布成功！已同步生效至全站試算模組。`);
-                } else {
-                    form.reportValidity();
+                    alert(`✅ 參數「${newConfig.tax_name}」已寫入《06_財務 → 稅務健保》！`);
+                } catch (err) {
+                    alert('寫入雲端試算表失敗：' + (err.message || err));
+                } finally {
+                    btn.prop('disabled', false);
                 }
             });
 
-            // 雲端同步按鈕動態
-            $('#btnSyncCloudConfigs').on('click', function() {
+            // 雲端同步按鈕
+            $('#btnSyncCloudConfigs').on('click', async function() {
                 const btn = $(this);
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>參數同步中...');
-                setTimeout(function() {
-                    btn.html('<i class="fa-solid fa-circle-check text-success me-1"></i>參數已是最新版');
-                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>雲端同步'), 2500);
-                }, 1000);
+                await syncTaxConfigsFromCloud();
+                btn.html('<i class="fa-solid fa-circle-check text-success me-1"></i>參數已是最新版');
+                setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>雲端同步'), 2500);
             });
         });
 

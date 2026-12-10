@@ -1,6 +1,12 @@
-/* 頁面特定佈局與流動設定 */
+/* ==========================================================================
+   選單管理 (hub/sys-menus.html) 專屬樣式
+   ========================================================================== */
+
+/* 版本軌道切換器 */
 .portal-switcher {
     display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
     padding: 4px;
     background: var(--uvaco-bg-card-dark, rgba(15, 7, 24, 0.85));
     border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.22));
@@ -11,120 +17,222 @@
     background: transparent;
     border: none;
     color: var(--uvaco-text-muted, #a892bf);
-    padding: 8px 18px;
-    font-size: 0.88rem;
+    padding: 6px 12px;
+    font-size: 0.84rem;
     font-weight: 600;
     border-radius: var(--uvaco-border-radius-md, 8px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     transition: var(--uvaco-transition-base, all 0.25s ease);
-
-    &.active[data-portal="核心版"] {
-        background: linear-gradient(135deg, var(--uvaco-primary, #8b5cf6), var(--uvaco-primary-hover, #7c3aed));
-        color: var(--uvaco-text-light, #ffffff);
-        box-shadow: 0 4px 15px var(--uvaco-primary-glow, rgba(139, 92, 246, 0.4));
-    }
-
-    &.active[data-portal="團隊版"] {
-        background: linear-gradient(135deg, var(--uvaco-info, #0284c7), var(--uvaco-info-hover, #0369a1));
-        color: var(--uvaco-text-light, #ffffff);
-        box-shadow: 0 4px 15px var(--uvaco-info-glow, rgba(2, 132, 199, 0.4));
-    }
-
-    &.active[data-portal="公開版"] {
-        background: linear-gradient(135deg, var(--uvaco-success, #10b981), var(--uvaco-success-hover, #059669));
-        color: var(--uvaco-text-light, #ffffff);
-        box-shadow: 0 4px 15px var(--uvaco-success-glow, rgba(16, 185, 129, 0.4));
-    }
 }
 
-.quadrant-card {
-    background: var(--uvaco-bg-surface, #150a21);
-    border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.22));
-    border-radius: var(--uvaco-border-radius-lg, 14px);
-    padding: 14px 18px;
-    position: relative;
-    overflow: hidden;
-    transition: var(--uvaco-transition-fast, transform 0.2s ease, border-color 0.2s ease);
-
-    &:hover {
-        transform: translateY(-2px);
-        border-color: var(--uvaco-primary-hover, rgba(168, 85, 247, 0.5));
-    }
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-    }
+.portal-btn:hover {
+    color: var(--uvaco-text-light, #ffffff);
+    background: rgba(139, 92, 246, 0.1);
 }
 
-.quadrant-active::before { background: var(--uvaco-success, #10b981); }
-.quadrant-testing::before { background: var(--uvaco-warning, #fde047); }
-.quadrant-fixing::before { background: var(--uvaco-danger, #ef4444); }
-.quadrant-hidden::before { background: var(--uvaco-info, #06b6d4); }
+.portal-count-badge {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+}
 
+.portal-btn.active[data-portal="核心版"] {
+    background: linear-gradient(135deg, var(--uvaco-primary, #8b5cf6), var(--uvaco-primary-hover, #7c3aed));
+    color: var(--uvaco-text-light, #ffffff);
+    box-shadow: 0 4px 15px var(--uvaco-primary-glow, rgba(139, 92, 246, 0.4));
+}
+
+.portal-btn.active[data-portal="團隊版"] {
+    background: linear-gradient(135deg, var(--uvaco-info, #0284c7), var(--uvaco-info-hover, #0369a1));
+    color: var(--uvaco-text-light, #ffffff);
+    box-shadow: 0 4px 15px var(--uvaco-info-glow, rgba(2, 132, 199, 0.4));
+}
+
+.portal-btn.active[data-portal="公開版"] {
+    background: linear-gradient(135deg, var(--uvaco-success, #10b981), var(--uvaco-success-hover, #059669));
+    color: var(--uvaco-text-light, #ffffff);
+    box-shadow: 0 4px 15px var(--uvaco-success-glow, rgba(16, 185, 129, 0.4));
+}
+
+/* 樹狀拓樸畫布 */
 .topology-container {
-    max-height: 620px;
+    max-height: 640px;
     overflow-y: auto;
-    padding-right: 6px;
+    padding-right: 4px;
+}
+
+.tree-group {
+    margin-bottom: 8px;
+}
+
+.tree-children-list {
+    margin-top: 6px;
+    padding-left: 16px;
+    border-left: 1px dashed rgba(139, 92, 246, 0.28);
+    margin-left: 14px;
 }
 
 .tree-node-item {
     background: var(--uvaco-bg-card, rgba(28, 13, 46, 0.55));
     border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.16));
     border-radius: var(--uvaco-border-radius-md, 10px);
-    padding: 10px 14px;
-    margin-bottom: 8px;
+    padding: 9px 12px;
+    margin-bottom: 6px;
     cursor: pointer;
     transition: var(--uvaco-transition-fast, all 0.2s ease);
+}
 
-    &:hover {
-        background: var(--uvaco-bg-card-hover, #26123e);
-        border-color: var(--uvaco-primary, #8b5cf6);
-        transform: translateX(4px);
-    }
+.tree-node-item:hover {
+    background: var(--uvaco-bg-card-hover, #26123e);
+    border-color: var(--uvaco-primary, #8b5cf6);
+    transform: translateX(3px);
+}
 
-    &.selected {
-        background: var(--uvaco-bg-accent, rgba(139, 92, 246, 0.18));
-        border: 1px solid var(--uvaco-primary, #8b5cf6);
-        box-shadow: 0 0 16px var(--uvaco-primary-glow, rgba(139, 92, 246, 0.25));
-    }
+.tree-node-item.selected {
+    background: var(--uvaco-bg-accent, rgba(139, 92, 246, 0.2));
+    border: 1px solid var(--uvaco-primary, #8b5cf6);
+    box-shadow: 0 0 16px var(--uvaco-primary-glow, rgba(139, 92, 246, 0.25));
+}
+
+.tree-node-item.is-inactive {
+    opacity: 0.62;
 }
 
 .tree-node-level-0 {
     border-left: 4px solid var(--uvaco-primary, #8b5cf6);
-    margin-left: 0;
 }
 
 .tree-node-level-1 {
     border-left: 3px solid var(--uvaco-secondary, #ec4899);
-    margin-left: 24px;
 }
 
 .tree-node-level-hide {
     border-left: 3px dashed var(--uvaco-info, #06b6d4);
-    margin-left: 12px;
     background: var(--uvaco-bg-info, rgba(6, 182, 212, 0.08));
 }
 
+.tree-toggle-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    background: rgba(15, 7, 24, 0.6);
+    color: var(--uvaco-text-muted, #a892bf);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tree-toggle-btn:hover {
+    color: #fff;
+    border-color: var(--uvaco-primary, #8b5cf6);
+}
+
+.tree-toggle-btn.collapsed i {
+    transform: rotate(-90deg);
+}
+
+.tree-sort-pill {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--uvaco-text-muted, #a892bf);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 即時導航列沙盒 */
 .navbar-sandbox {
-    background: var(--uvaco-bg-card-dark, rgba(9, 4, 13, 0.7));
+    background: var(--uvaco-bg-card-dark, rgba(9, 4, 13, 0.72));
     border: 1px dashed var(--uvaco-border-color, rgba(139, 92, 246, 0.4));
     border-radius: var(--uvaco-border-radius-lg, 12px);
-    padding: 12px 18px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.sandbox-nav-group {
+    position: relative;
 }
 
 .sandbox-nav-pill {
-    padding: 6px 14px;
+    padding: 5px 11px;
     border-radius: var(--uvaco-border-radius-md, 8px);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--uvaco-text-primary, #f3e8ff);
-    background: var(--uvaco-bg-muted, rgba(139, 92, 246, 0.12));
-    border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.25));
+    background: var(--uvaco-bg-muted, rgba(139, 92, 246, 0.14));
+    border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.28));
     display: inline-flex;
     align-items: center;
-    margin-right: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sandbox-nav-pill:hover,
+.sandbox-nav-pill.active {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: var(--uvaco-primary, #8b5cf6);
+    color: #fff;
+}
+
+.sandbox-dropdown-menu {
+    background: rgba(21, 10, 33, 0.98);
+    border: 1px solid var(--uvaco-border-color, rgba(139, 92, 246, 0.35));
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 190px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+}
+
+.sandbox-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--uvaco-text-primary, #f3e8ff);
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+}
+
+.sandbox-dropdown-item:hover {
+    background: rgba(139, 92, 246, 0.22);
+    color: #fff;
+}
+
+/* 節點屬性巡檢儀 */
+.inspect-field-box {
+    background: rgba(12, 6, 20, 0.65);
+    border: 1px solid rgba(139, 92, 246, 0.18);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.inspect-field-label {
+    font-size: 0.72rem;
+    color: var(--uvaco-text-muted, #a892bf);
+    margin-bottom: 2px;
+}
+
+.inspect-field-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    word-break: break-word;
 }

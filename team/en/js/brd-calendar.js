@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * Ray's Team - Team Calendar Module (brd-calendar.js)
- * Data Source: 02_培訓 -> 活動講座 (TRN_EVENTS, 22 columns)
+ * Data Source: 07_資源 -> 活動講座 (RES_EVENTS, 22 columns)
  * Integration: 07_系統 -> 業績日曆 (via AppDate.getPerfCalendar)
  * ============================================================================
  */
@@ -9,12 +9,12 @@
 // ============================================================================
 // 1. Google Sheets Config & Constants
 // ============================================================================
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.RES.EVENTS
     : '活動講座';
 
 const ICAL_PUBLIC_URL = 'https://calendar.google.com/calendar/ical/f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com/public/basic.ics';
@@ -139,7 +139,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// 4. Data Fetching & Parsing (02_培訓 -> 活動講座 22 columns)
+// 4. Data Fetching & Parsing (07_資源 -> 活動講座 22 columns)
 // ============================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-info me-1"></i>Syncing Team Calendar...', 'Loading...');

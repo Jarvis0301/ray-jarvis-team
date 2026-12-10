@@ -1,7 +1,7 @@
 // UVACO Public Edition (EN) - Company Milestones Data Engine
 window.addEventListener('AppReady', () => {
-    const SHEET_ID = APP_CONFIG.SHEETS.TRN;
-    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.MILESTONES || '公司大事記';
+    const SHEET_ID = APP_CONFIG.SHEETS.RES;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.MILESTONES || '公司大事記';
 
     let allMilestones = [];
     let currentRegion = 'TW';

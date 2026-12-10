@@ -1,12 +1,12 @@
 // ==========================================================================
 // 1. Google 試算表設定（02_培訓 -> 公告主檔）
 // ==========================================================================
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.ANNOUNCEMENTS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.ANNOUNCEMENTS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.ANNOUNCEMENTS)
+    ? APP_CONFIG.SHEET_NAMES.RES.ANNOUNCEMENTS
     : '公告主檔';
 
 // ==========================================================================

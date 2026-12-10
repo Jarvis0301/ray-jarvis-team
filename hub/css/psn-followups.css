@@ -1,0 +1,60 @@
+/* ==========================================================================
+   榮祥團隊戰術控制台 - 跟進談話樣式庫 (psn-followups.css)
+   ========================================================================== */
+
+.followup-card {
+    background: var(--uvaco-bg-card, rgba(25, 18, 51, 0.7));
+    border: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.2));
+    border-radius: var(--uvaco-border-radius-lg, 16px);
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+        border-color: var(--uvaco-primary, #8b5cf6);
+        background: var(--uvaco-bg-card-hover, #211842);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(139, 92, 246, 0.18);
+    }
+}
+
+.followup-summary-box {
+    background: rgba(10, 6, 24, 0.5);
+    border: 1px solid rgba(139, 92, 246, 0.14);
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.followup-detail-hero {
+    background: linear-gradient(135deg, rgba(32, 17, 66, 0.9) 0%, rgba(19, 14, 36, 0.95) 100%);
+    border: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.35));
+    border-radius: 14px;
+    padding: 1.1rem;
+}
+
+.followup-text-block {
+    background: rgba(10, 6, 24, 0.5);
+    border: 1px solid rgba(139, 92, 246, 0.14);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+    color: #e2e8f0;
+}
+
+.chart-box {
+    position: relative;
+    height: 260px;
+}

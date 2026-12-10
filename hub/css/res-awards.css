@@ -1,0 +1,152 @@
+/* ==========================================================================
+   榮祥團隊核心版 - 大事榮譽模組專用樣式 (res-awards.css)
+   收斂至全域 --uvaco-* 變數，支援 common.css 多主題切換
+   ========================================================================== */
+
+/* 1. 時空脈動時間軸 (RES_MILESTONES) */
+.neo-timeline {
+    position: relative;
+    padding: 0.75rem 0 0.75rem 2.25rem;
+}
+
+.neo-timeline::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+        180deg,
+        var(--uvaco-primary, #8b5cf6),
+        var(--uvaco-secondary, #c084fc) 55%,
+        rgba(139, 92, 246, 0.12)
+    );
+}
+
+.timeline-node {
+    position: relative;
+    margin-bottom: 1.25rem;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: -2.25rem;
+    top: 1.15rem;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--uvaco-bg-card, #15102a);
+    border: 2px solid var(--uvaco-primary, #8b5cf6);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--uvaco-secondary, #c084fc);
+    z-index: 1;
+}
+
+.timeline-card {
+    background: var(--uvaco-bg-card, rgba(22, 13, 46, 0.75));
+    border: 1px solid var(--uvaco-border-glow, rgba(139, 92, 246, 0.25));
+    border-radius: var(--uvaco-border-radius-xl, 1rem);
+    padding: 1.15rem 1.25rem;
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+}
+
+.timeline-card:hover {
+    border-color: var(--uvaco-secondary, #c084fc);
+    transform: translateX(4px);
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.2);
+}
+
+.timeline-card.is-inactive {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.timeline-thumb {
+    width: 140px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: var(--uvaco-border-radius-lg, 0.75rem);
+    border: 1px solid var(--uvaco-border-glow, rgba(139, 92, 246, 0.3));
+    flex-shrink: 0;
+}
+
+/* 2. 榮譽全息陳列館卡片 (RES_AWARDS) */
+.award-vault-card {
+    background: var(--uvaco-bg-card, rgba(22, 13, 46, 0.75));
+    border: 1px solid var(--uvaco-border-glow, rgba(139, 92, 246, 0.25));
+    border-radius: var(--uvaco-border-radius-xl, 1rem);
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--uvaco-transition-base, all 0.25s ease);
+}
+
+.award-vault-card:hover {
+    border-color: rgba(245, 158, 11, 0.6);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.16);
+}
+
+.award-vault-card.is-inactive {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.award-badge-box {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--uvaco-border-radius-lg, 0.75rem);
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.award-badge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 3. 雙表清單長欄位自動換行 */
+#matrixDataTable td.cell-wrap {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 180px;
+}
+
+@media (max-width: 575.98px) {
+    .neo-timeline {
+        padding-left: 1.75rem;
+    }
+    .neo-timeline::before {
+        left: 10px;
+    }
+    .timeline-dot {
+        left: -1.75rem;
+        width: 24px;
+        height: 24px;
+        font-size: 0.65rem;
+    }
+    .timeline-thumb {
+        width: 100%;
+        height: 150px;
+    }
+}

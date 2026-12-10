@@ -337,8 +337,8 @@ async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw,
     const visitorName = $('#quizVisitorName').val().trim() || '匿名訪客';
     const phone = $('#quizPhone').val().trim();
     const lineId = $('#quizLineId').val().trim();
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    const today = now.slice(0, 10).replace(/-/g, '');
+    const now = AppDate.now('full');
+    const today = AppDate.now('input').replace(/-/g, '');
     const seq4 = String(Math.floor(1000 + Math.random() * 9000));
     const assessmentId = `HLT-${today}-${seq4}`;
 

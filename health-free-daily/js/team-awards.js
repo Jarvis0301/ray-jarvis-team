@@ -1,7 +1,7 @@
 // UVACO 公開版 - 公司榮譽獎章資料引擎與互動腳本
 window.addEventListener('AppReady', () => {
-    const SHEET_ID = APP_CONFIG.SHEETS.TRN;
-    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.TRN.AWARDS || '榮譽獎項';
+    const SHEET_ID = APP_CONFIG.SHEETS.RES;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.AWARDS || '榮譽獎項';
 
     let allAwards = [];
     let currentRegion = 'TW';

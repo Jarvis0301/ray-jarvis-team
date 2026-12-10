@@ -5,11 +5,11 @@ const PREFERRED_TYPE_ORDER = ['Online Seminar', 'Offline Gathering', 'Offline Se
 const PREFERRED_REGION_ORDER = ['Online', 'Taipei', 'Taichung', 'Kaohsiung', 'Kuala Lumpur', 'Other'];
 
 // Google Sheets Config (02_Training -> Events)
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.RES.EVENTS
     : '活動講座';
 
 const EVENT_TYPE_LABELS = {

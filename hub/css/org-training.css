@@ -1,0 +1,62 @@
+/* ==========================================================================
+   榮祥團隊核心版戰情室 - 培訓進度樣式庫 (org-training.css)
+   ========================================================================== */
+
+/* 夥伴培訓矩陣表格 */
+.training-matrix-table {
+    font-size: 0.85rem;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.training-matrix-table thead th {
+    background: rgba(25, 18, 51, 0.9);
+    border-bottom: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.25));
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.training-matrix-table .matrix-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--uvaco-bg-card, rgba(25, 18, 51, 0.95));
+    border-right: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.25));
+    min-width: 170px;
+}
+
+.matrix-cell-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.matrix-cell-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--uvaco-primary, #8b5cf6);
+    background: rgba(139, 92, 246, 0.15);
+}
+
+.matrix-progress-wrap {
+    min-width: 90px;
+}
+
+.matrix-progress-wrap .progress {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* 詳情卡片 */
+.dossier-sub-card {
+    background: rgba(25, 18, 51, 0.65);
+    border: 1px solid var(--uvaco-border, rgba(139, 92, 246, 0.2));
+    border-radius: 12px;
+    padding: 1rem;
+}

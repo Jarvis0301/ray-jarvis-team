@@ -1,723 +1,502 @@
 <!DOCTYPE html>
 <html lang="zh-TW" data-bs-theme="dark-purple">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>全域管理 | 榮祥團隊 - 核心版</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>全域配置 | 榮祥團隊 - 核心版</title>
 
-    <!-- Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <!-- DataTables Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+        <!-- 認證守衛 -->
+        <script src="../assets/js/auth-guard.js"></script>
 
-    <style>
-        :root[data-bs-theme="dark-purple"] {
-            --bs-body-bg: #0a0518;
-            --bs-body-color: #f3e8ff;
-            --uvaco-primary: #8b5cf6;
-            --uvaco-primary-hover: #7c3aed;
-            --uvaco-secondary: #c084fc;
-            --uvaco-accent: #ec4899;
-            --uvaco-muted: #9e8eb3;
-            --uvaco-dark-surface: #120924;
-            --uvaco-card-bg: rgba(22, 12, 43, 0.75);
-            --uvaco-border: rgba(139, 92, 246, 0.25);
-            --uvaco-glow: 0 0 20px rgba(139, 92, 246, 0.35);
-        }
+        <!-- 第三方函式庫載入器 -->
+        <script src="../assets/js/vendor-loader.js"></script>
 
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: var(--bs-body-bg);
-            color: var(--bs-body-color);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+        <!-- 共用核心模組 -->
+        <script src="../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../assets/css/common.css">
 
-        /* 戰術磨砂玻璃面板 */
-        .tactical-panel {
-            background: var(--uvaco-card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--uvaco-border);
-            border-radius: 14px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-            transition: all 0.25s ease-in-out;
-        }
+        <!-- 頁面專屬 -->
+        <script src="./js/sys-config.js" defer></script>
+    </head>
 
-        .tactical-panel:hover {
-            border-color: rgba(192, 132, 252, 0.45);
-            box-shadow: var(--uvaco-glow);
-        }
-
-        /* 呼吸燈指標膠囊 */
-        .hud-status-capsule {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.35rem 0.85rem;
-            border-radius: 50rem;
-            background: rgba(18, 9, 36, 0.9);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            font-size: 0.825rem;
-        }
-
-        .pulse-indicator {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 8px currentColor;
-            animation: pulse-glow 2s infinite;
-        }
-
-        @keyframes pulse-glow {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.2); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.8; }
-        }
-
-        /* 戰術控制按鈕 */
-        .btn-neon-purple {
-            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
-            font-weight: 500;
-        }
-
-        .btn-neon-purple:hover {
-            background: linear-gradient(135deg, #9d74f8, #8b5cf6);
-            color: #ffffff;
-            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
-            transform: translateY(-1px);
-        }
-
-        .btn-outline-neon {
-            border: 1px solid var(--uvaco-secondary);
-            color: var(--uvaco-secondary);
-            background: rgba(192, 132, 252, 0.05);
-        }
-
-        .btn-outline-neon:hover {
-            background: var(--uvaco-secondary);
-            color: #0a0518;
-            box-shadow: 0 0 15px rgba(192, 132, 252, 0.4);
-        }
-
-        /* 數據監控等寬文字 */
-        .code-telemetry {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            background: rgba(10, 5, 24, 0.85);
-            border: 1px solid rgba(139, 92, 246, 0.25);
-            color: #38bdf8;
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
-            font-size: 0.825rem;
-            word-break: break-all;
-        }
-
-        /* DataTables 深色適配 */
-        .table-dark-purple {
-            --bs-table-bg: transparent;
-            --bs-table-color: #f3e8ff;
-            border-color: rgba(139, 92, 246, 0.2);
-        }
-
-        .table-dark-purple th {
-            background: rgba(26, 14, 52, 0.85);
-            color: #c084fc;
-            font-weight: 600;
-            border-bottom: 2px solid rgba(139, 92, 246, 0.4);
-        }
-
-        .table-dark-purple td {
-            vertical-align: middle;
-            border-color: rgba(139, 92, 246, 0.15);
-        }
-
-        /* 滾動條美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0a0518;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #4c1d95;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #6d28d9;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- 主內容區塊（無 Header / 無 Footer，完全支援 RWD） -->
-    <main class="container-fluid p-3 p-md-4">
-
-        <!-- 頂部指揮中樞導覽橫幅 -->
-        <div class="row align-items-center g-3 mb-4">
-            <div class="col-12 col-lg-7">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="p-3 rounded-4" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.1)); border: 1px solid var(--uvaco-border);">
-                        <i class="fa-solid fa-sliders text-secondary fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge rounded-pill bg-purple-subtle text-secondary border border-secondary border-opacity-50 px-2 py-1">
-                                <i class="fa-solid fa-shield-halved me-1"></i>節點 H74000
-                            </span>
-                            <span class="badge rounded-pill bg-dark border border-light border-opacity-10 text-muted px-2 py-1">
-                                <i class="fa-solid fa-code-branch me-1"></i>雙核戰術版
-                            </span>
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+            <!-- 1. 頁面頂部標準標題與操作列 -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9 col-xl-9">
+                    <h4 class="fw-bold text-light mb-0">
+                        <i class="fa-solid fa-sliders text-primary me-1"></i>全域配置
+                    </h4>
+                </div>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center justify-content-end g-3">
+                        <div class="col-12 col-sm-8">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
                         </div>
-                        <h3 class="fw-black mb-0 mt-1 tracking-wide">
-                            全域配置與戰術診斷中樞
-                        </h3>
-                        <p class="text-muted small mb-0">
-                            集中維護雲端試算表 ACL 解耦防腐層、API 延遲遙測、身分安全會話與核心排程觸發塢
-                        </p>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <!-- 右側即時遙測與同步操作群 -->
-            <div class="col-12 col-lg-5 text-lg-end">
-                <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
-                    <div class="hud-status-capsule">
-                        <span class="pulse-indicator text-success me-2"></span>
-                        <span class="text-muted me-1">GAS 閘道:</span>
-                        <strong class="text-success" id="telemetryGasStatus">連線中 (320ms)</strong>
-                    </div>
-
-                    <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+            <!-- 2. 主導覽頁籤 -->
+            <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" id="sysConfigTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active text-nowrap" id="tab-perf-cal-btn" data-bs-toggle="tab" data-bs-target="#tab-perf-cal" type="button" role="tab">
+                        <i class="fa-solid fa-calendar-check me-1"></i>業績日曆 (TW / MY)
                     </button>
-
-                    <button type="button" class="btn btn-neon-purple btn-sm rounded-pill px-3" onclick="triggerImmediateHealthScan()">
-                        <i class="fa-solid fa-radar me-1"></i>全域健康掃描
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap" id="tab-global-cfg-btn" data-bs-toggle="tab" data-bs-target="#tab-global-cfg" type="button" role="tab">
+                        <i class="fa-solid fa-gear me-1"></i>全域業務參數
                     </button>
-                </div>
-            </div>
-        </div>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap" id="tab-fin-tax-btn" data-bs-toggle="tab" data-bs-target="#tab-fin-tax" type="button" role="tab">
+                        <i class="fa-solid fa-scale-balanced me-1"></i>稅務健保參數
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap" id="tab-conn-health-btn" data-bs-toggle="tab" data-bs-target="#tab-conn-health" type="button" role="tab">
+                        <i class="fa-solid fa-network-wired me-1"></i>模組連線巡檢
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap" id="tab-session-cache-btn" data-bs-toggle="tab" data-bs-target="#tab-session-cache" type="button" role="tab">
+                        <i class="fa-solid fa-shield-halved me-1"></i>授權與快取治理
+                    </button>
+                </li>
+            </ul>
 
-        <!-- 第一層：HUD 戰情遙測膠囊陣列 (6 欄位彈性適配，打破呆板儀表板) -->
-        <div class="row g-2 g-md-3 mb-4">
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-database text-secondary me-1"></i>試算表通道
-                    </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-success">GViz 在線</span>
-                        <span class="code-telemetry text-end">380ms</span>
-                    </div>
-                    <div class="progress mt-2" style="height: 3px; background: rgba(255,255,255,0.05);">
-                        <div class="progress-bar bg-success" style="width: 92%"></div>
-                    </div>
-                </div>
-            </div>
+            <!-- 3. 分頁內容區 -->
+            <div class="tab-content" id="sysConfigTabContent">
 
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-server text-info me-1"></i>後端中繼端點
-                    </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-info">GAS 200</span>
-                        <span class="code-telemetry text-end">NORMAL</span>
-                    </div>
-                    <div class="progress mt-2" style="height: 3px; background: rgba(255,255,255,0.05);">
-                        <div class="progress-bar bg-info" style="width: 98%"></div>
-                    </div>
-                </div>
-            </div>
+                <!-- Tab 1: 雙市場業績日曆 CRUD -->
+                <section class="tab-pane fade show active" id="tab-perf-cal" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body p-3 p-md-4">
+                            <div class="row align-items-center g-2 mb-3">
+                                <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
+                                    <select class="form-select form-select-sm w-auto" id="filterPerfCalRegion">
+                                        <option value="ALL">全部市場 (TW / MY)</option>
+                                        <option value="TW" selected>台灣市場 (TW)</option>
+                                        <option value="MY">馬來西亞市場 (MY)</option>
+                                    </select>
+                                    <span class="text-muted small">資料表：<code>07_系統 → 業績日曆 (sys_performance_calendars)</code></span>
+                                </div>
+                                <div class="col-12 col-md-4 text-md-end">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openPerfCalModal()">
+                                        <i class="fa-solid fa-plus me-1"></i>新增業績日曆
+                                    </button>
+                                </div>
+                            </div>
 
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-user-shield text-warning me-1"></i>核心操作者
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle w-100 small" id="perfCalTable">
+                                    <thead>
+                                        <tr>
+                                            <th>市場</th>
+                                            <th>業績月份</th>
+                                            <th>計算起日</th>
+                                            <th>結業績日 (20:00)</th>
+                                            <th>補單截止日 (20:00)</th>
+                                            <th>封存狀態</th>
+                                            <th>假期與公告備忘</th>
+                                            <th class="text-end">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perfCalTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-warning" id="displayActiveUser">Jarvis / Ray</span>
-                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">ADMIN</span>
-                    </div>
-                    <div class="text-muted" style="font-size: 0.7rem; margin-top: 0.35rem;">
-                        雙領導核心通行證有效
-                    </div>
-                </div>
-            </div>
+                </section>
 
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-hard-drive text-secondary me-1"></i>快取容量佔比
-                    </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-light" id="displayCacheUsage">14.8 KB</span>
-                        <span class="code-telemetry text-end">0.3%</span>
-                    </div>
-                    <div class="progress mt-2" style="height: 3px; background: rgba(255,255,255,0.05);">
-                        <div class="progress-bar bg-purple" style="width: 14%; background-color: var(--uvaco-primary) !important;"></div>
-                    </div>
-                </div>
-            </div>
+                <!-- Tab 2: 全域業務參數 CRUD -->
+                <section class="tab-pane fade" id="tab-global-cfg" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body p-3 p-md-4">
+                            <div class="row align-items-center g-2 mb-3">
+                                <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
+                                    <select class="form-select form-select-sm w-auto" id="filterGlobalCfgGroup">
+                                        <option value="ALL">全部模組</option>
+                                        <option value="PSI">進銷存 (PSI)</option>
+                                        <option value="ORG">組織獎金 (ORG)</option>
+                                        <option value="FIN">財務匯率 (FIN)</option>
+                                        <option value="SYS">系統設定 (SYS)</option>
+                                    </select>
+                                    <select class="form-select form-select-sm w-auto" id="filterGlobalCfgRegion">
+                                        <option value="ALL_REGIONS">全部市場</option>
+                                        <option value="ALL">全市場通用 (ALL)</option>
+                                        <option value="TW">台灣 (TW)</option>
+                                        <option value="MY">馬來西亞 (MY)</option>
+                                    </select>
+                                    <span class="text-muted small">資料表：<code>07_系統 → 全域參數 (sys_global_configs)</code></span>
+                                </div>
+                                <div class="col-12 col-md-4 text-md-end">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openGlobalCfgModal()">
+                                        <i class="fa-solid fa-plus me-1"></i>新增全域參數
+                                    </button>
+                                </div>
+                            </div>
 
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-map text-accent me-1"></i>解耦字典狀態
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle w-100 small" id="globalCfgTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>模組</th>
+                                            <th>市場</th>
+                                            <th>參數鍵名</th>
+                                            <th>設定值</th>
+                                            <th>說明</th>
+                                            <th>狀態</th>
+                                            <th class="text-end">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="globalCfgTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-accent">100% 吻合</span>
-                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">0 異常</span>
-                    </div>
-                    <div class="progress mt-2" style="height: 3px; background: rgba(255,255,255,0.05);">
-                        <div class="progress-bar" style="width: 100%; background-color: var(--uvaco-accent) !important;"></div>
-                    </div>
-                </div>
-            </div>
+                </section>
 
-            <div class="col-6 col-md-4 col-xl-2">
-                <div class="tactical-panel p-3 h-100">
-                    <div class="text-muted small mb-1">
-                        <i class="fa-solid fa-network-wired text-success me-1"></i>雙軌系統環境
-                    </div>
-                    <div class="d-flex align-items-baseline justify-content-between">
-                        <span class="fs-5 fw-bold text-success">PROD 正式</span>
-                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">TW/MY</span>
-                    </div>
-                    <div class="text-muted" style="font-size: 0.7rem; margin-top: 0.35rem;">
-                        台馬跨境對沖模組已啟用
-                    </div>
-                </div>
-            </div>
-        </div>
+                <!-- Tab 3: 稅務健保參數 CRUD -->
+                <section class="tab-pane fade" id="tab-fin-tax" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body p-3 p-md-4">
+                            <div class="row align-items-center g-2 mb-3">
+                                <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
+                                    <select class="form-select form-select-sm w-auto" id="filterTaxCountry">
+                                        <option value="ALL">全部國家地區</option>
+                                        <option value="TW">台灣 (TW)</option>
+                                        <option value="MY">馬來西亞 (MY)</option>
+                                    </select>
+                                    <span class="text-muted small">資料表：<code>06_財務 → 稅務健保 (fin_tax_configs)</code></span>
+                                </div>
+                                <div class="col-12 col-md-4 text-md-end">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openTaxCfgModal()">
+                                        <i class="fa-solid fa-plus me-1"></i>新增稅務規則
+                                    </button>
+                                </div>
+                            </div>
 
-        <!-- 第二層：核心戰術主控網絡（左：雲端端點與解耦巡檢；右：會話安全與排程指令塢） -->
-        <div class="row g-3">
-            <!-- 左側：雲端通訊閘道與資料表解耦防腐檢查網 (7 Col) -->
-            <div class="col-12 col-xl-7">
-                <!-- 區塊 1：連線中樞與金鑰端點 -->
-                <section class="tactical-panel p-3 p-md-4 mb-3">
-                    <div class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-25 pb-3 mb-3">
-                        <h5 class="fw-bold mb-0 text-secondary">
-                            <i class="fa-solid fa-link me-1"></i>雲端中繼通訊閘道配置
-                        </h5>
-                        <button type="button" class="btn btn-outline-neon btn-sm rounded-pill px-3" onclick="testEndpointsLatency()">
-                            <i class="fa-solid fa-bolt me-1"></i>測量即時延遲
-                        </button>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle w-100 small" id="taxCfgTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>市場</th>
+                                            <th>型態</th>
+                                            <th>參數名稱</th>
+                                            <th>費率</th>
+                                            <th>單筆起扣門檻</th>
+                                            <th>對台幣匯率</th>
+                                            <th>生效日期</th>
+                                            <th>狀態</th>
+                                            <th class="text-end">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="taxCfgTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
+                </section>
 
+                <!-- Tab 4: 9 大模組試算表與連線巡檢 -->
+                <section class="tab-pane fade" id="tab-conn-health" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body p-3 p-md-4">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div class="text-muted small">
+                                    即時檢查 <code>APP_CONFIG.SHEETS</code> 共 9 大模組試算表讀取狀態與延遲時間
+                                </div>
+                                <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnRunHealthProbe" onclick="runModulesHealthCheck()">
+                                    <i class="fa-solid fa-bolt me-1"></i>立即巡檢 9 大模組
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle w-100 small">
+                                    <thead>
+                                        <tr>
+                                            <th>模組代號</th>
+                                            <th>試算表 ID</th>
+                                            <th>測試分頁</th>
+                                            <th>連線狀態</th>
+                                            <th>回應延遲</th>
+                                            <th>資料列數</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="connHealthTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 5: 授權與快取治理 -->
+                <section class="tab-pane fade" id="tab-session-cache" role="tabpanel">
                     <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small text-muted mb-1">
-                                主資料庫 Google 試算表 ID (SPREADSHEET_ID)
-                            </label>
-                            <div class="input-group input-group-sm">
-                                <input type="text" class="form-control form-control-sm bg-dark border-secondary border-opacity-50 text-light" id="cfgSpreadsheetId" value="1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw" readonly>
-                                <button class="btn btn-outline-secondary" type="button" onclick="copyConfigValue('cfgSpreadsheetId')">
-                                    <i class="fa-solid fa-copy"></i>
-                                </button>
-                                <a href="https://docs.google.com/spreadsheets/d/1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw/edit" target="_blank" class="btn btn-outline-secondary">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <label class="form-label small text-muted mb-1">
-                                GAS 後端部署端點代碼 (DEPLOY_ID)
-                            </label>
-                            <div class="input-group input-group-sm">
-                                <input type="text" class="form-control form-control-sm bg-dark border-secondary border-opacity-50 text-light" id="cfgGasDeployId" value="AKfycbwX9Y5P...vN8Z4r1Lq" readonly>
-                                <button class="btn btn-outline-secondary" type="button" onclick="copyConfigValue('cfgGasDeployId')">
-                                    <i class="fa-solid fa-copy"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="col-12">
-                            <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fa-solid fa-circle-info text-info"></i>
-                                    <span class="small text-muted">
-                                        通訊防腐策略：前端靜態映射字典已集中於 <code class="text-secondary">sheet-adapter.js</code>，徹底杜絕欄位更名造成的程式崩潰。
-                                    </span>
+                        <div class="col-12 col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-body p-3 p-md-4">
+                                    <h6 class="fw-bold text-info mb-3"><i class="fa-solid fa-user-shield me-1"></i>目前登入授權狀態</h6>
+                                    <div id="sessionInfoContainer" class="small"></div>
                                 </div>
-                                <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25">
-                                    ACL 防腐生效中
-                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-body p-3 p-md-4">
+                                    <h6 class="fw-bold text-warning mb-3"><i class="fa-solid fa-hard-drive me-1"></i>本機儲存空間與快取</h6>
+                                    <div id="cacheInfoContainer" class="small mb-3"></div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="clearNonAuthCache()">
+                                            <i class="fa-solid fa-broom me-1"></i>清除暫存（保留登入）
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" onclick="renderSessionAndCacheInfo()">
+                                            <i class="fa-solid fa-rotate me-1"></i>重新檢測
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </section>
+            </div>
+        </main>
 
-                <!-- 區塊 2：核心實體資料表結構與表頭解耦完整性巡檢 -->
-                <section class="tactical-panel p-3 p-md-4">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom border-secondary border-opacity-25 pb-3 mb-3">
-                        <div>
-                            <h5 class="fw-bold mb-0 text-secondary">
-                                <i class="fa-solid fa-table-list me-1"></i>資料表表頭完整性自動巡檢網
-                            </h5>
-                            <span class="text-muted small">即時比對 Google 試算表中文首列與前端欄位別名（Field Aliases）</span>
-                        </div>
-                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="runSchemaScan()">
-                            <i class="fa-solid fa-magnifying-glass me-1"></i>立即掃描 7 大模組
+        <!-- Modal 1: 業績日曆 CRUD -->
+        <div class="modal fade" id="perfCalModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="perfCalModalTitle">新增業績日曆</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="perfCalForm">
+                            <input type="hidden" id="perfCalMode" value="add">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calId">日曆識別碼 (calendar_id)</label>
+                                    <input type="text" class="form-control form-control-sm" id="calId" readonly required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calRegion">市場別 (region_code) <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="calRegion" required>
+                                        <option value="TW">台灣 (TW)</option>
+                                        <option value="MY">馬來西亞 (MY)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calMonth">業績結算年月 (calc_month) <span class="text-danger">*</span></label>
+                                    <input type="month" class="form-control form-control-sm" id="calMonth" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calStartAt">計算起日時間 (period_start_at) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="calStartAt" placeholder="2026/08/25 20:00:01" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calClosingDate">結業績日 (closing_date) <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control form-control-sm" id="calClosingDate" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calClosingCutoff">常態收單截止 (closing_cutoff_at) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="calClosingCutoff" placeholder="2026/09/23 20:00:00" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calSuppDate">補業績日 (supp_date) <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control form-control-sm" id="calSuppDate" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calSuppCutoff">補單截止時間 (supp_cutoff_at) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="calSuppCutoff" placeholder="2026/09/24 20:00:00" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="calIsSealed">封存鎖定 (is_sealed)</label>
+                                    <select class="form-select form-select-sm" id="calIsSealed">
+                                        <option value="N">N（營運計算中）</option>
+                                        <option value="Y">Y（已封存鎖定）</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small" for="calNotes">假期調移與公告說明 (holiday_notes)</label>
+                                    <input type="text" class="form-control form-control-sm" id="calNotes" placeholder="如：常態結算，無連假調移影響">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="savePerfCal()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存業績日曆
                         </button>
                     </div>
-
-                    <!-- 資料表巡檢清單 (DataTable 渲染) -->
-                    <div class="table-responsive">
-                        <table id="schemaSentinelTable" class="table table-dark-purple table-hover align-middle w-100 small">
-                            <thead>
-                                <tr>
-                                    <th>表號</th>
-                                    <th>實體工作表名稱</th>
-                                    <th>模組歸屬</th>
-                                    <th>主鍵規範 (PK)</th>
-                                    <th>映射狀態</th>
-                                    <th class="text-center">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="schemaSentinelBody">
-                                <!-- 由 JS 動態注入巡檢資料 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
-
-            <!-- 右側：會話治理、本機狀態防護塢與戰術執行中樞 (5 Col) -->
-            <div class="col-12 col-xl-5">
-                <!-- 區塊 3：本機快取與 Session 狀態治理 -->
-                <section class="tactical-panel p-3 p-md-4 mb-3">
-                    <div class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-25 pb-3 mb-3">
-                        <h5 class="fw-bold mb-0 text-secondary">
-                            <i class="fa-solid fa-vault me-1"></i>會話安全與快取狀態治理
-                        </h5>
-                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">
-                            <i class="fa-solid fa-lock me-1"></i>憑證簽名有效
-                        </span>
-                    </div>
-
-                    <div class="d-flex flex-column gap-3">
-                        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted small">當前雙領導核心授權身分</span>
-                                <span class="badge bg-purple-subtle text-secondary border border-secondary border-opacity-25">CORE_ADMIN</span>
-                            </div>
-                            <div class="fw-bold text-light mb-1">
-                                <i class="fa-solid fa-signature text-secondary me-1"></i>Ray (翁榮祥) ＆ Jarvis (林承志)
-                            </div>
-                            <div class="text-muted small">
-                                憑證到期時間：<span class="text-info code-telemetry">2026-09-28 23:59:59 (剩餘 6 天)</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-muted small">本地暫存鍵 (Local / Session Storage)</span>
-                                <span class="small text-secondary fw-bold" id="cacheKeysCount">4 個全域物件</span>
-                            </div>
-                            <div class="small text-muted mb-3">
-                                包含動態三軌選單快取、經理調度暫存與商品清冊映射索引。
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill flex-grow-1" onclick="flushLocalCache()">
-                                    <i class="fa-solid fa-trash-can me-1"></i>安全清空本地快取
-                                </button>
-                                <button type="button" class="btn btn-outline-warning btn-sm rounded-pill flex-grow-1" onclick="forceRevalidateAuth()">
-                                    <i class="fa-solid fa-rotate me-1"></i>強制重新驗證身分
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 區塊 4：戰術後端任務手動觸發塢 (Operations & Trigger Dock) -->
-                <section class="tactical-panel p-3 p-md-4">
-                    <div class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-25 pb-3 mb-3">
-                        <h5 class="fw-bold mb-0 text-secondary">
-                            <i class="fa-solid fa-terminal me-1"></i>核心戰術批次作業觸發塢
-                        </h5>
-                        <span class="badge bg-dark border border-secondary border-opacity-25 text-muted">
-                            <i class="fa-solid fa-clock me-1"></i>自動排程守護
-                        </span>
-                    </div>
-
-                    <div class="d-flex flex-column gap-2">
-                        <!-- 指令 1: 庫存巡檢 -->
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
-                            <div>
-                                <div class="fw-bold small text-light">
-                                    <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>低水位與近效期庫存主動巡檢
-                                </div>
-                                <span class="text-muted" style="font-size: 0.75rem;">觸發背景任務：runNightlyStockAudit()</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="triggerTacticalTask('runNightlyStockAudit', '低水位與效期巡檢')">
-                                <i class="fa-solid fa-play me-1"></i>執行
-                            </button>
-                        </div>
-
-                        <!-- 指令 2: 組織拓撲校正 -->
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
-                            <div>
-                                <div class="fw-bold small text-light">
-                                    <i class="fa-solid fa-sitemap text-secondary me-1"></i>夫妻共同經營權與拓撲校準
-                                </div>
-                                <span class="text-muted" style="font-size: 0.75rem;">觸發背景任務：syncCoOperatorStatus()</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="triggerTacticalTask('syncCoOperatorStatus', '共同經營權校準')">
-                                <i class="fa-solid fa-play me-1"></i>執行
-                            </button>
-                        </div>
-
-                        <!-- 指令 3: 經理門檻缺口試算 -->
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
-                            <div>
-                                <div class="fw-bold small text-light">
-                                    <i class="fa-solid fa-chart-line text-success me-1"></i>Ray 戰術：經理 160/12000 SV 門檻缺口重算
-                                </div>
-                                <span class="text-muted" style="font-size: 0.75rem;">觸發背景任務：recalcManagerGaps()</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="triggerTacticalTask('recalcManagerGaps', '經理門檻缺口重算')">
-                                <i class="fa-solid fa-play me-1"></i>執行
-                            </button>
-                        </div>
-
-                        <!-- 指令 4: 台馬跨國匯率對沖牌價同步 -->
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
-                            <div>
-                                <div class="fw-bold small text-light">
-                                    <i class="fa-solid fa-right-left text-accent me-1"></i>台馬跨境對沖最新折算匯率同步
-                                </div>
-                                <span class="text-muted" style="font-size: 0.75rem;">觸發背景任務：syncCrossBorderRates()</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="triggerTacticalTask('syncCrossBorderRates', '跨國匯率對沖同步')">
-                                <i class="fa-solid fa-play me-1"></i>執行
-                            </button>
-                        </div>
-                    </div>
-                </section>
+                </div>
             </div>
         </div>
 
-        <!-- 任務確認與結果回報 Modal -->
-        <div class="modal fade" id="tacticalActionModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <section class="modal-content bg-dark text-light border border-secondary border-opacity-50" style="backdrop-filter: blur(20px);">
-                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-secondary" id="tacticalModalTitle">
-                            <i class="fa-solid fa-circle-question me-1"></i>確認執行戰術指令
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </header>
-                    <div class="modal-body p-3 p-md-4">
-                        <p id="tacticalModalDesc" class="mb-3">即將向 Google Apps Script 後端端點發送即時非同步執行請求。</p>
-                        <div class="p-3 rounded-3 bg-black bg-opacity-50 border border-secondary border-opacity-25 small code-telemetry text-warning" id="tacticalModalPayload">
-                            TASK_PAYLOAD: Ready.
-                        </div>
+        <!-- Modal 2: 全域業務參數 CRUD -->
+        <div class="modal fade" id="globalCfgModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="globalCfgModalTitle">新增全域參數</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
+                    <div class="modal-body">
+                        <form id="globalCfgForm">
+                            <input type="hidden" id="cfgMode" value="add">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="cfgId">參數識別碼 (config_id)</label>
+                                    <input type="text" class="form-control form-control-sm" id="cfgId" readonly required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="cfgGroup">所屬模組 (config_group)</label>
+                                    <select class="form-select form-select-sm" id="cfgGroup" required>
+                                        <option value="PSI">進銷存 (PSI)</option>
+                                        <option value="ORG">組織獎金 (ORG)</option>
+                                        <option value="FIN">財務匯率 (FIN)</option>
+                                        <option value="SYS">系統設定 (SYS)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small" for="cfgRegion">適用市場 (region_code)</label>
+                                    <select class="form-select form-select-sm" id="cfgRegion" required>
+                                        <option value="ALL">全市場通用 (ALL)</option>
+                                        <option value="TW">台灣 (TW)</option>
+                                        <option value="MY">馬來西亞 (MY)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small" for="cfgKey">參數鍵名 (config_key) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="cfgKey" placeholder="如：MYR_TWD" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="cfgValue">設定值 (config_value) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="cfgValue" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small" for="cfgType">型態</label>
+                                    <select class="form-select form-select-sm" id="cfgType">
+                                        <option value="NUMBER">NUMBER</option>
+                                        <option value="STRING">STRING</option>
+                                        <option value="BOOLEAN">BOOLEAN</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small" for="cfgUnit">單位</label>
+                                    <input type="text" class="form-control form-control-sm" id="cfgUnit" placeholder="SV / TWD">
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label small" for="cfgDesc">參數中文說明</label>
+                                    <input type="text" class="form-control form-control-sm" id="cfgDesc">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="cfgActive">是否啟用</label>
+                                    <select class="form-select form-select-sm" id="cfgActive">
+                                        <option value="Y">Y（啟用）</option>
+                                        <option value="N">N（停用）</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="saveGlobalCfg()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存參數
                         </button>
-                        <button type="button" class="btn btn-neon-purple btn-sm rounded-pill px-3" id="btnExecuteConfirmed">
-                            <i class="fa-solid fa-check me-1"></i>確認發送指令
-                        </button>
-                    </footer>
-                </section>
+                    </div>
+                </div>
             </div>
         </div>
 
-    </main>
-
-    <!-- 函式庫引導腳本 -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-
-    <script>
-        // 核心架構元數據定義（對齊資料庫與選單架構規範）
-        const CORE_REGISTRY = {
-            spreadsheetId: '1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw',
-            adminTeam: "Ray (翁榮祥) ＆ Jarvis (林承志)",
-            tables: [
-                { id: "101", name: "prd_items", zh: "產品主檔", module: "產品", pk: "自然主鍵 (product_code)", status: "VALID" },
-                { id: "301", name: "psi_warehouses", zh: "據點倉儲", module: "進銷存", pk: "單號格式 (WH-XXXX)", status: "VALID" },
-                { id: "302", name: "psi_stocks", zh: "庫存主檔", module: "進銷存", pk: "STK-YYYYMMDD-XXXX", status: "VALID" },
-                { id: "401", name: "org_partners", zh: "組織夥伴", module: "組織", pk: "會員代號 (PT-XXXX)", status: "VALID" },
-                { id: "602", name: "fin_settlements", zh: "創始人對帳", module: "財務", pk: "SET-YYYYMMDD-XXXX", status: "VALID" },
-                { id: "703", name: "sys_menus", zh: "選單架構", module: "系統", pk: "節點代號 (menu_id)", status: "VALID" },
-                { id: "801", name: "my_trips", zh: "出差任務主檔", module: "馬來西亞", pk: "流水主鍵 (trip_id)", status: "VALID" }
-            ]
-        };
-
-        // 系統初始化掛載（依據規範改用 AppReady / DOMContentLoaded 兼顧）
-        window.addEventListener('AppReady', initController);
-        document.addEventListener('DOMContentLoaded', initController);
-
-        let isInitialized = false;
-        function initController() {
-            if (isInitialized) return;
-            isInitialized = true;
-
-            renderSchemaSentinelTable();
-            refreshCacheDisplay();
-        }
-
-        // 渲染資料表巡檢網清單
-        function renderSchemaSentinelTable() {
-            const tbody = document.getElementById('schemaSentinelBody');
-            if (!tbody) return;
-
-            tbody.innerHTML = CORE_REGISTRY.tables.map(tbl => `
-                <tr>
-                    <td><span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">${tbl.id}</span></td>
-                    <td>
-                        <div class="fw-bold text-light">${tbl.zh}</div>
-                        <span class="code-telemetry" style="font-size: 0.72rem;">${tbl.name}</span>
-                    </td>
-                    <td><span class="badge bg-purple-subtle text-secondary border border-secondary border-opacity-25">${tbl.module}</span></td>
-                    <td><span class="small text-muted font-monospace">${tbl.pk}</span></td>
-                    <td>
-                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                            <i class="fa-solid fa-check me-1"></i>表頭已解耦
-                        </span>
-                    </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-sm btn-outline-neon rounded-pill px-2 py-0" onclick="verifySingleTable('${tbl.id}', '${tbl.zh}')">
-                            <i class="fa-solid fa-stethoscope me-1"></i>檢測
+        <!-- Modal 3: 稅務健保參數 CRUD -->
+        <div class="modal fade" id="taxCfgModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="taxCfgModalTitle">新增稅務健保參數</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="taxCfgForm">
+                            <input type="hidden" id="taxMode" value="add">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxId">主鍵流水號</label>
+                                    <input type="text" class="form-control form-control-sm" id="taxId" readonly required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxCountry">國家地區</label>
+                                    <select class="form-select form-select-sm" id="taxCountry" required>
+                                        <option value="TW">台灣 (TW)</option>
+                                        <option value="MY">馬來西亞 (MY)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxType">扣繳型態</label>
+                                    <select class="form-select form-select-sm" id="taxType" required>
+                                        <option value="所得稅">所得稅</option>
+                                        <option value="健保">健保</option>
+                                        <option value="107D條款">107D條款</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxActive">是否啟用</label>
+                                    <select class="form-select form-select-sm" id="taxActive">
+                                        <option value="Y">Y（啟用）</option>
+                                        <option value="N">N（停用）</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small" for="taxName">參數名稱 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="taxName" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxRate">稅率 / 費率（小數，如 0.10）<span class="text-danger">*</span></label>
+                                    <input type="number" step="0.0001" class="form-control form-control-sm" id="taxRate" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxFxRate">對台幣匯率基準</label>
+                                    <input type="number" step="0.0001" class="form-control form-control-sm" id="taxFxRate" value="1">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxThreshold">單筆起扣門檻</label>
+                                    <input type="number" step="1" class="form-control form-control-sm" id="taxThreshold" value="20000">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxUpperLimit">單筆扣費上限（0=無上限）</label>
+                                    <input type="number" step="1" class="form-control form-control-sm" id="taxUpperLimit" value="0">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxEffDate">生效開始日期</label>
+                                    <input type="date" class="form-control form-control-sm" id="taxEffDate">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small" for="taxExpDate">生效截止日期</label>
+                                    <input type="date" class="form-control form-control-sm" id="taxExpDate">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small" for="taxDesc">法源條文與計算說明</label>
+                                    <textarea class="form-control form-control-sm" id="taxDesc" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="saveTaxCfg()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存稅務規則
                         </button>
-                    </td>
-                </tr>
-            `).join('');
-
-            // 初始化 DataTable
-            $('#schemaSentinelTable').DataTable({
-                paging: false,
-                searching: false,
-                info: false,
-                ordering: true,
-                language: {
-                    emptyTable: "尚無資料表元數據"
-                }
-            });
-        }
-
-        // 複製欄位值快捷工具
-        function copyConfigValue(inputId) {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            navigator.clipboard.writeText(input.value).then(() => {
-                showTacticalToast("已成功複製設定代碼至剪貼簿！", "info");
-            });
-        }
-
-        // 手動同步試算表資料（遵照規範綁定 utils 介面風格）
-        function manualSyncSheetsData(btnElement) {
-            const icon = btnElement ? btnElement.querySelector('i') : null;
-            if (icon) icon.classList.add('fa-spin');
-
-            setTimeout(() => {
-                if (icon) icon.classList.remove('fa-spin');
-                showTacticalToast("已成功同步 Google 試算表最新 ACL 欄位快取！", "success");
-            }, 600);
-        }
-
-        // 模擬延遲測量
-        function testEndpointsLatency() {
-            const statusLabel = document.getElementById('telemetryGasStatus');
-            if (statusLabel) statusLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>測量中...';
-
-            setTimeout(() => {
-                const latency = Math.floor(Math.random() * (450 - 280 + 1)) + 280;
-                if (statusLabel) {
-                    statusLabel.innerHTML = `連線正常 (${latency}ms)`;
-                }
-                showTacticalToast(`閘道延遲遙測完成：${latency}ms`, "success");
-            }, 500);
-        }
-
-        // 執行全表掃描
-        function runSchemaScan() {
-            showTacticalToast("正在執行 7 大模組 77 張資料表防腐對照掃描...", "info");
-            setTimeout(() => {
-                showTacticalToast("全域表頭比對完成：所有欄位皆已精確解耦，無未知漂移！", "success");
-            }, 750);
-        }
-
-        // 單表檢測
-        function verifySingleTable(id, name) {
-            showTacticalToast(`表 ${id} [${name}]：主鍵規範與中文標頭均符合自然鍵標準！`, "success");
-        }
-
-        // 本機快取清理
-        function flushLocalCache() {
-            if (confirm("確認清除本機所有選單與資料表快取？（不會影響後端 Google 試算表數據）")) {
-                localStorage.clear();
-                sessionStorage.clear();
-                refreshCacheDisplay();
-                showTacticalToast("本地狀態快取已完全重置！", "warning");
-            }
-        }
-
-        // 強制重驗身分
-        function forceRevalidateAuth() {
-            showTacticalToast("已向 auth-guard 發送憑證刷新請求，雙領導核心通行證維持 VALID！", "info");
-        }
-
-        // 戰術任務觸發彈窗喚起
-        let pendingTask = null;
-        function triggerTacticalTask(taskName, taskZh) {
-            pendingTask = taskName;
-            const modalEl = document.getElementById('tacticalActionModal');
-            document.getElementById('tacticalModalTitle').innerHTML = `<i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>執行戰術任務：${taskZh}`;
-            document.getElementById('tacticalModalDesc').innerText = `即將遠端呼叫 Google Apps Script 執行 [${taskName}]，執行期間將於後端鎖定相應單據與記錄日誌。`;
-            document.getElementById('tacticalModalPayload').innerText = `PAYLOAD: { action: "${taskName}", operator: "Ray_Jarvis_Hub", timestamp: "${new Date().toISOString()}" }`;
-
-            const modal = new bootstrap.Modal(modalEl);
-            modal.show();
-
-            document.getElementById('btnExecuteConfirmed').onclick = function() {
-                modal.hide();
-                showTacticalToast(`任務 [${taskZh}] 已成功派發至後端執行佇列！`, "success");
-            };
-        }
-
-        // 刷新快取文字
-        function refreshCacheDisplay() {
-            const usage = document.getElementById('displayCacheUsage');
-            if (usage) usage.innerText = `${(Math.random() * (18 - 12) + 12).toFixed(1)} KB`;
-        }
-
-        // 戰術提示 Toast 工具（純原生非侵入式提示）
-        function showTacticalToast(msg, type = 'info') {
-            const toastDiv = document.createElement('div');
-            toastDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed bottom-0 end-0 m-3 shadow-lg`;
-            toastDiv.style.zIndex = '9999';
-            toastDiv.style.backdropFilter = 'blur(10px)';
-            toastDiv.style.border = '1px solid rgba(255,255,255,0.2)';
-            toastDiv.innerHTML = `
-                <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'} me-1"></i>
-                <strong>系統通訊：</strong> ${msg}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            `;
-            document.body.appendChild(toastDiv);
-            setTimeout(() => {
-                toastDiv.classList.remove('show');
-                setTimeout(() => toastDiv.remove(), 300);
-            }, 3500);
-        }
-    </script>
-</body>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
 </html>

@@ -9,30 +9,63 @@
 const APP_CONFIG = {
     // Google 試算表 ID (Spreadsheets)
     SHEETS: {
-        PRD: "18KTIC_dG1KIGdwmaUqzuJzeYnpGyTxCJqbF9DJuCQ3I",        // 01_產品 (prd)
-        TRN: "1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc",        // 02_培訓 (trn)
-        PSI: "1_plHUdfzIublSv1apN5qQ5reO6YxqBkI1MdnQeDbAxo",        // 03_進銷存 (psi)
-        ORG: "1N-HniBDo7wJHidfsKyG-dr7kh0-UTNtFpM7nyFDL3eg",        // 04_組織 (org)
-        CRM: "1AWPJNZd3d8MstqtwG8OI5RaDWku5a1wK3XV3GORhRyk",        // 05_客戶 (crm)
+        PSN: "1RB0czTwlWP1021OUVYHc__-0vtqOcE9ltSPxrY8jH_4",        // 01_人員 (psn)
+        ORG: "1N-HniBDo7wJHidfsKyG-dr7kh0-UTNtFpM7nyFDL3eg",        // 02_組織 (org)
+        CRM: "1AWPJNZd3d8MstqtwG8OI5RaDWku5a1wK3XV3GORhRyk",        // 03_客戶 (crm)
+        PRD: "18KTIC_dG1KIGdwmaUqzuJzeYnpGyTxCJqbF9DJuCQ3I",        // 04_產品 (prd)
+        PSI: "1_plHUdfzIublSv1apN5qQ5reO6YxqBkI1MdnQeDbAxo",        // 05_進銷存 (psi)
         FIN: "1UvCd-xcIbwgK5bK_WR3g-yIofkFs0OfPT8F0Fv5GTcU",        // 06_財務 (fin)
-        SYS: "1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw",        // 07_系統 (sys)
-        MY: "1ggHPMcA3OFTnN62LPl3khTckpaOtHlwnjHKmOHRyTnM",         // 08_馬來西亞 (my)
-        PSN: "1RB0czTwlWP1021OUVYHc__-0vtqOcE9ltSPxrY8jH_4"         // 09_人員 (psn)
+        RES: "1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc",        // 07_資源 (res)
+        SYS: "1TofIohkI-arOGmgRzm0rFm3sXBWvfYyThmm9pp1IGqw",        // 08_系統 (sys)
+        MY: "1ggHPMcA3OFTnN62LPl3khTckpaOtHlwnjHKmOHRyTnM"          // MY_馬來西亞 (my)
     },
     // Google Apps Script 部署 ID
     GAS: {
-        PRD: "AKfycbwWirZHIj1JrwJqipOsfNXpPo-GWVi9ia6faEhLNH5ewPdy-xepBZmHnqTmF5dBLY3H",        // 01_產品 (prd)
-        TRN: "AKfycbxBLIEzQyl7xHofdTIUe_u-QIyGMXN76btj2rZ_ccXyuj-WEbCKCr0vGhUjMH3OUfM-Xw",      // 02_培訓 (trn)
-        PSI: "AKfycbx3vDysJBLkmscZG8Jonv6EMyHLzmb-AjxfDqzjOSiGD-8oInz8UowbLLJRKVbbxPVt",        // 03_進銷存 (psi)
-        ORG: "AKfycbwCHIswVrVHuvEusFZrg2KjTCCwYhlf-3h-QbWhro8YVekUt1wNa4oDxxBxzPc_z6cd",        // 04_組織 (org)
-        CRM: "AKfycbw_7r40UQSTCBCGqZC5IbmPMgSmpVOWKUOjSLyQAsX62Z1p5D-2sR45Jvy2Nc-jz5zYXw",      // 05_客戶 (crm)
+        PSN: "AKfycbyoUx9tLPkTaUIk7KZOD7ab2aqmTPQrOTvFxLrxi4w8DNLkX_DpLginxvW-SdS99ExB4w",      // 01_人員 (psn)
+        ORG: "AKfycbwCHIswVrVHuvEusFZrg2KjTCCwYhlf-3h-QbWhro8YVekUt1wNa4oDxxBxzPc_z6cd",        // 02_組織 (org)
+        CRM: "AKfycbw_7r40UQSTCBCGqZC5IbmPMgSmpVOWKUOjSLyQAsX62Z1p5D-2sR45Jvy2Nc-jz5zYXw",      // 03_客戶 (crm)
+        PRD: "AKfycbwWirZHIj1JrwJqipOsfNXpPo-GWVi9ia6faEhLNH5ewPdy-xepBZmHnqTmF5dBLY3H",        // 04_產品 (prd)
+        PSI: "AKfycbx3vDysJBLkmscZG8Jonv6EMyHLzmb-AjxfDqzjOSiGD-8oInz8UowbLLJRKVbbxPVt",        // 05_進銷存 (psi)
         FIN: "AKfycbwb-U04K5dY0H2nKtHEfZODp6KvwbsTbsqpEIS5CpHXy3N6sca4SIj3KIdrsYzOUB0jzQ",      // 06_財務 (fin)
-        SYS: "AKfycbyJ5FLoBXSHQsKRLF6UovYqulT7uBDPwmybRZ1Up2VN12nT4KnvkUELLC3N8pZK73A7cA",      // 07_系統 (sys)
-        MY: "AKfycbw-nz2V9YrTsglhaO-subIDuTjFPLJvXyOb6lcuu8i6Y5SeK85Utaz8_MNbngvRa6EJ",         // 08_馬來西亞 (my)
-        PSN: "AKfycbyoUx9tLPkTaUIk7KZOD7ab2aqmTPQrOTvFxLrxi4w8DNLkX_DpLginxvW-SdS99ExB4w"       // 09_人員 (psn)
+        RES: "AKfycbxBLIEzQyl7xHofdTIUe_u-QIyGMXN76btj2rZ_ccXyuj-WEbCKCr0vGhUjMH3OUfM-Xw",      // 07_資源 (res)
+        SYS: "AKfycbyJ5FLoBXSHQsKRLF6UovYqulT7uBDPwmybRZ1Up2VN12nT4KnvkUELLC3N8pZK73A7cA",      // 08_系統 (sys)
+        MY: "AKfycbw-nz2V9YrTsglhaO-subIDuTjFPLJvXyOb6lcuu8i6Y5SeK85Utaz8_MNbngvRa6EJ"          // MY_馬來西亞 (my)
     },
     // Google 試算表 工作表名稱
     SHEET_NAMES: {
+        PSN: {
+            PERSON: "個人主檔",
+            PERSON_CONTACTS: "通訊資料",
+            PERSON_LANGUAGES: "使用語言",
+            FOLLOW_LOGS: "跟進談話",
+            FAMILY_RELATIONS: "家庭關係"
+        },
+        ORG: {
+            PARTNERS: "夥伴主檔",
+            RELATIONS: "組織關係",
+            RANKS: "職級主檔",
+            RANK_HISTORY: "職級歷程",
+            TRAINING_PROGRESS: "培訓進度",
+            MEETINGS: "會議紀錄",
+            MONTHLY_PERFS: "月度業績",
+            MANAGER_MONITORS: "門檻調度",
+            QUALIFICATION_ALERTS: "資格預警",
+            DORMANT_PARTNERS: "沉睡夥伴",
+            COMPRESSION_LOGS: "緊縮日誌",
+            SV_ALLOCATIONS: "積分落點",
+            SV_LOANS: "積分借貸"
+        },
+        CRM: {
+            CUSTOMERS: "客戶主檔",
+            CONVERSIONS: "轉化歷程",
+            INTERACTIONS: "關懷紀錄",
+            SCHEDULES: "採購協調",
+            CONSUMPTION_ESTIMATES: "耗盡推算",
+            REORDER_ALERTS: "復購預警",
+            DORMANT_CUSTOMERS: "沉睡客戶",
+            HEALTH_ASSESSMENTS: "健康問卷",
+            ASSESSMENT_RULES: "問卷規則"
+        },
         PRD: {
             PRODUCTS: "產品主檔",
             DETAILS: "產品詳細資料",
@@ -49,16 +82,6 @@ const APP_CONFIG = {
             BUNDLES: "產品組合",
             BUNDLE_ITEMS: "產品組合明細"
         },
-        TRN: {
-            ANNOUNCEMENTS: "公告主檔",
-            GENERAL_FAQS: "通用問答",
-            POLICY_DOCS: "營運守則",
-            COMPLIANCE_REPORTS: "法規報備",
-            MILESTONES: "公司大事記",
-            AWARDS: "榮譽獎項",
-            EVENTS: "活動講座",
-            RESOURCES: "雲端資源"
-        },
         PSI: {
             WAREHOUSES: "據點倉儲",
             STOCKS: "庫存主檔",
@@ -70,31 +93,6 @@ const APP_CONFIG = {
             ALERTS: "庫存預警",
             SAFETY_THRESHOLDS: "安全門檻"
         },
-        ORG: {
-            PARTNERS: "夥伴主檔",
-            RELATIONS: "組織關係",
-            RANKS: "職級主檔",
-            RANK_HISTORY: "職級歷程",
-            MONTHLY_PERFS: "月度業績",
-            MANAGER_MONITORS: "門檻調度",
-            SV_LOANS: "積分借貸",
-            SV_ALLOCATIONS: "積分落點",
-            QUALIFICATION_ALERTS: "資格預警",
-            DORMANT_PARTNERS: "沉睡夥伴",
-            COMPRESSION_LOGS: "緊縮日誌",
-            MEETINGS: "會議紀錄"
-        },
-        CRM: {
-            CUSTOMERS: "客戶主檔",
-            CONVERSIONS: "轉化歷程",
-            INTERACTIONS: "關懷紀錄",
-            CONSUMPTION_ESTIMATES: "耗盡推算",
-            SCHEDULES: "採購協調",
-            REORDER_ALERTS: "復購預警",
-            DORMANT_CUSTOMERS: "沉睡客戶",
-            HEALTH_ASSESSMENTS: "健康問卷",
-            ASSESSMENT_RULES: "問卷規則"
-        },
         FIN: {
             RECONCILIATIONS: "對帳主檔",
             TRANSACTIONS: "財務收支",
@@ -104,12 +102,22 @@ const APP_CONFIG = {
             CROSS_BORDER_SWAPS: "跨境對沖",
             SV_ASSISTANCES: "湊單借點"
         },
+        RES: {
+            ANNOUNCEMENTS: "公告主檔",
+            GENERAL_FAQS: "通用問答",
+            POLICY_DOCS: "營運守則",
+            COMPLIANCE_REPORTS: "法規報備",
+            MILESTONES: "公司大事記",
+            AWARDS: "榮譽獎項",
+            EVENTS: "活動講座",
+            RESOURCES: "雲端資源"
+        },
         SYS: {
             PERMISSIONS: "權限主檔",
             ACCESS_LOGS: "存取日誌",
             MENUS: "選單架構",
             DYNAMIC_LINKS: "連結主檔",
-            API_CONFIGS: "轉接字典",
+            GLOBAL_CONFIGS: "全域參數",
             DAILY_STATS: "流量統計",
             COMPLIANCE_KEYWORDS: "合規詞庫",
             COPY_AUDITS: "文案審查",
@@ -125,12 +133,6 @@ const APP_CONFIG = {
             SUPPLIES_CHECKLIST: "試用備品",
             FIELD_NOTES: "考察筆記",
             TRANSITS: "交通路線"
-        },
-        PSN: {
-            PERSON: "個人主檔",
-            PERSON_CONTACTS: "通訊資料",
-            PERSON_LANGUAGES: "使用語言",
-            FAMILY_RELATIONS: "家庭關係"
         }
     },
     // 03_倉儲
@@ -316,6 +318,7 @@ function init() {
     setDataTable();
 
     loadPerformanceCalendar();
+    loadGlobalConfigs();
 }
 
 // setDataTable
@@ -496,6 +499,63 @@ async function loadPerformanceCalendar() {
 
     } catch (err) {
         console.warn('業績日曆載入失敗，已切換至自然月份運作：', err);
+    }
+}
+
+/**
+ * 抓取表 709 全域參數主檔（sys_global_configs）並快取於 window.APP_GLOBAL_CONFIGS
+ */
+window.APP_GLOBAL_CONFIGS = [];
+
+window.getGlobalConfigValue = function(configKey, regionCode = 'ALL', fallback = null) {
+    const key = String(configKey || '').trim();
+    const reg = String(regionCode || 'ALL').toUpperCase().trim();
+    const list = Array.isArray(window.APP_GLOBAL_CONFIGS) ? window.APP_GLOBAL_CONFIGS : [];
+    const matched = list.find(c => c.is_active === 'Y' && c.config_key === key && c.region_code === reg)
+        || list.find(c => c.is_active === 'Y' && c.config_key === key && c.region_code === 'ALL');
+    if (!matched) return fallback;
+    if (matched.value_type === 'NUMBER') {
+        const num = parseFloat(matched.config_value);
+        return isNaN(num) ? fallback : num;
+    }
+    if (matched.value_type === 'BOOLEAN') {
+        return String(matched.config_value).toUpperCase() === 'Y' || String(matched.config_value).toLowerCase() === 'true';
+    }
+    return matched.config_value;
+};
+
+async function loadGlobalConfigs() {
+    const SPREADSHEET_ID = APP_CONFIG.SHEETS.SYS;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.SYS.GLOBAL_CONFIGS || '全域參數';
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    try {
+        const response = await fetch(gvizUrl);
+        const text = await response.text();
+        const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+        const rows = JSON.parse(jsonStr).table.rows || [];
+
+        const getCellVal = (row, idx) => {
+            if (!row || !row.c || !row.c[idx]) return '';
+            return String(row.c[idx].f || row.c[idx].v || '').trim();
+        };
+
+        const configs = rows.map(row => ({
+            config_id:    getCellVal(row, 0),
+            config_group: getCellVal(row, 1),
+            region_code:  (getCellVal(row, 2) || 'ALL').toUpperCase(),
+            config_key:   getCellVal(row, 3),
+            config_value: getCellVal(row, 4),
+            value_type:   (getCellVal(row, 5) || 'STRING').toUpperCase(),
+            unit_label:   getCellVal(row, 6),
+            description:  getCellVal(row, 7),
+            is_active:    (getCellVal(row, 8) || 'Y').toUpperCase()
+        })).filter(item => item.config_id && item.config_id !== 'config_id' && item.config_key);
+
+        window.APP_GLOBAL_CONFIGS = configs;
+        window.dispatchEvent(new CustomEvent('GlobalConfigsReady', { detail: configs }));
+    } catch (err) {
+        console.warn('全域參數載入失敗，維持 common.js 預設值：', err);
     }
 }
 

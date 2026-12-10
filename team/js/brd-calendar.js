@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * 榮祥團隊版 - 團隊行事曆模組 (brd-calendar.js)
- * 對應資料表：02_培訓 -> 活動講座 (TRN_EVENTS, 22 欄)
+ * 對應資料表：07_資源 -> 活動講座 (RES_EVENTS, 22 欄)
  * 輔助連動：07_系統 -> 業績日曆 (透過 AppDate.getPerfCalendar)
  * ============================================================================
  */
@@ -9,12 +9,12 @@
 // ============================================================================
 // 1. Google 試算表設定與核心常數
 // ============================================================================
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.RES.EVENTS
     : '活動講座';
 
 const ICAL_PUBLIC_URL = 'https://calendar.google.com/calendar/ical/f05b8ad09d9bf34cfe63c78b6d4b57f677036de772c76c59a41d440f1668dbb8%40group.calendar.google.com/public/basic.ics';
@@ -157,7 +157,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// 4. 資料讀取與解析引擎 (02_培訓 -> 活動講座 22 欄)
+// 4. 資料讀取與解析引擎 (07_資源 -> 活動講座 22 欄)
 // ============================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-info me-1"></i>正在同步團隊行事曆...', '載入中...');
@@ -193,7 +193,7 @@ function parseEventsTable(rawRows) {
             if (!evtId && !evtTitle) return null;
 
             const rawStatus = normalizeEventStatus(c(21));
-            // 團隊版排除草稿與已取消活動（對應 02_培訓_schema: 已取消 / CANCELLED）
+            // 團隊版排除草稿與已取消活動（對應 07_資源_schema: 已取消 / CANCELLED）
             if (rawStatus === 'DRAFT' || rawStatus === 'CANCELLED') return null;
 
             const rawType = normalizeEventType(c(5));

@@ -1,6 +1,6 @@
 // ==========================================================================
 // 團隊實戰雲端軍備庫 (team-resources.js)
-// 資料來源：02_培訓 -> 雲端資源 (APP_CONFIG.SHEETS.TRN / RESOURCES)
+// 資料來源：02_培訓 -> 雲端資源 (APP_CONFIG.SHEETS.RES / RESOURCES)
 // 欄位對齊：D:\資料庫\生活\工作\葡眾\網站\設計資料\Table schema\02_培訓_schema.xlsx
 // ==========================================================================
 
@@ -67,7 +67,7 @@ async function loadResourcesData() {
     }
 
     try {
-        const rawRows = await fetchGoogleSheetCsv(APP_CONFIG.SHEETS.TRN, APP_CONFIG.SHEET_NAMES.TRN.RESOURCES);
+        const rawRows = await fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.RESOURCES);
         const parsed = parseResourcesRows(rawRows);
 
         if (parsed.length === 0) {

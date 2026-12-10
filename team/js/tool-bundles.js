@@ -13,15 +13,6 @@ const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
 };
 
-const DIMENSION_LABELS = {
-    DIGEST: '腸道機能',
-    IMMUNE: '免疫調節',
-    ENERGY: '精神活力',
-    SLEEP: '睡眠舒壓',
-    METABOLISM: '新陳代謝',
-    CIRCULATION: '循環健康'
-};
-
 let appState = {
     bundles: [],
     products: [],
@@ -170,7 +161,7 @@ function renderBundlesGrid() {
     filtered.forEach(b => {
         const isSelected = appState.selectedBundle && appState.selectedBundle.bundle_id === b.bundle_id;
         const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
-            `<span class="badge bg-info bg-opacity-25 text-info me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
+            `<span class="badge bg-info bg-opacity-25 text-info me-1">${d}</span>`
         ).join('');
 
         const itemsHtml = b.items.map(it => `

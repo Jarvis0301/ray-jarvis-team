@@ -5,12 +5,12 @@ const PREFERRED_TYPE_ORDER = ['線上講座', '線下聚會', '創業說明會',
 const PREFERRED_REGION_ORDER = ['線上', '台北', '台中', '高雄', '吉隆坡', '其他'];
 
 // Google 試算表設定（改連 02_培訓 -> 活動講座）
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 // 試算表工作表名稱
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.EVENTS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.EVENTS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.EVENTS)
+    ? APP_CONFIG.SHEET_NAMES.RES.EVENTS
     : '活動講座';
 
 const EVENT_TYPE_LABELS = {

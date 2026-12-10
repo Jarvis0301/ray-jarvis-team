@@ -3,12 +3,12 @@
 // 公司規定與合規指南：串接 02_培訓 -> 營運守則 (POLICY_DOCS) 唯讀查閱介面
 // ==========================================================================
 
-const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.TRN)
-    ? APP_CONFIG.SHEETS.TRN
+const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
+    ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
 
-const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.TRN?.POLICY_DOCS)
-    ? APP_CONFIG.SHEET_NAMES.TRN.POLICY_DOCS
+const SHEET_NAME = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.RES?.POLICY_DOCS)
+    ? APP_CONFIG.SHEET_NAMES.RES.POLICY_DOCS
     : '營運守則';
 
 const CATEGORY_CONFIG = {

@@ -13,15 +13,6 @@ const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
 };
 
-const DIMENSION_LABELS = {
-    DIGEST: '腸道順暢',
-    IMMUNE: '免疫防護',
-    ENERGY: '元氣補給',
-    SLEEP: '睡眠舒壓',
-    METABOLISM: '輕盈代謝',
-    CIRCULATION: '循環健康'
-};
-
 let appState = {
     bundles: [],
     activeDimension: 'ALL',
@@ -161,7 +152,7 @@ function renderBundles() {
         const isHighlighted = appState.highlightBundleId && (String(b.bundle_id) === String(appState.highlightBundleId) || b.bundle_code === appState.highlightBundleId);
         const dailyCost = b.days_supply > 0 ? Math.round(b.bundle_price / b.days_supply) : 0;
         const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
-            `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
+            `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${d}</span>`
         ).join('');
 
         const itemsHtml = b.items.map(it => `
@@ -170,7 +161,7 @@ function renderBundles() {
                     <div class="text-light small fw-bold">${it.product_name}</div>
                     <div class="text-muted" style="font-size:0.75rem;">${it.package_spec || '標準規格'} ・ 建議 ${it.suggested_days} 天</div>
                 </div>
-                <span class="badge bg-dark text-success border border-success border-opacity-25">× ${it.qty}</span>
+                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">× ${it.qty}</span>
             </div>
         `).join('') || '<div class="text-muted small">請洽健康顧問取得搭配明細</div>';
 

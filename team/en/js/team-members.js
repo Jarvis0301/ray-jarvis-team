@@ -25,11 +25,7 @@ const TEAM_MEMBERS_STATE = {
     selfUplineSet: new Set(),
     lineMode: 'placement',
     zoom: 1.0,
-    dataTable: null,
-    chartRank: null,
-    chartMarket: null,
-    chartLocation: null,
-    chartStatus: null
+    dataTable: null
 };
 
 // --------------------------------------------------------------------------
@@ -1025,9 +1021,10 @@ function renderTreeView() {
     $container.append($forest);
 }
 
-// View 4: Analytics Charts
+// View 4: Analytics Charts (Using AppChart)
 function renderChartsView() {
     const list = TEAM_MEMBERS_STATE.filteredPartners;
+    if (typeof AppChart === 'undefined') return;
 
     // 1. Rank Distribution (High to Low)
     const rankStats = {};
@@ -1040,27 +1037,12 @@ function renderChartsView() {
     });
     const sortedRanks = Object.entries(rankStats).sort((a, b) => b[1].level - a[1].level);
 
-    const rankCtx = document.getElementById('chartRank')?.getContext('2d');
-    if (rankCtx) {
-        if (TEAM_MEMBERS_STATE.chartRank) TEAM_MEMBERS_STATE.chartRank.destroy();
-        TEAM_MEMBERS_STATE.chartRank = new Chart(rankCtx, {
-            type: 'doughnut',
-            data: {
-                labels: sortedRanks.map(e => e[0]),
-                datasets: [{
-                    data: sortedRanks.map(e => e[1].count),
-                    backgroundColor: ['#facc15', '#38bdf8', '#0284c7', '#10b981', '#a855f7', '#f97316', '#64748b'],
-                    borderWidth: 2,
-                    borderColor: '#0f172a'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
-            }
-        });
-    }
+    AppChart.render('chartRank', AppChart.createDoughnut({
+        labels: sortedRanks.map(e => e[0]),
+        data: sortedRanks.map(e => e[1].count),
+        colors: ['#facc15', '#38bdf8', '#0284c7', '#10b981', '#a855f7', '#f97316', '#64748b'],
+        unit: 'Partners'
+    }));
 
     // 2. Market Distribution
     const marketCounts = { 'Taiwan (TW)': 0, 'Malaysia (MY)': 0 };
@@ -1069,27 +1051,12 @@ function renderChartsView() {
         else marketCounts['Taiwan (TW)'] += 1;
     });
 
-    const marketCtx = document.getElementById('chartMarket')?.getContext('2d');
-    if (marketCtx) {
-        if (TEAM_MEMBERS_STATE.chartMarket) TEAM_MEMBERS_STATE.chartMarket.destroy();
-        TEAM_MEMBERS_STATE.chartMarket = new Chart(marketCtx, {
-            type: 'doughnut',
-            data: {
-                labels: Object.keys(marketCounts),
-                datasets: [{
-                    data: Object.values(marketCounts),
-                    backgroundColor: ['#38bdf8', '#facc15'],
-                    borderWidth: 2,
-                    borderColor: '#0f172a'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
-            }
-        });
-    }
+    AppChart.render('chartMarket', AppChart.createDoughnut({
+        labels: Object.keys(marketCounts),
+        data: Object.values(marketCounts),
+        colors: ['#38bdf8', '#facc15'],
+        unit: 'Partners'
+    }));
 
     // 3. Location Distribution
     const locCounts = {};
@@ -1099,31 +1066,13 @@ function renderChartsView() {
     });
     const sortedLocs = Object.entries(locCounts).sort((a, b) => b[1] - a[1]);
 
-    const locCtx = document.getElementById('chartLocation')?.getContext('2d');
-    if (locCtx) {
-        if (TEAM_MEMBERS_STATE.chartLocation) TEAM_MEMBERS_STATE.chartLocation.destroy();
-        TEAM_MEMBERS_STATE.chartLocation = new Chart(locCtx, {
-            type: 'bar',
-            data: {
-                labels: sortedLocs.map(e => e[0]),
-                datasets: [{
-                    label: 'Partners',
-                    data: sortedLocs.map(e => e[1]),
-                    backgroundColor: '#38bdf8',
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { ticks: { color: '#cbd5e1' }, grid: { display: false } },
-                    y: { ticks: { color: '#cbd5e1', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
-    }
+    AppChart.render('chartLocation', AppChart.createBar({
+        labels: sortedLocs.map(e => e[0]),
+        data: sortedLocs.map(e => e[1]),
+        datasetLabel: 'Partners',
+        colors: '#38bdf8',
+        unit: 'Partners'
+    }));
 
     // 4. Operator Status Distribution
     const statusCounts = {};
@@ -1132,31 +1081,13 @@ function renderChartsView() {
         statusCounts[st] = (statusCounts[st] || 0) + 1;
     });
 
-    const statusCtx = document.getElementById('chartStatus')?.getContext('2d');
-    if (statusCtx) {
-        if (TEAM_MEMBERS_STATE.chartStatus) TEAM_MEMBERS_STATE.chartStatus.destroy();
-        TEAM_MEMBERS_STATE.chartStatus = new Chart(statusCtx, {
-            type: 'bar',
-            data: {
-                labels: Object.keys(statusCounts),
-                datasets: [{
-                    label: 'Partners',
-                    data: Object.values(statusCounts),
-                    backgroundColor: ['#10b981', '#f59e0b', '#64748b', '#ef4444'],
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { ticks: { color: '#cbd5e1' }, grid: { display: false } },
-                    y: { ticks: { color: '#cbd5e1', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
-    }
+    AppChart.render('chartStatus', AppChart.createBar({
+        labels: Object.keys(statusCounts),
+        data: Object.values(statusCounts),
+        datasetLabel: 'Partners',
+        colors: ['#10b981', '#f59e0b', '#64748b', '#ef4444'],
+        unit: 'Partners'
+    }));
 }
 
 function escapeHtml(str) {

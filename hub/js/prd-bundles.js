@@ -18,15 +18,6 @@ const SHEET_NAMES = {
     CATEGORIES: (APP_CONFIG.SHEET_NAMES.PRD && APP_CONFIG.SHEET_NAMES.PRD.CATEGORIES) || '產品主系列'
 };
 
-const DIMENSION_LABELS = {
-    DIGEST: '腸道機能',
-    IMMUNE: '免疫調節',
-    ENERGY: '精神活力',
-    SLEEP: '睡眠舒壓',
-    METABOLISM: '新陳代謝',
-    CIRCULATION: '循環健康'
-};
-
 let appState = {
     bundles: [],
     bundleItems: [],
@@ -203,8 +194,7 @@ function refreshView() {
 function renderDimensionBadges(tagStr) {
     if (!tagStr) return '<span class="badge bg-secondary bg-opacity-25 text-secondary">通用調理</span>';
     return tagStr.split(/[,、\s]+/).filter(Boolean).map(tag => {
-        const label = DIMENSION_LABELS[tag.toUpperCase()] || tag;
-        return `<span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 me-1">${label}</span>`;
+        return `<span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 me-1">${tag}</span>`;
     }).join('');
 }
 
@@ -229,7 +219,7 @@ function renderBundleCards(list) {
             ? b.items.map(it => `
                 <div class="bundle-item-chip d-flex justify-content-between align-items-center mb-1">
                     <span class="text-light">${it.product_name}</span>
-                    <span class="badge bg-dark text-info">${it.qty} 份 / ${it.suggested_days} 天</span>
+                    <span class="badge bg-secondary bg-opacity-25 text-info">${it.qty} 份 / ${it.suggested_days} 天</span>
                 </div>
             `).join('')
             : '<div class="text-muted small fst-italic">尚未綁定單品明細</div>';
@@ -246,7 +236,7 @@ function renderBundleCards(list) {
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div class="d-flex align-items-center gap-1 flex-wrap">
                                     <span class="badge bg-secondary bg-opacity-25 text-muted">${b.bundle_code || b.bundle_id}</span>
-                                    <span class="badge bg-dark border border-secondary border-opacity-25 text-info">${b.region_code || 'TW'}</span>
+                                    <span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25 text-info">${b.region_code || 'TW'}</span>
                                 </div>
                                 ${statusBadge}
                             </div>
@@ -434,7 +424,7 @@ async function handleSaveBundle(e) {
     e.preventDefault();
     const mode = $('#formBundleMode').val();
     const bundleId = $('#formBundleId').val().trim();
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const now = AppDate.now('full');
     const user = getCurrentUser();
     const existing = appState.bundles.find(b => b.bundle_id === bundleId);
 
@@ -504,19 +494,24 @@ async function handleSaveBundle(e) {
     }
 }
 
-async function deleteBundle(bundleId) {
-    if (!confirm(`確定要刪除產品組合 ${bundleId} 嗎？`)) return;
-    try {
-        AppLoading.show('刪除中...', `正在移除 ${bundleId}`);
-        await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLES, bundleId, GAS_DEPLOY_ID.PRD, { silent: true });
-        await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
-        AppToast.success('已刪除該產品組合');
-        await fetchGoogleSheetsData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    } finally {
-        AppLoading.hide();
-    }
+function deleteBundle(bundleId) {
+    AppDialog.confirm(
+        `確定要自 Google 試算表中刪除產品組合【${bundleId}】嗎？`,
+        async function () {
+            try {
+                AppLoading.show('刪除中...', `正在移除 ${bundleId}`);
+                await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLES, bundleId, GAS_DEPLOY_ID.PRD, { silent: true });
+                await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
+                AppToast.success('已刪除該產品組合');
+                await fetchGoogleSheetsData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            } finally {
+                AppLoading.hide();
+            }
+        },
+        { title: '確認刪除產品組合', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 // ==========================================================================

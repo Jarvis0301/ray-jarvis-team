@@ -22,37 +22,23 @@
 
     <body>
         <main class="container-fluid p-3 p-md-4">
-            <!-- 主控台頂部宣告與控制列 -->
+            <!-- 1. 頁面頂部標準標題與操作列 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-6 col-xl-6">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
                         <i class="fa-solid fa-bars-staggered text-primary me-1"></i>選單管理
                     </h4>
                 </div>
 
-                <div class="col-12 col-md-3 col-xl-3 text-lg-end">
-                    <div class="portal-switcher me-2 mb-2 mb-sm-0">
-                        <button type="button" class="portal-btn active" data-portal="核心版" onclick="switchPortal('核心版')">
-                            <i class="fa-solid fa-crown me-1"></i>核心版
-                        </button>
-                        <button type="button" class="portal-btn" data-portal="團隊版" onclick="switchPortal('團隊版')">
-                            <i class="fa-solid fa-users-gear me-1"></i>團隊版
-                        </button>
-                        <button type="button" class="portal-btn" data-portal="公開版" onclick="switchPortal('公開版')">
-                            <i class="fa-solid fa-leaf me-1"></i>公開版
-                        </button>
-                    </div>
-                </div>
-
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button id="btnOpenAddModal" class="btn btn-secondary btn-sm rounded-pill w-100" onclick="openAddMenuModal()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenAddModal" onclick="openAddMenuModal()">
                                 <i class="fa-solid fa-plus me-1"></i>新增節點
                             </button>
                         </div>
@@ -60,196 +46,353 @@
                 </div>
             </header>
 
-            <!-- 指標統計列 -->
-            <section class="container-fluid mb-4">
-                <div class="row g-3">
-                    <div class="col-6 col-lg-3">
-                        <div class="quadrant-card quadrant-active">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small"><i class="fa-solid fa-circle-check text-success me-1"></i>已完成節點</span>
-                                <span class="badge badge-success-subtle">已上線</span>
-                            </div>
-                            <div class="fs-3 fw-bold text-white mt-2" id="statCompleted">0</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">正常啟用並可完整存取</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-lg-3">
-                        <div class="quadrant-card quadrant-testing">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small"><i class="fa-solid fa-flask text-warning me-1"></i>測試中節點</span>
-                                <span class="badge badge-warning-subtle">Beta 驗收</span>
-                            </div>
-                            <div class="fs-3 fw-bold text-white mt-2" id="statTesting">0</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">邏輯驗收與沙盒測試中</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-lg-3">
-                        <div class="quadrant-card quadrant-fixing">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small"><i class="fa-solid fa-wrench text-danger me-1"></i>修復/維護中</span>
-                                <span class="badge badge-danger-subtle">維護中</span>
-                            </div>
-                            <div class="fs-3 fw-bold text-white mt-2" id="statFixing">0</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">暫停對外開放或除錯中</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-lg-3">
-                        <div class="quadrant-card quadrant-hidden">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small"><i class="fa-solid fa-route text-info me-1"></i>獨立落地頁</span>
-                                <span class="badge badge-info-subtle">階層 -1</span>
-                            </div>
-                            <div class="fs-3 fw-bold text-white mt-2" id="statHiddenLanding">0</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">導覽隱藏，直連落地路由</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 主要操作區：左側樹狀拓樸 vs 右側沙盒預覽與詳細巡檢 -->
-            <section class="container-fluid mb-4">
-                <div class="row g-3">
-                    <div class="col-lg-6">
-                        <div class="glass-panel p-3 h-100">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5 class="fs-6 fw-bold mb-0 text-secondary-emphasis">
-                                    <i class="fa-solid fa-sitemap text-primary me-1"></i>樹狀拓樸視覺畫布
-                                    <span class="badge badge-purple ms-2" id="treePortalBadge">核心版</span>
-                                </h5>
-                                <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="expandAllTree()"><i class="fa-solid fa-angles-down me-1"></i>展開</button>
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="collapseAllTree()"><i class="fa-solid fa-angles-up me-1"></i>收合</button>
-                                </div>
-                            </div>
-
-                            <div class="topology-container" id="treeContainer"></div>
+            <!-- 2. HUD 數據戰況列 + 版本切換 + 多維度篩選導航塢 -->
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="row align-items-center g-3 mb-3">
+                    <!-- 版本軌道切換器 -->
+                    <div class="col-12 col-xl-auto">
+                        <div class="portal-switcher w-100 w-xl-auto" role="group" aria-label="站點版本切換">
+                            <button type="button" class="portal-btn active" data-portal="核心版" onclick="switchPortal('核心版')">
+                                <i class="fa-solid fa-crown me-1"></i>核心版
+                                <span class="portal-count-badge" id="portalCountCore">0</span>
+                            </button>
+                            <button type="button" class="portal-btn" data-portal="團隊版" onclick="switchPortal('團隊版')">
+                                <i class="fa-solid fa-users-gear me-1"></i>團隊版
+                                <span class="portal-count-badge" id="portalCountTeam">0</span>
+                            </button>
+                            <button type="button" class="portal-btn" data-portal="公開版" onclick="switchPortal('公開版')">
+                                <i class="fa-solid fa-leaf me-1"></i>公開版
+                                <span class="portal-count-badge" id="portalCountPublic">0</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
-                        <div class="d-flex flex-column gap-3 h-100">
-                            <!-- 即時 Navbar 導航沙盒 -->
-                            <div class="glass-panel p-3">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fs-6 fw-bold mb-0"><i class="fa-solid fa-laptop-code text-info me-1"></i>即時 Navbar 導航列沙盒預覽</h6>
-                                    <span class="badge badge-secondary-subtle">Level 0 & is_active='Y'</span>
+                    <!-- 6 格 Stat-Chip 戰況指標 -->
+                    <div class="col-12 col-xl">
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-sitemap text-primary me-1"></i>節點總數</span>
+                                    <span class="fw-bold text-primary fs-6 text-end tabular-nums" id="statTotal">0</span>
                                 </div>
-                                <div class="navbar-sandbox" id="navbarSandbox"></div>
                             </div>
-
-                            <!-- 節點詳細屬性巡檢儀 -->
-                            <div class="glass-panel p-3 flex-grow-1" id="inspectorPanel">
-                                <div class="d-flex justify-content-between align-items-start mb-3 border-bottom border-secondary-subtle pb-2">
-                                    <div>
-                                        <span class="badge badge-purple me-1" id="inspectMenuId">H00000</span>
-                                        <span class="fs-5 fw-bold" id="inspectMenuNameZh">戰情總覽</span>
-                                        <div class="text-muted small" id="inspectMenuNameEn">Executive Dashboard</div>
-                                    </div>
-                                    <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" onclick="openEditCurrent()"><i class="fa-solid fa-pen-to-square me-1"></i>編輯</button>
-                                        <button class="btn btn-outline-danger" onclick="deleteCurrent()"><i class="fa-solid fa-trash me-1"></i>刪除</button>
-                                    </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-folder-tree text-purple me-1"></i>頂層大類</span>
+                                    <span class="fw-bold text-light fs-6 text-end tabular-nums" id="statLevel0">0</span>
                                 </div>
-
-                                <div class="row g-2 mb-2">
-                                    <div class="col-6">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-folder-tree me-1"></i> 父節點 (parent_id)</div>
-                                            <div class="fw-semibold text-light small" id="inspectParentId">-</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-link me-1"></i> 路由連結 (route_url)</div>
-                                            <div class="fw-semibold text-info small" id="inspectRouteUrl">home.html</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-icons me-1"></i> 圖示 (fa_icon)</div>
-                                            <div class="fw-semibold text-warning small" id="inspectFaIcon"><i class="fa-solid fa-chart-line me-1"></i> fa-solid fa-chart-line</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-layer-group me-1"></i> 階層深度 (menu_level)</div>
-                                            <div class="fw-semibold text-danger-subtle small" id="inspectMenuLevel">0 (頂層大類)</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-eye me-1"></i> 側邊欄顯示</div>
-                                            <div class="fw-semibold text-light small" id="inspectVisibleMenu">Y</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-server me-1"></i> 運行環境</div>
-                                            <div class="fw-semibold text-info small" id="inspectEnvMode">prod</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary-subtle">
-                                            <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-shield-halved me-1"></i> 最低權限</div>
-                                            <div class="fw-semibold text-warning small" id="inspectRequiredRole">檢視</div>
-                                        </div>
-                                    </div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-code-branch text-secondary me-1"></i>二級功能</span>
+                                    <span class="fw-bold text-light fs-6 text-end tabular-nums" id="statLevel1">0</span>
                                 </div>
-
-                                <div class="mb-2">
-                                    <label class="text-muted small mb-1"><i class="fa-solid fa-database me-1"></i>對應實體資料表 (related_tables)：</label>
-                                    <div class="p-2 rounded bg-dark border border-secondary-subtle text-info small" id="inspectRelatedTables">自動彙整</div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已完成</span>
+                                    <span class="fw-bold text-success fs-6 text-end tabular-nums" id="statCompleted">0</span>
                                 </div>
-
-                                <div class="mb-3">
-                                    <label class="text-muted small mb-1"><i class="fa-solid fa-file-invoice me-1"></i>核心功能與業務維護說明 (function_desc)：</label>
-                                    <div class="p-2 rounded bg-dark border border-secondary-subtle text-light small" id="inspectFunctionDesc">全站營運戰情大看板、SV 總量、營收目標與即時預警。</div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-flask-vial text-warning me-1"></i>測試 / 修復</span>
+                                    <span class="fw-bold text-warning fs-6 text-end tabular-nums" id="statInProgress">0</span>
                                 </div>
-                                
-                                <div class="p-2 rounded bg-dark border border-secondary-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="text-muted small"><i class="fa-solid fa-power-off me-1"></i>全域狀態：</span>
-                                        <span class="badge badge-success-subtle" id="inspectActiveBadge"><i class="fa-solid fa-circle-check me-1"></i>啟用中</span>
-                                        <span class="badge badge-success" id="inspectDevStatusBadge">已完成</span>
-                                    </div>
-                                    <div class="text-muted" style="font-size: 0.72rem;" id="inspectAuditTrail">最後異動：-</div>
+                            </div>
+                            <div class="col">
+                                <div class="stat-chip">
+                                    <span class="text-secondary"><i class="fa-solid fa-route text-info me-1"></i>隱藏落地頁</span>
+                                    <span class="fw-bold text-info fs-6 text-end tabular-nums" id="statHiddenLanding">0</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
 
-            <!-- 底部 DataTable 數據清單 -->
-            <section class="container-fluid">
-                <div class="glass-panel p-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="fs-6 fw-bold mb-0"><i class="fa-solid fa-table-list text-primary me-1"></i>選單主檔資料表完整清單</h5>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-secondary" onclick="exportJson()"><i class="fa-solid fa-file-code me-1"></i>匯出 JSON</button>
-                            <button class="btn btn-sm btn-outline-secondary" onclick="exportCsv()"><i class="fa-solid fa-file-csv me-1"></i>匯出 CSV</button>
+                <!-- 多維度篩選導航塢 -->
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                        <div class="row align-items-center g-3">
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-menu-level">所屬階層</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-menu-level">
+                                    <option value="ALL">全部階層</option>
+                                    <option value="0">0: 頂層大類</option>
+                                    <option value="1">1: 二級子功能</option>
+                                    <option value="-1">-1: 隱藏落地頁</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-dev-status">開發進度</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-dev-status">
+                                    <option value="ALL">全部進度</option>
+                                    <option value="已完成">已完成</option>
+                                    <option value="測試中">測試中</option>
+                                    <option value="修復中">修復中</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-is-active">路由啟用</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-is-active">
+                                    <option value="ALL">全部狀態</option>
+                                    <option value="Y">啟用中 (Y)</option>
+                                    <option value="N">已停用 (N)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-is-visible">導覽顯示</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-is-visible">
+                                    <option value="ALL">全部顯示</option>
+                                    <option value="Y">顯示於導覽 (Y)</option>
+                                    <option value="N">隱藏項目 (N)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-env-mode">運行環境</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-env-mode">
+                                    <option value="ALL">全部環境</option>
+                                    <option value="prod">prod (正式)</option>
+                                    <option value="dev">dev (測試)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filter-required-role">最低權限</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filter-required-role">
+                                    <option value="ALL">全部權限</option>
+                                    <option value="檢視">檢視</option>
+                                    <option value="編輯">編輯</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table id="menuDataTable" class="table table-dark-custom">
-                            <thead>
-                                <tr>
-                                    <th>選單 ID</th>
-                                    <th>中文 / 英文名稱</th>
-                                    <th>版本</th>
-                                    <th>階層</th>
-                                    <th>父節點</th>
-                                    <th>排序</th>
-                                    <th>路由</th>
-                                    <th>圖示</th>
-                                    <th>狀態</th>
-                                    <th>啟用</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="menuTableBody"></tbody>
-                        </table>
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block" for="filter-keyword">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="搜尋選單 ID、中英文名稱、路由路徑、資料表或說明...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
+                </div>
+            </section>
+
+            <!-- 3. 雙視圖切換區：拓樸巡檢視圖 / 完整資料表清單 -->
+            <section class="views-wrapper">
+                <nav aria-label="選單視圖頁籤" class="mb-3">
+                    <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-topology" data-bs-toggle="tab" data-bs-target="#container-topology-view" type="button" role="tab" aria-controls="container-topology-view" aria-selected="true">
+                                <i class="fa-solid fa-sitemap me-1"></i>拓樸巡檢視圖
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab" aria-controls="container-table-view" aria-selected="false">
+                                <i class="fa-solid fa-table-list me-1"></i>完整資料表清單
+                                <span class="badge badge-secondary-subtle ms-1 tabular-nums" id="tableCountBadge">0</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="tab-content" id="viewModeTabContent">
+                    <!-- 視圖 1：左側樹狀拓樸 vs 右側即時預覽與屬性巡檢儀 -->
+                    <div class="tab-pane fade show active" id="container-topology-view" role="tabpanel" aria-labelledby="tab-topology">
+                        <div class="row g-3">
+                            <!-- 左側：樹狀拓樸視覺畫布 -->
+                            <div class="col-lg-6">
+                                <div class="glass-panel p-3 h-100 d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <h5 class="fs-6 fw-bold mb-0 text-light">
+                                                <i class="fa-solid fa-diagram-project text-primary me-1"></i>樹狀拓樸架構
+                                            </h5>
+                                            <span class="badge badge-purple" id="treePortalBadge">核心版</span>
+                                            <span class="text-muted small tabular-nums" id="treeMatchCount">0 筆</span>
+                                        </div>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="樹狀展開收合">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="expandAllTree()">
+                                                <i class="fa-solid fa-angles-down me-1"></i>全部展開
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="collapseAllTree()">
+                                                <i class="fa-solid fa-angles-up me-1"></i>全部收合
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="topology-container flex-grow-1" id="treeContainer"></div>
+                                </div>
+                            </div>
+
+                            <!-- 右側：即時導航預覽 + 節點詳細屬性巡檢儀 -->
+                            <div class="col-lg-6">
+                                <div class="d-flex flex-column gap-3 h-100">
+                                    <!-- 即時 Navbar 導航沙盒 -->
+                                    <div class="glass-panel p-3">
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                            <h6 class="fs-6 fw-bold mb-0 text-light">
+                                                <i class="fa-solid fa-laptop-code text-info me-1"></i>即時導航列預覽
+                                            </h6>
+                                            <span class="text-muted" style="font-size: 0.75rem;">顯示啟用中之頂層選單，點擊可展開子功能並定位巡檢</span>
+                                        </div>
+                                        <div class="navbar-sandbox" id="navbarSandbox"></div>
+                                    </div>
+
+                                    <!-- 節點詳細屬性巡檢儀 -->
+                                    <div class="glass-panel p-3 flex-grow-1" id="inspectorPanel">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3 border-bottom border-secondary-subtle pb-3">
+                                            <div>
+                                                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                                    <span class="badge badge-purple" id="inspectMenuId">-</span>
+                                                    <span class="badge badge-secondary-subtle" id="inspectSortBadge">排序 -</span>
+                                                    <span class="badge badge-success-subtle" id="inspectActiveBadge">
+                                                        <i class="fa-solid fa-circle-question me-1"></i>未選取
+                                                    </span>
+                                                    <span class="badge badge-secondary" id="inspectDevStatusBadge">-</span>
+                                                </div>
+                                                <h5 class="fw-bold text-light mb-0" id="inspectMenuNameZh">請選取節點</h5>
+                                                <div class="text-muted small" id="inspectMenuNameEn">-</div>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <button type="button" class="btn btn-sm btn-outline-warning" id="btnToggleActiveCurrent" onclick="toggleActiveCurrent()" title="快速切換啟用/停用">
+                                                    <i class="fa-solid fa-power-off me-1"></i><span id="btnToggleActiveLabel">切換狀態</span>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-info" id="btnAddChildCurrent" onclick="openAddChildModal()" title="在此節點下新增子功能">
+                                                    <i class="fa-solid fa-folder-plus me-1"></i>加子節點
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openEditCurrent()">
+                                                    <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCurrent()">
+                                                    <i class="fa-solid fa-trash me-1"></i>刪除
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-sm-6">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-folder-tree me-1"></i>父節點 (parent_id)</div>
+                                                    <div class="inspect-field-value text-light" id="inspectParentId">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-link me-1"></i>路由連結 (route_url)</div>
+                                                    <div class="inspect-field-value text-info font-monospace" id="inspectRouteUrl">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-icons me-1"></i>圖示 (fa_icon)</div>
+                                                    <div class="inspect-field-value text-warning" id="inspectFaIcon">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-layer-group me-1"></i>階層深度 (menu_level)</div>
+                                                    <div class="inspect-field-value text-light" id="inspectMenuLevel">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-eye me-1"></i>側邊欄顯示</div>
+                                                    <div class="inspect-field-value text-light" id="inspectVisibleMenu">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-server me-1"></i>運行環境</div>
+                                                    <div class="inspect-field-value text-info" id="inspectEnvMode">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="inspect-field-box">
+                                                    <div class="inspect-field-label"><i class="fa-solid fa-shield-halved me-1"></i>最低權限</div>
+                                                    <div class="inspect-field-value text-warning" id="inspectRequiredRole">-</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <div class="inspect-field-label mb-1"><i class="fa-solid fa-database me-1"></i>對應實體資料表 (related_tables)</div>
+                                            <div class="inspect-field-box text-info small font-monospace" id="inspectRelatedTables">-</div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <div class="inspect-field-label mb-1"><i class="fa-solid fa-file-invoice me-1"></i>核心功能與業務維護說明 (function_desc)</div>
+                                            <div class="inspect-field-box text-light small" id="inspectFunctionDesc">-</div>
+                                        </div>
+
+                                        <div class="inspect-field-box d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                            <span class="text-muted" style="font-size: 0.75rem;" id="inspectCreatedTrail">建立紀錄：-</span>
+                                            <span class="text-muted" style="font-size: 0.75rem;" id="inspectAuditTrail">最後異動：-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 視圖 2：完整資料表清單 -->
+                    <div class="tab-pane fade" id="container-table-view" role="tabpanel" aria-labelledby="tab-table">
+                        <article class="glass-panel p-3">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div class="text-muted small">
+                                    目前顯示 <strong class="text-light tabular-nums" id="tableFilteredCount">0</strong> 筆選單節點（<span id="tablePortalLabel">核心版</span>）
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportJson()">
+                                        <i class="fa-solid fa-file-code me-1"></i>匯出 JSON
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportCsv()">
+                                        <i class="fa-solid fa-file-csv me-1"></i>匯出 CSV
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive w-100">
+                                <table id="menuDataTable" class="table table-dark-custom w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>選單 ID</th>
+                                            <th>中文 / 英文名稱</th>
+                                            <th>版本</th>
+                                            <th>階層</th>
+                                            <th>父節點</th>
+                                            <th>排序</th>
+                                            <th>路由</th>
+                                            <th>圖示</th>
+                                            <th>狀態</th>
+                                            <th>啟用</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="menuTableBody"></tbody>
+                                </table>
+                            </div>
+                        </article>
                     </div>
                 </div>
             </section>
@@ -260,7 +403,9 @@
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary-subtle">
-                        <h5 class="modal-title fw-bold text-white" id="modalTitle"><i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯選單節點</h5>
+                        <h5 class="modal-title fw-bold text-white" id="modalTitle">
+                            <i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯選單節點
+                        </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-4">
@@ -268,11 +413,11 @@
                             <input type="hidden" id="formMode" value="add">
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-fingerprint me-1"></i>選單 ID <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldMenuId"><i class="fa-solid fa-fingerprint me-1"></i>選單 ID <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="fieldMenuId" placeholder="如: H74000, T51000" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-layer-group me-1"></i>所屬版本 <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldAppTrack"><i class="fa-solid fa-layer-group me-1"></i>所屬版本 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="fieldAppTrack" required>
                                         <option value="核心版">核心版</option>
                                         <option value="團隊版">團隊版</option>
@@ -280,7 +425,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-sitemap me-1"></i>所屬階層 <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldMenuLevel"><i class="fa-solid fa-sitemap me-1"></i>所屬階層 <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="fieldMenuLevel" required>
                                         <option value="0">0: 頂層大類</option>
                                         <option value="1">1: 二級子功能</option>
@@ -289,26 +434,26 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-language me-1"></i>中文名稱 <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldMenuNameZh"><i class="fa-solid fa-language me-1"></i>中文名稱 <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="fieldMenuNameZh" placeholder="如: 選單管理 (4~5字)" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-font me-1"></i>英文名稱</label>
+                                    <label class="form-label" for="fieldMenuNameEn"><i class="fa-solid fa-font me-1"></i>英文名稱</label>
                                     <input type="text" class="form-control form-control-sm" id="fieldMenuNameEn" placeholder="如: Dynamic Menu Engine">
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-network-wired me-1"></i> 父節點</label>
+                                    <label class="form-label" for="fieldParentId"><i class="fa-solid fa-network-wired me-1"></i>父節點</label>
                                     <select class="form-select form-select-sm" id="fieldParentId">
                                         <option value="">NULL (頂層根節點 / 獨立落地頁)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-arrow-down-1-9 me-1"></i>排序權重 <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldSortOrder"><i class="fa-solid fa-arrow-down-1-9 me-1"></i>排序權重 <span class="text-danger">*</span></label>
                                     <input type="number" class="form-control form-control-sm text-end" id="fieldSortOrder" value="10" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label"><i class="fa-solid fa-traffic-light me-1"></i>開發進度</label>
+                                    <label class="form-label" for="fieldDevStatus"><i class="fa-solid fa-traffic-light me-1"></i>開發進度</label>
                                     <select class="form-select form-select-sm" id="fieldDevStatus">
                                         <option value="已完成">已完成</option>
                                         <option value="測試中">測試中</option>
@@ -317,44 +462,45 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-link me-1"></i>路由路徑 <span class="text-danger">*</span></label>
+                                    <label class="form-label" for="fieldRouteUrl"><i class="fa-solid fa-link me-1"></i>路由路徑 <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="fieldRouteUrl" placeholder="如: sys-menus.html 或 #" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-icons me-1"></i>Font Awesome 圖示</label>
-                                    <div class="input-group">
+                                    <label class="form-label" for="fieldFaIcon"><i class="fa-solid fa-icons me-1"></i>Font Awesome 圖示</label>
+                                    <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-dark border-secondary-subtle text-primary" id="iconPreview"><i class="fa-solid fa-bars"></i></span>
                                         <input type="text" class="form-control form-control-sm" id="fieldFaIcon" placeholder="fa-solid fa-bars-staggered">
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-database me-1"></i> 對應資料表</label>
+                                    <label class="form-label" for="fieldRelatedTables"><i class="fa-solid fa-database me-1"></i>對應資料表</label>
                                     <input type="text" class="form-control form-control-sm" id="fieldRelatedTables" placeholder="如: prd_products, prd_details">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label"><i class="fa-solid fa-server me-1"></i> 運行環境</label>
+                                    <label class="form-label" for="fieldEnvMode"><i class="fa-solid fa-server me-1"></i>運行環境</label>
                                     <select class="form-select form-select-sm" id="fieldEnvMode">
                                         <option value="prod">prod (正式)</option>
                                         <option value="dev">dev (僅本機測試)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label"><i class="fa-solid fa-shield-halved me-1"></i> 最低權限</label>
+                                    <label class="form-label" for="fieldRequiredRole"><i class="fa-solid fa-shield-halved me-1"></i>最低權限</label>
                                     <select class="form-select form-select-sm" id="fieldRequiredRole">
                                         <option value="檢視">檢視</option>
                                         <option value="編輯">編輯</option>
                                     </select>
                                 </div>
+
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-toggle-on me-1"></i> 路由啟用開關</label>
+                                    <label class="form-label"><i class="fa-solid fa-toggle-on me-1"></i>路由啟用開關</label>
                                     <div class="form-check form-switch pt-1">
                                         <input class="form-check-input" type="checkbox" id="fieldIsActive" checked>
                                         <label class="form-check-label text-light small" for="fieldIsActive">路由有效 (Y)</label>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa-solid fa-eye me-1"></i> 側邊欄導覽顯示</label>
+                                    <label class="form-label"><i class="fa-solid fa-eye me-1"></i>側邊欄導覽顯示</label>
                                     <div class="form-check form-switch pt-1">
                                         <input class="form-check-input" type="checkbox" id="fieldIsVisibleInMenu" checked>
                                         <label class="form-check-label text-light small" for="fieldIsVisibleInMenu">顯示於側邊欄與 Sitemap (Y)</label>
@@ -362,7 +508,7 @@
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label"><i class="fa-solid fa-file-lines me-1"></i>核心功能與業務說明</label>
+                                    <label class="form-label" for="fieldFunctionDesc"><i class="fa-solid fa-file-lines me-1"></i>核心功能與業務說明</label>
                                     <textarea class="form-control form-control-sm" id="fieldFunctionDesc" rows="2" placeholder="詳細說明此節點職責、資料流與維護指引..."></textarea>
                                 </div>
                             </div>
@@ -372,7 +518,7 @@
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>取消
                         </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="saveMenuItem()">
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveMenu" onclick="saveMenuItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                         </button>
                     </footer>
