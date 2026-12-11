@@ -148,10 +148,13 @@ async function fetchGoogleSheetsData() {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
         eventsList = parseEventsTable(rawRows);
         populateDynamicRegionFilter();
+        populateDynamicTypeFilter();
         refreshAllViews();
     } catch (err) {
         console.error('Failed to load team calendar data:', err);
         eventsList = [];
+        populateDynamicRegionFilter();
+        populateDynamicTypeFilter();
         refreshAllViews();
         if (typeof AppDialog !== 'undefined' && AppDialog.alert) {
             AppDialog.alert('Unable to load team calendar data. Please check your network connection or spreadsheet permissions.', {
@@ -247,24 +250,60 @@ function resolveEffectiveStatus(rawStatus, startStr, endStr) {
 function populateDynamicRegionFilter() {
     const $select = $('#filter-event-region');
     const currentVal = $select.val() || 'ALL';
-    const baseRegions = ['線上', '台北', '台中', '高雄', '吉隆坡'];
-    const extraRegions = new Set();
+    const preferredOrder = ['線上', '台北', '台中', '高雄', '吉隆坡', '其他'];
+    const regionSet = new Set();
 
     eventsList.forEach(item => {
-        if (item.evt_region && !baseRegions.includes(item.evt_region)) {
-            extraRegions.add(item.evt_region);
+        if (item.evt_region) {
+            regionSet.add(item.evt_region);
         }
+    });
+
+    const sortedRegions = Array.from(regionSet).sort((a, b) => {
+        const idxA = preferredOrder.indexOf(a);
+        const idxB = preferredOrder.indexOf(b);
+        const weightA = idxA === -1 ? 999 : idxA;
+        const weightB = idxB === -1 ? 999 : idxB;
+        if (weightA !== weightB) return weightA - weightB;
+        return a.localeCompare(b, 'en');
     });
 
     $select.empty();
     $select.append('<option value="ALL">All Regions</option>');
-    baseRegions.forEach(r => {
+    sortedRegions.forEach(r => {
         const label = REGION_DISPLAY_MAP[r] || r;
         $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(label)}</option>`);
     });
-    extraRegions.forEach(r => {
-        const label = REGION_DISPLAY_MAP[r] || r;
-        $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(label)}</option>`);
+
+    $select.val($select.find(`option[value="${CSS.escape(currentVal)}"]`).length ? currentVal : 'ALL');
+}
+
+function populateDynamicTypeFilter() {
+    const $select = $('#filter-event-type');
+    const currentVal = $select.val() || 'ALL';
+    const preferredOrder = ['ONLINE_MEET', 'OFFLINE_OP', 'RALLY', 'TRAINING'];
+    const typeSet = new Set();
+
+    eventsList.forEach(item => {
+        if (item.evt_type) {
+            typeSet.add(item.evt_type);
+        }
+    });
+
+    const sortedTypes = Array.from(typeSet).sort((a, b) => {
+        const idxA = preferredOrder.indexOf(a);
+        const idxB = preferredOrder.indexOf(b);
+        const weightA = idxA === -1 ? 999 : idxA;
+        const weightB = idxB === -1 ? 999 : idxB;
+        return weightA - weightB;
+    });
+
+    $select.empty();
+    $select.append('<option value="ALL">All Types</option>');
+    sortedTypes.forEach(t => {
+        const meta = EVENT_TYPE_META[t];
+        const label = meta ? meta.label : t;
+        $select.append(`<option value="${escapeHtml(t)}">${escapeHtml(label)}</option>`);
     });
 
     $select.val($select.find(`option[value="${CSS.escape(currentVal)}"]`).length ? currentVal : 'ALL');

@@ -216,6 +216,9 @@ function updateSummaryStats() {
 
 // 5. Render Filter Pills
 function renderFilterPills(typeSet, regionSet) {
+    if (selectedType !== 'ALL' && !typeSet.includes(selectedType)) selectedType = 'ALL';
+    if (selectedRegion !== 'ALL' && !regionSet.includes(selectedRegion)) selectedRegion = 'ALL';
+
     // 1. Event Type Pills
     let typeHtml = `
         <div class="col col-12 col-md-auto">

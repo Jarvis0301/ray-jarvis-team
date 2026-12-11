@@ -167,7 +167,7 @@ async function fetchGoogleSheetsData() {
     try {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS);
         eventsList = parseEventsTable(rawRows);
-        populateDynamicRegionFilter();
+        populateDynamicFilters();
         refreshAllViews();
     } catch (err) {
         console.error('讀取活動講座失敗:', err);
@@ -265,29 +265,49 @@ function resolveEffectiveStatus(rawStatus, startStr, endStr) {
     return '即將舉行';
 }
 
-function populateDynamicRegionFilter() {
-    const $select = $('#filter-event-region');
+function sortValuesWithPreference(valuesSet, preferredOrder) {
+    return Array.from(valuesSet).sort((a, b) => {
+        const idxA = preferredOrder.indexOf(a);
+        const idxB = preferredOrder.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.localeCompare(b, 'zh-TW');
+    });
+}
+
+function renderDynamicFilterOptions($select, allLabel, values, labelFormatter) {
     const currentVal = $select.val() || 'ALL';
-    const baseRegions = ['線上', '台北', '台中', '高雄', '吉隆坡'];
-    const extraRegions = new Set();
-
-    eventsList.forEach(item => {
-        if (item.evt_region && !baseRegions.includes(item.evt_region)) {
-            extraRegions.add(item.evt_region);
-        }
-    });
-
     $select.empty();
-    $select.append('<option value="ALL">全部地區</option>');
-    baseRegions.forEach(r => {
-        const label = r === '線上' ? '線上 Meet' : (r === '吉隆坡' ? '吉隆坡 (MY)' : r);
-        $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(label)}</option>`);
-    });
-    extraRegions.forEach(r => {
-        $select.append(`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`);
+    $select.append(`<option value="ALL">${escapeHtml(allLabel)}</option>`);
+
+    values.forEach(val => {
+        const label = labelFormatter ? labelFormatter(val) : val;
+        $select.append(`<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`);
     });
 
     $select.val($select.find(`option[value="${CSS.escape(currentVal)}"]`).length ? currentVal : 'ALL');
+}
+
+function populateDynamicFilters() {
+    const actualRegions = new Set();
+    const actualTypes = new Set();
+
+    eventsList.forEach(item => {
+        if (item.evt_region) actualRegions.add(item.evt_region);
+        if (item.evt_type) actualTypes.add(item.evt_type);
+    });
+
+    const sortedRegions = sortValuesWithPreference(actualRegions, ['線上', '台北', '台中', '高雄', '吉隆坡', '其他']);
+    const sortedTypes = sortValuesWithPreference(actualTypes, ['線上講座', '線下聚會', '創業說明會', '內部培訓', '表揚大會', '其他']);
+
+    renderDynamicFilterOptions($('#filter-event-region'), '全部地區', sortedRegions, (r) => {
+        if (r === '線上') return '線上 Meet';
+        if (r === '吉隆坡') return '吉隆坡 (MY)';
+        return r;
+    });
+
+    renderDynamicFilterOptions($('#filter-event-type'), '全部型態', sortedTypes);
 }
 
 // ============================================================================

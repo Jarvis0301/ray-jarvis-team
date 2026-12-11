@@ -170,6 +170,9 @@ function parseRawData(rows) {
 
 // 5. 動態生成篩選膠囊 DOM
 function renderFilterPills(typeSet, regionSet) {
+    if (selectedType !== 'ALL' && !typeSet.includes(selectedType)) selectedType = 'ALL';
+    if (selectedRegion !== 'ALL' && !regionSet.includes(selectedRegion)) selectedRegion = 'ALL';
+
     // 1. 活動類型膠囊
     let typeHtml = `
         <div class="col col-12 col-md-auto">
