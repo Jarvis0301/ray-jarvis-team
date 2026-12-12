@@ -24,7 +24,7 @@
         <!-- 主內容核心容器 -->
         <main class="container-fluid p-3 p-md-4">
 
-            <!-- 1. 頂部頁面標題與操作區（對齊 org-persons.html 標準） -->
+            <!-- 1. 頂部頁面標題與操作區（對齊 psn-persons.html 標準） -->
             <header class="row align-items-center g-3 mb-3">
                 <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
@@ -35,12 +35,12 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openTrainingModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openTrainingModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i>新增培訓
                             </button>
                         </div>
@@ -57,37 +57,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-list-check text-primary me-1"></i>培訓紀錄數</span>
-                                    <span class="fw-bold text-primary fs-6 text-end" id="hud-total-records">0</span>
+                                    <span class="fw-bold text-primary fs-6 text-end" id="hudTotalRecords">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已完成</span>
-                                    <span class="fw-bold text-success fs-6 text-end" id="hud-completed-count">0</span>
+                                    <span class="fw-bold text-success fs-6 text-end" id="hudCompletedCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-spinner text-info me-1"></i>進行中</span>
-                                    <span class="fw-bold text-info fs-6 text-end" id="hud-inprogress-count">0</span>
+                                    <span class="fw-bold text-info fs-6 text-end" id="hudInprogressCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-clock-rotate-left text-warning me-1"></i>未完成／待補</span>
-                                    <span class="fw-bold text-warning fs-6 text-end" id="hud-pending-count">0</span>
+                                    <span class="fw-bold text-warning fs-6 text-end" id="hudPendingCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-users text-yellow me-1"></i>參與夥伴數</span>
-                                    <span class="fw-bold text-yellow fs-6 text-end" id="hud-covered-partners">0</span>
+                                    <span class="fw-bold text-yellow fs-6 text-end" id="hudCoveredPartners">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-chart-line text-accent me-1"></i>整體完課率</span>
-                                    <span class="fw-bold text-accent fs-6 text-end" id="hud-completion-rate">0%</span>
+                                    <span class="fw-bold text-accent fs-6 text-end" id="hudCompletionRate">0%</span>
                                 </div>
                             </div>
                         </div>
@@ -95,12 +95,12 @@
                 </div>
 
                 <!-- 響應式多維度篩選導航塢 -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-completion-status" class="form-label">學習狀態</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-completion-status">
+                                <label for="filterCompletionStatus" class="form-label">學習狀態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterCompletionStatus">
                                     <option value="ALL">全部狀態</option>
                                     <option value="已完成">已完成</option>
                                     <option value="進行中">進行中</option>
@@ -109,20 +109,20 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-instructor-source" class="form-label">講師來源</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-instructor-source">
+                                <label for="filterInstructorSource" class="form-label">講師來源</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterInstructorSource">
                                     <option value="ALL">全部來源</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-course-title" class="form-label">課程主題</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-course-title">
+                                <label for="filterCourseTitle" class="form-label">課程主題</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterCourseTitle">
                                     <option value="ALL">全部課程</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-attendance-format" class="form-label">上課形式</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-attendance-format">
+                                <label for="filterAttendanceFormat" class="form-label">上課形式</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterAttendanceFormat">
                                     <option value="ALL">全部形式</option>
                                     <option value="線上">線上</option>
                                     <option value="線上講座">線上講座</option>
@@ -130,22 +130,22 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-country-code" class="form-label">所屬市場</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-country-code">
+                                <label for="filterCountryCode" class="form-label">所屬市場</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterCountryCode">
                                     <option value="ALL">全部市場</option>
                                     <option value="TW">🇹🇼 台灣 (TW)</option>
                                     <option value="MY">🇲🇾 馬來西亞 (MY)</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-partner-id" class="form-label">指定夥伴</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-partner-id">
+                                <label for="filterPartnerId" class="form-label">指定夥伴</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterPartnerId">
                                     <option value="ALL">全部夥伴</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-attended-month" class="form-label">上課月份</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-attended-month">
+                                <label for="filterAttendedMonth" class="form-label">上課月份</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterAttendedMonth">
                                     <option value="ALL">全部月份</option>
                                 </select>
                             </div>
@@ -155,19 +155,19 @@
                     <div class="order-1 order-lg-2">
                         <div class="row align-items-end g-2 g-lg-3">
                             <div class="col-12 col-md-9 order-1">
-                                <label for="filter-keyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                                <label for="filterKeyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
-                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入夥伴姓名、會員編號、課程主題或講師來源搜尋...">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入夥伴姓名、會員編號、課程主題或講師來源搜尋...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
@@ -188,12 +188,12 @@
                 <nav aria-label="培訓進度檢視模式" class="mb-3">
                     <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-table-link" data-bs-toggle="tab" data-bs-target="#tab-table-view" type="button" role="tab">
+                            <button class="nav-link active" id="tabTableLink" data-bs-toggle="tab" data-bs-target="#paneTableView" type="button" role="tab">
                                 <i class="fa-solid fa-table-list me-1"></i>培訓清單
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-stats-link" data-bs-toggle="tab" data-bs-target="#tab-stats-view" type="button" role="tab">
+                            <button class="nav-link" id="tabStatsLink" data-bs-toggle="tab" data-bs-target="#paneStatsView" type="button" role="tab">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計分析
                             </button>
                         </li>
@@ -204,7 +204,7 @@
                 <div class="tab-content" id="viewModeTabsContent">
 
                     <!-- Tab 1: 培訓清單 DataTable -->
-                    <div class="tab-pane fade show active" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
+                    <div class="tab-pane fade show active" id="paneTableView" role="tabpanel" aria-labelledby="tabTableLink">
                         <article class="glass-panel p-3">
                             <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
                                 <div>
@@ -212,7 +212,7 @@
                                 </div>
                             </header>
                             <div class="table-responsive w-100">
-                                <table id="training-datatable" class="table table-dark-custom">
+                                <table id="tableTraining" class="table table-dark-custom table-fixed-layout" style="min-width: 1050px;">
                                     <thead>
                                         <tr>
                                             <th>夥伴</th>
@@ -225,14 +225,14 @@
                                             <th>操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="training-table-body"></tbody>
+                                    <tbody id="trainingTableBody"></tbody>
                                 </table>
                             </div>
                         </article>
                     </div>
 
                     <!-- Tab 2: 統計分析 -->
-                    <div class="tab-pane fade" id="tab-stats-view" role="tabpanel" aria-labelledby="tab-stats-link">
+                    <div class="tab-pane fade" id="paneStatsView" role="tabpanel" aria-labelledby="tabStatsLink">
                         <article class="glass-panel p-3 mb-4">
                             <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
                                 <div>
@@ -244,19 +244,19 @@
                                 <div class="col-12 col-md-6 col-xl-4">
                                     <div class="card-chart">
                                         <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-circle-check text-success me-1"></i>學習狀態分佈</h6>
-                                        <div class="card-chart-container"><canvas id="chart-status-dist"></canvas></div>
+                                        <div class="card-chart-container"><canvas id="chartStatusDist"></canvas></div>
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-4">
                                     <div class="card-chart">
                                         <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-laptop text-info me-1"></i>上課形式佔比</h6>
-                                        <div class="card-chart-container"><canvas id="chart-format-dist"></canvas></div>
+                                        <div class="card-chart-container"><canvas id="chartFormatDist"></canvas></div>
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-4">
                                     <div class="card-chart">
                                         <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-chalkboard-user text-warning me-1"></i>講師來源場次統計</h6>
-                                        <div class="card-chart-container"><canvas id="chart-instructor-dist"></canvas></div>
+                                        <div class="card-chart-container"><canvas id="chartInstructorDist"></canvas></div>
                                     </div>
                                 </div>
                             </div>
@@ -268,34 +268,34 @@
         </main>
 
         <!-- Modal 1: 新增 / 編輯培訓進度 -->
-        <div class="modal fade" id="trainingFormModal" tabindex="-1" aria-labelledby="trainingFormModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalTrainingForm" tabindex="-1" aria-labelledby="modalTrainingFormModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="trainingFormModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalTrainingFormModalLabel">
                             <i class="fa-solid fa-graduation-cap text-primary me-1"></i>新增培訓紀錄
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
-                    <form id="trainingForm">
+                    <form id="formTraining">
                         <div class="modal-body">
-                            <input type="hidden" id="form-mode" value="add">
+                            <input type="hidden" id="formMode" value="add">
                             <div class="row g-3">
                                 <div class="col-12 col-md-4">
-                                    <label for="form-progress-id" class="form-label">進度編號 (PK)</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-progress-id" readonly placeholder="系統自動產生">
+                                    <label for="formProgressId" class="form-label">進度編號 (PK)</label>
+                                    <input type="text" class="form-control form-control-sm" id="formProgressId" readonly placeholder="系統自動產生">
                                 </div>
                                 <div class="col-12 col-md-8">
-                                    <label for="form-partner-id" class="form-label">事業夥伴 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-partner-id" required>
+                                    <label for="formPartnerId" class="form-label">事業夥伴 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formPartnerId" required>
                                         <option value="">請選擇夥伴...</option>
                                     </select>
-                                    <div class="form-text text-muted small" id="form-person-hint">關聯自然人代碼：-</div>
+                                    <div class="form-text text-muted small" id="formPersonHint">關聯自然人代碼：-</div>
                                 </div>
 
                                 <div class="col-12 col-md-6">
-                                    <label for="form-course-title" class="form-label">課程主題 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-course-title" list="courseTitleSuggestions" required placeholder="例如：新人 30 天基礎入門">
+                                    <label for="formCourseTitle" class="form-label">課程主題 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formCourseTitle" list="courseTitleSuggestions" required placeholder="例如：新人 30 天基礎入門">
                                     <datalist id="courseTitleSuggestions">
                                         <option value="新人 30 天基礎入門">
                                         <option value="葡眾企業背景與優勢">
@@ -306,8 +306,8 @@
                                     </datalist>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-instructor-source" class="form-label">講師來源 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-instructor-source" list="instructorSourceSuggestions" required placeholder="例如：翁榮祥、菲姐（廖櫻妃）、葡眾官方">
+                                    <label for="formInstructorSource" class="form-label">講師來源 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formInstructorSource" list="instructorSourceSuggestions" required placeholder="例如：翁榮祥、菲姐（廖櫻妃）、葡眾官方">
                                     <datalist id="instructorSourceSuggestions">
                                         <option value="翁榮祥">
                                         <option value="菲姐（廖櫻妃）">
@@ -316,20 +316,20 @@
                                     </datalist>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-attendance-format" class="form-label">上課形式 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-attendance-format" required>
+                                    <label for="formAttendanceFormat" class="form-label">上課形式 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formAttendanceFormat" required>
                                         <option value="線上">線上</option>
                                         <option value="線上講座">線上講座</option>
                                         <option value="線下">線下</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-attended-date" class="form-label">上課日期</label>
-                                    <input type="date" class="form-control form-control-sm" id="form-attended-date">
+                                    <label for="formAttendedDate" class="form-label">上課日期</label>
+                                    <input type="date" class="form-control form-control-sm" id="formAttendedDate">
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-completion-status" class="form-label">學習狀態 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-completion-status" required>
+                                    <label for="formCompletionStatus" class="form-label">學習狀態 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formCompletionStatus" required>
                                         <option value="已完成">已完成</option>
                                         <option value="進行中">進行中</option>
                                         <option value="未開始">未開始</option>
@@ -337,26 +337,26 @@
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-related-event-id" class="form-label">關聯活動 ID（選填）</label>
-                                    <select class="form-select form-select-sm" id="form-related-event-id">
+                                    <label for="formRelatedEventId" class="form-label">關聯活動 ID（選填）</label>
+                                    <select class="form-select form-select-sm" id="formRelatedEventId">
                                         <option value="">無關聯活動</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-related-resource-id" class="form-label">關聯資源 ID（選填）</label>
-                                    <select class="form-select form-select-sm" id="form-related-resource-id">
+                                    <label for="formRelatedResourceId" class="form-label">關聯資源 ID（選填）</label>
+                                    <select class="form-select form-select-sm" id="formRelatedResourceId">
                                         <option value="">無關聯資源</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="form-notes" class="form-label">備註說明</label>
-                                    <textarea class="form-control form-control-sm" id="form-notes" rows="2" placeholder="記錄上課重點、時段或輔導備註..."></textarea>
+                                    <label for="formNotes" class="form-label">備註說明</label>
+                                    <textarea class="form-control form-control-sm" id="formNotes" rows="2" placeholder="記錄上課重點、時段或輔導備註..."></textarea>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
+                        <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
                             <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btn-save-training">
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btnSaveTraining">
                                 <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </div>
@@ -366,11 +366,11 @@
         </div>
 
         <!-- Modal 2: 檢視培訓紀錄詳情 -->
-        <div class="modal fade" id="trainingDetailModal" tabindex="-1" aria-labelledby="trainingDetailModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalTrainingDetail" tabindex="-1" aria-labelledby="modalTrainingDetailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="trainingDetailModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalTrainingDetailModalLabel">
                             <i class="fa-solid fa-circle-info text-info me-1"></i>培訓進度詳情
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
@@ -379,62 +379,62 @@
                         <div class="dossier-sub-card mb-3">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                 <div>
-                                    <div class="text-muted small mb-1" id="detail-progress-id">-</div>
-                                    <h5 class="fw-bold text-light mb-0" id="detail-partner-name">-</h5>
+                                    <div class="text-muted small mb-1" id="detailProgressId">-</div>
+                                    <h5 class="fw-bold text-light mb-0" id="detailPartnerName">-</h5>
                                 </div>
-                                <div id="detail-status-badge"></div>
+                                <div id="detailStatusBadge"></div>
                             </div>
-                            <div class="d-flex flex-wrap gap-2 mt-2" id="detail-partner-badges"></div>
+                            <div class="d-flex flex-wrap gap-2 mt-2" id="detailPartnerBadges"></div>
                         </div>
 
                         <div class="row g-2 small">
                             <div class="col-12">
                                 <div class="card-incard d-flex justify-content-between align-items-center">
                                     <span class="text-muted"><i class="fa-solid fa-book-open me-1"></i>課程主題</span>
-                                    <span class="fw-bold text-light text-end" id="detail-course-title">-</span>
+                                    <span class="fw-bold text-light text-end" id="detailCourseTitle">-</span>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-chalkboard-user me-1"></i>講師來源</div>
-                                    <div id="detail-instructor-source">-</div>
+                                    <div id="detailInstructorSource">-</div>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-laptop me-1"></i>上課形式</div>
-                                    <div id="detail-attendance-format">-</div>
+                                    <div id="detailAttendanceFormat">-</div>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-calendar-day me-1"></i>上課日期</div>
-                                    <div class="fw-bold text-light" id="detail-attended-date">-</div>
+                                    <div class="fw-bold text-light" id="detailAttendedDate">-</div>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-calendar-check me-1"></i>關聯活動</div>
-                                    <div class="text-light" id="detail-related-event">-</div>
+                                    <div class="text-light" id="detailRelatedEvent">-</div>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-folder-open me-1"></i>關聯資源</div>
-                                    <div class="text-light" id="detail-related-resource">-</div>
+                                    <div class="text-light" id="detailRelatedResource">-</div>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="card-incard">
                                     <div class="text-muted mb-1"><i class="fa-solid fa-note-sticky me-1"></i>備註說明</div>
-                                    <div class="text-light" id="detail-notes">-</div>
+                                    <div class="text-light" id="detailNotes">-</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
+                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-detail-edit">
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEdit">
                             <i class="fa-solid fa-pen-to-square me-1"></i>編輯
                         </button>
                     </div>

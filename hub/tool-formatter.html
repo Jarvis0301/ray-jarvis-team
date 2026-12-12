@@ -392,19 +392,19 @@
                         </h6>
                     </div>
                     <div class="d-grid gap-2">
-                        <button class="btn-action-tool justify-content-start" id="toolPangu">
+                        <button class="btn-action-tool justify-content-start" id="btnToolPangu">
                             <i class="fa-solid fa-text-width me-2 text-info me-1"></i>中英文與數字自動加空格
                         </button>
-                        <button class="btn-action-tool justify-content-start" id="toolCleanSpaces">
+                        <button class="btn-action-tool justify-content-start" id="btnToolCleanSpaces">
                             <i class="fa-solid fa-broom me-2 text-warning me-1"></i>移除多餘空格與行尾空白
                         </button>
-                        <button class="btn-action-tool justify-content-start" id="toolRemoveEmptyLines">
+                        <button class="btn-action-tool justify-content-start" id="btnToolRemoveEmptyLines">
                             <i class="fa-solid fa-align-justify me-2 text-accent me-1"></i>移除多餘空行 (合併換行)
                         </button>
-                        <button class="btn-action-tool justify-content-start" id="toolNormalizeSymbols">
+                        <button class="btn-action-tool justify-content-start" id="btnToolNormalizeSymbols">
                             <i class="fa-solid fa-quote-left me-2 text-success me-1"></i>標點符號全形/半形正規化
                         </button>
-                        <button class="btn-action-tool justify-content-start" id="toolProductBrandNormalize">
+                        <button class="btn-action-tool justify-content-start" id="btnToolProductBrandNormalize">
                             <i class="fa-solid fa-shield-heart me-2 text-primary me-1"></i>葡眾產品名稱標準正名化
                         </button>
                     </div>
@@ -684,7 +684,7 @@
                 });
 
                 // 工具 1：盤古排版 (中英空格)
-                $('#toolPangu').on('click', function() {
+                $('#btnToolPangu').on('click', function() {
                     let val = $('#txtEditor').val();
                     // 中文與英文、數字間自動加空格
                     val = val.replace(/([\u4e00-\u9fa5])([a-zA-Z0-9])/g, '$1 $2');
@@ -693,21 +693,21 @@
                 });
 
                 // 工具 2：移除多餘空格
-                $('#toolCleanSpaces').on('click', function() {
+                $('#btnToolCleanSpaces').on('click', function() {
                     let val = $('#txtEditor').val();
                     val = val.split('\n').map(line => line.trim().replace(/[ \t]+/g, ' ')).join('\n');
                     $('#txtEditor').val(val).trigger('input');
                 });
 
                 // 工具 3：移除多餘空行 (連續 3 個換行縮減為 2 個)
-                $('#toolRemoveEmptyLines').on('click', function() {
+                $('#btnToolRemoveEmptyLines').on('click', function() {
                     let val = $('#txtEditor').val();
                     val = val.replace(/\n\s*\n\s*\n/g, '\n\n');
                     $('#txtEditor').val(val.trim()).trigger('input');
                 });
 
                 // 工具 4：標點正規化
-                $('#toolNormalizeSymbols').on('click', function() {
+                $('#btnToolNormalizeSymbols').on('click', function() {
                     let val = $('#txtEditor').val();
                     val = val.replace(/,/g, '，')
                              .replace(/:/g, '：')
@@ -718,7 +718,7 @@
                 });
 
                 // 工具 5：產品名稱正名
-                $('#toolProductBrandNormalize').on('click', function() {
+                $('#btnToolProductBrandNormalize').on('click', function() {
                     let val = $('#txtEditor').val();
                     for (let key in self.brandDict) {
                         const reg = new RegExp(key, 'g');

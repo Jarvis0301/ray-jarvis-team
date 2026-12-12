@@ -62,7 +62,7 @@ let ranksList = [];
 let eventsList = [];
 let resourcesList = [];
 
-let dataTableInstance = null;
+let dataTableTraining = null;
 let filterDockController = null;
 let activeDetailId = null;
 
@@ -75,7 +75,7 @@ window.addEventListener('AppReady', async () => {
     }
 
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     bindUIEvents();
@@ -87,28 +87,28 @@ function bindUIEvents() {
         refreshAllViews();
     });
 
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         refreshAllViews();
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-completion-status').val('ALL');
-        $('#filter-instructor-source').val('ALL');
-        $('#filter-course-title').val('ALL');
-        $('#filter-attendance-format').val('ALL');
-        $('#filter-country-code').val('ALL');
-        $('#filter-partner-id').val('ALL');
-        $('#filter-attended-month').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterCompletionStatus').val('ALL');
+        $('#filterInstructorSource').val('ALL');
+        $('#filterCourseTitle').val('ALL');
+        $('#filterAttendanceFormat').val('ALL');
+        $('#filterCountryCode').val('ALL');
+        $('#filterPartnerId').val('ALL');
+        $('#filterAttendedMonth').val('ALL');
+        $('#filterKeyword').val('');
         if (filterDockController) filterDockController.refresh();
         refreshAllViews();
     });
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-table-view' && dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
-        } else if (target === '#tab-stats-view') {
+        if (target === '#paneTableView' && dataTableTraining) {
+            dataTableTraining.columns.adjust().draw(false);
+        } else if (target === '#paneStatsView') {
             requestAnimationFrame(() => {
                 setTimeout(() => {
                     renderStatsCharts(getFilteredRecords());
@@ -118,20 +118,20 @@ function bindUIEvents() {
         }
     });
 
-    $('#form-partner-id').on('change', function () {
+    $('#formPartnerId').on('change', function () {
         const partnerId = $(this).val();
         const partner = partnersList.find(p => p.partner_id === partnerId);
-        $('#form-person-hint').text(`關聯自然人代碼：${partner ? (partner.person_id || '-') : '-'}`);
+        $('#formPersonHint').text(`關聯自然人代碼：${partner ? (partner.person_id || '-') : '-'}`);
     });
 
-    $('#trainingForm').on('submit', async function (e) {
+    $('#formTraining').on('submit', async function (e) {
         e.preventDefault();
         await saveTrainingRecord();
     });
 
-    $('#btn-detail-edit').on('click', function () {
+    $('#btnDetailEdit').on('click', function () {
         if (!activeDetailId) return;
-        const modalEl = document.getElementById('trainingDetailModal');
+        const modalEl = document.getElementById('modalTrainingDetail');
         const detailModal = bootstrap.Modal.getInstance(modalEl);
         if (detailModal) detailModal.hide();
         openTrainingModalForEdit(activeDetailId);
@@ -332,9 +332,9 @@ function populateFilterDropdowns() {
     const courses = [...new Set(trainingList.map(r => r.course_title).filter(Boolean))];
     const months = [...new Set(trainingList.map(r => (r.attended_date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
 
-    fillSelectOptions('#filter-instructor-source', 'ALL', '全部來源', instructors.map(v => ({ value: v, label: v })));
-    fillSelectOptions('#filter-course-title', 'ALL', '全部課程', courses.map(v => ({ value: v, label: v })));
-    fillSelectOptions('#filter-attended-month', 'ALL', '全部月份', months.map(v => ({ value: v, label: v })));
+    fillSelectOptions('#filterInstructorSource', 'ALL', '全部來源', instructors.map(v => ({ value: v, label: v })));
+    fillSelectOptions('#filterCourseTitle', 'ALL', '全部課程', courses.map(v => ({ value: v, label: v })));
+    fillSelectOptions('#filterAttendedMonth', 'ALL', '全部月份', months.map(v => ({ value: v, label: v })));
 
     const partnerOptions = partnersList
         .map(p => ({
@@ -342,7 +342,7 @@ function populateFilterDropdowns() {
             label: `${getPartnerDisplayName(p.partner_id, p.person_id)} (${p.member_no || p.partner_id})`
         }))
         .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'));
-    fillSelectOptions('#filter-partner-id', 'ALL', '全部夥伴', partnerOptions);
+    fillSelectOptions('#filterPartnerId', 'ALL', '全部夥伴', partnerOptions);
 }
 
 function populateModalSelects() {
@@ -352,14 +352,14 @@ function populateModalSelects() {
             label: `${getPartnerDisplayName(p.partner_id, p.person_id)} (${p.member_no || p.partner_id})`
         }))
         .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'));
-    fillSelectOptions('#form-partner-id', '', '請選擇夥伴...', partnerOptions);
+    fillSelectOptions('#formPartnerId', '', '請選擇夥伴...', partnerOptions);
 
-    fillSelectOptions('#form-related-event-id', '', '無關聯活動', eventsList.map(e => ({
+    fillSelectOptions('#formRelatedEventId', '', '無關聯活動', eventsList.map(e => ({
         value: e.event_id,
         label: `${e.event_id}${e.title ? ` - ${e.title}` : ''}`
     })));
 
-    fillSelectOptions('#form-related-resource-id', '', '無關聯資源', resourcesList.map(r => ({
+    fillSelectOptions('#formRelatedResourceId', '', '無關聯資源', resourcesList.map(r => ({
         value: r.resource_id,
         label: `${r.resource_id}${r.title ? ` - ${r.title}` : ''}`
     })));
@@ -387,14 +387,14 @@ function fillSelectOptions(selector, defaultVal, defaultLabel, items) {
 // 6. 篩選與視圖更新引擎
 // ============================================================================
 function getFilteredRecords() {
-    const status = $('#filter-completion-status').val() || 'ALL';
-    const instructor = $('#filter-instructor-source').val() || 'ALL';
-    const course = $('#filter-course-title').val() || 'ALL';
-    const format = $('#filter-attendance-format').val() || 'ALL';
-    const country = $('#filter-country-code').val() || 'ALL';
-    const partnerId = $('#filter-partner-id').val() || 'ALL';
-    const month = $('#filter-attended-month').val() || 'ALL';
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const status = $('#filterCompletionStatus').val() || 'ALL';
+    const instructor = $('#filterInstructorSource').val() || 'ALL';
+    const course = $('#filterCourseTitle').val() || 'ALL';
+    const format = $('#filterAttendanceFormat').val() || 'ALL';
+    const country = $('#filterCountryCode').val() || 'ALL';
+    const partnerId = $('#filterPartnerId').val() || 'ALL';
+    const month = $('#filterAttendedMonth').val() || 'ALL';
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return trainingList.filter(rec => {
         const partner = getPartnerMeta(rec.partner_id);
@@ -446,12 +446,12 @@ function updateHudSummary(records) {
     const uniquePartners = new Set(records.map(r => r.partner_id).filter(Boolean)).size;
     const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    $('#hud-total-records').text(total.toLocaleString());
-    $('#hud-completed-count').text(completed.toLocaleString());
-    $('#hud-inprogress-count').text(inProgress.toLocaleString());
-    $('#hud-pending-count').text(pending.toLocaleString());
-    $('#hud-covered-partners').text(uniquePartners.toLocaleString());
-    $('#hud-completion-rate').text(`${rate}%`);
+    $('#hudTotalRecords').text(total.toLocaleString());
+    $('#hudCompletedCount').text(completed.toLocaleString());
+    $('#hudInprogressCount').text(inProgress.toLocaleString());
+    $('#hudPendingCount').text(pending.toLocaleString());
+    $('#hudCoveredPartners').text(uniquePartners.toLocaleString());
+    $('#hudCompletionRate').text(`${rate}%`);
 }
 
 // ============================================================================
@@ -472,9 +472,9 @@ function formatTableRow(rec) {
         `,
         rank: getRankBadgeHtml(partner?.current_rank_id || ''),
         course: `
-            <div class="d-flex flex-column">
+            <div class="d-flex flex-column cell-wrap">
                 <span class="fw-semibold text-light">${escapeHtml(rec.course_title || '-')}</span>
-                ${rec.notes ? `<small class="text-muted text-truncate" style="max-width: 240px;">${escapeHtml(rec.notes)}</small>` : ''}
+                ${rec.notes ? `<small class="text-muted">${escapeHtml(rec.notes)}</small>` : ''}
             </div>
         `,
         instructor: renderInstructorBadge(rec.instructor_source),
@@ -482,14 +482,14 @@ function formatTableRow(rec) {
         attended_date: rec.attended_date ? `<span class="text-light">${escapeHtml(rec.attended_date)}</span>` : '<span class="text-muted">-</span>',
         status: renderStatusBadge(rec.completion_status),
         actions: `
-            <div class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn btn-outline-info" title="檢視詳情" onclick="openTrainingDetailModal('${escapeHtml(rec.progress_id)}')">
+            <div class="d-flex align-items-center justify-content-end gap-1">
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openTrainingDetailModal('${escapeHtml(rec.progress_id)}')">
                     <i class="fa-solid fa-eye"></i>
                 </button>
-                <button type="button" class="btn btn-outline-primary" title="編輯" onclick="openTrainingModalForEdit('${escapeHtml(rec.progress_id)}')">
+                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" title="編輯" onclick="openTrainingModalForEdit('${escapeHtml(rec.progress_id)}')">
                     <i class="fa-solid fa-pen-to-square"></i>
                 </button>
-                <button type="button" class="btn btn-outline-danger" title="刪除" onclick="deleteTrainingRecord('${escapeHtml(rec.progress_id)}')">
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteTrainingRecord('${escapeHtml(rec.progress_id)}')">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
@@ -500,28 +500,29 @@ function formatTableRow(rec) {
 function renderDataTableView(records) {
     const formatted = records.map(formatTableRow);
 
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableTraining) {
+        dataTableTraining.clear().rows.add(formatted).draw();
     } else {
-        dataTableInstance = $('#training-datatable').DataTable({
+        dataTableTraining = $('#tableTraining').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[5, 'desc']],
             columns: [
-                { data: 'partner' },
-                { data: 'rank', className: 'text-center' },
-                { data: 'course' },
-                { data: 'instructor', className: 'text-center' },
-                { data: 'format', className: 'text-center' },
-                { data: 'attended_date', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-end', orderable: false }
+                { data: 'partner', width: '140px' },
+                { data: 'rank', className: 'text-center', width: '110px' },
+                { data: 'course', width: '250px' },
+                { data: 'instructor', className: 'text-center', width: '110px' },
+                { data: 'format', className: 'text-center', width: '105px' },
+                { data: 'attended_date', className: 'text-center', width: '110px' },
+                { data: 'status', className: 'text-center', width: '100px' },
+                { data: 'actions', className: 'text-end', width: '125px', orderable: false }
             ]
         });
     }
 
     setTimeout(() => {
-        if (dataTableInstance) {
-            dataTableInstance.columns.adjust();
+        if (dataTableTraining) {
+            dataTableTraining.columns.adjust();
         }
     }, 50);
 }
@@ -537,7 +538,7 @@ function renderStatsCharts(records) {
     const statusLabels = ['已完成', '進行中', '待補課', '未開始'];
     const statusData = statusLabels.map(l => dataset.filter(r => r.completion_status === l).length);
 
-    AppChart.render('chart-status-dist', AppChart.createDoughnut({
+    AppChart.render('chartStatusDist', AppChart.createDoughnut({
         labels: statusLabels,
         data: statusData,
         colors: ['#10b981', '#38bdf8', '#fbbf24', '#64748b'],
@@ -557,7 +558,7 @@ function renderStatsCharts(records) {
         formatCounts.push(otherFormatCount);
     }
 
-    AppChart.render('chart-format-dist', AppChart.createDoughnut({
+    AppChart.render('chartFormatDist', AppChart.createDoughnut({
         labels: formatLabels,
         data: formatCounts,
         colors: ['#38bdf8', '#06b6d4', '#fbbf24', '#64748b'],
@@ -578,7 +579,7 @@ function renderStatsCharts(records) {
     const sourceLabels = Object.keys(sourceCounts);
     const sourceData = sourceLabels.map(k => sourceCounts[k]);
 
-    AppChart.render('chart-instructor-dist', AppChart.createBar({
+    AppChart.render('chartInstructorDist', AppChart.createBar({
         labels: sourceLabels.length > 0 ? sourceLabels : ['尚無資料'],
         data: sourceData.length > 0 ? sourceData : [0],
         datasetLabel: '培訓場次',
@@ -618,21 +619,21 @@ function formatNowTimestamp() {
 }
 
 function openTrainingModalForCreate() {
-    $('#form-mode').val('add');
-    $('#trainingFormModalLabel').html('<i class="fa-solid fa-graduation-cap text-primary me-1"></i>新增培訓紀錄');
-    $('#form-progress-id').val(generateNextProgressId());
-    $('#form-partner-id').val('');
-    $('#form-person-hint').text('關聯自然人代碼：-');
-    $('#form-course-title').val('');
-    $('#form-instructor-source').val('');
-    $('#form-attendance-format').val('線上');
-    $('#form-attended-date').val(new Date().toISOString().slice(0, 10));
-    $('#form-completion-status').val('已完成');
-    $('#form-related-event-id').val('');
-    $('#form-related-resource-id').val('');
-    $('#form-notes').val('');
+    $('#formMode').val('add');
+    $('#modalTrainingFormModalLabel').html('<i class="fa-solid fa-graduation-cap text-primary me-1"></i>新增培訓紀錄');
+    $('#formProgressId').val(generateNextProgressId());
+    $('#formPartnerId').val('');
+    $('#formPersonHint').text('關聯自然人代碼：-');
+    $('#formCourseTitle').val('');
+    $('#formInstructorSource').val('');
+    $('#formAttendanceFormat').val('線上');
+    $('#formAttendedDate').val(new Date().toISOString().slice(0, 10));
+    $('#formCompletionStatus').val('已完成');
+    $('#formRelatedEventId').val('');
+    $('#formRelatedResourceId').val('');
+    $('#formNotes').val('');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTrainingForm')).show();
 }
 
 function openTrainingModalForEdit(progressId) {
@@ -642,20 +643,20 @@ function openTrainingModalForEdit(progressId) {
         return;
     }
 
-    $('#form-mode').val('edit');
-    $('#trainingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯培訓紀錄 - ${escapeHtml(progressId)}`);
-    $('#form-progress-id').val(rec.progress_id);
-    $('#form-partner-id').val(rec.partner_id).trigger('change');
-    $('#form-course-title').val(rec.course_title);
-    $('#form-instructor-source').val(rec.instructor_source || '');
-    $('#form-attendance-format').val(rec.attendance_format || '線上');
-    $('#form-attended-date').val(normalizeDateToDash(rec.attended_date));
-    $('#form-completion-status').val(rec.completion_status || '未開始');
-    $('#form-related-event-id').val(rec.related_event_id || '');
-    $('#form-related-resource-id').val(rec.related_resource_id || '');
-    $('#form-notes').val(rec.notes || '');
+    $('#formMode').val('edit');
+    $('#modalTrainingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯培訓紀錄 - ${escapeHtml(progressId)}`);
+    $('#formProgressId').val(rec.progress_id);
+    $('#formPartnerId').val(rec.partner_id).trigger('change');
+    $('#formCourseTitle').val(rec.course_title);
+    $('#formInstructorSource').val(rec.instructor_source || '');
+    $('#formAttendanceFormat').val(rec.attendance_format || '線上');
+    $('#formAttendedDate').val(normalizeDateToDash(rec.attended_date));
+    $('#formCompletionStatus').val(rec.completion_status || '未開始');
+    $('#formRelatedEventId').val(rec.related_event_id || '');
+    $('#formRelatedResourceId').val(rec.related_resource_id || '');
+    $('#formNotes').val(rec.notes || '');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTrainingForm')).show();
 }
 
 function openTrainingDetailModal(progressId) {
@@ -669,33 +670,33 @@ function openTrainingDetailModal(progressId) {
     const eventObj = eventsList.find(e => e.event_id === rec.related_event_id);
     const resObj = resourcesList.find(r => r.resource_id === rec.related_resource_id);
 
-    $('#detail-progress-id').text(rec.progress_id);
-    $('#detail-partner-name').text(dispName);
-    $('#detail-status-badge').html(renderStatusBadge(rec.completion_status));
-    $('#detail-partner-badges').html(`${countryHtml} ${getRankBadgeHtml(partner?.current_rank_id || '')}`);
-    $('#detail-course-title').text(rec.course_title || '-');
-    $('#detail-instructor-source').html(renderInstructorBadge(rec.instructor_source));
-    $('#detail-attendance-format').html(renderFormatBadge(rec.attendance_format));
-    $('#detail-attended-date').text(rec.attended_date || '未填寫');
-    $('#detail-related-event').text(rec.related_event_id ? `${rec.related_event_id}${eventObj?.title ? ` (${eventObj.title})` : ''}` : '無');
-    $('#detail-related-resource').text(rec.related_resource_id ? `${rec.related_resource_id}${resObj?.title ? ` (${resObj.title})` : ''}` : '無');
-    $('#detail-notes').text(rec.notes || '無備註');
+    $('#detailProgressId').text(rec.progress_id);
+    $('#detailPartnerName').text(dispName);
+    $('#detailStatusBadge').html(renderStatusBadge(rec.completion_status));
+    $('#detailPartnerBadges').html(`${countryHtml} ${getRankBadgeHtml(partner?.current_rank_id || '')}`);
+    $('#detailCourseTitle').text(rec.course_title || '-');
+    $('#detailInstructorSource').html(renderInstructorBadge(rec.instructor_source));
+    $('#detailAttendanceFormat').html(renderFormatBadge(rec.attendance_format));
+    $('#detailAttendedDate').text(rec.attended_date || '未填寫');
+    $('#detailRelatedEvent').text(rec.related_event_id ? `${rec.related_event_id}${eventObj?.title ? ` (${eventObj.title})` : ''}` : '無');
+    $('#detailRelatedResource').text(rec.related_resource_id ? `${rec.related_resource_id}${resObj?.title ? ` (${resObj.title})` : ''}` : '無');
+    $('#detailNotes').text(rec.notes || '無備註');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingDetailModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTrainingDetail')).show();
 }
 
 async function saveTrainingRecord() {
-    const mode = $('#form-mode').val();
-    const progressId = ($('#form-progress-id').val() || '').trim();
-    const partnerId = ($('#form-partner-id').val() || '').trim();
-    const courseTitle = ($('#form-course-title').val() || '').trim();
-    const instructorSource = ($('#form-instructor-source').val() || '').trim();
-    const attendanceFormat = ($('#form-attendance-format').val() || '線上').trim();
-    const attendedDateDash = ($('#form-attended-date').val() || '').trim();
-    const completionStatus = ($('#form-completion-status').val() || '').trim();
-    const relatedEventId = ($('#form-related-event-id').val() || '').trim();
-    const relatedResourceId = ($('#form-related-resource-id').val() || '').trim();
-    const notes = ($('#form-notes').val() || '').trim();
+    const mode = $('#formMode').val();
+    const progressId = ($('#formProgressId').val() || '').trim();
+    const partnerId = ($('#formPartnerId').val() || '').trim();
+    const courseTitle = ($('#formCourseTitle').val() || '').trim();
+    const instructorSource = ($('#formInstructorSource').val() || '').trim();
+    const attendanceFormat = ($('#formAttendanceFormat').val() || '線上').trim();
+    const attendedDateDash = ($('#formAttendedDate').val() || '').trim();
+    const completionStatus = ($('#formCompletionStatus').val() || '').trim();
+    const relatedEventId = ($('#formRelatedEventId').val() || '').trim();
+    const relatedResourceId = ($('#formRelatedResourceId').val() || '').trim();
+    const notes = ($('#formNotes').val() || '').trim();
 
     if (!partnerId || !courseTitle || !instructorSource) {
         AppToast.warning('請填寫事業夥伴、課程主題與講師來源');
@@ -743,7 +744,7 @@ async function saveTrainingRecord() {
         recordObj.modified_at
     ];
 
-    const $btn = $('#btn-save-training');
+    const $btn = $('#btnSaveTraining');
     $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>儲存中...');
 
     try {
@@ -760,7 +761,7 @@ async function saveTrainingRecord() {
             AppToast.success(`培訓紀錄【${progressId}】已成功更新！`);
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('trainingFormModal')).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTrainingForm')).hide();
         populateFilterDropdowns();
         populateModalSelects();
         refreshAllViews();

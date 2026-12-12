@@ -285,7 +285,7 @@
                     </select>
                 </div>
 
-                <button class="btn btn-outline-info" id="btnSyncGviz">
+                <button class="btn btn-outline-info" id="btnManualSync">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
                 <button class="btn btn-cta" id="btnOpenDispatch">
@@ -661,7 +661,9 @@
     function initDataTable() {
         perfDataTable = $('#tablePerformance').DataTable({
             data: performanceDatabase,
-            responsive: true,
+            scrollX: true,
+            autoWidth: true,
+            responsive: false,
             pageLength: 10,
             dom: '<"top"r>t<"bottom d-flex justify-content-between align-items-center mt-3"ip><"clear">',
             language: {
@@ -792,13 +794,14 @@
     // 4. Chart.js 視覺化圖表渲染
     // =================================================================
     function initCharts() {
+        if (typeof AppChart === 'undefined') return;
         // 經理合格安全邊際長條圖
         const ctxMargin = document.getElementById('chartManagerMargin').getContext('2d');
         const gradientPurple = ctxMargin.createLinearGradient(0, 0, 0, 240);
         gradientPurple.addColorStop(0, '#ec4899');
         gradientPurple.addColorStop(1, '#8b5cf6');
 
-        chartMarginInstance = new Chart(ctxMargin, {
+        chartMarginInstance = AppChart.render('chartManagerMargin', {
             type: 'bar',
             data: {
                 labels: ['翁榮祥(Ray)', '林佳蓉(經理)', '張志豪(經理-預警)', '陳怡君(經理)'],
@@ -827,44 +830,32 @@
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        labels: { color: '#f5f3ff', font: { size: 12 } }
+                        labels: { color: AppChart.tokens.text, font: { size: 12 } }
                     }
                 },
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: '#f5f3ff' }
+                        ticks: { color: AppChart.tokens.text, font: { size: 12 } }
                     },
                     y: {
-                        grid: { color: 'rgba(139, 92, 246, 0.1)' },
-                        ticks: { color: '#f5f3ff' }
+                        grid: { color: AppChart.tokens.grid },
+                        ticks: { color: AppChart.tokens.text, font: { size: 12 } }
                     }
                 }
             }
         });
 
         // 責任額圓環圖
-        const ctxDonut = document.getElementById('chartPersonalSvDonut').getContext('2d');
-        chartDonutInstance = new Chart(ctxDonut, {
-            type: 'doughnut',
-            data: {
-                labels: ['已達標 (≥160)', '臨界差額 (1~159)', '未動作 (0 SV)'],
-                datasets: [{
-                    data: [24, 3, 5],
-                    backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '72%',
-                plugins: {
-                    legend: { display: false }
-                }
-            }
+        const donutCfg = AppChart.createDoughnut({
+            labels: ['已達標 (≥160)', '臨界差額 (1~159)', '未動作 (0 SV)'],
+            data: [24, 3, 5],
+            colors: ['#10b981', '#f59e0b', '#f43f5e'],
+            cutout: '72%',
+            unit: '人'
         });
+        donutCfg.options.plugins.legend.display = false;
+        chartDonutInstance = AppChart.render('chartPersonalSvDonut', donutCfg);
     }
 
     // =================================================================
@@ -905,7 +896,7 @@
         });
 
         // 試算表 GViz 解耦同步按鈕模擬
-        $('#btnSyncGviz').on('click', function() {
+        $('#btnManualSync').on('click', function() {
             const btn = $(this);
             btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...').prop('disabled', true);
 

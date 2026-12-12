@@ -93,7 +93,7 @@
 
             <div id="tableContainer" class="p-4 rounded-3 d-none" style="background-color: var(--uvaco-bg-card-primary); border: 1px solid var(--uvaco-border-color);">
                 <div class="table-responsive">
-                    <table id="conceptDataTable" class="table table-dark table-hover w-100">
+                    <table id="tableConcept" class="table table-dark-custom table-hover table-fixed-layout w-100" style="min-width: 980px;">
                         <thead>
                             <tr>
                                 <th style="width: 15%;">分類</th>
@@ -111,7 +111,7 @@
 
         </main>
 
-        <div class="modal fade" id="conceptDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalConceptDetail" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content modal-content-dark">
                     <div class="modal-header modal-header-dark">
@@ -141,7 +141,7 @@
                         <div id="modalContent" class="lh-lg text-light">
                             </div>
                     </div>
-                    <div class="modal-footer modal-footer-dark">
+                    <div class="modal-footer modal-footer-dark d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted text-light" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>關閉
                         </button>

@@ -222,11 +222,11 @@
             
             <div class="col-12 col-lg-5 text-lg-end">
                 <div class="d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
-                    <button class="btn btn-sm btn-outline-primary" id="btn-toggle-stream">
+                    <button class="btn btn-sm btn-outline-primary" id="btnToggleStream">
                         <i class="fa-solid fa-tower-broadcast text-accent me-1"></i>暫停動態串流
                     </button>
-                    <button class="btn btn-sm btn-outline-success" id="btn-export-logs"><i class="fa-solid fa-download me-1"></i>下載稽核報表</button>
-                    <button class="btn btn-sm btn-outline-info" id="btn-manual-sync">
+                    <button class="btn btn-sm btn-outline-success" id="btnExportLogs"><i class="fa-solid fa-download me-1"></i>下載稽核報表</button>
+                    <button class="btn btn-sm btn-outline-info" id="btnManualSync">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
@@ -242,7 +242,7 @@
                         <div class="text-muted small">
                             <i class="fa-solid fa-globe me-1"></i>今日累積造訪 (PV)
                         </div>
-                        <div class="h4 fw-bold text-white mb-0 mt-1" id="stat-total-pv">18,492</div>
+                        <div class="h4 fw-bold text-white mb-0 mt-1" id="statTotalPv">18,492</div>
                     </div>
                     <div class="fs-3 text-primary opacity-50">
                         <i class="fa-solid fa-chart-line"></i>
@@ -256,7 +256,7 @@
                         <div class="text-muted small">
                             <i class="fa-solid fa-shield-virus me-1"></i>異常阻斷 (4xx/5xx)
                         </div>
-                        <div class="h4 fw-bold text-danger mb-0 mt-1" id="stat-blocked-count">24 <span class="fs-6 text-muted fw-normal">次</span></div>
+                        <div class="h4 fw-bold text-danger mb-0 mt-1" id="statBlockedCount">24 <span class="fs-6 text-muted fw-normal">次</span></div>
                     </div>
                     <div class="fs-3 text-danger opacity-50">
                         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -270,7 +270,7 @@
                         <div class="text-muted small">
                             <i class="fa-solid fa-stopwatch me-1"></i>API 平均延遲
                         </div>
-                        <div class="h4 fw-bold text-secondary mb-0 mt-1" id="stat-avg-latency">42 <span class="fs-6 text-muted fw-normal">ms</span></div>
+                        <div class="h4 fw-bold text-secondary mb-0 mt-1" id="statAvgLatency">42 <span class="fs-6 text-muted fw-normal">ms</span></div>
                     </div>
                     <div class="fs-3 text-secondary opacity-50">
                         <i class="fa-solid fa-bolt"></i>
@@ -284,7 +284,7 @@
                         <div class="text-muted small">
                             <i class="fa-solid fa-users-viewfinder me-1"></i>活躍授權信箱 (UV)
                         </div>
-                        <div class="h4 fw-bold text-accent mb-0 mt-1" id="stat-active-users">318 <span class="fs-6 text-muted fw-normal">人</span></div>
+                        <div class="h4 fw-bold text-accent mb-0 mt-1" id="statActiveUsers">318 <span class="fs-6 text-muted fw-normal">人</span></div>
                     </div>
                     <div class="fs-3 text-accent opacity-50">
                         <i class="fa-solid fa-user-shield"></i>
@@ -307,7 +307,7 @@
                         </span>
                     </div>
                     
-                    <div class="telemetry-stream-box p-2" id="telemetry-stream-container">
+                    <div class="telemetry-stream-box p-2" id="telemetryStreamContainer">
                         <div class="stream-line text-success">
                             <span class="text-muted">[14:24:08]</span>
                             <span class="badge bg-success text-dark">200 OK</span>
@@ -342,7 +342,7 @@
                         <span class="small fw-bold text-secondary">
                             <i class="fa-solid fa-sliders me-1"></i>多維鑑識快速篩選 (Tactical Filters)
                         </span>
-                        <button class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="btn-reset-filters">
+                        <button class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="btnResetFilters">
                             <i class="fa-solid fa-rotate-left me-1"></i>重設條件
                         </button>
                     </div>
@@ -352,21 +352,21 @@
                             <label class="form-label small text-muted mb-1">
                                 <i class="fa-solid fa-user-gear me-1"></i>權限角色 (Role Level)
                             </label>
-                            <div class="btn-group w-100 btn-group-sm" role="group" id="filter-role-group">
-                                <input type="radio" class="btn-check" name="role_filter" id="role_all" value="" checked>
-                                <label class="btn btn-outline-secondary" for="role_all">全部</label>
+                            <div class="btn-group w-100 btn-group-sm" role="group" id="filterRoleGroup">
+                                <input type="radio" class="btn-check" name="role_filter" id="roleAll" value="" checked>
+                                <label class="btn btn-outline-secondary" for="roleAll">全部</label>
 
-                                <input type="radio" class="btn-check" name="role_filter" id="role_super" value="SUPER_ADMIN">
-                                <label class="btn btn-outline-secondary" for="role_super">創始/超級</label>
+                                <input type="radio" class="btn-check" name="role_filter" id="roleSuper" value="SUPER_ADMIN">
+                                <label class="btn btn-outline-secondary" for="roleSuper">創始/超級</label>
 
-                                <input type="radio" class="btn-check" name="role_filter" id="role_admin" value="ADMIN">
-                                <label class="btn btn-outline-secondary" for="role_admin">核心管理</label>
+                                <input type="radio" class="btn-check" name="role_filter" id="roleAdmin" value="ADMIN">
+                                <label class="btn btn-outline-secondary" for="roleAdmin">核心管理</label>
 
-                                <input type="radio" class="btn-check" name="role_filter" id="role_team" value="TEAM">
-                                <label class="btn btn-outline-secondary" for="role_team">團隊夥伴</label>
+                                <input type="radio" class="btn-check" name="role_filter" id="roleTeam" value="TEAM">
+                                <label class="btn btn-outline-secondary" for="roleTeam">團隊夥伴</label>
 
-                                <input type="radio" class="btn-check" name="role_filter" id="role_public" value="PUBLIC">
-                                <label class="btn btn-outline-secondary" for="role_public">公開訪客</label>
+                                <input type="radio" class="btn-check" name="role_filter" id="rolePublic" value="PUBLIC">
+                                <label class="btn btn-outline-secondary" for="rolePublic">公開訪客</label>
                             </div>
                         </div>
 
@@ -374,7 +374,7 @@
                             <label class="form-label small text-muted mb-1">
                                 <i class="fa-solid fa-signal me-1"></i>回應狀態 (Status)
                             </label>
-                            <select class="form-select form-select-sm bg-dark text-light border-secondary" id="select-status-filter">
+                            <select class="form-select form-select-sm bg-dark text-light border-secondary" id="selectStatusFilter">
                                 <option value="">全部狀態碼</option>
                                 <option value="200">200 正常 (Success)</option>
                                 <option value="401">401 未授權 (Unauthorized)</option>
@@ -387,7 +387,7 @@
                             <label class="form-label small text-muted mb-1">
                                 <i class="fa-solid fa-hand-pointer me-1"></i>行為類型 (Action)
                             </label>
-                            <select class="form-select form-select-sm bg-dark text-light border-secondary" id="select-action-filter">
+                            <select class="form-select form-select-sm bg-dark text-light border-secondary" id="selectActionFilter">
                                 <option value="">全部操作</option>
                                 <option value="PAGE_VIEW">PAGE_VIEW (頁面瀏覽)</option>
                                 <option value="LOGIN">LOGIN (登入驗證)</option>
@@ -409,7 +409,7 @@
                     <span class="fs-5 fw-bold text-white">
                         <i class="fa-solid fa-list-check text-primary me-2 me-1"></i>日誌明細紀錄網格
                     </span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="table-record-count">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="tableRecordCount">
                         0 筆紀錄
                     </span>
                 </div>
@@ -419,7 +419,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="logs-datatable" class="table table-cyber table-hover w-100">
+                <table id="tableLogs" class="table table-cyber table-hover table-fixed-layout w-100" style="min-width: 1280px;">
                     <thead>
                         <tr>
                             <th>日誌代碼 / 時間</th>
@@ -440,11 +440,11 @@
         </div>
     </div>
 
-    <div class="modal fade" id="payloadForensicModal" tabindex="-1" aria-labelledby="payloadModalLabel" aria-hidden="true">
+    <div class="modal fade" id="modalPayloadForensic" tabindex="-1" aria-labelledby="modalPayloadModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content soc-panel text-light border-primary">
                 <div class="modal-header border-bottom border-secondary">
-                    <h5 class="modal-title d-flex align-items-center gap-2" id="payloadModalLabel">
+                    <h5 class="modal-title d-flex align-items-center gap-2" id="modalPayloadModalLabel">
                         <i class="fa-solid fa-microchip text-accent me-1"></i>資安封包與例外鑑識器
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -454,13 +454,13 @@
                         <div class="col-12 col-md-6">
                             <div class="p-2 rounded bg-dark border border-secondary">
                                 <span class="text-muted small d-block">日誌唯一代碼 (log_id)</span>
-                                <span class="fw-mono text-secondary" id="modal-log-id">-</span>
+                                <span class="fw-mono text-secondary" id="modalLogId">-</span>
                             </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <div class="p-2 rounded bg-dark border border-secondary">
                                 <span class="text-muted small d-block">操作帳號 (google_email)</span>
-                                <span class="fw-mono text-light" id="modal-google-email">-</span>
+                                <span class="fw-mono text-light" id="modalGoogleEmail">-</span>
                             </div>
                         </div>
                     </div>
@@ -470,18 +470,18 @@
                             <label class="form-label small fw-bold text-secondary mb-0">
                                 <i class="fa-solid fa-code me-1"></i>請求參數摘要 (request_payload)
                             </label>
-                            <button class="btn btn-sm btn-link text-secondary text-decoration-none p-0" id="btn-copy-payload">
+                            <button class="btn btn-sm btn-link text-secondary text-decoration-none p-0" id="btnCopyPayload">
                                 <i class="fa-solid fa-copy me-1"></i>複製 Payload
                             </button>
                         </div>
-                        <pre class="json-viewer-pre" id="modal-payload-content">{}</pre>
+                        <pre class="json-viewer-pre" id="modalPayloadContent">{}</pre>
                     </div>
 
-                    <div id="modal-error-container" class="d-none">
+                    <div id="modalErrorContainer" class="d-none">
                         <label class="form-label small fw-bold text-danger mb-1">
                             <i class="fa-solid fa-bug me-1"></i>系統例外或阻斷訊息 (error_message)
                         </label>
-                        <div class="p-2 rounded bg-danger-subtle text-danger border border-danger small" id="modal-error-content">
+                        <div class="p-2 rounded bg-danger-subtle text-danger border border-danger small" id="modalErrorContent">
                             None
                         </div>
                     </div>
@@ -651,7 +651,7 @@
             startTelemetryStream();
 
             // 4. 手動同步按鈕事件
-            $('#btn-manual-sync').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const $btn = $(this);
                 $btn.html('<i class="fa-solid fa-arrows-rotate fa-spin me-1"></i>正在拉取...');
                 setTimeout(() => {
@@ -661,7 +661,7 @@
             });
 
             // 5. 串流暫停/啟動切換
-            $('#btn-toggle-stream').on('click', function () {
+            $('#btnToggleStream').on('click', function () {
                 isStreamActive = !isStreamActive;
                 if (isStreamActive) {
                     $(this).html('<i class="fa-solid fa-tower-broadcast text-accent me-1"></i>暫停動態串流');
@@ -673,8 +673,8 @@
             });
 
             // 6. 複製 Payload 內容至剪貼簿
-            $('#btn-copy-payload').on('click', function () {
-                const text = $('#modal-payload-content').text();
+            $('#btnCopyPayload').on('click', function () {
+                const text = $('#modalPayloadContent').text();
                 navigator.clipboard.writeText(text).then(() => {
                     $(this).html('<i class="fa-solid fa-check text-success me-1"></i>已複製');
                     setTimeout(() => {
@@ -703,11 +703,13 @@
          */
         function initLogsDataTable(dataset) {
             const normalizedData = transformRawSheetData(dataset);
-            $('#table-record-count').text(normalizedData.length + ' 筆紀錄');
+            $('#tableRecordCount').text(normalizedData.length + ' 筆紀錄');
 
-            logsDataTable = $('#logs-datatable').DataTable({
+            logsDataTable = $('#tableLogs').DataTable({
                 data: normalizedData,
-                responsive: true,
+                scrollX: true,
+                autoWidth: false,
+                responsive: false,
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100],
                 order: [[0, 'desc']], // 預設依時間最新排列
@@ -715,6 +717,7 @@
                     // 1. 日誌代碼 / 時間
                     {
                         data: 'log_id',
+                        width: '150px',
                         render: function (data, type, row) {
                             return `
                                 <div>
@@ -729,6 +732,7 @@
                     // 2. 操作者帳號 / 夥伴 ID
                     {
                         data: 'google_email',
+                        width: '185px',
                         render: function (data, type, row) {
                             const partner = row.partner_id || 'GUEST';
                             return `
@@ -744,6 +748,7 @@
                     // 3. 角色等級 (Role Level)
                     {
                         data: 'role_level',
+                        width: '125px',
                         render: function (data) {
                             let badgeClass = 'badge-role-public';
                             if (data === 'SUPER_ADMIN') badgeClass = 'badge-role-super';
@@ -755,13 +760,15 @@
                     // 4. 存取目標 (Page / Route)
                     {
                         data: 'page_code',
+                        width: '160px',
                         render: function (data) {
-                            return `<span class="badge bg-dark border border-primary text-secondary font-monospace">${data || 'N/A'}</span>`;
+                            return `<div class="cell-wrap"><span class="badge bg-dark border border-primary text-secondary font-monospace">${data || 'N/A'}</span></div>`;
                         }
                     },
                     // 5. 動作 (Action Type)
                     {
                         data: 'action_type',
+                        width: '105px',
                         render: function (data) {
                             let icon = 'fa-eye';
                             if (data === 'LOGIN') icon = 'fa-right-to-bracket';
@@ -773,6 +780,7 @@
                     // 6. 回應狀態碼 (Status Code)
                     {
                         data: 'status_code',
+                        width: '90px',
                         render: function (data) {
                             const code = parseInt(data, 10);
                             let colorClass = 'bg-success';
@@ -784,6 +792,7 @@
                     // 7. 效能耗時 (Latency)
                     {
                         data: 'execution_time_ms',
+                        width: '130px',
                         render: function (data) {
                             const ms = parseInt(data, 10) || 0;
                             let barColor = '#10b981'; // 綠色
@@ -804,11 +813,12 @@
                     // 8. 來源 IP / 裝置
                     {
                         data: 'ip_address',
+                        width: '240px',
                         render: function (data, type, row) {
                             return `
-                                <div>
+                                <div class="cell-wrap">
                                     <span class="font-monospace small text-info">${data || '0.0.0.0'}</span>
-                                    <div class="text-truncate text-muted" style="max-width: 140px; font-size: 0.72rem;" title="${row.user_agent || ''}">
+                                    <div class="text-muted" style="font-size: 0.72rem;">
                                         ${row.user_agent || 'Unknown UA'}
                                     </div>
                                 </div>
@@ -818,6 +828,7 @@
                     // 9. 鑑識操作按鈕
                     {
                         data: null,
+                        width: '95px',
                         orderable: false,
                         className: 'text-center',
                         render: function (data, type, row) {
@@ -858,22 +869,22 @@
             });
 
             // 狀態碼篩選
-            $('#select-status-filter').on('change', function () {
+            $('#selectStatusFilter').on('change', function () {
                 const status = $(this).val();
                 logsDataTable.column(5).search(status ? `^${status}$` : '', true, false).draw();
             });
 
             // 行為動作篩選
-            $('#select-action-filter').on('change', function () {
+            $('#selectActionFilter').on('change', function () {
                 const action = $(this).val();
                 logsDataTable.column(4).search(action ? action : '', false, false).draw();
             });
 
             // 重置所有條件
-            $('#btn-reset-filters').on('click', function () {
-                $('#role_all').prop('checked', true);
-                $('#select-status-filter').val('');
-                $('#select-action-filter').val('');
+            $('#btnResetFilters').on('click', function () {
+                $('#roleAll').prop('checked', true);
+                $('#selectStatusFilter').val('');
+                $('#selectActionFilter').val('');
                 logsDataTable.columns().search('').draw();
             });
         }
@@ -885,8 +896,8 @@
             try {
                 const rowData = JSON.parse(decodeURIComponent(encodedRowJson));
                 
-                $('#modal-log-id').text(rowData.log_id || 'N/A');
-                $('#modal-google-email').text(rowData.google_email || 'GUEST');
+                $('#modalLogId').text(rowData.log_id || 'N/A');
+                $('#modalGoogleEmail').text(rowData.google_email || 'GUEST');
 
                 // 格式化 Payload
                 let formattedPayload = rowData.request_payload;
@@ -899,17 +910,17 @@
                 } catch (e) {
                     // 若非合法 JSON 則維持原字串
                 }
-                $('#modal-payload-content').text(formattedPayload || '// 無攜帶請求參數 (Empty Payload)');
+                $('#modalPayloadContent').text(formattedPayload || '// 無攜帶請求參數 (Empty Payload)');
 
                 // 錯誤日誌顯示控制
                 if (rowData.error_message) {
-                    $('#modal-error-content').text(rowData.error_message);
-                    $('#modal-error-container').removeClass('d-none');
+                    $('#modalErrorContent').text(rowData.error_message);
+                    $('#modalErrorContainer').removeClass('d-none');
                 } else {
-                    $('#modal-error-container').addClass('d-none');
+                    $('#modalErrorContainer').addClass('d-none');
                 }
 
-                const forensicModal = new bootstrap.Modal(document.getElementById('payloadForensicModal'));
+                const forensicModal = new bootstrap.Modal(document.getElementById('modalPayloadForensic'));
                 forensicModal.show();
             } catch (err) {
                 console.error("解析 Payload 發生錯誤:", err);
@@ -953,7 +964,7 @@
                     </div>
                 `;
 
-                const $container = $('#telemetry-stream-container');
+                const $container = $('#telemetryStreamContainer');
                 $container.prepend(lineHtml);
 
                 // 維持最多 20 筆歷史

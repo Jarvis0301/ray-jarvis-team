@@ -76,30 +76,6 @@
     box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.2);
 }
 
-.cat-chip-btn {
-    border-radius: 50rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--uvaco-border-color);
-    background: rgba(8, 22, 18, 0.75);
-    color: var(--uvaco-text-primary);
-    transition: var(--uvaco-transition-fast);
-    white-space: nowrap;
-}
-
-.cat-chip-btn:hover {
-    border-color: var(--uvaco-primary);
-    color: var(--uvaco-secondary);
-}
-
-.cat-chip-btn.active {
-    background: var(--uvaco-primary);
-    border-color: var(--uvaco-primary);
-    color: #062820;
-    font-weight: 700;
-}
-
 /* 榮譽牆主容器 */
 .awards-container {
     max-width: 1200px;

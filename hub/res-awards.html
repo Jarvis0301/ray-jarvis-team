@@ -34,7 +34,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -67,43 +67,43 @@
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-timeline text-primary me-1"></i>大事記總數</span>
-                            <span class="fw-bold text-primary fs-6" id="hud-total-milestones">0</span>
+                            <span class="fw-bold text-primary fs-6" id="hudTotalMilestones">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-award text-warning me-1"></i>榮譽獎項數</span>
-                            <span class="fw-bold text-warning fs-6" id="hud-total-awards">0</span>
+                            <span class="fw-bold text-warning fs-6" id="hudTotalAwards">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-flag text-info me-1"></i>台灣據點</span>
-                            <span class="fw-bold text-info fs-6" id="hud-tw-count">0</span>
+                            <span class="fw-bold text-info fs-6" id="hudTwCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-earth-asia text-accent me-1"></i>大馬據點</span>
-                            <span class="fw-bold text-accent fs-6" id="hud-my-count">0</span>
+                            <span class="fw-bold text-accent fs-6" id="hudMyCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-globe text-secondary me-1"></i>跨國認證</span>
-                            <span class="fw-bold text-light fs-6" id="hud-global-count">0</span>
+                            <span class="fw-bold text-light fs-6" id="hudGlobalCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-eye text-success me-1"></i>前台展示中</span>
-                            <span class="fw-bold text-success fs-6" id="hud-active-count">0</span>
+                            <span class="fw-bold text-success fs-6" id="hudActiveCount">0</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- 多維度篩選控制列 -->
-                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25" id="filter-controls-dock">
+                <div class="row align-items-end g-2 pt-3 border-top border-secondary border-opacity-25" id="filterControlsDock">
                     <div class="col-6 col-md-3 col-xl-2">
                         <label for="filterCountry" class="form-label fw-bold mb-1">
                             <i class="fa-solid fa-earth-asia text-secondary me-1"></i>所屬市場
@@ -163,17 +163,17 @@
             <nav aria-label="大事榮譽頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="awardsTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="tab-timeline-link" data-bs-toggle="tab" data-bs-target="#tab-timeline" type="button" role="tab">
+                        <button class="nav-link active" id="tabTimelineLink" data-bs-toggle="tab" data-bs-target="#paneTimeline" type="button" role="tab">
                             <i class="fa-solid fa-clock-rotate-left me-1"></i>大事記
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-vault-link" data-bs-toggle="tab" data-bs-target="#tab-vault" type="button" role="tab">
+                        <button class="nav-link" id="tabVaultLink" data-bs-toggle="tab" data-bs-target="#paneVault" type="button" role="tab">
                             <i class="fa-solid fa-gem me-1"></i>榮譽獎章
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-matrix-link" data-bs-toggle="tab" data-bs-target="#tab-matrix" type="button" role="tab">
+                        <button class="nav-link" id="tabMatrixLink" data-bs-toggle="tab" data-bs-target="#paneMatrix" type="button" role="tab">
                             <i class="fa-solid fa-table-cells me-1"></i>雙表清單
                         </button>
                     </li>
@@ -184,21 +184,21 @@
             <section class="tab-content" id="awardsTabsContent">
 
                 <!-- Tab 1: 時空脈動時間軸 (公司大事記) -->
-                <section class="tab-pane fade show active" id="tab-timeline" role="tabpanel" aria-labelledby="tab-timeline-link">
+                <section class="tab-pane fade show active" id="paneTimeline" role="tabpanel" aria-labelledby="tabTimelineLink">
                     <div class="neo-timeline" id="milestoneTimelineContainer">
                         <!-- 由 res-awards.js 動態渲染 -->
                     </div>
                 </section>
 
                 <!-- Tab 2: 榮譽全息陳列館 (榮譽獎項) -->
-                <section class="tab-pane fade" id="tab-vault" role="tabpanel" aria-labelledby="tab-vault-link">
+                <section class="tab-pane fade" id="paneVault" role="tabpanel" aria-labelledby="tabVaultLink">
                     <div class="row g-3" id="awardVaultContainer">
                         <!-- 由 res-awards.js 動態渲染 -->
                     </div>
                 </section>
 
                 <!-- Tab 3: 雙表稽核總表 (DataTables) -->
-                <section class="tab-pane fade" id="tab-matrix" role="tabpanel" aria-labelledby="tab-matrix-link">
+                <section class="tab-pane fade" id="paneMatrix" role="tabpanel" aria-labelledby="tabMatrixLink">
                     <article class="card">
                         <div class="card-body p-3">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -216,7 +216,7 @@
                             </div>
 
                             <div class="table-responsive">
-                                <table id="matrixDataTable" class="table table-hover align-middle w-100">
+                                <table id="tableMatrix" class="table table-dark-custom table-hover align-middle w-100">
                                     <thead>
                                         <tr id="matrixTableHead"></tr>
                                     </thead>
@@ -231,72 +231,72 @@
         </main>
 
         <!-- Modal 1: 新增/編輯 公司大事記 -->
-        <div class="modal fade" id="milestoneModal" tabindex="-1" aria-labelledby="milestoneModalTitle" aria-hidden="true">
+        <div class="modal fade" id="modalMilestone" tabindex="-1" aria-labelledby="modalMilestoneModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="milestoneModalTitle">
+                        <h5 class="modal-title fw-bold text-light" id="modalMilestoneModalTitle">
                             <i class="fa-solid fa-timeline text-primary me-1"></i>新增企業大事記
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <form id="milestoneForm" novalidate>
-                            <input type="hidden" id="ms_mode" value="add">
+                        <form id="formMilestone" novalidate>
+                            <input type="hidden" id="msMode" value="add">
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label for="ms_id" class="form-label">大事記編號 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="ms_id" readonly>
+                                    <label for="msId" class="form-label">大事記編號 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="msId" readonly>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_country" class="form-label">國家／市場代碼 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="ms_country" required>
+                                    <label for="msCountry" class="form-label">國家／市場代碼 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="msCountry" required>
                                         <option value="TW">🇹🇼 台灣 (TW)</option>
                                         <option value="MY">🇲🇾 馬來西亞 (MY)</option>
                                         <option value="GLOBAL">🌐 跨國／全球 (GLOBAL)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_year" class="form-label">發生年份 (YYYY) <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control form-control-sm" id="ms_year" min="1980" max="2099" required placeholder="例如 2026">
+                                    <label for="msYear" class="form-label">發生年份 (YYYY) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-sm" id="msYear" min="1980" max="2099" required placeholder="例如 2026">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_date" class="form-label">精確發生日期 (選填)</label>
-                                    <input type="date" class="form-control form-control-sm" id="ms_date">
+                                    <label for="msDate" class="form-label">精確發生日期 (選填)</label>
+                                    <input type="date" class="form-control form-control-sm" id="msDate">
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="ms_title" class="form-label">里程碑事件標題 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="ms_title" required placeholder="請輸入重要發展事件標題">
+                                    <label for="msTitle" class="form-label">里程碑事件標題 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="msTitle" required placeholder="請輸入重要發展事件標題">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_tag" class="form-label">高亮標籤</label>
-                                    <input type="text" class="form-control form-control-sm" id="ms_tag" placeholder="例如：數位轉型、國際佈局">
+                                    <label for="msTag" class="form-label">高亮標籤</label>
+                                    <input type="text" class="form-control form-control-sm" id="msTag" placeholder="例如：數位轉型、國際佈局">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_order" class="form-label">排序權重</label>
-                                    <input type="number" class="form-control form-control-sm" id="ms_order" value="999" min="1">
+                                    <label for="msOrder" class="form-label">排序權重</label>
+                                    <input type="number" class="form-control form-control-sm" id="msOrder" value="999" min="1">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="ms_active" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="ms_active">
+                                    <label for="msActive" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="msActive">
                                         <option value="Y">啟用 (Y)</option>
                                         <option value="N">隱藏 (N)</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="ms_desc" class="form-label">歷史意涵詳細說明 <span class="text-danger">*</span></label>
-                                    <textarea class="form-control form-control-sm" id="ms_desc" rows="3" required placeholder="請詳述該事件之企業發展意涵..."></textarea>
+                                    <label for="msDesc" class="form-label">歷史意涵詳細說明 <span class="text-danger">*</span></label>
+                                    <textarea class="form-control form-control-sm" id="msDesc" rows="3" required placeholder="請詳述該事件之企業發展意涵..."></textarea>
                                 </div>
                                 <div class="col-12">
-                                    <label for="ms_img" class="form-label">歷史現場圖檔 URL</label>
-                                    <input type="url" class="form-control form-control-sm" id="ms_img" placeholder="https://... 或 Google Drive 分享連結">
+                                    <label for="msImg" class="form-label">歷史現場圖檔 URL</label>
+                                    <input type="url" class="form-control form-control-sm" id="msImg" placeholder="https://... 或 Google Drive 分享連結">
                                 </div>
-                                <div class="col-12 d-none" id="ms_audit_box">
+                                <div class="col-12 d-none" id="msAuditBox">
                                     <div class="p-2 rounded border border-secondary border-opacity-25 small text-muted d-flex flex-wrap gap-3">
-                                        <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="ms_created_by_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="ms_created_at_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="ms_modified_by_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="ms_modified_at_view" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="msCreatedByView" class="text-light">-</strong></span>
+                                        <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="msCreatedAtView" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="msModifiedByView" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="msModifiedAtView" class="text-light">-</strong></span>
                                     </div>
                                 </div>
                             </div>
@@ -315,34 +315,34 @@
         </div>
 
         <!-- Modal 2: 新增/編輯 榮譽獎項 -->
-        <div class="modal fade" id="awardModal" tabindex="-1" aria-labelledby="awardModalTitle" aria-hidden="true">
+        <div class="modal fade" id="modalAward" tabindex="-1" aria-labelledby="modalAwardModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="awardModalTitle">
+                        <h5 class="modal-title fw-bold text-light" id="modalAwardModalTitle">
                             <i class="fa-solid fa-award text-warning me-1"></i>新增榮譽獎項
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <form id="awardForm" novalidate>
-                            <input type="hidden" id="awd_mode" value="add">
+                        <form id="formAward" novalidate>
+                            <input type="hidden" id="awdMode" value="add">
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label for="awd_id" class="form-label">獎項編號 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="awd_id" readonly>
+                                    <label for="awdId" class="form-label">獎項編號 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="awdId" readonly>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_country" class="form-label">國家／市場代碼 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="awd_country" required>
+                                    <label for="awdCountry" class="form-label">國家／市場代碼 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="awdCountry" required>
                                         <option value="TW">🇹🇼 台灣 (TW)</option>
                                         <option value="MY">🇲🇾 馬來西亞 (MY)</option>
                                         <option value="GLOBAL">🌐 跨國認證 (GLOBAL)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_cat" class="form-label">獎項類別代碼 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="awd_cat" required>
+                                    <label for="awdCat" class="form-label">獎項類別代碼 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="awdCat" required>
                                         <option value="SNQ">SNQ 國家品質標章</option>
                                         <option value="ITEX">ITEX 國際發明展</option>
                                         <option value="ESG">ESG 永續企業</option>
@@ -350,46 +350,46 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_year" class="form-label">獲獎年份 (YYYY) <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control form-control-sm" id="awd_year" min="1980" max="2099" required placeholder="例如 2026">
+                                    <label for="awdYear" class="form-label">獲獎年份 (YYYY) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-sm" id="awdYear" min="1980" max="2099" required placeholder="例如 2026">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_date" class="form-label">公佈日期 (選填)</label>
-                                    <input type="date" class="form-control form-control-sm" id="awd_date">
+                                    <label for="awdDate" class="form-label">公佈日期 (選填)</label>
+                                    <input type="date" class="form-control form-control-sm" id="awdDate">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_active" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="awd_active">
+                                    <label for="awdActive" class="form-label">前台展示開關 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="awdActive">
                                         <option value="Y">啟用 (Y)</option>
                                         <option value="N">隱藏 (N)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="awd_name" class="form-label">獎項全銜名稱 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="awd_name" required placeholder="例如：SNQ 國家品質標章（康爾喜）">
+                                    <label for="awdName" class="form-label">獎項全銜名稱 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="awdName" required placeholder="例如：SNQ 國家品質標章（康爾喜）">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="awd_org" class="form-label">頒獎機構／評鑑單位 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="awd_org" required placeholder="例如：國家生技醫療產業策進會">
+                                    <label for="awdOrg" class="form-label">頒獎機構／評鑑單位 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="awdOrg" required placeholder="例如：國家生技醫療產業策進會">
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="awd_badge" class="form-label">獎章／證書圖檔 URL</label>
-                                    <input type="url" class="form-control form-control-sm" id="awd_badge" placeholder="https://... 或 Google Drive 分享連結">
+                                    <label for="awdBadge" class="form-label">獎章／證書圖檔 URL</label>
+                                    <input type="url" class="form-control form-control-sm" id="awdBadge" placeholder="https://... 或 Google Drive 分享連結">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="awd_order" class="form-label">排序權重</label>
-                                    <input type="number" class="form-control form-control-sm" id="awd_order" value="999" min="1">
+                                    <label for="awdOrder" class="form-label">排序權重</label>
+                                    <input type="number" class="form-control form-control-sm" id="awdOrder" value="999" min="1">
                                 </div>
                                 <div class="col-12">
-                                    <label for="awd_desc" class="form-label">獲獎說明與技術突破摘要</label>
-                                    <textarea class="form-control form-control-sm" id="awd_desc" rows="3" placeholder="可於開頭加上 [企業] 或 [產品] 前綴供公開版精準分類，例如：[產品] 多層包埋乳酸菌專利獲國家級權威認證..."></textarea>
+                                    <label for="awdDesc" class="form-label">獲獎說明與技術突破摘要</label>
+                                    <textarea class="form-control form-control-sm" id="awdDesc" rows="3" placeholder="可於開頭加上 [企業] 或 [產品] 前綴供公開版精準分類，例如：[產品] 多層包埋乳酸菌專利獲國家級權威認證..."></textarea>
                                 </div>
-                                <div class="col-12 d-none" id="awd_audit_box">
+                                <div class="col-12 d-none" id="awdAuditBox">
                                     <div class="p-2 rounded border border-secondary border-opacity-25 small text-muted d-flex flex-wrap gap-3">
-                                        <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="awd_created_by_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="awd_created_at_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="awd_modified_by_view" class="text-light">-</strong></span>
-                                        <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="awd_modified_at_view" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="awdCreatedByView" class="text-light">-</strong></span>
+                                        <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="awdCreatedAtView" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="awdModifiedByView" class="text-light">-</strong></span>
+                                        <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="awdModifiedAtView" class="text-light">-</strong></span>
                                     </div>
                                 </div>
                             </div>

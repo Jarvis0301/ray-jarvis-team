@@ -27,7 +27,7 @@ let appState = {
     viewMode: 'grid'
 };
 
-let hotelsDataTableInstance = null;
+let dataTableHotels = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -66,13 +66,13 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
-    $('#view-grid-btn').on('click', () => switchViewMode('grid'));
-    $('#view-table-btn').on('click', () => switchViewMode('table'));
+    $('#btnViewGrid').on('click', () => switchViewMode('grid'));
+    $('#btnViewTable').on('click', () => switchViewMode('table'));
 
     // 入住與退房日期變更時自動試算夜數
     $('#fieldCheckIn, #fieldCheckOut').on('change', function () {
@@ -86,16 +86,16 @@ function bindUIEvents() {
 function switchViewMode(mode) {
     appState.viewMode = mode;
     if (mode === 'grid') {
-        $('#view-grid-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#hotels-grid-container').removeClass('d-none');
-        $('#hotels-table-container').addClass('d-none');
+        $('#btnViewGrid').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#hotelsGridContainer').removeClass('d-none');
+        $('#hotelsTableContainer').addClass('d-none');
     } else {
-        $('#view-table-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
-        $('#hotels-grid-container').addClass('d-none');
-        $('#hotels-table-container').removeClass('d-none');
-        if (hotelsDataTableInstance) hotelsDataTableInstance.columns.adjust();
+        $('#btnViewTable').addClass('active');
+        $('#btnViewGrid').removeClass('active');
+        $('#hotelsGridContainer').addClass('d-none');
+        $('#hotelsTableContainer').removeClass('d-none');
+        if (dataTableHotels) dataTableHotels.columns.adjust();
     }
 }
 
@@ -278,16 +278,16 @@ function renderHudStats(list) {
     const costMyr = list.reduce((sum, h) => sum + (h.cost_myr || 0), 0);
     const costTwd = list.reduce((sum, h) => sum + (h.cost_twd || 0), 0);
 
-    $('#hud-total-hotels').text(total);
-    $('#hud-total-nights').text(`${nights} 晚`);
-    $('#hud-paid-hotels').text(paid);
-    $('#hud-unpaid-hotels').text(unpaid);
-    $('#hud-cost-myr').text(formatCurrency(costMyr, 'MYR'));
-    $('#hud-cost-twd').text(formatCurrency(costTwd, 'TWD'));
+    $('#hudTotalHotels').text(total);
+    $('#hudTotalNights').text(`${nights} 晚`);
+    $('#hudPaidHotels').text(paid);
+    $('#hudUnpaidHotels').text(unpaid);
+    $('#hudCostMyr').text(formatCurrency(costMyr, 'MYR'));
+    $('#hudCostTwd').text(formatCurrency(costTwd, 'TWD'));
 }
 
 function renderGrid(list) {
-    const $container = $('#hotels-grid-container');
+    const $container = $('#hotelsGridContainer');
     $container.empty();
 
     if (list.length === 0) {
@@ -375,7 +375,7 @@ function renderGrid(list) {
                             </div>
                             <div class="d-flex gap-1">
                                 <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal('${h.hotel_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -411,17 +411,17 @@ function renderDataTable(list) {
         actions: `
             <div class="d-flex gap-1 justify-content-center">
                 <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal('${h.hotel_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
 
-    if (hotelsDataTableInstance) {
-        hotelsDataTableInstance.clear();
-        hotelsDataTableInstance.rows.add(formatted);
-        hotelsDataTableInstance.draw();
+    if (dataTableHotels) {
+        dataTableHotels.clear();
+        dataTableHotels.rows.add(formatted);
+        dataTableHotels.draw();
     } else {
-        hotelsDataTableInstance = $('#hotels-datatable').DataTable({
+        dataTableHotels = $('#tableHotels').DataTable({
             data: formatted,
             order: [[2, 'desc']],
             pageLength: 10,
@@ -442,23 +442,23 @@ function renderDataTable(list) {
 // 7. Modal CRUD (嚴格對齊表 804 Index 0 ~ 27)
 // ==========================================================================
 function openAddHotelModal() {
-    $('#hotelModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增旅店住宿');
+    $('#modalHotelModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增旅店住宿');
     $('#formMode').val('add');
-    $('#hotelForm')[0].reset();
+    $('#formHotel')[0].reset();
     $('#fieldHotelId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
     $('#fieldPayStatus').val('已預付');
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('hotelModal')).show();
+    new bootstrap.Modal(document.getElementById('modalHotel')).show();
 }
 
 function openEditHotelModal(hotelId) {
     const h = appState.hotels.find(item => item.hotel_id === hotelId);
     if (!h) return;
 
-    $('#hotelModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯旅店住宿');
+    $('#modalHotelModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯旅店住宿');
     $('#formMode').val('edit');
     $('#fieldHotelId').val(h.hotel_id);
     $('#fieldTripId').val(h.trip_id);
@@ -487,7 +487,7 @@ function openEditHotelModal(hotelId) {
     $('#fieldCreatedBy').val(h.created_by);
     $('#fieldCreatedAt').val(h.created_at);
 
-    new bootstrap.Modal(document.getElementById('hotelModal')).show();
+    new bootstrap.Modal(document.getElementById('modalHotel')).show();
 }
 
 async function saveHotelItem() {
@@ -569,7 +569,7 @@ async function saveHotelItem() {
             if (idx !== -1) appState.hotels[idx] = updatedObj;
             AppToast.success('已更新旅店住宿');
         }
-        bootstrap.Modal.getInstance(document.getElementById('hotelModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalHotel')).hide();
         populateDropdowns();
         refreshView();
     } catch (err) {

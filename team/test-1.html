@@ -245,7 +245,7 @@
                 </div>
                 <div class="col-12 col-lg-5 text-lg-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-                        <button class="btn btn-sm btn-outline-info rounded-pill px-3" id="btnSyncGviz">
+                        <button class="btn btn-sm btn-outline-info rounded-pill px-3" id="btnManualSync">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <button class="btn btn-sm btn-action-glow px-3" id="btnBatchOutreach">
@@ -386,7 +386,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table table-dark w-100" id="qualificationTable">
+                <table class="table table-dark w-100" id="tableQualification">
                     <thead>
                         <tr>
                             <th class="text-nowrap">夥伴名稱 / 編號</th>
@@ -407,7 +407,7 @@
 
     </div>
 
-    <div class="modal fade" id="solverModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalSolver" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -449,7 +449,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="outreachModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalOutreach" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -591,14 +591,15 @@
         function renderQualificationTable() {
             const mappedData = rawSheetData.map(mapSheetRow);
 
-            if ($.fn.DataTable.isDataTable('#qualificationTable')) {
+            if ($.fn.DataTable.isDataTable('#tableQualification')) {
                 dataTableInstance.destroy();
             }
 
-            dataTableInstance = $('#qualificationTable').DataTable({
+            dataTableInstance = $('#tableQualification').DataTable({
                 data: mappedData,
-                responsive: true,
-                autoWidth: false,
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 pageLength: 5,
                 dom: 'rt<"d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"ip>',
                 language: {
@@ -788,7 +789,7 @@
                     </div>`);
                 }
 
-                new bootstrap.Modal(document.getElementById('solverModal')).show();
+                new bootstrap.Modal(document.getElementById('modalSolver')).show();
             });
 
             // 點擊「話術」按鈕
@@ -807,7 +808,7 @@
                 }
 
                 $('#outreachMessageText').val(script);
-                new bootstrap.Modal(document.getElementById('outreachModal')).show();
+                new bootstrap.Modal(document.getElementById('modalOutreach')).show();
             });
 
             // 複製話術文字
@@ -832,7 +833,7 @@
             });
 
             // GViz / PapaParse 解耦同步示範
-            $('#btnSyncGviz').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const $btn = $(this);
                 const origHtml = $btn.html();
                 $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');

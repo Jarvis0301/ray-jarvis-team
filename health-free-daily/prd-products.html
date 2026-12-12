@@ -87,10 +87,10 @@
                     <div class="col-12 col-md-4 col-xl-5 d-flex align-items-center justify-content-between justify-content-md-end gap-2">
                         <span class="small text-muted text-nowrap"><i class="fa-solid fa-eye me-1"></i>顯示模式：</span>
                         <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="btn btn-outline-secondary btn-sm active" id="btn-view-card">
+                            <button type="button" class="btn btn-outline-secondary btn-sm active" id="btnViewCard">
                                 <i class="fa-solid fa-grip me-1"></i>卡片
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-view-table">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnViewTable">
                                 <i class="fa-solid fa-table-list me-1"></i>清單
                             </button>
                         </div>
@@ -104,7 +104,7 @@
             <!-- 產品展示區：清單模式 -->
             <section class="card d-none p-3" id="productTableCard">
                 <div class="table-responsive w-100">
-                    <table id="productTable" class="table table-dark-custom">
+                    <table id="tableProduct" class="table table-dark-custom">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">縮圖</th>
@@ -222,22 +222,22 @@
                                         <div class="p-3 bg-dark border-bottom border-secondary-subtle">
                                             <ul class="nav nav-pills flex-wrap gap-2" id="detailInfoTabs" role="tablist">
                                                 <li class="nav-item" role="presentation">
-                                                    <button class="nav-link active btn-sm py-1 px-3" id="tab-description-btn" data-bs-toggle="pill" data-bs-target="#tabDescription" type="button" role="tab" aria-selected="true">
+                                                    <button class="nav-link active btn-sm py-1 px-3" id="tabDescription" data-bs-toggle="pill" data-bs-target="#tabDescription" type="button" role="tab" aria-selected="true">
                                                         <i class="fa-solid fa-align-left text-primary me-1"></i>產品介紹
                                                     </button>
                                                 </li>
                                                 <li class="nav-item" role="presentation">
-                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-features-btn" data-bs-toggle="pill" data-bs-target="#tabFeatures" type="button" role="tab" aria-selected="false">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tabFeatures" data-bs-toggle="pill" data-bs-target="#tabFeatures" type="button" role="tab" aria-selected="false">
                                                         <i class="fa-solid fa-list-check text-success me-1"></i>特色與主要功能
                                                     </button>
                                                 </li>
                                                 <li class="nav-item" role="presentation">
-                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-ingredients-btn" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button" role="tab" aria-selected="false">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tabIngredients" data-bs-toggle="pill" data-bs-target="#tabIngredients" type="button" role="tab" aria-selected="false">
                                                         <i class="fa-solid fa-flask text-warning me-1"></i>主要成分
                                                     </button>
                                                 </li>
                                                 <li class="nav-item" role="presentation">
-                                                    <button class="nav-link btn-sm py-1 px-3" id="tab-usage-btn" data-bs-toggle="pill" data-bs-target="#tabUsage" type="button" role="tab" aria-selected="false">
+                                                    <button class="nav-link btn-sm py-1 px-3" id="tabUsage" data-bs-toggle="pill" data-bs-target="#tabUsage" type="button" role="tab" aria-selected="false">
                                                         <i class="fa-solid fa-heart text-danger me-1"></i>使用情境
                                                     </button>
                                                 </li>
@@ -292,10 +292,10 @@
                         </div>
                         <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 p-3">
                             <div class="d-flex flex-wrap gap-2">
-                                <a id="viewPrdOfficialBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
+                                <a id="btnViewPrdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
                                     <i class="fa-solid fa-globe me-1"></i>前往官方網站
                                 </a>
-                                <a id="viewPrdConsultBtn" href="./ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm rounded-pill px-3">
+                                <a id="btnViewPrdConsult" href="./ctc-consultation.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm rounded-pill px-3">
                                     <i class="fa-solid fa-comments me-1"></i>專人諮詢
                                 </a>
                             </div>

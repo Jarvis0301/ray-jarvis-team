@@ -42,7 +42,7 @@ let appState = {
     }
 };
 
-let inboundDataTableInstance = null;
+let dataTableInbound = null;
 let isInitialized = false;
 
 let currentDetailOrderId = null; // 當前開啟的進貨單號
@@ -347,7 +347,7 @@ function populateFilterOptions() {
         target: '#fieldWarehouseId',
         warehouses: appState.warehouses,
         placeholder: '-- 請選擇入庫自營倉儲 --',
-        dropdownParent: '#inboundModal',
+        dropdownParent: '#modalInbound',
         displayMode: 1,
         searchable: true,
         filterFn: w => {
@@ -364,7 +364,7 @@ function populateFilterOptions() {
             partners: appState.partners,
             persons: appState.persons,
             placeholder: target.includes('Purchaser') ? '-- 請選擇出資夥伴 --' : '-- 請選擇點數歸屬人 --',
-            dropdownParent: '#inboundModal'
+            dropdownParent: '#modalInbound'
         });
     });
 }
@@ -525,12 +525,12 @@ function renderDataTable() {
     const currentList = getFilteredData();
     const formattedRows = currentList.map(item => formatTableRow(item));
 
-    if (inboundDataTableInstance) {
-        inboundDataTableInstance.clear();
-        inboundDataTableInstance.rows.add(formattedRows);
-        inboundDataTableInstance.draw();
+    if (dataTableInbound) {
+        dataTableInbound.clear();
+        dataTableInbound.rows.add(formattedRows);
+        dataTableInbound.draw();
     } else {
-        inboundDataTableInstance = $('#inboundDataTable').DataTable({
+        dataTableInbound = $('#tableInbound').DataTable({
             data: formattedRows,
             order: [[3, 'desc']],
             columns: [
@@ -682,11 +682,11 @@ function bindUIEvents() {
 
     $('#inboundViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
-        if (targetId === '#container-orders-view') {
-            if (inboundDataTableInstance) {
-                setTimeout(() => inboundDataTableInstance.columns.adjust().draw(false), 100);
+        if (targetId === '#containerOrdersView') {
+            if (dataTableInbound) {
+                setTimeout(() => dataTableInbound.columns.adjust().draw(false), 100);
             }
-        } else if (targetId === '#container-charts-view') {
+        } else if (targetId === '#containerChartsView') {
             renderCharts();
         }
     });
@@ -703,7 +703,7 @@ function applyFilters() {
     renderCounters();
     renderKpis();
     renderDataTable();
-    if ($('#container-charts-view').hasClass('active')) {
+    if ($('#containerChartsView').hasClass('active')) {
         renderCharts();
     }
 }
@@ -722,7 +722,7 @@ function calculateTotalCost() {
 function openAddInboundModal() {
     $('#modalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>新增進貨入庫單據');
     $('#formMode').val('add');
-    $('#inboundForm')[0].reset();
+    $('#formInbound')[0].reset();
 
     const nextSeq = String(appState.inbounds.length + 1).padStart(4, '0');
     const newId = `INB-${AppDate.toClean8()}-${nextSeq}`;
@@ -761,7 +761,7 @@ function openAddInboundModal() {
     $('#fieldRawTotalSv').val(0);
     $('#fieldTotalSv').val('0 SV');
 
-    new bootstrap.Modal(document.getElementById('inboundModal')).show();
+    new bootstrap.Modal(document.getElementById('modalInbound')).show();
 }
 
 function openEditModal(orderId) {
@@ -839,7 +839,7 @@ function openEditModal(orderId) {
 
     $('#fieldRemarks').val(item.remarks || '');
 
-    new bootstrap.Modal(document.getElementById('inboundModal')).show();
+    new bootstrap.Modal(document.getElementById('modalInbound')).show();
 }
 
 function openDetailModal(orderId) {
@@ -869,7 +869,7 @@ function openDetailModal(orderId) {
     deletedInboundItemIds = [];
 
     renderInboundItemsTableFromStaging(isLocked);
-    new bootstrap.Modal(document.getElementById('inboundDetailModal')).show();
+    new bootstrap.Modal(document.getElementById('modalInboundDetail')).show();
 }
 
 function renderInboundItemsTableFromStaging(isLocked) {
@@ -918,11 +918,11 @@ function renderInboundItemsTableFromStaging(isLocked) {
                     </td>
                     <td>${stockBadge}</td>
                     <td class="text-end">
-                        <div class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-primary" ${editBtnDisabled} title="編輯此明細" onclick="editInlineItem('${it.id}')">
+                        <div class="d-flex align-items-center justify-content-end gap-1">
+                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${editBtnDisabled} title="編輯此明細" onclick="editInlineItem('${it.id}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button class="btn btn-outline-danger" ${delBtnDisabled} title="刪除此明細" onclick="deleteInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${delBtnDisabled} title="刪除此明細" onclick="deleteInlineItem('${it.id}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -955,7 +955,7 @@ function toggleInlineItemForm() {
 function openInlineAddForm() {
     $('#inlineFormTitle').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增明細項目');
     $('#inlineItemId').val('');
-    $('#inlineItemForm')[0].reset();
+    $('#formInlineItem')[0].reset();
 
     const parentOrder = appState.inbounds.find(d => d.id === currentDetailOrderId);
     const curr = parentOrder ? (parentOrder.currency_code || 'TWD') : 'TWD';
@@ -1289,7 +1289,7 @@ async function saveAllInboundItems() {
             });
         });
 
-        bootstrap.Modal.getInstance(document.getElementById('inboundDetailModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalInboundDetail')).hide();
         refreshAllViews();
         AppToast.success(`進貨單【${currentDetailOrderId}】全體明細已一次性同步儲存完成！`);
     } catch (err) {
@@ -1339,7 +1339,7 @@ function populateLinkedProductOptions(orderCenter) {
         }
         $select.select2({
             width: '100%',
-            dropdownParent: $('#inboundDetailModal'),
+            dropdownParent: $('#modalInboundDetail'),
             placeholder: '-- 請選擇產品品項或費用項目 --'
         });
     }
@@ -1424,7 +1424,7 @@ function populateOrderCenterOptions(selectedValue = '網路 (TW)') {
         placeholder: '-- 請選擇官方訂購中心 --',
         selectedValue: normalizeOrderCenterId(selectedValue),
         searchable: true,
-        dropdownParent: '#inboundModal'
+        dropdownParent: '#modalInbound'
     });
 
     $('#fieldOrderCenter').off('select2:select.centerSync').on('select2:select.centerSync', function () {
@@ -1866,7 +1866,7 @@ async function saveInboundItem() {
             await syncInboundOrderToStocks(orderId, currentUser, nowStr, finalInboundDate);
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('inboundModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalInbound')).hide();
         refreshAllViews();
         AppToast.success(`進貨單據【${orderId}】儲存成功！`);
     } catch (err) {
@@ -2090,7 +2090,7 @@ function openInboundMasterDetailModal(orderId) {
         </article>
     `;
 
-    $('#inboundMasterDetailBody').html(html);
+    $('#modalInboundMasterDetailBody').html(html);
 
     $('#btnDetailViewItemsInbound').off('click').on('click', function () {
         const detailModalEl = document.getElementById('modalInboundMasterDetail');

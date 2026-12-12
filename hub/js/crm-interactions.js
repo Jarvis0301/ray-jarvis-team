@@ -39,7 +39,7 @@ let customersList = [];
 let personMasterList = [];
 let partnerMasterList = [];
 
-let interactionDataTable = null;
+let dataTableInteraction = null;
 let filterDockController = null;
 let presetCustomerId = '';
 let isInitialized = false;
@@ -63,29 +63,29 @@ window.addEventListener('AppReady', async function () {
 
 function bindEvents() {
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     let keywordTimer = null;
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         clearTimeout(keywordTimer);
         keywordTimer = setTimeout(() => refreshView(), 200);
     });
 
-    $('#filter-customer, #filter-partner, #filter-type, #filter-purpose, #filter-mood, #filter-followup-state')
+    $('#filterCustomer, #filterPartner, #filterType, #filterPurpose, #filterMood, #filterFollowupState')
         .on('change', function () {
             refreshView();
         });
 
     $('#btnResetFilters').on('click', function () {
         presetCustomerId = '';
-        $('#filter-customer').val('ALL');
-        $('#filter-partner').val('ALL');
-        $('#filter-type').val('ALL');
-        $('#filter-purpose').val('ALL');
-        $('#filter-mood').val('ALL');
-        $('#filter-followup-state').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterCustomer').val('ALL');
+        $('#filterPartner').val('ALL');
+        $('#filterType').val('ALL');
+        $('#filterPurpose').val('ALL');
+        $('#filterMood').val('ALL');
+        $('#filterFollowupState').val('ALL');
+        $('#filterKeyword').val('');
         $('#btnClearKeyword').addClass('d-none');
         if (filterDockController) filterDockController.refresh();
         refreshView();
@@ -93,9 +93,9 @@ function bindEvents() {
 
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#container-table-view' && interactionDataTable) {
-            interactionDataTable.columns.adjust().draw(false);
-        } else if (target === '#container-charts-view') {
+        if (target === '#containerTableView' && dataTableInteraction) {
+            dataTableInteraction.columns.adjust().draw(false);
+        } else if (target === '#containerChartsView') {
             renderChartsView();
         }
     });
@@ -186,7 +186,7 @@ function parsePartnerMasterTable(rows) {
 // ============================================================================
 function populateFilterDropdowns() {
     // 1. 關懷對象篩選
-    const $custFilter = $('#filter-customer');
+    const $custFilter = $('#filterCustomer');
     const prevCust = $custFilter.val() || 'ALL';
     $custFilter.empty().append('<option value="ALL">全部對象</option>');
     const custIds = Array.from(new Set(interactionsList.map(x => x.customer_id).filter(Boolean)));
@@ -198,7 +198,7 @@ function populateFilterDropdowns() {
     }
 
     // 2. 執行夥伴篩選
-    const $partnerFilter = $('#filter-partner');
+    const $partnerFilter = $('#filterPartner');
     const prevPartner = $partnerFilter.val() || 'ALL';
     $partnerFilter.empty().append('<option value="ALL">全部夥伴</option>');
     const partnerIds = Array.from(new Set(interactionsList.map(x => x.partner_id).filter(Boolean)));
@@ -210,9 +210,9 @@ function populateFilterDropdowns() {
     }
 
     // 3. 溝通管道、關懷目的、顧客情緒（預設 + 實際資料不重複彙整）
-    syncChoiceFilter('#filter-type', '全部管道', DEFAULT_TYPES, interactionsList.map(x => x.interaction_type));
-    syncChoiceFilter('#filter-purpose', '全部目的', DEFAULT_PURPOSES, interactionsList.map(x => x.interaction_purpose));
-    syncChoiceFilter('#filter-mood', '全部情緒', DEFAULT_MOODS, interactionsList.map(x => x.customer_mood));
+    syncChoiceFilter('#filterType', '全部管道', DEFAULT_TYPES, interactionsList.map(x => x.interaction_type));
+    syncChoiceFilter('#filterPurpose', '全部目的', DEFAULT_PURPOSES, interactionsList.map(x => x.interaction_purpose));
+    syncChoiceFilter('#filterMood', '全部情緒', DEFAULT_MOODS, interactionsList.map(x => x.customer_mood));
 }
 
 function syncChoiceFilter(selector, allLabel, baseList, actualList) {
@@ -235,28 +235,28 @@ function syncChoiceFilter(selector, allLabel, baseList, actualList) {
 function populateModalSelects() {
     if (window.UISelectOptions) {
         UISelectOptions.customer.populate({
-            target: '#form-customer-id',
+            target: '#formCustomerId',
             customers: customersList,
             persons: personMasterList,
             displayMode: 2,
             placeholder: '-- 請選擇關懷對象 --',
-            dropdownParent: '#interactionEditModal',
+            dropdownParent: '#modalInteractionEdit',
             searchable: true
         });
         UISelectOptions.partner.populate({
-            target: '#form-partner-id',
+            target: '#formPartnerId',
             partners: partnerMasterList,
             persons: personMasterList,
             displayMode: 2,
             placeholder: '-- 請選擇執行夥伴 --',
-            dropdownParent: '#interactionEditModal',
+            dropdownParent: '#modalInteractionEdit',
             searchable: true
         });
     }
 
-    populateTagSelect('#form-interaction-type', DEFAULT_TYPES, interactionsList.map(x => x.interaction_type));
-    populateTagSelect('#form-interaction-purpose', DEFAULT_PURPOSES, interactionsList.map(x => x.interaction_purpose));
-    populateTagSelect('#form-customer-mood', DEFAULT_MOODS, interactionsList.map(x => x.customer_mood));
+    populateTagSelect('#formInteractionType', DEFAULT_TYPES, interactionsList.map(x => x.interaction_type));
+    populateTagSelect('#formInteractionPurpose', DEFAULT_PURPOSES, interactionsList.map(x => x.interaction_purpose));
+    populateTagSelect('#formCustomerMood', DEFAULT_MOODS, interactionsList.map(x => x.customer_mood));
 }
 
 function populateTagSelect(selector, baseList, actualList) {
@@ -276,7 +276,7 @@ function populateTagSelect(selector, baseList, actualList) {
         theme: 'bootstrap-5',
         tags: true,
         width: '100%',
-        dropdownParent: $('#interactionEditModal')
+        dropdownParent: $('#modalInteractionEdit')
     });
 }
 
@@ -417,13 +417,13 @@ function getScheduleBadge(nextDate) {
 // 6. 篩選、HUD 統計與視圖重繪
 // ============================================================================
 function getFilteredInteractions() {
-    const fCustomer = $('#filter-customer').val() || 'ALL';
-    const fPartner = $('#filter-partner').val() || 'ALL';
-    const fType = $('#filter-type').val() || 'ALL';
-    const fPurpose = $('#filter-purpose').val() || 'ALL';
-    const fMood = $('#filter-mood').val() || 'ALL';
-    const fState = $('#filter-followup-state').val() || 'ALL';
-    const kw = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const fCustomer = $('#filterCustomer').val() || 'ALL';
+    const fPartner = $('#filterPartner').val() || 'ALL';
+    const fType = $('#filterType').val() || 'ALL';
+    const fPurpose = $('#filterPurpose').val() || 'ALL';
+    const fMood = $('#filterMood').val() || 'ALL';
+    const fState = $('#filterFollowupState').val() || 'ALL';
+    const kw = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return interactionsList
         .filter(item => {
@@ -487,12 +487,12 @@ function updateHudStats() {
         if (purpose.includes('制度') || purpose.includes('招商')) focusCount++;
     });
 
-    $('#hud-total-interactions').text(interactionsList.length.toLocaleString());
-    $('#hud-pinned-interactions').text(pinnedCount.toLocaleString());
-    $('#hud-upcoming-followups').text(upcomingCount.toLocaleString());
-    $('#hud-mood-alerts').text(alertMoodCount.toLocaleString());
-    $('#hud-month-interactions').text(monthCount.toLocaleString());
-    $('#hud-care-focus').text(focusCount.toLocaleString());
+    $('#hudTotalInteractions').text(interactionsList.length.toLocaleString());
+    $('#hudPinnedInteractions').text(pinnedCount.toLocaleString());
+    $('#hudUpcomingFollowups').text(upcomingCount.toLocaleString());
+    $('#hudMoodAlerts').text(alertMoodCount.toLocaleString());
+    $('#hudMonthInteractions').text(monthCount.toLocaleString());
+    $('#hudCareFocus').text(focusCount.toLocaleString());
 }
 
 function refreshView() {
@@ -511,7 +511,7 @@ function refreshView() {
 
     renderCardsView(list);
     renderDataTableView(list);
-    if ($('#container-charts-view').hasClass('active')) {
+    if ($('#containerChartsView').hasClass('active')) {
         renderChartsView(list);
     }
     if (filterDockController) filterDockController.refresh();
@@ -524,7 +524,7 @@ function clearPresetCustomerFilter() {
 
 function renderCardsView(list) {
     $('#interactionCardsCount').text(list.length.toLocaleString());
-    const $grid = $('#interaction-cards-grid');
+    const $grid = $('#interactionCardsGrid');
     $grid.empty();
 
     if (list.length === 0) {
@@ -602,7 +602,7 @@ function renderDataTableView(list) {
         purpose: getPurposeBadge(item.interaction_purpose),
         mood: getMoodBadge(item.customer_mood),
         interaction_time: `${escHtml(formatInteractionTimeDisp(item.interaction_time))}`,
-        summary: `<span class="small">${escHtml(item.summary || '-')}</span>`,
+        summary: `<div class="small cell-wrap">${escHtml(item.summary || '-')}</div>`,
         next_followup_date: getScheduleBadge(item.next_followup_date),
         partner: `<span class="text-info fw-bold">${escHtml(resolvePartnerDisplay(item.partner_id))}</span>`,
         actions: `
@@ -614,22 +614,23 @@ function renderDataTableView(list) {
         `
     }));
 
-    if (interactionDataTable) {
-        interactionDataTable.clear().rows.add(formatted).draw();
+    if (dataTableInteraction) {
+        dataTableInteraction.clear().rows.add(formatted).draw();
     } else {
-        interactionDataTable = $('#interaction-datatable').DataTable({
+        dataTableInteraction = $('#tableInteraction').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'interaction_id' },
-                { data: 'customer' },
-                { data: 'type', className: 'text-center' },
-                { data: 'purpose', className: 'text-center' },
-                { data: 'mood', className: 'text-center' },
-                { data: 'interaction_time', className: 'text-center' },
-                { data: 'summary' },
-                { data: 'next_followup_date', className: 'text-center' },
-                { data: 'partner' },
-                { data: 'actions', className: 'text-end', orderable: false }
+                { data: 'interaction_id', width: '125px' },
+                { data: 'customer', width: '120px' },
+                { data: 'type', className: 'text-center', width: '95px' },
+                { data: 'purpose', className: 'text-center', width: '100px' },
+                { data: 'mood', className: 'text-center', width: '95px' },
+                { data: 'interaction_time', className: 'text-center', width: '135px' },
+                { data: 'summary', width: '220px' },
+                { data: 'next_followup_date', className: 'text-center', width: '115px' },
+                { data: 'partner', width: '110px' },
+                { data: 'actions', className: 'text-end', width: '135px', orderable: false }
             ]
         });
     }
@@ -649,14 +650,14 @@ function renderChartsView(filteredDataset = null) {
     };
 
     const typeMap = buildCountMap(i => i.interaction_type);
-    AppChart.render('chart-interaction-type', AppChart.createDoughnut({
+    AppChart.render('chartInteractionType', AppChart.createDoughnut({
         labels: Object.keys(typeMap),
         data: Object.values(typeMap),
         unit: '筆'
     }));
 
     const purposeMap = buildCountMap(i => i.interaction_purpose);
-    AppChart.render('chart-interaction-purpose', AppChart.createDoughnut({
+    AppChart.render('chartInteractionPurpose', AppChart.createDoughnut({
         labels: Object.keys(purposeMap),
         data: Object.values(purposeMap),
         unit: '筆'
@@ -669,7 +670,7 @@ function renderChartsView(filteredDataset = null) {
         if (k === '抱怨客訴' || k === '負面') return '#f43f5e';
         return '#64748b';
     });
-    AppChart.render('chart-customer-mood', AppChart.createDoughnut({
+    AppChart.render('chartCustomerMood', AppChart.createDoughnut({
         labels: Object.keys(moodMap),
         data: Object.values(moodMap),
         colors: moodColors,
@@ -678,7 +679,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     const partnerMap = buildCountMap(i => resolvePartnerDisplay(i.partner_id));
-    AppChart.render('chart-partner-volume', AppChart.createBar({
+    AppChart.render('chartPartnerVolume', AppChart.createBar({
         labels: Object.keys(partnerMap),
         data: Object.values(partnerMap),
         datasetLabel: '關懷筆數',
@@ -700,25 +701,25 @@ function ensureSelectOption(selector, value) {
 }
 
 function openInteractionModalForCreate(prefillCustomerId = '') {
-    $('#form-mode').val('CREATE');
-    $('#interactionEditModalLabel').html('<i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄');
+    $('#formMode').val('CREATE');
+    $('#modalInteractionEditModalLabel').html('<i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄');
 
-    $('#form-interaction-id').val(generateNextInteractionId());
-    $('#form-interaction-time').val(getNowDateTimeLocal());
-    $('#form-is-pinned').prop('checked', false);
-    $('#form-summary').val('');
-    $('#form-details').val('');
-    $('#form-next-followup-date').val('');
-    $('#form-next-followup-topic').val('');
+    $('#formInteractionId').val(generateNextInteractionId());
+    $('#formInteractionTime').val(getNowDateTimeLocal());
+    $('#formIsPinned').prop('checked', false);
+    $('#formSummary').val('');
+    $('#formDetails').val('');
+    $('#formNextFollowupDate').val('');
+    $('#formNextFollowupTopic').val('');
 
     const targetCustomer = prefillCustomerId || presetCustomerId || '';
-    $('#form-customer-id').val(targetCustomer).trigger('change');
-    $('#form-partner-id').val('').trigger('change');
-    ensureSelectOption('#form-interaction-type', '線下');
-    ensureSelectOption('#form-interaction-purpose', '初識破冰');
-    ensureSelectOption('#form-customer-mood', '正向');
+    $('#formCustomerId').val(targetCustomer).trigger('change');
+    $('#formPartnerId').val('').trigger('change');
+    ensureSelectOption('#formInteractionType', '線下');
+    ensureSelectOption('#formInteractionPurpose', '初識破冰');
+    ensureSelectOption('#formCustomerMood', '正向');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('interactionEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalInteractionEdit')).show();
 }
 
 function openInteractionModalForEdit(interactionId) {
@@ -728,24 +729,24 @@ function openInteractionModalForEdit(interactionId) {
         return;
     }
 
-    $('#form-mode').val('UPDATE');
-    $('#interactionEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i> 編輯關懷紀錄');
+    $('#formMode').val('UPDATE');
+    $('#modalInteractionEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i> 編輯關懷紀錄');
 
-    $('#form-interaction-id').val(item.interaction_id);
-    $('#form-interaction-time').val(toDateTimeLocalValue(item.interaction_time));
-    $('#form-is-pinned').prop('checked', item.is_pinned === 'Y');
-    $('#form-summary').val(item.summary || '');
-    $('#form-details').val(item.details || '');
-    $('#form-next-followup-date').val(AppDate.toInput(item.next_followup_date));
-    $('#form-next-followup-topic').val(item.next_followup_topic || '');
+    $('#formInteractionId').val(item.interaction_id);
+    $('#formInteractionTime').val(toDateTimeLocalValue(item.interaction_time));
+    $('#formIsPinned').prop('checked', item.is_pinned === 'Y');
+    $('#formSummary').val(item.summary || '');
+    $('#formDetails').val(item.details || '');
+    $('#formNextFollowupDate').val(AppDate.toInput(item.next_followup_date));
+    $('#formNextFollowupTopic').val(item.next_followup_topic || '');
 
-    $('#form-customer-id').val(item.customer_id || '').trigger('change');
-    $('#form-partner-id').val(item.partner_id || '').trigger('change');
-    ensureSelectOption('#form-interaction-type', item.interaction_type || '線下');
-    ensureSelectOption('#form-interaction-purpose', item.interaction_purpose || '後續跟進');
-    ensureSelectOption('#form-customer-mood', item.customer_mood || '中性');
+    $('#formCustomerId').val(item.customer_id || '').trigger('change');
+    $('#formPartnerId').val(item.partner_id || '').trigger('change');
+    ensureSelectOption('#formInteractionType', item.interaction_type || '線下');
+    ensureSelectOption('#formInteractionPurpose', item.interaction_purpose || '後續跟進');
+    ensureSelectOption('#formCustomerMood', item.customer_mood || '中性');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('interactionEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalInteractionEdit')).show();
 }
 
 function openInteractionDetailModal(interactionId) {
@@ -755,37 +756,37 @@ function openInteractionDetailModal(interactionId) {
         return;
     }
 
-    $('#view-interaction-id').text(item.interaction_id);
-    $('#view-customer-name').text(resolveCustomerDisplay(item.customer_id));
-    $('#view-customer-meta').text(`客戶編號：${item.customer_id || '-'}`);
-    $('#view-badges').html(`
+    $('#viewInteractionId').text(item.interaction_id);
+    $('#viewCustomerName').text(resolveCustomerDisplay(item.customer_id));
+    $('#viewCustomerMeta').text(`客戶編號：${item.customer_id || '-'}`);
+    $('#viewBadges').html(`
         ${getTypeBadge(item.interaction_type)}
         ${getPurposeBadge(item.interaction_purpose)}
         ${getMoodBadge(item.customer_mood)}
         ${item.is_pinned === 'Y' ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i> 置頂重點</span>' : ''}
     `);
-    $('#view-interaction-time').text(formatInteractionTimeDisp(item.interaction_time));
-    $('#view-interaction-type').text(item.interaction_type || '-');
-    $('#view-partner-name').text(resolvePartnerDisplay(item.partner_id));
-    $('#view-summary').text(item.summary || '（無）');
-    $('#view-details').text(item.details || '（無）');
-    $('#view-next-date').text(item.next_followup_date ? `預計日期：${AppDate.toDisplay(item.next_followup_date, '-')}` : '無指定下次跟進日');
-    $('#view-next-topic').text(item.next_followup_topic || '（無預計追蹤事項）');
+    $('#viewInteractionTime').text(formatInteractionTimeDisp(item.interaction_time));
+    $('#viewInteractionType').text(item.interaction_type || '-');
+    $('#viewPartnerName').text(resolvePartnerDisplay(item.partner_id));
+    $('#viewSummary').text(item.summary || '（無）');
+    $('#viewDetails').text(item.details || '（無）');
+    $('#viewNextDate').text(item.next_followup_date ? `預計日期：${AppDate.toDisplay(item.next_followup_date, '-')}` : '無指定下次跟進日');
+    $('#viewNextTopic').text(item.next_followup_topic || '（無預計追蹤事項）');
 
-    $('#view-created-meta').text(`${item.created_by || '-'} @ ${item.created_at || '-'}`);
-    $('#view-modified-meta').text(`${item.modified_by || '-'} @ ${item.modified_at || '-'}`);
+    $('#viewCreatedMeta').text(`${item.created_by || '-'} @ ${item.created_at || '-'}`);
+    $('#viewModifiedMeta').text(`${item.modified_by || '-'} @ ${item.modified_at || '-'}`);
 
-    const detailModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('interactionDetailModal'));
+    const detailModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalInteractionDetail'));
 
-    $('#btn-detail-edit').off('click').on('click', function () {
+    $('#btnDetailEdit').off('click').on('click', function () {
         detailModal.hide();
         openInteractionModalForEdit(item.interaction_id);
     });
-    $('#btn-detail-care-again').off('click').on('click', function () {
+    $('#btnDetailCareAgain').off('click').on('click', function () {
         detailModal.hide();
         openInteractionModalForCreate(item.customer_id);
     });
-    $('#btn-detail-delete').off('click').on('click', function () {
+    $('#btnDetailDelete').off('click').on('click', function () {
         detailModal.hide();
         deleteInteractionRecord(item.interaction_id);
     });
@@ -815,11 +816,11 @@ function buildInteractionRowArray(record) {
 }
 
 async function saveInteractionRecord() {
-    const mode = $('#form-mode').val();
-    const interactionId = ($('#form-interaction-id').val() || '').trim();
-    const customerId = ($('#form-customer-id').val() || '').trim();
-    const partnerId = ($('#form-partner-id').val() || '').trim();
-    const summary = ($('#form-summary').val() || '').trim();
+    const mode = $('#formMode').val();
+    const interactionId = ($('#formInteractionId').val() || '').trim();
+    const customerId = ($('#formCustomerId').val() || '').trim();
+    const partnerId = ($('#formPartnerId').val() || '').trim();
+    const summary = ($('#formSummary').val() || '').trim();
 
     if (!customerId) {
         AppToast.warning('請選擇「關懷對象」！');
@@ -834,7 +835,7 @@ async function saveInteractionRecord() {
         return;
     }
 
-    const $btn = $('#btn-save-interaction');
+    const $btn = $('#btnSaveInteraction');
     $btn.prop('disabled', true);
 
     const currentUser = getCurrentUser();
@@ -845,15 +846,15 @@ async function saveInteractionRecord() {
         interaction_id: interactionId,
         customer_id: customerId,
         partner_id: partnerId,
-        interaction_type: ($('#form-interaction-type').val() || '線下').trim(),
-        interaction_purpose: ($('#form-interaction-purpose').val() || '後續跟進').trim(),
-        interaction_time: toSheetTimestamp($('#form-interaction-time').val()),
+        interaction_type: ($('#formInteractionType').val() || '線下').trim(),
+        interaction_purpose: ($('#formInteractionPurpose').val() || '後續跟進').trim(),
+        interaction_time: toSheetTimestamp($('#formInteractionTime').val()),
         summary: summary,
-        details: ($('#form-details').val() || '').trim(),
-        customer_mood: ($('#form-customer-mood').val() || '中性').trim(),
-        next_followup_date: AppDate.toSheet($('#form-next-followup-date').val(), ''),
-        next_followup_topic: ($('#form-next-followup-topic').val() || '').trim(),
-        is_pinned: $('#form-is-pinned').is(':checked') ? 'Y' : 'N',
+        details: ($('#formDetails').val() || '').trim(),
+        customer_mood: ($('#formCustomerMood').val() || '中性').trim(),
+        next_followup_date: AppDate.toSheet($('#formNextFollowupDate').val(), ''),
+        next_followup_topic: ($('#formNextFollowupTopic').val() || '').trim(),
+        is_pinned: $('#formIsPinned').is(':checked') ? 'Y' : 'N',
         created_by: (mode === 'UPDATE' && existing) ? existing.created_by : currentUser,
         created_at: (mode === 'UPDATE' && existing) ? existing.created_at : nowStr,
         modified_by: currentUser,
@@ -874,7 +875,7 @@ async function saveInteractionRecord() {
             AppToast.success(`已更新關懷紀錄【${interactionId}】`);
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('interactionEditModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalInteractionEdit'))?.hide();
         populateFilterDropdowns();
         refreshView();
     } catch (err) {

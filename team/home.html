@@ -351,7 +351,7 @@
                         </a>
                     </div>
                     <div class="table-responsive">
-                        <table id="announcementTable" class="table table-dark table-hover align-middle w-100">
+                        <table id="tableAnnouncement" class="table table-dark table-hover align-middle w-100">
                             <thead>
                                 <tr>
                                     <th>編號</th>
@@ -418,78 +418,25 @@ window.addEventListener('AppReady', function () {
 
         // 1. 組織 SV 成長趨勢圖
         function initGrowthChart() {
-            const ctx = document.getElementById('growthChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['8月', '9月', '10月', '11月', '12月', '1月', '2月', '3月'],
-                    datasets: [{
-                        label: '團隊總 SV 業績',
-                        data: [150000, 180000, 220000, 260000, 310000, 350000, 390000, 450000],
-                        borderColor: '#38bdf8',
-                        backgroundColor: 'rgba(56, 189, 248, 0.15)',
-                        fill: true,
-                        tension: 0.35,
-                        pointBackgroundColor: '#38bdf8',
-                        pointBorderColor: '#ffffff',
-                        pointRadius: 5,
-                        pointHoverRadius: 7
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            labels: { color: '#f8fafc', font: { size: 12 } }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            ticks: { color: '#f5f3ff' },
-                            grid: { color: '#334155' }
-                        },
-                        y: {
-                            ticks: { color: '#f5f3ff' },
-                            grid: { color: '#334155' }
-                        }
-                    }
-                }
-            });
+            if (typeof AppChart === 'undefined') return;
+            AppChart.render('growthChart', AppChart.createLine({
+                labels: ['8月', '9月', '10月', '11月', '12月', '1月', '2月', '3月'],
+                data: [150000, 180000, 220000, 260000, 310000, 350000, 390000, 450000],
+                datasetLabel: '團隊總 SV 業績',
+                color: '#38bdf8',
+                unit: 'SV'
+            }));
         }
 
         // 2. 組織職級分佈圖
         function initRankChart() {
-            const ctx = document.getElementById('rankChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['會員', '主任', '經理', '專員', '珍珠/翡翠', '藍鑽級'],
-                    datasets: [{
-                        data: [42, 28, 16, 8, 4, 2],
-                        backgroundColor: [
-                            '#64748b',
-                            '#0284c7',
-                            '#38bdf8',
-                            '#34d399',
-                            '#f59e0b',
-                            '#a855f7'
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#1e293b'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { color: '#f8fafc', padding: 12, font: { size: 12 } }
-                        }
-                    }
-                }
-            });
+            if (typeof AppChart === 'undefined') return;
+            AppChart.render('rankChart', AppChart.createDoughnut({
+                labels: ['會員', '主任', '經理', '專員', '珍珠/翡翠', '藍鑽級'],
+                data: [42, 28, 16, 8, 4, 2],
+                colors: ['#64748b', '#0284c7', '#38bdf8', '#34d399', '#f59e0b', '#a855f7'],
+                unit: '%'
+            }));
         }
 
         // 3. Google 試算表欄位解耦機制 (Field Mapping Decoupling Adapter)
@@ -541,7 +488,7 @@ window.addEventListener('AppReady', function () {
             const cleanData = mapSheetData(fallbackRawData);
 
             // 初始化 DataTable.js
-            $('#announcementTable').DataTable({
+            $('#tableAnnouncement').DataTable({
                 data: cleanData,
                 columns: [
                     { data: 'id', width: '10%' },

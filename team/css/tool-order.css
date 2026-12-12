@@ -301,7 +301,7 @@
         z-index: 99;
         transition: top 0.15s ease-out;
     }
-    #cart-items-container {
+    #cartItemsContainer {
         max-height: 300px;
         overflow-y: auto;
         padding-right: 4px;

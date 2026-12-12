@@ -27,7 +27,7 @@ let appState = {
     targetRank: null
 };
 
-let rankDataTableInstance = null;
+let dataTableRankDictionary = null;
 let isInitialized = false;
 
 // Currency & Exchange Rate State
@@ -889,28 +889,29 @@ function renderRankDataTable() {
 
         return {
             rank: badgeHtml,
-            conditions: `<span class="text-light small tabular-nums">${conds.join(' ‧ ') || 'Starter Kit ' + formatMoney(1000)}</span>`,
+            conditions: `<div class="text-light small tabular-nums cell-wrap">${conds.join(' ‧ ') || 'Starter Kit ' + formatMoney(1000)}</div>`,
             rebate_rate: `<span class="text-rate">${Math.round(r.direct_rebate_rate * 100)}%</span>`,
             leadership: r.leadership_gen_depth > 0 ? `${r.leadership_gen_depth} Gen (6%)` : '-',
-            rights: `<span class="text-secondary small">${rightsArr.join(' ‧ ') || 'Personal Tiered Rebate'}</span>`
+            rights: `<div class="text-secondary small cell-wrap">${rightsArr.join(' ‧ ') || 'Personal Tiered Rebate'}</div>`
         };
     });
 
-    if (rankDataTableInstance) {
-        rankDataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableRankDictionary) {
+        dataTableRankDictionary.clear().rows.add(formatted).draw();
     } else {
-        rankDataTableInstance = $('#tableRankDictionary').DataTable({
+        dataTableRankDictionary = $('#tableRankDictionary').DataTable({
             data: formatted,
+            autoWidth: false,
             searching: false,
             ordering: false,
             info: false,
             paging: false,
             columns: [
-                { data: 'rank', className: 'text-nowrap text-center' },
-                { data: 'conditions' },
-                { data: 'rebate_rate', className: 'text-end' },
-                { data: 'leadership', className: 'text-end text-success' },
-                { data: 'rights' }
+                { data: 'rank', className: 'text-nowrap text-center', width: '130px' },
+                { data: 'conditions', width: '280px' },
+                { data: 'rebate_rate', className: 'text-end', width: '105px' },
+                { data: 'leadership', className: 'text-end text-success', width: '125px' },
+                { data: 'rights', width: '340px' }
             ]
         });
     }

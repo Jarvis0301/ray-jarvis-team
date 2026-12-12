@@ -34,12 +34,12 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openRuleModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openRuleModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i>新增規章
                             </button>
                         </div>
@@ -55,37 +55,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-file-contract text-primary me-1"></i>規章總數</span>
-                                    <span class="fw-bold text-primary fs-6 text-end" id="hud-total-rules">0</span>
+                                    <span class="fw-bold text-primary fs-6 text-end" id="hudTotalRules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>現行生效</span>
-                                    <span class="fw-bold text-success fs-6 text-end" id="hud-active-rules">0</span>
+                                    <span class="fw-bold text-success fs-6 text-end" id="hudActiveRules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-book-bookmark text-cyan me-1"></i>營業守則</span>
-                                    <span class="fw-bold text-cyan fs-6 text-end" id="hud-cat-rules">0</span>
+                                    <span class="fw-bold text-cyan fs-6 text-end" id="hudCatRules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-file-lines text-info me-1"></i>制度條文</span>
-                                    <span class="fw-bold text-info fs-6 text-end" id="hud-cat-clause">0</span>
+                                    <span class="fw-bold text-info fs-6 text-end" id="hudCatClause">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-bullhorn text-warning me-1"></i>官方函文</span>
-                                    <span class="fw-bold text-warning fs-6 text-end" id="hud-cat-notice">0</span>
+                                    <span class="fw-bold text-warning fs-6 text-end" id="hudCatNotice">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>處分規範</span>
-                                    <span class="fw-bold text-danger fs-6 text-end" id="hud-cat-penalty">0</span>
+                                    <span class="fw-bold text-danger fs-6 text-end" id="hudCatPenalty">0</span>
                                 </div>
                             </div>
                         </div>
@@ -93,11 +93,11 @@
                 </div>
 
                 <!-- 篩選導航塢（遵循 GEMINI.md 規範） -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
                     <div class="row align-items-center g-3 mb-3">
                         <div class="col-6 col-md-4 col-lg-3">
                             <label class="form-label">規章類別</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-category">
+                            <select class="form-select form-select-sm form-filter-control" id="filterCategory">
                                 <option value="ALL">全部類別</option>
                                 <option value="營業守則">營業守則</option>
                                 <option value="制度條文">制度條文</option>
@@ -107,7 +107,7 @@
                         </div>
                         <div class="col-6 col-md-4 col-lg-3">
                             <label class="form-label">最低查閱職級</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-rank">
+                            <select class="form-select form-select-sm form-filter-control" id="filterRank">
                                 <option value="ALL">全部職級</option>
                                 <option value="MEM">MEM - 會員</option>
                                 <option value="MGR">MGR - 經理級</option>
@@ -117,7 +117,7 @@
                         </div>
                         <div class="col-6 col-md-4 col-lg-3">
                             <label class="form-label">有效狀態</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-active">
+                            <select class="form-select form-select-sm form-filter-control" id="filterActive">
                                 <option value="ALL">全部狀態</option>
                                 <option value="Y">有效 (Y)</option>
                                 <option value="N">歷史作廢 (N)</option>
@@ -129,7 +129,7 @@
                         <div class="row align-items-end justify-content-end g-3">
                             <div class="col-12 col-md-8 col-lg-6 col-xl-4">
                                 <label class="form-label"><i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字搜尋</label>
-                                <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="搜尋公文編號、規章全銜或版本...">
+                                <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="搜尋公文編號、規章全銜或版本...">
                             </div>
                             <div class="col-12 col-lg-3 col-xl-2 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
@@ -144,7 +144,7 @@
             <!-- 營運守則主資料表 -->
             <section class="glass-panel">
                 <div class="table-responsive">
-                    <table id="policyDocsTable" class="table table-hover align-middle w-100">
+                    <table id="tablePolicyDocs" class="table table-dark-custom table-hover table-fixed-layout align-middle w-100" style="min-width: 1080px;">
                         <thead>
                             <tr>
                                 <th style="width: 14%;">公文編號</th>
@@ -165,17 +165,17 @@
         </main>
 
         <!-- 新增 / 編輯規章 Modal -->
-        <div class="modal fade" id="ruleFormModal" tabindex="-1" aria-labelledby="ruleFormModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalRuleForm" tabindex="-1" aria-labelledby="modalRuleFormModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="ruleFormModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalRuleFormModalLabel">
                             <i class="fa-solid fa-file-pen text-primary me-1"></i>新增營運守則
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
                     <div class="modal-body">
-                        <form id="policyDocForm" class="row g-3">
+                        <form id="formPolicyDoc" class="row g-3">
                             <input type="hidden" id="formDocId">
                             <input type="hidden" id="formCreatedBy">
                             <input type="hidden" id="formCreatedAt">
@@ -236,7 +236,7 @@
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer">
+                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-secondary btn-sm px-4" id="btnSaveRule">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存

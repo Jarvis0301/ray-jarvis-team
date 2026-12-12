@@ -34,12 +34,12 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openMeetingModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openMeetingModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i>新增會議
                             </button>
                         </div>
@@ -55,37 +55,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-calendar-check text-primary me-1"></i>會議總場次</span>
-                                    <span class="fw-bold text-primary fs-6 text-end tabular-nums" id="hud-total-meetings">0</span>
+                                    <span class="fw-bold text-primary fs-6 text-end tabular-nums" id="hudTotalMeetings">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-calendar-day text-info me-1"></i>本月會議</span>
-                                    <span class="fw-bold text-info fs-6 text-end tabular-nums" id="hud-month-meetings">0</span>
+                                    <span class="fw-bold text-info fs-6 text-end tabular-nums" id="hudMonthMeetings">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-list-check text-warning me-1"></i>待辦總項數</span>
-                                    <span class="fw-bold text-warning fs-6 text-end tabular-nums" id="hud-total-actions">0</span>
+                                    <span class="fw-bold text-warning fs-6 text-end tabular-nums" id="hudTotalActions">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-hourglass-half text-danger me-1"></i>待辦未結案</span>
-                                    <span class="fw-bold text-danger fs-6 text-end tabular-nums" id="hud-pending-actions">0</span>
+                                    <span class="fw-bold text-danger fs-6 text-end tabular-nums" id="hudPendingActions">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-chart-line text-success me-1"></i>平均執行率</span>
-                                    <span class="fw-bold text-success fs-6 text-end tabular-nums" id="hud-avg-execution-rate">0%</span>
+                                    <span class="fw-bold text-success fs-6 text-end tabular-nums" id="hudAvgExecutionRate">0%</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-accent me-1"></i>已結案／結束</span>
-                                    <span class="fw-bold text-accent fs-6 text-end tabular-nums" id="hud-closed-meetings">0</span>
+                                    <span class="fw-bold text-accent fs-6 text-end tabular-nums" id="hudClosedMeetings">0</span>
                                 </div>
                             </div>
                         </div>
@@ -93,18 +93,18 @@
                 </div>
 
                 <!-- 響應式多維度篩選導航塢 -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-meeting-type" class="form-label">會議類型</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-meeting-type">
+                                <label for="filterMeetingType" class="form-label">會議類型</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMeetingType">
                                     <option value="ALL">全部類型</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-meeting-status" class="form-label">會議狀態</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-meeting-status">
+                                <label for="filterMeetingStatus" class="form-label">會議狀態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMeetingStatus">
                                     <option value="ALL">全部狀態</option>
                                     <option value="已排程">已排程</option>
                                     <option value="進行中">進行中</option>
@@ -114,26 +114,26 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-host-partner" class="form-label">主持人</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-host-partner">
+                                <label for="filterHostPartner" class="form-label">主持人</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterHostPartner">
                                     <option value="ALL">全部主持人</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-recorder-partner" class="form-label">記錄人</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-recorder-partner">
+                                <label for="filterRecorderPartner" class="form-label">記錄人</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterRecorderPartner">
                                     <option value="ALL">全部記錄人</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-meeting-month" class="form-label">召開月份</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-meeting-month">
+                                <label for="filterMeetingMonth" class="form-label">召開月份</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMeetingMonth">
                                     <option value="ALL">全部月份</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-action-state" class="form-label">待辦追蹤</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-action-state">
+                                <label for="filterActionState" class="form-label">待辦追蹤</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterActionState">
                                     <option value="ALL">全部紀錄</option>
                                     <option value="PENDING">有未結案待辦</option>
                                     <option value="DONE">待辦全數結案</option>
@@ -146,19 +146,19 @@
                     <div class="order-1 order-lg-2">
                         <div class="row align-items-end g-2 g-lg-3">
                             <div class="col-12 col-md-9 order-1">
-                                <label for="filter-keyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                                <label for="filterKeyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
-                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入會議編號、主題、與會夥伴、議程重點或決議內容搜尋...">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入會議編號、主題、與會夥伴、議程重點或決議內容搜尋...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
@@ -179,17 +179,17 @@
                 <nav aria-label="會議紀錄檢視模式" class="mb-3">
                     <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-timeline-link" data-bs-toggle="tab" data-bs-target="#tab-timeline-view" type="button" role="tab">
+                            <button class="nav-link active" id="tabTimelineLink" data-bs-toggle="tab" data-bs-target="#paneTimelineView" type="button" role="tab">
                                 <i class="fa-solid fa-timeline me-1"></i>時間軸與決議工作台
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-table-link" data-bs-toggle="tab" data-bs-target="#tab-table-view" type="button" role="tab">
+                            <button class="nav-link" id="tabTableLink" data-bs-toggle="tab" data-bs-target="#paneTableView" type="button" role="tab">
                                 <i class="fa-solid fa-table-list me-1"></i>會議紀錄總表
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-actions-link" data-bs-toggle="tab" data-bs-target="#tab-actions-view" type="button" role="tab">
+                            <button class="nav-link" id="tabActionsLink" data-bs-toggle="tab" data-bs-target="#paneActionsView" type="button" role="tab">
                                 <i class="fa-solid fa-list-check me-1"></i>跨會議待辦追蹤
                             </button>
                         </li>
@@ -199,7 +199,7 @@
                 <div class="tab-content" id="viewModeTabsContent">
 
                     <!-- Tab 1: 時間軸與決議工作台 -->
-                    <div class="tab-pane fade show active" id="tab-timeline-view" role="tabpanel" aria-labelledby="tab-timeline-link">
+                    <div class="tab-pane fade show active" id="paneTimelineView" role="tabpanel" aria-labelledby="tabTimelineLink">
                         <div class="row g-3">
                             <div class="col-12 col-lg-5 col-xl-4">
                                 <div class="glass-panel p-3 h-100 d-flex flex-column">
@@ -207,16 +207,16 @@
                                         <h6 class="mb-0 fw-bold text-light">
                                             <i class="fa-solid fa-clock-rotate-left text-primary me-1"></i>會議演進脈絡
                                         </h6>
-                                        <span class="badge badge-primary-subtle" id="timeline-count-badge">0 場</span>
+                                        <span class="badge badge-primary-subtle" id="timelineCountBadge">0 場</span>
                                     </div>
-                                    <div class="timeline-stream flex-grow-1 overflow-y-auto" id="timeline-container">
+                                    <div class="timeline-stream flex-grow-1 overflow-y-auto" id="timelineContainer">
                                         <!-- 由 JS 動態渲染 -->
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-12 col-lg-7 col-xl-8">
-                                <div class="glass-panel p-3 p-md-4 h-100" id="meeting-detail-canvas">
+                                <div class="glass-panel p-3 p-md-4 h-100" id="meetingDetailCanvas">
                                     <!-- 由 JS 動態渲染選中會議 -->
                                 </div>
                             </div>
@@ -224,10 +224,10 @@
                     </div>
 
                     <!-- Tab 2: 會議紀錄總表 DataTable -->
-                    <div class="tab-pane fade" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
+                    <div class="tab-pane fade" id="paneTableView" role="tabpanel" aria-labelledby="tabTableLink">
                         <article class="glass-panel p-3">
                             <div class="table-responsive w-100">
-                                <table id="meeting-datatable" class="table table-dark-custom w-100">
+                                <table id="tableMeeting" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1120px;">
                                     <thead>
                                         <tr>
                                             <th>會議編號</th>
@@ -248,7 +248,7 @@
                     </div>
 
                     <!-- Tab 3: 跨會議待辦追蹤 -->
-                    <div class="tab-pane fade" id="tab-actions-view" role="tabpanel" aria-labelledby="tab-actions-link">
+                    <div class="tab-pane fade" id="paneActionsView" role="tabpanel" aria-labelledby="tabActionsLink">
                         <div class="glass-panel p-3">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                 <div>
@@ -263,7 +263,7 @@
                                     <button type="button" class="btn btn-outline-secondary action-scope-btn" data-scope="ALL">全部</button>
                                 </div>
                             </div>
-                            <div id="cross-action-list">
+                            <div id="crossActionList">
                                 <!-- 由 JS 動態渲染 -->
                             </div>
                         </div>
@@ -274,28 +274,28 @@
         </main>
 
         <!-- Modal 1: 新增 / 編輯會議紀錄 -->
-        <div class="modal fade" id="meetingFormModal" tabindex="-1" aria-labelledby="meetingFormModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalMeetingForm" tabindex="-1" aria-labelledby="modalMeetingFormModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold" id="meetingFormModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalMeetingFormModalLabel">
                             <i class="fa-solid fa-book-journal-whills text-primary me-1"></i>新增會議紀錄
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </header>
-                    <form id="meetingForm" novalidate>
+                    <form id="formMeeting" novalidate>
                         <div class="modal-body p-3 p-md-4">
-                            <input type="hidden" id="form-mode" value="add">
-                            <input type="hidden" id="form-meeting-id" value="">
+                            <input type="hidden" id="formMode" value="add">
+                            <input type="hidden" id="formMeetingId" value="">
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
-                                    <label for="form-meeting-no" class="form-label">會議編號 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-meeting-no" placeholder="MTG-20261210-01">
+                                    <label for="formMeetingNo" class="form-label">會議編號 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formMeetingNo" placeholder="MTG-20261210-01">
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-meeting-type" class="form-label">會議類型 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-meeting-type" list="meetingTypeSuggestions" placeholder="選擇或輸入類型...">
+                                    <label for="formMeetingType" class="form-label">會議類型 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formMeetingType" list="meetingTypeSuggestions" placeholder="選擇或輸入類型...">
                                     <datalist id="meetingTypeSuggestions">
                                         <option value="團隊營運會議">
                                         <option value="團隊線上培訓">
@@ -308,8 +308,8 @@
                                     </datalist>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-meeting-status" class="form-label">會議狀態 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-meeting-status">
+                                    <label for="formMeetingStatus" class="form-label">會議狀態 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formMeetingStatus">
                                         <option value="已排程">已排程</option>
                                         <option value="進行中">進行中</option>
                                         <option value="已完成">已完成</option>
@@ -321,31 +321,31 @@
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-8">
-                                    <label for="form-meeting-title" class="form-label">會議主題名稱 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-meeting-title" placeholder="例：2026 年 12 月團隊營運與新年度佈局會議">
+                                    <label for="formMeetingTitle" class="form-label">會議主題名稱 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formMeetingTitle" placeholder="例：2026 年 12 月團隊營運與新年度佈局會議">
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-meeting-date" class="form-label">召開日期與時間 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-meeting-date" placeholder="YYYY-MM-DD HH:mm">
+                                    <label for="formMeetingDate" class="form-label">召開日期與時間 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formMeetingDate" placeholder="YYYY-MM-DD HH:mm">
                                 </div>
                             </div>
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
-                                    <label for="form-host-partner-id" class="form-label">主持人</label>
-                                    <select class="form-select form-select-sm" id="form-host-partner-id">
+                                    <label for="formHostPartnerId" class="form-label">主持人</label>
+                                    <select class="form-select form-select-sm" id="formHostPartnerId">
                                         <option value="">（未指定／外部顧問）</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-recorder-partner-id" class="form-label">記錄人</label>
-                                    <select class="form-select form-select-sm" id="form-recorder-partner-id">
+                                    <label for="formRecorderPartnerId" class="form-label">記錄人</label>
+                                    <select class="form-select form-select-sm" id="formRecorderPartnerId">
                                         <option value="">（未指定）</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
-                                    <label for="form-meeting-venue" class="form-label">會議地點 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-meeting-venue" list="meetingVenueSuggestions" placeholder="Google Meet / 線下實體...">
+                                    <label for="formMeetingVenue" class="form-label">會議地點 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formMeetingVenue" list="meetingVenueSuggestions" placeholder="Google Meet / 線下實體...">
                                     <datalist id="meetingVenueSuggestions">
                                         <option value="Google Meet">
                                         <option value="線上">
@@ -358,26 +358,26 @@
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12">
-                                    <label for="form-attendees-summary" class="form-label">與會核心名單摘要</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-attendees-summary" placeholder="例：翁榮祥、林承志、廖櫻妃、楊文同等（逗號分隔）">
+                                    <label for="formAttendeesSummary" class="form-label">與會核心名單摘要</label>
+                                    <input type="text" class="form-control form-control-sm" id="formAttendeesSummary" placeholder="例：翁榮祥、林承志、廖櫻妃、楊文同等（逗號分隔）">
                                 </div>
                             </div>
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-6">
-                                    <label for="form-agenda-topics" class="form-label">會議核心議程與討論重點 <span class="text-danger">*</span></label>
-                                    <textarea class="form-control form-control-sm" id="form-agenda-topics" rows="4" placeholder="條列本次會議討論之核心議題..."></textarea>
+                                    <label for="formAgendaTopics" class="form-label">會議核心議程與討論重點 <span class="text-danger">*</span></label>
+                                    <textarea class="form-control form-control-sm" id="formAgendaTopics" rows="4" placeholder="條列本次會議討論之核心議題..."></textarea>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-decisions-summary" class="form-label">核心決策決議備忘錄</label>
-                                    <textarea class="form-control form-control-sm" id="form-decisions-summary" rows="4" placeholder="記錄明確共識、支援承諾與決議結論..."></textarea>
+                                    <label for="formDecisionsSummary" class="form-label">核心決策決議備忘錄</label>
+                                    <textarea class="form-control form-control-sm" id="formDecisionsSummary" rows="4" placeholder="記錄明確共識、支援承諾與決議結論..."></textarea>
                                 </div>
                             </div>
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12">
-                                    <label for="form-attachment-url" class="form-label">會議附件／簡報／雲端錄音連結</label>
-                                    <input type="url" class="form-control form-control-sm" id="form-attachment-url" placeholder="https://drive.google.com/... 或 https://docs.google.com/...">
+                                    <label for="formAttachmentUrl" class="form-label">會議附件／簡報／雲端錄音連結</label>
+                                    <input type="url" class="form-control form-control-sm" id="formAttachmentUrl" placeholder="https://drive.google.com/... 或 https://docs.google.com/...">
                                 </div>
                             </div>
 
@@ -388,11 +388,11 @@
                                             <span class="fw-bold text-warning small">
                                                 <i class="fa-solid fa-list-check me-1"></i>會後待辦事項
                                             </span>
-                                            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" id="btn-add-action-row">
+                                            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" id="btnAddActionRow">
                                                 <i class="fa-solid fa-plus me-1"></i>新增待辦
                                             </button>
                                         </div>
-                                        <div id="form-action-list" class="d-flex flex-column gap-2">
+                                        <div id="formActionList" class="d-flex flex-column gap-2">
                                             <!-- 由 JS 動態渲染 -->
                                         </div>
                                     </div>
@@ -403,7 +403,7 @@
                             <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                                 <i class="fa-solid fa-xmark me-1"></i>取消
                             </button>
-                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-save-meeting">
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveMeeting">
                                 <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </footer>
@@ -413,26 +413,26 @@
         </div>
 
         <!-- Modal 2: 會議詳情檢視 -->
-        <div class="modal fade" id="meetingDetailModal" tabindex="-1" aria-labelledby="meetingDetailModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalMeetingDetail" tabindex="-1" aria-labelledby="modalMeetingDetailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold" id="meetingDetailModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalMeetingDetailModalLabel">
                             <i class="fa-solid fa-circle-info text-info me-1"></i>會議紀錄詳情
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </header>
-                    <div class="modal-body p-3 p-md-4" id="meeting-detail-modal-body">
+                    <div class="modal-body p-3 p-md-4" id="modalMeetingDetailModalBody">
                         <!-- 由 JS 動態渲染 -->
                     </div>
                     <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 me-auto" id="btn-modal-delete">
+                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 me-auto" id="btnModalDelete">
                             <i class="fa-solid fa-trash-can me-1"></i>刪除
                         </button>
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>關閉
                         </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-modal-edit">
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnModalEdit">
                             <i class="fa-solid fa-pen-to-square me-1"></i>編輯
                         </button>
                     </footer>

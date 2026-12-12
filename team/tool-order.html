@@ -91,10 +91,10 @@
                             <div class="col-12 col-md-4 col-xl-5 d-flex align-items-center justify-content-between justify-content-md-end gap-2">
                                 <span class="small text-muted text-nowrap"><i class="fa-solid fa-eye me-1"></i>顯示模式：</span>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm active" id="btn-view-card">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm active" id="btnViewCard">
                                         <i class="fa-solid fa-grip me-1"></i>卡片
                                     </button>
-                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-view-table">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnViewTable">
                                         <i class="fa-solid fa-table-list me-1"></i>表格
                                     </button>
                                 </div>
@@ -108,7 +108,7 @@
                     <!-- 產品展示區：表格模式 -->
                     <div class="card d-none" id="productTableCard">
                         <div class="table-responsive">
-                            <table id="productTable" class="table table-dark-custom">
+                            <table id="tableProduct" class="table table-dark-custom">
                                 <thead>
                                     <tr>
                                         <th>訂購數量</th>
@@ -132,7 +132,7 @@
                             <h5 class="mb-0 text-white fw-bold">
                                 <i class="fa-solid fa-receipt text-secondary me-1"></i>訂購明細摘要
                             </h5>
-                            <span class="badge badge-secondary fw-bold" id="total-qty-badge">0 件商品</span>
+                            <span class="badge badge-secondary fw-bold" id="totalQtyBadge">0 件商品</span>
                         </div>
 
                         <!-- 試算設定（結算幣別～回饋職級，可收折） -->
@@ -196,10 +196,10 @@
 
                                         <!-- 回饋職級 -->
                                         <div class="col-12 mt-2">
-                                            <label for="rank-select" class="form-label">
+                                            <label for="rankSelect" class="form-label">
                                                 <i class="fa-solid fa-user-graduate text-secondary me-1"></i>回饋職級
                                             </label>
-                                            <select id="rank-select" class="form-select form-select-sm">
+                                            <select id="rankSelect" class="form-select form-select-sm">
                                                 <option value="0.05">會員 (5% 回饋)</option>
                                                 <option value="0.10">主任 (10% 回饋)</option>
                                                 <option value="0.15">副理 (15% 回饋)</option>
@@ -212,21 +212,21 @@
                         </div>
 
                         <!-- 已選商品項目清單 -->
-                        <div id="cart-items-container" class="mb-3">
-                            <div class="text-center text-muted d-flex flex-column align-items-center justify-content-center" style="min-height: 150px;" id="empty-cart-msg">
+                        <div id="cartItemsContainer" class="mb-3">
+                            <div class="text-center text-muted d-flex flex-column align-items-center justify-content-center" style="min-height: 150px;" id="emptyCartMsg">
                                 <i class="fa-solid fa-basket-shopping fa-2x mb-2 opacity-50"></i>
                                 尚未選擇任何商品，請點擊數量增減選擇。
                             </div>
                         </div>
 
                         <!-- 免運費進度條 -->
-                        <div class="mb-3" id="shipping-progress-container">
+                        <div class="mb-3" id="shippingProgressContainer">
                             <div class="d-flex justify-content-between small">
                                 <span class="text-muted"><i class="fa-solid fa-truck-fast me-1"></i>免運費門檻</span>
-                                <span id="shipping-progress-text" class="text-secondary fw-bold">0 / 400 SV</span>
+                                <span id="shippingProgressText" class="text-secondary fw-bold">0 / 400 SV</span>
                             </div>
                             <div class="progress-shipping">
-                                <div class="progress-bar-custom" id="shipping-progress-bar" style="width: 0%;"></div>
+                                <div class="progress-bar-custom" id="shippingProgressBar" style="width: 0%;"></div>
                             </div>
                         </div>
 
@@ -234,26 +234,26 @@
                         <div class="stat-highlight-box">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-secondary small"><i class="fa-solid fa-coins text-yellow me-1"></i>產品金額總計：</span>
-                                <span class="text-price-total" id="summary-subtotal">NT$ 0</span>
+                                <span class="text-price-total" id="summarySubtotal">NT$ 0</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-secondary small"><i class="fa-solid fa-truck text-primary me-1"></i>物流運費：</span>
-                                <span class="text-white fw-bold tabular-nums" id="summary-shipping">NT$ 0</span>
+                                <span class="text-white fw-bold tabular-nums" id="summaryShipping">NT$ 0</span>
                             </div>
                             <hr class="my-2 border-secondary border-opacity-50">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-secondary fw-bold"><i class="fa-solid fa-wallet text-orange me-1"></i>應付總金額：</span>
-                                <span class="h4 text-price-total" id="summary-grand-total">NT$ 0</span>
+                                <span class="h4 text-price-total" id="summaryGrandTotal">NT$ 0</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-secondary small"><i class="fa-solid fa-chart-line text-teal me-1"></i>累積總積分：</span>
-                                <span class="text-sv-total" id="summary-total-sv">0 SV</span>
+                                <span class="text-sv-total" id="summaryTotalSv">0 SV</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="text-secondary small"><i class="fa-solid fa-hand-holding-dollar text-info me-1"></i>預估階差金：</span>
-                                <span class="text-info fw-bold tabular-nums" id="summary-rebate-cash">NT$ 0</span>
+                                <span class="text-info fw-bold tabular-nums" id="summaryRebateCash">NT$ 0</span>
                             </div>
-                            <div class="text-warning mt-2 d-none" id="rebate-sv-warning">
+                            <div class="text-warning mt-2 d-none" id="rebateSvWarning">
                                 <i class="fa-solid fa-triangle-exclamation me-1"></i>當月累積須達160 SV方可領取階差獎金
                             </div>
                         </div>
@@ -261,17 +261,17 @@
                         <!-- 下載與清空按鈕群 -->
                         <div class="row g-2">
                             <div class="col-4">
-                                <button class="btn-action-excel w-100 px-1 text-nowrap" id="btn-export-excel">
+                                <button class="btn-action-excel w-100 px-1 text-nowrap" id="btnExportExcel">
                                     <i class="fa-solid fa-file-excel me-1"></i>Excel
                                 </button>
                             </div>
                             <div class="col-4">
-                                <button class="btn-action-pdf w-100 px-1 text-nowrap" id="btn-export-pdf">
+                                <button class="btn-action-pdf w-100 px-1 text-nowrap" id="btnExportPdf">
                                     <i class="fa-solid fa-file-pdf me-1"></i>PDF
                                 </button>
                             </div>
                             <div class="col-4">
-                                <button class="btn-outline-secondary w-100 px-1 text-nowrap h-100" id="btn-clear-all">
+                                <button class="btn-outline-secondary w-100 px-1 text-nowrap h-100" id="btnClearAll">
                                     <i class="fa-solid fa-eraser me-1"></i>清空
                                 </button>
                             </div>
@@ -392,7 +392,7 @@
             </div>
 
             <!-- 懸浮子系列環形圖 Modal -->
-            <div class="modal fade" id="subSeriesChartsModal" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="modalSubSeriesCharts" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content bg-dark text-light border-secondary shadow-lg">
                         <div class="modal-header border-secondary">
@@ -404,7 +404,7 @@
                         <div class="modal-body p-3">
                             <div class="row g-3" id="subSeriesChartsContainer"></div>
                         </div>
-                        <div class="modal-footer border-secondary">
+                        <div class="modal-footer border-secondary d-flex flex-wrap justify-content-end gap-2">
                             <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                                 <i class="fa-solid fa-xmark me-1"></i>關閉
                             </button>
@@ -426,18 +426,18 @@
                     <div class="row">
                         <div class="col-12 col-md-4">
                             <span class="floating-kpi-label"><i class="fa-solid fa-wallet text-orange me-1"></i>應付總金額：</span>
-                            <span class="floating-kpi-val text-price-total" id="sticky-grand-total">NT$ 0</span>
+                            <span class="floating-kpi-val text-price-total" id="stickyGrandTotal">NT$ 0</span>
                         </div>
                         <div class="w-100 d-block d-md-none"></div>
                         <div class="col-12 col-md-4">
                             <span class="floating-kpi-label"><i class="fa-solid fa-chart-line text-teal me-1"></i>累積總積分：</span>
-                            <span class="floating-kpi-val text-sv-total" id="sticky-total-sv">0 SV</span>
+                            <span class="floating-kpi-val text-sv-total" id="stickyTotalSv">0 SV</span>
                         </div>
                         <div class="w-100 d-block d-md-none"></div>
                         <div class="col-12 col-md-4">
                             <span class="floating-kpi-label"><i class="fa-solid fa-hand-holding-dollar text-info me-1"></i>預估階差金：</span>
-                            <span class="floating-kpi-val text-info tabular-nums" id="sticky-rebate-cash">NT$ 0</span>
-                            <span class="small text-warning d-none ms-1" id="sticky-rebate-warning">(未達160 SV)</span>
+                            <span class="floating-kpi-val text-info tabular-nums" id="stickyRebateCash">NT$ 0</span>
+                            <span class="small text-warning d-none ms-1" id="stickyRebateWarning">(未達160 SV)</span>
                         </div>
                     </div>
                 </div>

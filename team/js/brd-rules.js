@@ -26,7 +26,7 @@ const RANK_CONFIG = {
 };
 
 let allRulesData = [];
-let rulesDataTable = null;
+let dataTableRules = null;
 let selectedCategory = 'ALL';
 
 window.addEventListener('AppReady', function () {
@@ -43,9 +43,9 @@ function bindRuleEvents() {
         applyFiltersAndRender();
     });
 
-    $('#rules-search').on('input', function () {
-        if (rulesDataTable) {
-            rulesDataTable.search(this.value.trim()).draw();
+    $('#rulesSearch').on('input', function () {
+        if (dataTableRules) {
+            dataTableRules.search(this.value.trim()).draw();
         }
     });
 
@@ -142,13 +142,13 @@ function applyFiltersAndRender() {
 }
 
 function renderRulesTable(dataList) {
-    $('#loading-spinner').addClass('d-none');
-    $('#rules-empty-state').addClass('d-none');
-    $('#rules-table-wrapper').removeClass('d-none');
+    $('#loadingSpinner').addClass('d-none');
+    $('#rulesEmptyState').addClass('d-none');
+    $('#rulesTableWrapper').removeClass('d-none');
 
-    if (rulesDataTable) {
-        rulesDataTable.destroy();
-        rulesDataTable = null;
+    if (dataTableRules) {
+        dataTableRules.destroy();
+        dataTableRules = null;
     }
 
     const $tbody = $('#rulesTableBody');
@@ -172,17 +172,19 @@ function renderRulesTable(dataList) {
                 <td><span class="font-monospace fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
                 <td>${renderCategoryBadge(item.category)}</td>
                 <td>
-                    <div class="fw-semibold text-white">${escapeHtml(item.title)}</div>
-                    <div class="d-flex align-items-center gap-2 mt-1">
-                        <span class="badge badge-info-subtle">${escapeHtml(item.version)}</span>
-                        ${sizeLabel}
+                    <div class="cell-wrap">
+                        <div class="fw-semibold text-white">${escapeHtml(item.title)}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="badge badge-info-subtle">${escapeHtml(item.version)}</span>
+                            ${sizeLabel}
+                        </div>
                     </div>
                 </td>
                 <td>${renderRankBadge(item.min_required_rank)}</td>
                 <td><small class="text-secondary"><i class="fa-regular fa-calendar me-1"></i>${escapeHtml(item.effective_date)}</small></td>
                 <td class="text-center">
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-light btn-rule-detail" data-doc-id="${escapeHtml(item.doc_id)}" title="檢視詳情">
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2 btn-rule-detail" data-doc-id="${escapeHtml(item.doc_id)}" title="檢視詳情">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                         ${fileLinkHtml}
@@ -193,8 +195,18 @@ function renderRulesTable(dataList) {
         $tbody.append(rowHtml);
     });
 
-    rulesDataTable = $('#rulesDataTable').DataTable({
-        responsive: true,
+    dataTableRules = $('#tableRules').DataTable({
+        scrollX: true,
+        autoWidth: false,
+        responsive: false,
+        columns: [
+            { width: '115px' },
+            { width: '120px' },
+            { width: '310px' },
+            { width: '120px' },
+            { width: '140px' },
+            { width: '115px', orderable: false }
+        ],
         pageLength: 10,
         order: [[4, 'desc']],
         dom: '<"row"<"col-12"tr>><"row align-items-center mt-3"<"col-sm-6 text-secondary small"i><"col-sm-6 d-flex justify-content-end"p>>',
@@ -209,9 +221,9 @@ function renderRulesTable(dataList) {
         }
     });
 
-    const currentKeyword = $('#rules-search').val().trim();
+    const currentKeyword = $('#rulesSearch').val().trim();
     if (currentKeyword) {
-        rulesDataTable.search(currentKeyword).draw();
+        dataTableRules.search(currentKeyword).draw();
     }
 }
 
@@ -283,15 +295,15 @@ function openRuleDetailDrawer(docId) {
 }
 
 function showLoadingState() {
-    $('#loading-spinner').removeClass('d-none');
-    $('#rules-table-wrapper').addClass('d-none');
-    $('#rules-empty-state').addClass('d-none');
+    $('#loadingSpinner').removeClass('d-none');
+    $('#rulesTableWrapper').addClass('d-none');
+    $('#rulesEmptyState').addClass('d-none');
 }
 
 function showEmptyState(iconClass, title, description) {
-    $('#loading-spinner').addClass('d-none');
-    $('#rules-table-wrapper').addClass('d-none');
-    $('#rules-empty-state')
+    $('#loadingSpinner').addClass('d-none');
+    $('#rulesTableWrapper').addClass('d-none');
+    $('#rulesEmptyState')
         .html(`
             <i class="${iconClass} fa-2x mb-3"></i>
             <div class="fw-bold text-white mb-1">${escapeHtml(title)}</div>

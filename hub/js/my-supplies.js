@@ -29,7 +29,7 @@ let appState = {
     searchKeyword: ''
 };
 
-let suppliesDataTableInstance = null;
+let dataTableSupplies = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -68,7 +68,7 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
@@ -235,12 +235,12 @@ function renderHudStats(list) {
     const packedQty = list.reduce((sum, s) => sum + (s.packed_qty || 0), 0);
     const consumedQty = list.reduce((sum, s) => sum + (s.consumed_qty || 0), 0);
 
-    $('#hud-total-items').text(total);
-    $('#hud-packed-items').text(packedCount);
-    $('#hud-pack-rate').text(`${rate}%`);
-    $('#hud-target-qty').text(targetQty);
-    $('#hud-packed-qty').text(packedQty);
-    $('#hud-consumed-qty').text(consumedQty);
+    $('#hudTotalItems').text(total);
+    $('#hudPackedItems').text(packedCount);
+    $('#hudPackRate').text(`${rate}%`);
+    $('#hudTargetQty').text(targetQty);
+    $('#hudPackedQty').text(packedQty);
+    $('#hudConsumedQty').text(consumedQty);
 }
 
 function renderDataTable(list) {
@@ -287,18 +287,18 @@ function renderDataTable(list) {
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <button class="btn btn-sm btn-outline-primary" onclick="openEditSupplyModal('${s.item_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplyItem('${s.item_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplyItem('${s.item_id}')"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
     });
 
-    if (suppliesDataTableInstance) {
-        suppliesDataTableInstance.clear();
-        suppliesDataTableInstance.rows.add(formatted);
-        suppliesDataTableInstance.draw();
+    if (dataTableSupplies) {
+        dataTableSupplies.clear();
+        dataTableSupplies.rows.add(formatted);
+        dataTableSupplies.draw();
     } else {
-        suppliesDataTableInstance = $('#supplies-datatable').DataTable({
+        dataTableSupplies = $('#tableSupplies').DataTable({
             data: formatted,
             order: [[2, 'asc']],
             pageLength: 20,
@@ -371,9 +371,9 @@ async function toggleSupplyPacked(itemId, checked) {
 }
 
 function openAddSupplyModal() {
-    $('#supplyModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增試用備品');
+    $('#modalSupplyModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增試用備品');
     $('#formMode').val('add');
-    $('#supplyForm')[0].reset();
+    $('#formSupply')[0].reset();
     $('#fieldItemId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
@@ -385,14 +385,14 @@ function openAddSupplyModal() {
     $('#fieldPsiAdjustmentId').val('');
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('supplyModal')).show();
+    new bootstrap.Modal(document.getElementById('modalSupply')).show();
 }
 
 function openEditSupplyModal(itemId) {
     const s = appState.supplies.find(item => item.item_id === itemId);
     if (!s) return;
 
-    $('#supplyModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯試用備品');
+    $('#modalSupplyModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯試用備品');
     $('#formMode').val('edit');
     $('#fieldItemId').val(s.item_id);
     $('#fieldTripId').val(s.trip_id);
@@ -415,7 +415,7 @@ function openEditSupplyModal(itemId) {
     $('#fieldCreatedBy').val(s.created_by);
     $('#fieldCreatedAt').val(s.created_at);
 
-    new bootstrap.Modal(document.getElementById('supplyModal')).show();
+    new bootstrap.Modal(document.getElementById('modalSupply')).show();
 }
 
 async function saveSupplyItem() {
@@ -475,7 +475,7 @@ async function saveSupplyItem() {
             if (idx !== -1) appState.supplies[idx] = updatedObj;
             AppToast.success('已更新試用備品');
         }
-        bootstrap.Modal.getInstance(document.getElementById('supplyModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalSupply')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存備品失敗:', err);

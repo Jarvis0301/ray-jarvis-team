@@ -1,5 +1,5 @@
 /* ==========================================================================
-   榮祥團隊戰術控制台 - 人員管理樣式庫 (org-persons.css)
+   榮祥團隊戰術控制台 - 人員管理樣式庫 (psn-persons.css)
    ========================================================================== */
 /* 2. 人員戰術全息卡片 */
 .person-card {
@@ -72,4 +72,9 @@
     min-height: 2.2rem;
     font-size: 0.85rem;
     color: #e2e8f0;
+}
+
+/* 4. 人員清冊表格：固定總最小寬度（配合共用 .table-fixed-layout 與 .cell-wrap） */
+#containerTableView table.table-dark-custom {
+    min-width: 1300px;
 }

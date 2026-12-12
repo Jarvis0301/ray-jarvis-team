@@ -10823,6 +10823,15 @@ input[type=number] {
   border-radius: 50%;
   display: inline-block;
 }
+table.table-fixed-layout {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+table.table-fixed-layout .cell-wrap {
+  width: 100%;
+  white-space: normal !important;
+  word-break: break-word;
+}
 
 /* DataTables */
 .dataTables_wrapper {
@@ -11092,16 +11101,16 @@ input[type=number] {
   border-color: rgba(var(--bs-primary-rgb, 139, 92, 246), 0.75);
 }
 
-#filter-advanced-collapse .select2-container {
+#filterAdvancedCollapse .select2-container {
   width: 100% !important;
 }
 
 /* 桌機／全裝置已套用篩選條件之欄位醒目提醒 */
-#filter-controls-dock .form-select.is-filter-active,
-#filter-controls-dock .form-control.is-filter-active,
-#filter-controls-dock .form-filter-control.is-filter-active,
-#filter-controls-dock .select2-container.is-filter-active .select2-selection--single,
-#filter-controls-dock .select2-container.is-filter-active .select2-selection--multiple {
+#filterControlsDock .form-select.is-filter-active,
+#filterControlsDock .form-control.is-filter-active,
+#filterControlsDock .form-filter-control.is-filter-active,
+#filterControlsDock .select2-container.is-filter-active .select2-selection--single,
+#filterControlsDock .select2-container.is-filter-active .select2-selection--multiple {
   border-color: var(--uvaco-accent, var(--bs-accent)) !important;
   box-shadow: 0 0 0 1px rgba(var(--bs-accent-rgb, 236, 72, 153), 0.35) !important;
 }

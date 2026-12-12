@@ -15,77 +15,43 @@ const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function() {
     // 1. 初始化 DataTable.js
-    const table = $('#guideTable').DataTable({
+    const guideTableConfig = {
         "language": {
             "url": "https://cdn.datatables.net/plug-ins/1.13.7/i18n/zh-TW.json"
         },
         "pageLength": 5,
-        "responsive": true,
-        "order": [[0, 'asc']]
-    });
+        scrollX: true,
+        autoWidth: false,
+        responsive: false,
+        "order": [[0, 'asc']],
+        columns: [
+            { width: '110px' },
+            { width: '170px' },
+            { width: '240px', className: 'cell-wrap' },
+            { width: '320px', className: 'cell-wrap' },
+            { width: '240px', className: 'cell-wrap' }
+        ]
+    };
+    let dataTableGuide = $('#tableGuide').DataTable(guideTableConfig);
 
-    // 2. 初始化 Chart.js - 漏斗模型圖 (Doughnut)
-    const ctxFunnel = document.getElementById('funnelChart').getContext('2d');
-    new Chart(ctxFunnel, {
-        type: 'doughnut',
-        data: {
+    if (typeof AppChart !== 'undefined') {
+        // 2. 初始化 Chart.js - 漏斗模型圖 (Doughnut)
+        AppChart.render('funnelChart', AppChart.createDoughnut({
             labels: ['接觸與暖身', '需求引導', 'OPP 招商說明', '成交與進系統'],
-            datasets: [{
-                data: [100, 45, 20, 8],
-                backgroundColor: [
-                    '#38bdf8',
-                    '#06b6d4',
-                    '#0284c7',
-                    '#10b981'
-                ],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { color: '#f5f3ff', font: { size: 12 } }
-                }
-            }
-        }
-    });
+            data: [100, 45, 20, 8],
+            colors: ['#38bdf8', '#06b6d4', '#0284c7', '#10b981'],
+            unit: '人'
+        }));
 
-    // 3. 初始化 Chart.js - 管道效益統計圖 (Bar)
-    const ctxChannel = document.getElementById('channelChart').getContext('2d');
-    new Chart(ctxChannel, {
-        type: 'bar',
-        data: {
+        // 3. 初始化 Chart.js - 管道效益統計圖 (Bar)
+        AppChart.render('channelChart', AppChart.createBar({
             labels: ['親友暖身', '社群媒體 (IG/FB)', '線上研討會', '線下家庭聚會', '舊客戶轉介紹'],
-            datasets: [{
-                label: '平均月成功轉化人數',
-                data: [12, 19, 15, 8, 22],
-                backgroundColor: '#38bdf8',
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: {
-                    ticks: { color: '#f5f3ff' },
-                    grid: { color: '#334155' }
-                },
-                y: {
-                    ticks: { color: '#f5f3ff' },
-                    grid: { color: '#334155' }
-                }
-            },
-            plugins: {
-                legend: {
-                    labels: { color: '#f5f3ff' }
-                }
-            }
-        }
-    });
+            data: [12, 19, 15, 8, 22],
+            datasetLabel: '平均月成功轉化人數',
+            colors: '#38bdf8',
+            unit: '人'
+        }));
+    }
 
     // 4. Google 試算表 PapaParse 動態抓取與解耦邏輯
     function fetchSheetData() {
@@ -103,8 +69,7 @@ window.addEventListener('AppReady', function() {
                 const rawData = results.data;
                 if (rawData && rawData.length > 0) {
                     // 解耦機制：自動比對與適應欄位名稱
-                    table.clear();
-                    rawData.forEach(row => {
+                    const rowsData = rawData.map(row => {
                         const keys = Object.keys(row);
                         // 採用欄位 key 的包含字詞比對，達成就地解耦
                         const category = row[keys.find(k => k.includes('分類') || k.includes('Category'))] || '通用';
@@ -113,15 +78,27 @@ window.addEventListener('AppReady', function() {
                         const script = row[keys.find(k => k.includes('話術') || k.includes('SOP') || k.includes('Script'))] || '-';
                         const note = row[keys.find(k => k.includes('注意') || k.includes('備註') || k.includes('Note'))] || '-';
 
-                        table.row.add([
-                            `<span class="badge badge-category"><i class="fa-solid fa-tag me-1"></i>${category}</span>`,
-                            target,
-                            painPoint,
-                            script,
-                            note
-                        ]);
+                        return {
+                            category: `<span class="badge badge-category"><i class="fa-solid fa-tag me-1"></i>${category}</span>`,
+                            target: target,
+                            pain_point: `<div class="cell-wrap">${painPoint}</div>`,
+                            script: `<div class="cell-wrap">${script}</div>`,
+                            note: `<div class="cell-wrap">${note}</div>`
+                        };
                     });
-                    table.draw();
+
+                    dataTableGuide = $('#tableGuide').DataTable({
+                        ...guideTableConfig,
+                        destroy: true,
+                        data: rowsData,
+                        columns: [
+                            { data: 'category', width: '110px' },
+                            { data: 'target', width: '170px' },
+                            { data: 'pain_point', width: '240px' },
+                            { data: 'script', width: '320px' },
+                            { data: 'note', width: '240px' }
+                        ]
+                    });
                 }
             },
             error: function(err) {
@@ -130,7 +107,7 @@ window.addEventListener('AppReady', function() {
         });
     }
 
-    $('#btnReloadSheet').on('click', function() {
+    $('#btnManualSync').on('click', function() {
         fetchSheetData();
     });
 });

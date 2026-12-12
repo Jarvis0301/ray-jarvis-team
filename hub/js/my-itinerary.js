@@ -37,7 +37,7 @@ let appState = {
     viewMode: 'timeline'
 };
 
-let itineraryDataTableInstance = null;
+let dataTableItinerary = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -77,28 +77,28 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
-    $('#view-timeline-btn').on('click', () => switchViewMode('timeline'));
-    $('#view-table-btn').on('click', () => switchViewMode('table'));
+    $('#btnViewTimeline').on('click', () => switchViewMode('timeline'));
+    $('#btnViewTable').on('click', () => switchViewMode('table'));
 }
 
 function switchViewMode(mode) {
     appState.viewMode = mode;
     if (mode === 'timeline') {
-        $('#view-timeline-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#itinerary-timeline-container').removeClass('d-none');
-        $('#itinerary-table-container').addClass('d-none');
+        $('#btnViewTimeline').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#itineraryTimelineContainer').removeClass('d-none');
+        $('#itineraryTableContainer').addClass('d-none');
     } else {
-        $('#view-table-btn').addClass('active');
-        $('#view-timeline-btn').removeClass('active');
-        $('#itinerary-timeline-container').addClass('d-none');
-        $('#itinerary-table-container').removeClass('d-none');
-        if (itineraryDataTableInstance) itineraryDataTableInstance.columns.adjust();
+        $('#btnViewTable').addClass('active');
+        $('#btnViewTimeline').removeClass('active');
+        $('#itineraryTimelineContainer').addClass('d-none');
+        $('#itineraryTableContainer').removeClass('d-none');
+        if (dataTableItinerary) dataTableItinerary.columns.adjust();
     }
 }
 
@@ -278,7 +278,7 @@ function refreshView() {
 }
 
 function renderDateScrubber(baseList) {
-    const $scrubber = $('#date-scrubber');
+    const $scrubber = $('#dateScrubber');
     $scrubber.empty();
 
     const dateSet = new Set();
@@ -318,16 +318,16 @@ function renderHudStats(list) {
     const customerCount = list.filter(s => s.customer_id).length;
     const estFare = list.reduce((sum, s) => sum + (s.estimated_fare || 0), 0);
 
-    $('#hud-total-schedules').text(total);
-    $('#hud-pending-schedules').text(pending);
-    $('#hud-done-schedules').text(done);
-    $('#hud-partner-count').text(partnerCount);
-    $('#hud-customer-count').text(customerCount);
-    $('#hud-est-fare').text(formatCurrency(estFare, 'MYR'));
+    $('#hudTotalSchedules').text(total);
+    $('#hudPendingSchedules').text(pending);
+    $('#hudDoneSchedules').text(done);
+    $('#hudPartnerCount').text(partnerCount);
+    $('#hudCustomerCount').text(customerCount);
+    $('#hudEstFare').text(formatCurrency(estFare, 'MYR'));
 }
 
 function renderTimeline(list) {
-    const $container = $('#itinerary-timeline-container');
+    const $container = $('#itineraryTimelineContainer');
     $container.empty();
 
     if (list.length === 0) {
@@ -370,7 +370,7 @@ function renderTimeline(list) {
                                     <i class="fa-solid fa-clipboard me-1"></i>筆記
                                 </a>
                                 <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal('${s.schedule_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
 
@@ -416,13 +416,13 @@ function renderDataTable(list) {
                 </div>
             `,
             subject: `
-                <div>
+                <div class="cell-wrap">
                     <span class="badge badge-primary-subtle me-1">${s.schedule_type}</span>
                     <strong class="text-white">${s.subject}</strong>
                     <div class="small text-secondary">${EntityResolver.trip(s.trip_id, appState.trips, 1)}</div>
                 </div>
             `,
-            location: `<div class="small">${s.location_name || '-'}</div><div class="small text-secondary">${s.location_address || ''}</div>`,
+            location: `<div class="cell-wrap"><div class="small">${s.location_name || '-'}</div><div class="small text-secondary">${s.location_address || ''}</div></div>`,
             targets: `
                 <div class="small">
                     ${partnerName ? `<div>夥伴：${partnerName}</div>` : ''}
@@ -436,29 +436,30 @@ function renderDataTable(list) {
                 <div class="d-flex gap-1 justify-content-center">
                     <a href="my-notes.html?trip_id=${encodeURIComponent(s.trip_id)}&schedule_id=${encodeURIComponent(s.schedule_id)}" class="btn btn-sm btn-outline-info" title="考察筆記"><i class="fa-solid fa-clipboard"></i></a>
                     <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal('${s.schedule_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
     });
 
-    if (itineraryDataTableInstance) {
-        itineraryDataTableInstance.clear();
-        itineraryDataTableInstance.rows.add(formatted);
-        itineraryDataTableInstance.draw();
+    if (dataTableItinerary) {
+        dataTableItinerary.clear();
+        dataTableItinerary.rows.add(formatted);
+        dataTableItinerary.draw();
     } else {
-        itineraryDataTableInstance = $('#itinerary-datatable').DataTable({
+        dataTableItinerary = $('#tableItinerary').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[0, 'asc']],
             pageLength: 15,
             columns: [
-                { data: 'datetime' },
-                { data: 'subject' },
-                { data: 'location' },
-                { data: 'targets' },
-                { data: 'transit' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'datetime', width: '130px' },
+                { data: 'subject', width: '230px' },
+                { data: 'location', width: '220px' },
+                { data: 'targets', width: '150px' },
+                { data: 'transit', width: '140px' },
+                { data: 'status', className: 'text-center', width: '100px' },
+                { data: 'actions', className: 'text-center', width: '140px', orderable: false }
             ]
         });
     }
@@ -468,9 +469,9 @@ function renderDataTable(list) {
 // 7. Modal CRUD (嚴格對齊表 805 Index 0 ~ 20)
 // ==========================================================================
 function openAddScheduleModal() {
-    $('#scheduleModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行程排程');
+    $('#modalScheduleModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行程排程');
     $('#formMode').val('add');
-    $('#scheduleForm')[0].reset();
+    $('#formSchedule')[0].reset();
     $('#fieldScheduleId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
@@ -480,14 +481,14 @@ function openAddScheduleModal() {
     $('#fieldStatus').val('未開始');
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('scheduleModal')).show();
+    new bootstrap.Modal(document.getElementById('modalSchedule')).show();
 }
 
 function openEditScheduleModal(scheduleId) {
     const s = appState.itineraries.find(item => item.schedule_id === scheduleId);
     if (!s) return;
 
-    $('#scheduleModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行程排程');
+    $('#modalScheduleModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行程排程');
     $('#formMode').val('edit');
     $('#fieldScheduleId').val(s.schedule_id);
     $('#fieldTripId').val(s.trip_id);
@@ -509,7 +510,7 @@ function openEditScheduleModal(scheduleId) {
     $('#fieldCreatedBy').val(s.created_by);
     $('#fieldCreatedAt').val(s.created_at);
 
-    new bootstrap.Modal(document.getElementById('scheduleModal')).show();
+    new bootstrap.Modal(document.getElementById('modalSchedule')).show();
 }
 
 async function saveScheduleItem() {
@@ -579,7 +580,7 @@ async function saveScheduleItem() {
             if (idx !== -1) appState.itineraries[idx] = updatedObj;
             AppToast.success('已更新行程排程');
         }
-        bootstrap.Modal.getInstance(document.getElementById('scheduleModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalSchedule')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存行程失敗:', err);

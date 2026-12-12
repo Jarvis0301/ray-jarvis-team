@@ -25,7 +25,7 @@ const TEAM_MEMBERS_STATE = {
     selfUplineSet: new Set(),
     lineMode: 'placement', // 'placement' | 'sponsor' | 'mentor'
     zoom: 1.0,
-    dataTable: null
+    dataTablePartners: null
 };
 
 // --------------------------------------------------------------------------
@@ -43,7 +43,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindTeamMemberEvents() {
-    $('#btn-manual-sync').on('click', async function () {
+    $('#btnManualSync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadTeamMembersData();
@@ -55,13 +55,13 @@ function bindTeamMemberEvents() {
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-country-code').val('ALL');
-        $('#filter-current-residence').val('ALL').trigger('change.select2');
-        $('#filter-highest-rank-id').val('ALL').trigger('change.select2');
-        $('#filter-relation-type').val('ALL');
-        $('#filter-operator-status').val('ALL');
-        $('#filter-work-status').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterCountryCode').val('ALL');
+        $('#filterCurrentResidence').val('ALL').trigger('change.select2');
+        $('#filterHighestRankId').val('ALL').trigger('change.select2');
+        $('#filterRelationType').val('ALL');
+        $('#filterOperatorStatus').val('ALL');
+        $('#filterWorkStatus').val('ALL');
+        $('#filterKeyword').val('');
         applyFiltersAndRender();
         if (filterDockController) filterDockController.refresh();
     });
@@ -77,20 +77,20 @@ function bindTeamMemberEvents() {
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#container-table-view' && TEAM_MEMBERS_STATE.dataTable) {
-            TEAM_MEMBERS_STATE.dataTable.columns.adjust().draw();
+        if (target === '#containerTableView' && TEAM_MEMBERS_STATE.dataTablePartners) {
+            TEAM_MEMBERS_STATE.dataTablePartners.columns.adjust().draw();
         }
     });
 }
 
 function setOrgChartZoom(nextZoom) {
     TEAM_MEMBERS_STATE.zoom = Math.min(1.5, Math.max(0.55, Number(nextZoom.toFixed(2))));
-    $('#org-chart-container').css('transform', `scale(${TEAM_MEMBERS_STATE.zoom})`);
-    $('#org-zoom-level-text').text(`${Math.round(TEAM_MEMBERS_STATE.zoom * 100)}%`);
+    $('#orgChartContainer').css('transform', `scale(${TEAM_MEMBERS_STATE.zoom})`);
+    $('#orgZoomLevelText').text(`${Math.round(TEAM_MEMBERS_STATE.zoom * 100)}%`);
 }
 
 function initOrgChartPan() {
-    const viewport = document.getElementById('org-chart-viewport-box');
+    const viewport = document.getElementById('orgChartViewportBox');
     if (!viewport) return;
 
     let isDown = false;
@@ -598,19 +598,19 @@ function populateFilterDropdowns(partners, ranksMap) {
         });
 
         UISelectOptions.core.render({
-            target: '#filter-current-residence',
+            target: '#filterCurrentResidence',
             data: regionOptions,
             valueKey: 'id',
             textKey: 'name',
             groupKey: 'group',
             grouped: true,
             placeholder: '全部地區',
-            selectedValue: $('#filter-current-residence').val() || 'ALL',
+            selectedValue: $('#filterCurrentResidence').val() || 'ALL',
             searchable: true,
             allowClear: true
         });
 
-        $('#filter-current-residence')
+        $('#filterCurrentResidence')
             .off('change.filterRegion select2:clear')
             .on('change.filterRegion', function () {
                 applyFiltersAndRender();
@@ -621,7 +621,7 @@ function populateFilterDropdowns(partners, ranksMap) {
             });
     } else {
         const locations = [...new Set(customRegions)];
-        const $loc = $('#filter-current-residence');
+        const $loc = $('#filterCurrentResidence');
         $loc.find('option:not(:first)').remove();
         locations.forEach(loc => $loc.append(`<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`));
     }
@@ -647,17 +647,17 @@ function populateFilterDropdowns(partners, ranksMap) {
         ];
 
         UISelectOptions.core.render({
-            target: '#filter-highest-rank-id',
+            target: '#filterHighestRankId',
             data: rankOptions,
             valueKey: 'rank_id',
             textKey: 'rank_name',
             placeholder: '全部職級',
-            selectedValue: $('#filter-highest-rank-id').val() || 'ALL',
+            selectedValue: $('#filterHighestRankId').val() || 'ALL',
             searchable: true,
             allowClear: true
         });
 
-        $('#filter-highest-rank-id')
+        $('#filterHighestRankId')
             .off('change.filterRank select2:clear')
             .on('change.filterRank', function () {
                 applyFiltersAndRender();
@@ -667,7 +667,7 @@ function populateFilterDropdowns(partners, ranksMap) {
                 setTimeout(() => { $this.val('ALL').trigger('change'); }, 0);
             });
     } else {
-        const $rank = $('#filter-highest-rank-id');
+        const $rank = $('#filterHighestRankId');
         $rank.find('option:not(:first)').remove();
         uniqueRanks.forEach(rk => {
             $rank.append(`<option value="${escapeHtml(rk.rank_id || rk.rank_name_zh)}">${escapeHtml(rk.rank_name_zh)}</option>`);
@@ -676,13 +676,13 @@ function populateFilterDropdowns(partners, ranksMap) {
 }
 
 function applyFiltersAndRender() {
-    const country = $('#filter-country-code').val() || 'ALL';
-    const residence = $('#filter-current-residence').val() || 'ALL';
-    const highestRank = $('#filter-highest-rank-id').val() || 'ALL';
-    const relationType = $('#filter-relation-type').val() || 'ALL';
-    const opStatus = $('#filter-operator-status').val() || 'ALL';
-    const workStatus = $('#filter-work-status').val() || 'ALL';
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const country = $('#filterCountryCode').val() || 'ALL';
+    const residence = $('#filterCurrentResidence').val() || 'ALL';
+    const highestRank = $('#filterHighestRankId').val() || 'ALL';
+    const relationType = $('#filterRelationType').val() || 'ALL';
+    const opStatus = $('#filterOperatorStatus').val() || 'ALL';
+    const workStatus = $('#filterWorkStatus').val() || 'ALL';
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     TEAM_MEMBERS_STATE.filteredPartners = TEAM_MEMBERS_STATE.visiblePartners.filter(p => {
         if (country !== 'ALL' && p.country_code !== country) return false;
@@ -711,19 +711,19 @@ function renderAllViews() {
 }
 
 function updateHudStats(list) {
-    $('#hud-total-partners').text(list.length);
-    $('#hud-team-partners').text(list.filter(p => p.is_our_team === 'Y').length);
-    $('#hud-my-team-partners').text(list.filter(p => p.is_our_team === 'Y' && p.country_code === 'MY').length);
-    $('#hud-active-partners').text(list.filter(p => p.operator_status === '活躍').length);
+    $('#hudTotalPartners').text(list.length);
+    $('#hudTeamPartners').text(list.filter(p => p.is_our_team === 'Y').length);
+    $('#hudMyTeamPartners').text(list.filter(p => p.is_our_team === 'Y' && p.country_code === 'MY').length);
+    $('#hudActivePartners').text(list.filter(p => p.operator_status === '活躍').length);
     const leaders = list.filter(p => p.rank_level >= 50 || ['藍鑽', '珍珠', '金鶴', '鑽石', '顧問'].some(k => p.rank_name.includes(k)));
-    $('#hud-leader-partners').text(leaders.length);
+    $('#hudLeaderPartners').text(leaders.length);
     const regions = new Set(list.map(p => p.location).filter(l => l && l !== '未設定'));
-    $('#hud-region-count').text(regions.size);
+    $('#hudRegionCount').text(regions.size);
 }
 
 // 視圖 1：夥伴卡片 (比照核心版結構，隱藏敏感個資與管理按鈕)
 function renderCardsView() {
-    const $grid = $('#partner-cards-grid').empty();
+    const $grid = $('#partnerCardsGrid').empty();
     const list = getSortedPartnersForDisplay(TEAM_MEMBERS_STATE.filteredPartners);
 
     if (list.length === 0) {
@@ -824,12 +824,12 @@ function renderCardsView() {
 
 // 視圖 2：夥伴列表 (除了夥伴姓名、輔導上線外皆水平置中，不自訂 DataTable 中文)
 function renderTableView() {
-    if (TEAM_MEMBERS_STATE.dataTable) {
-        TEAM_MEMBERS_STATE.dataTable.destroy();
-        TEAM_MEMBERS_STATE.dataTable = null;
+    if (TEAM_MEMBERS_STATE.dataTablePartners) {
+        TEAM_MEMBERS_STATE.dataTablePartners.destroy();
+        TEAM_MEMBERS_STATE.dataTablePartners = null;
     }
 
-    const $tbody = $('#partners-datatable tbody').empty();
+    const $tbody = $('#tablePartners tbody').empty();
     const sortedList = getSortedPartnersForDisplay(TEAM_MEMBERS_STATE.filteredPartners);
 
     sortedList.forEach(p => {
@@ -863,8 +863,8 @@ function renderTableView() {
                 <td>
                     <div class="d-flex align-items-center gap-2">
                         <img src="${escapeHtml(avatarUrl)}" class="rounded-circle border border-info border-opacity-50 flex-shrink-0" width="32" height="32" style="object-fit: cover;" onerror="this.src='${fallback}'">
-                        <div class="overflow-hidden">
-                            <div class="fw-bold text-white text-truncate">${escapeHtml(p.name)}</div>
+                        <div>
+                            <div class="fw-bold text-white">${escapeHtml(p.name)}</div>
                             <div class="d-flex align-items-center gap-1">
                                 ${opBadgeHtml}
                             </div>
@@ -873,15 +873,18 @@ function renderTableView() {
                 </td>
                 <td class="text-center">${countryBadge}</td>
                 <td class="text-center">${highBadge}</td>
-                <td><span class="text-white">${mentor ? escapeHtml(mentor.name) : '-'}</span></td>
+                <td class="text-center"><span class="text-white">${mentor ? escapeHtml(mentor.name) : '-'}</span></td>
                 <td class="text-center">${p.location ? escapeHtml(p.location) : '<span class="text-muted">未填</span>'}</td>
-                <td class="text-center">${relationBadge} ${statusBadge}</td>
+                <td class="text-center">${relationBadge}</td>
+                <td class="text-center">${statusBadge}</td>
             </tr>
         `);
     });
 
-    TEAM_MEMBERS_STATE.dataTable = $('#partners-datatable').DataTable({
-        responsive: true,
+    TEAM_MEMBERS_STATE.dataTablePartners = $('#tablePartners').DataTable({
+        scrollX: true,
+        autoWidth: true,
+        responsive: false,
         pageLength: 10,
         order: []
     });
@@ -911,7 +914,7 @@ function getNodeBorderClass(partner) {
 }
 
 function renderTreeView() {
-    const $container = $('#org-chart-container').empty();
+    const $container = $('#orgChartContainer').empty();
     const visible = TEAM_MEMBERS_STATE.visiblePartners;
 
     if (visible.length === 0) {

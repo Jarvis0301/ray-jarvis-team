@@ -33,7 +33,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -111,12 +111,12 @@
                 </div>
 
                 <!-- 多維度篩選導航塢 -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-menu-level">所屬階層</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-menu-level">
+                                <label class="form-label" for="filterMenuLevel">所屬階層</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMenuLevel">
                                     <option value="ALL">全部階層</option>
                                     <option value="0">0: 頂層大類</option>
                                     <option value="1">1: 二級子功能</option>
@@ -124,8 +124,8 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-dev-status">開發進度</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-dev-status">
+                                <label class="form-label" for="filterDevStatus">開發進度</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterDevStatus">
                                     <option value="ALL">全部進度</option>
                                     <option value="已完成">已完成</option>
                                     <option value="測試中">測試中</option>
@@ -133,32 +133,32 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-is-active">路由啟用</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-is-active">
+                                <label class="form-label" for="filterIsActive">路由啟用</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterIsActive">
                                     <option value="ALL">全部狀態</option>
                                     <option value="Y">啟用中 (Y)</option>
                                     <option value="N">已停用 (N)</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-is-visible">導覽顯示</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-is-visible">
+                                <label class="form-label" for="filterIsVisible">導覽顯示</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterIsVisible">
                                     <option value="ALL">全部顯示</option>
                                     <option value="Y">顯示於導覽 (Y)</option>
                                     <option value="N">隱藏項目 (N)</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-env-mode">運行環境</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-env-mode">
+                                <label class="form-label" for="filterEnvMode">運行環境</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterEnvMode">
                                     <option value="ALL">全部環境</option>
                                     <option value="prod">prod (正式)</option>
                                     <option value="dev">dev (測試)</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label class="form-label" for="filter-required-role">最低權限</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-required-role">
+                                <label class="form-label" for="filterRequiredRole">最低權限</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterRequiredRole">
                                     <option value="ALL">全部權限</option>
                                     <option value="檢視">檢視</option>
                                     <option value="編輯">編輯</option>
@@ -170,19 +170,19 @@
                     <div class="order-1 order-lg-2">
                         <div class="row align-items-end g-2 g-lg-3">
                             <div class="col-12 col-md-9 order-1">
-                                <label class="form-label d-none d-lg-block" for="filter-keyword">關鍵字搜尋</label>
+                                <label class="form-label d-none d-lg-block" for="filterKeyword">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
-                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="搜尋選單 ID、中英文名稱、路由路徑、資料表或說明...">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="搜尋選單 ID、中英文名稱、路由路徑、資料表或說明...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
@@ -203,12 +203,12 @@
                 <nav aria-label="選單視圖頁籤" class="mb-3">
                     <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-topology" data-bs-toggle="tab" data-bs-target="#container-topology-view" type="button" role="tab" aria-controls="container-topology-view" aria-selected="true">
+                            <button class="nav-link active" id="tabTopology" data-bs-toggle="tab" data-bs-target="#containerTopologyView" type="button" role="tab" aria-controls="containerTopologyView" aria-selected="true">
                                 <i class="fa-solid fa-sitemap me-1"></i>拓樸巡檢視圖
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab" aria-controls="container-table-view" aria-selected="false">
+                            <button class="nav-link" id="tabTable" data-bs-toggle="tab" data-bs-target="#containerTableView" type="button" role="tab" aria-controls="containerTableView" aria-selected="false">
                                 <i class="fa-solid fa-table-list me-1"></i>完整資料表清單
                                 <span class="badge badge-secondary-subtle ms-1 tabular-nums" id="tableCountBadge">0</span>
                             </button>
@@ -218,7 +218,7 @@
 
                 <div class="tab-content" id="viewModeTabContent">
                     <!-- 視圖 1：左側樹狀拓樸 vs 右側即時預覽與屬性巡檢儀 -->
-                    <div class="tab-pane fade show active" id="container-topology-view" role="tabpanel" aria-labelledby="tab-topology">
+                    <div class="tab-pane fade show active" id="containerTopologyView" role="tabpanel" aria-labelledby="tabTopology">
                         <div class="row g-3">
                             <!-- 左側：樹狀拓樸視覺畫布 -->
                             <div class="col-lg-6">
@@ -356,7 +356,7 @@
                     </div>
 
                     <!-- 視圖 2：完整資料表清單 -->
-                    <div class="tab-pane fade" id="container-table-view" role="tabpanel" aria-labelledby="tab-table">
+                    <div class="tab-pane fade" id="containerTableView" role="tabpanel" aria-labelledby="tabTable">
                         <article class="glass-panel p-3">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                                 <div class="text-muted small">
@@ -369,7 +369,7 @@
                             </div>
 
                             <div class="table-responsive w-100">
-                                <table id="menuDataTable" class="table table-dark-custom w-100">
+                                <table id="tableMenu" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1220px;">
                                     <thead>
                                         <tr>
                                             <th>選單 ID</th>
@@ -395,7 +395,7 @@
         </main>
 
         <!-- Modal：新增 / 編輯選單節點 -->
-        <div class="modal fade" id="menuModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalMenu" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary-subtle">
@@ -405,7 +405,7 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-4">
-                        <form id="menuForm" novalidate>
+                        <form id="formMenu" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <div class="row g-3">
                                 <div class="col-md-4">
@@ -510,7 +510,7 @@
                             </div>
                         </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary-subtle">
+                    <footer class="modal-footer border-top border-secondary-subtle d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>取消
                         </button>

@@ -39,7 +39,7 @@ let appState = {
 };
 
 let isInitialized = false;
-let dataTableInstance = null;
+let dataTableProduct = null;
 
 // ==========================================
 // 3. Page Lifecycle Initialization
@@ -102,16 +102,16 @@ function restoreFiltersFromUrl() {
 
 function applyViewModeUI() {
     if (appState.viewMode === 'table') {
-        $('#btn-view-card').removeClass('active');
-        $('#btn-view-table').addClass('active');
+        $('#btnViewCard').removeClass('active');
+        $('#btnViewTable').addClass('active');
         $('#productGrid').addClass('d-none');
         $('#productTableCard').removeClass('d-none');
-        if (dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
+        if (dataTableProduct) {
+            dataTableProduct.columns.adjust().draw(false);
         }
     } else {
-        $('#btn-view-table').removeClass('active');
-        $('#btn-view-card').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#btnViewCard').addClass('active');
         $('#productGrid').removeClass('d-none');
         $('#productTableCard').addClass('d-none');
     }
@@ -610,7 +610,7 @@ function bindEvents() {
         renderProducts();
     });
 
-    $('#btn-view-card').off('click').on('click', function () {
+    $('#btnViewCard').off('click').on('click', function () {
         if (appState.viewMode !== 'card') {
             appState.viewMode = 'card';
             applyViewModeUI();
@@ -618,7 +618,7 @@ function bindEvents() {
         }
     });
 
-    $('#btn-view-table').off('click').on('click', function () {
+    $('#btnViewTable').off('click').on('click', function () {
         if (appState.viewMode !== 'table') {
             appState.viewMode = 'table';
             applyViewModeUI();
@@ -820,16 +820,16 @@ function renderProducts() {
                     : '<span class="text-muted small">-</span>',
                 actions: `
                     <button type="button" class="btn btn-outline-info btn-sm text-nowrap" onclick="openProductDetailModal('${item.product_code}', '${item.region_code}')" title="View Product Details">
-                        <i class="fa-solid fa-magnifying-glass me-1"></i>Details
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>View Details
                     </button>
                 `
             };
         });
 
-        if (dataTableInstance) {
-            dataTableInstance.clear().rows.add(formatted).draw();
+        if (dataTableProduct) {
+            dataTableProduct.clear().rows.add(formatted).draw();
         } else {
-            dataTableInstance = $('#productTable').DataTable({
+            dataTableProduct = $('#tableProduct').DataTable({
                 data: formatted,
                 order: [],
                 columns: [
@@ -939,7 +939,7 @@ function openProductDetailModal(productCode, regionCode) {
         $('#viewPrdCertifications').html('<span class="text-muted">None listed</span>');
     }
 
-    const firstTabBtn = document.getElementById('tab-description-btn');
+    const firstTabBtn = document.getElementById('tabDescription');
     if (firstTabBtn) {
         bootstrap.Tab.getOrCreateInstance(firstTabBtn).show();
     }
@@ -1007,9 +1007,9 @@ function openProductDetailModal(productCode, regionCode) {
     }
 
     if (detail.official_site_url && detail.official_site_url.startsWith('http')) {
-        $('#viewPrdOfficialBtn').attr('href', detail.official_site_url).removeClass('d-none');
+        $('#btnViewPrdOfficial').attr('href', detail.official_site_url).removeClass('d-none');
     } else {
-        $('#viewPrdOfficialBtn').addClass('d-none');
+        $('#btnViewPrdOfficial').addClass('d-none');
     }
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalProductDetailView')).show();

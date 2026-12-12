@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-file-invoice-dollar text-primary me-1"></i>費用筆數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-count">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-coins text-cyan me-1"></i>折合總支出 (TWD)</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-total-twd">NT$ 0</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudTotalTwd">NT$ 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-money-bill-wave text-yellow me-1"></i>馬幣消費 (MYR)</span>
-                                    <span class="text-yellow fs-6 fw-bold" id="hud-total-myr">RM 0</span>
+                                    <span class="text-yellow fs-6 fw-bold" id="hudTotalMyr">RM 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-user text-info me-1"></i>Ray 分攤 (TWD)</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-ray-twd">NT$ 0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudRayTwd">NT$ 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-user-astronaut text-accent me-1"></i>Jarvis 分攤 (TWD)</span>
-                                    <span class="text-accent fs-6 fw-bold" id="hud-jarvis-twd">NT$ 0</span>
+                                    <span class="text-accent fs-6 fw-bold" id="hudJarvisTwd">NT$ 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-scale-balanced text-success me-1"></i>已對帳結清</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-reconciled-count">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudReconciledCount">0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -153,10 +153,10 @@
                     </div>
 
                     <div class="col-6 col-md-8 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="消費項目 / 發票號 / 備註...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="消費項目 / 發票號 / 備註...">
                     </div>
                 </div>
             </section>
@@ -172,7 +172,7 @@
                     <span class="small text-secondary">點擊對帳標籤可切換結清狀態</span>
                 </div>
                 <div class="table-responsive">
-                    <table id="expenses-datatable" class="table table-dark-custom w-100">
+                    <table id="tableExpenses" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1050px;">
                         <thead>
                             <tr>
                                 <th>日期 / 出差任務</th>
@@ -195,18 +195,18 @@
         <!-- ==========================================================================
              4. 新增 / 編輯差旅費用 Modal (嚴格對應表 806 共 24 欄)
              ========================================================================== -->
-        <div class="modal fade" id="expenseModal" tabindex="-1" aria-labelledby="expenseModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalExpense" tabindex="-1" aria-labelledby="modalExpenseModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="expenseModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalExpenseModalLabel">
                             <i class="fa-solid fa-receipt text-primary me-1"></i>差旅費用明細
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="expenseForm" novalidate>
+                        <form id="formExpense" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -339,7 +339,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveExpense" onclick="saveExpenseItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存費用

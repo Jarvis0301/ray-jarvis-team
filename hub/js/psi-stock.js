@@ -41,7 +41,7 @@ let appState = {
     currentStatusFilter: 'ALL'
 };
 
-let stockDataTableInstance = null;
+let dataTableStockMaster = null;
 let isInitialized = false;
 
 /**
@@ -255,7 +255,7 @@ function populateStockSelectOptions() {
         warehouses: appState.warehouses,
         placeholder: '-- 請選擇存放據點倉儲 --',
         selectedValue: $('#fieldWarehouseId').val() || '',
-        dropdownParent: '#stockModal'
+        dropdownParent: '#modalStock'
     });
 
     UISelectOptions.product.populate({
@@ -263,7 +263,7 @@ function populateStockSelectOptions() {
         products: appState.products,
         placeholder: '-- 請選擇產品品項 --',
         selectedValue: $('#fieldProductId').val() || '',
-        dropdownParent: '#stockModal'
+        dropdownParent: '#modalStock'
     });
 }
 
@@ -339,7 +339,7 @@ function bindUIEvents() {
             appState.currentWhFilter = $('#filterWarehouse').val() || 'ALL';
             appState.currentPrdFilter = $('#filterProduct').val() || 'ALL';
             renderStockDataTable();
-            if ($('#container-charts-view').hasClass('active')) {
+            if ($('#containerChartsView').hasClass('active')) {
                 renderTacticalCharts();
             }
         })
@@ -355,7 +355,7 @@ function bindUIEvents() {
         appState.currentStatusFilter = $('#filterStatus').val() || 'ALL';
 
         renderStockDataTable();
-        if ($('#container-charts-view').hasClass('active')) {
+        if ($('#containerChartsView').hasClass('active')) {
             renderTacticalCharts();
         }
     });
@@ -363,13 +363,13 @@ function bindUIEvents() {
     // 頁籤切換監聽
     $('#stockViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
-        if (targetId === '#container-table-view') {
-            if (stockDataTableInstance) {
+        if (targetId === '#containerTableView') {
+            if (dataTableStockMaster) {
                 setTimeout(() => {
-                    stockDataTableInstance.columns.adjust().draw(false);
+                    dataTableStockMaster.columns.adjust().draw(false);
                 }, 100);
             }
-        } else if (targetId === '#container-charts-view') {
+        } else if (targetId === '#containerChartsView') {
             renderTacticalCharts();
         }
     });
@@ -413,10 +413,10 @@ function renderStockDataTable() {
     const filtered = getFilteredStocks();
     const formatted = filtered.map(s => formatStockRow(s));
 
-    if (stockDataTableInstance) {
-        stockDataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableStockMaster) {
+        dataTableStockMaster.clear().rows.add(formatted).draw();
     } else {
-        stockDataTableInstance = $('#stockMasterTable').DataTable({
+        dataTableStockMaster = $('#tableStockMaster').DataTable({
             data: formatted,
             columns: [
                 { data: 'id' },
@@ -454,7 +454,7 @@ function formatStockRow(s) {
             <i class="fa-solid ${isLocked ? 'fa-lock-open' : 'fa-lock'}"></i>
         </button>
         <button class="btn btn-sm btn-outline-danger" onclick="deleteStockItem('${s.id}')" title="刪除庫存項目">
-            <i class="fa-solid fa-trash-alt"></i>
+            <i class="fa-solid fa-trash-can"></i>
         </button>
     `;
 
@@ -742,9 +742,9 @@ function renderTacticalCharts() {
 // 9. 表單 CRUD 操作 (嚴格依據表 302 欄位順序 0～19 封裝)
 // ==========================================================================
 function openAddStockModal() {
-    $('#stockModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增庫存批號');
+    $('#modalStockModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增庫存批號');
     $('#formMode').val('add');
-    $('#stockForm')[0].reset();
+    $('#formStock')[0].reset();
 
     $('#fieldId').prop('readonly', true).val(generateStockId());
     populateStockSelectOptions();
@@ -766,14 +766,14 @@ function openAddStockModal() {
     $('#fieldCreatedAt').val('');
     $('#fieldCreatedBy').val('');
 
-    new bootstrap.Modal(document.getElementById('stockModal')).show();
+    new bootstrap.Modal(document.getElementById('modalStock')).show();
 }
 
 function openEditStockModal(stockId) {
     const s = appState.stocks.find(item => item.id === stockId);
     if (!s) return;
 
-    $('#stockModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯庫存批號');
+    $('#modalStockModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯庫存批號');
     $('#formMode').val('edit');
     $('#fieldId').prop('readonly', true).val(s.id);
     $('#fieldBatchNo').val(s.batch_no);
@@ -799,7 +799,7 @@ function openEditStockModal(stockId) {
     $('#fieldWarehouseId').val(s.warehouse_id).trigger('change');
     $('#fieldProductId').val(s.product_id).trigger('change');
 
-    new bootstrap.Modal(document.getElementById('stockModal')).show();
+    new bootstrap.Modal(document.getElementById('modalStock')).show();
 }
 
 async function saveStockItem() {
@@ -895,7 +895,7 @@ async function saveStockItem() {
             if (idx !== -1) appState.stocks[idx] = updatedObj;
         }
 
-        const modalEl = document.getElementById('stockModal');
+        const modalEl = document.getElementById('modalStock');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
 

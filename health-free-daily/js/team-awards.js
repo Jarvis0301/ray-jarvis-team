@@ -9,9 +9,9 @@ window.addEventListener('AppReady', () => {
     let currentSubCat = 'ALL';
     let currentKeyword = '';
 
-    const awardsGrid = document.getElementById('awards-grid');
+    const awardsGrid = document.getElementById('awardsGrid');
     const yearSelect = document.getElementById('awardYearSelect');
-    const searchInput = document.getElementById('award-search');
+    const searchInput = document.getElementById('awardSearch');
     const regionRadios = document.querySelectorAll('input[name="region"]');
     const subCatRadios = document.querySelectorAll('input[name="subCategory"]');
 
@@ -54,9 +54,9 @@ window.addEventListener('AppReady', () => {
 
     function updateSubCatLabels() {
         const isMY = currentRegion === 'MY';
-        const allEl = document.getElementById('label-sub-all');
-        const corpEl = document.getElementById('label-sub-corp');
-        const prodEl = document.getElementById('label-sub-prod');
+        const allEl = document.getElementById('labelSubAll');
+        const corpEl = document.getElementById('labelSubCorp');
+        const prodEl = document.getElementById('labelSubProd');
         if (allEl) allEl.textContent = isMY ? 'All' : '全部';
         if (corpEl) corpEl.textContent = isMY ? 'Corporate' : '企業榮譽';
         if (prodEl) prodEl.textContent = isMY ? 'Products' : '產品獎項';

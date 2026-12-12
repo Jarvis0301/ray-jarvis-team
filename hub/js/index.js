@@ -327,7 +327,7 @@ function loadPage(pageUrl) {
         sessionStorage.setItem(SESSION_NAME, page);
     }
 
-    const $container = $('#page-content-container');
+    const $container = $('#pageContentContainer');
     $container.html(`
         <iframe id="portal-subpage-frame" 
                 class="seamless-iframe" 
@@ -345,7 +345,7 @@ function loadPage(pageUrl) {
             // 子頁面載入成功
         },
         error: function () {
-            $('#page-content-container').html(`
+            $('#pageContentContainer').html(`
                 <div class="card card-modal bg-dark border-purple text-light p-4 shadow-lg">
                     <div class="card-body text-center">
                         <i class="fa-solid fa-hammer text-purple display-4 mb-3"></i>
@@ -485,7 +485,7 @@ function initIframeResizeListener() {
 // 6. 側邊欄互動與 RWD 裝置響應控制器
 // ==========================================================================
 function initSidebarToggle() {
-    $('#sidebarToggle').on('click', function () {
+    $('#btnSidebarToggle').on('click', function () {
         if ($(window).width() >= 992) {
             $('#portalSidebar').toggleClass('collapsed');
             $('#portalWrapper').toggleClass('sidebar-collapsed');
@@ -496,7 +496,7 @@ function initSidebarToggle() {
 
     $(document).on('click', function (e) {
         if ($(window).width() < 992) {
-            if (!$(e.target).closest('#portalSidebar, #sidebarToggle').length) {
+            if (!$(e.target).closest('#portalSidebar, #btnSidebarToggle').length) {
                 $('#portalSidebar').removeClass('mobile-open');
             }
         }
@@ -591,25 +591,25 @@ function initDesktopSitemapObserver() {
 // 8. 輔助功能模組 (回到頂端、登出確認、三軌版本切換)
 // ==========================================================================
 function initBackToTop() {
-    const $backToTopBtn = $('#backToTopBtn');
+    const $btnBackToTop = $('#btnBackToTop');
 
     $(window).on('scroll', function () {
         if ($(this).scrollTop() > 300) {
-            $backToTopBtn.addClass('show');
+            $btnBackToTop.addClass('show');
         } else {
-            $backToTopBtn.removeClass('show');
+            $btnBackToTop.removeClass('show');
         }
     });
 
-    $backToTopBtn.on('click', function (e) {
+    $btnBackToTop.on('click', function (e) {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
 
 function initLogoutModal() {
-    $('#confirmLogoutBtn').on('click', function () {
-        $('#logoutConfirmModal').modal('hide');
+    $('#btnConfirmLogout').on('click', function () {
+        $('#modalLogoutConfirm').modal('hide');
 
         if (typeof window.uvacoLogout === 'function') {
             window.uvacoLogout();
@@ -621,7 +621,7 @@ function initLogoutModal() {
 
 function versionSwitch() {
     const currentPath = window.location.pathname;
-    const mainBtn = document.getElementById('versionDropdownBtn');
+    const mainBtn = document.getElementById('btnVersionDropdown');
     const versionBtns = document.querySelectorAll('.open-version-btn');
 
     const rawSession = localStorage.getItem('ray_team_auth_session');
@@ -634,12 +634,12 @@ function versionSwitch() {
 
             // 具備核心版權限才顯示按鈕
             if (sessionData.expireAt && sessionData.expireAt > now && (hubPerm === '編輯' || hubPerm === '檢視') && sessionData.signature) {
-                $('#hubButton').show();
+                $('#btnHubVersion').show();
             } else {
-                $('#hubButton').hide();
+                $('#btnHubVersion').hide();
             }
         } catch (e) {
-            $('#hubButton').hide();
+            $('#btnHubVersion').hide();
             console.warn('解析 Auth Session 發生異常:', e);
         }
     }
@@ -698,6 +698,6 @@ function showErrorNotice(msg) {
             icon: 'fa-solid fa-circle-exclamation text-danger'
         });
     } else {
-        alert(msg);
+        console.error(msg);
     }
 }

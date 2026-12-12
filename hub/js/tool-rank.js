@@ -19,7 +19,7 @@ let appState = {
     targetRank: null
 };
 
-let rankDataTableInstance = null;
+let dataTableRankDictionary = null;
 let isInitialized = false;
 
 // 幣別與匯率管理
@@ -880,10 +880,10 @@ function renderRankDataTable() {
         };
     });
 
-    if (rankDataTableInstance) {
-        rankDataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableRankDictionary) {
+        dataTableRankDictionary.clear().rows.add(formatted).draw();
     } else {
-        rankDataTableInstance = $('#tableRankDictionary').DataTable({
+        dataTableRankDictionary = $('#tableRankDictionary').DataTable({
             data: formatted,
             searching: false,
             ordering: false,

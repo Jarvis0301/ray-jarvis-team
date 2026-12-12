@@ -177,14 +177,6 @@
     justify-content: center;
 }
 
-.detail-spec-tile {
-    background: rgba(15, 10, 32, 0.45);
-    border: 1px solid rgba(139, 92, 246, 0.16);
-    border-radius: var(--uvaco-border-radius-md, 0.5rem);
-    padding: 0.55rem 0.75rem;
-    height: 100%;
-}
-
 .detail-collapse-item {
     background: rgba(15, 10, 32, 0.5);
     border: 1px solid rgba(139, 92, 246, 0.22);
@@ -229,9 +221,5 @@
 @media (max-width: 575.98px) {
     .prd-card-media {
         height: 152px;
-    }
-
-    .prd-filter-dock {
-        padding: 0.65rem;
     }
 }

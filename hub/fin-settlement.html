@@ -313,7 +313,7 @@
 
                 <!-- 戰略操作按鈕群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-neon-ghost btn-sm px-3 py-2" id="btnSyncSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                    <button class="btn btn-neon-ghost btn-sm px-3 py-2" id="btnManualSync" title="透過 PapaParse / GViz 抓取 Google 試算表">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>雲端對帳同步
                     </button>
                     <button class="btn btn-neon-ghost btn-sm px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapseWaterfallChart">
@@ -537,7 +537,7 @@
             </div>
             
             <div class="table-responsive">
-                <table id="reconDataTable" class="table table-custom w-100">
+                <table id="tableRecon" class="table table-custom w-100">
                     <thead>
                         <tr>
                             <th>結算週期</th>
@@ -790,7 +790,7 @@
             });
 
             // 試算表 GViz 雲端同步
-            $('#btnSyncSheets').on('click', function() {
+            $('#btnManualSync').on('click', function() {
                 const btn = $(this);
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
                 setTimeout(function() {
@@ -901,8 +901,24 @@
 
         // 初始化 DataTable.js
         function initDataTable() {
-            reconDataTableInstance = $('#reconDataTable').DataTable({
-                responsive: true,
+            reconDataTableInstance = $('#tableRecon').DataTable({
+                data: [],
+                columns: [
+                    { data: 'period_month' },
+                    { data: 'recon_no' },
+                    { data: 'tw_bonus_total_twd' },
+                    { data: 'my_bonus_total_twd' },
+                    { data: 'team_expenses_twd' },
+                    { data: 'operating_fund_reserve_twd' },
+                    { data: 'net_distributable_profit_twd' },
+                    { data: 'ray_share_twd' },
+                    { data: 'direction' },
+                    { data: 'status' },
+                    { data: 'actions', orderable: false }
+                ],
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 pageLength: 10,
                 order: [[0, 'desc']],
                 language: {
@@ -921,9 +937,8 @@
 
         function reloadDataTable() {
             if (!reconDataTableInstance) return;
-            reconDataTableInstance.clear();
 
-            reconDatabase.forEach(item => {
+            const rowsData = reconDatabase.map(item => {
                 const statusBadge = item.status === 'RECONCILED'
                     ? '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>已平帳</span>'
                     : '<span class="badge bg-warning text-dark"><i class="fa-solid fa-hourglass-half me-1"></i>試算中</span>';
@@ -934,22 +949,22 @@
 
                 const actionBtn = `<button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="viewReconDetails('${item.recon_id}')"><i class="fa-solid fa-eye me-1"></i>審計</button>`;
 
-                reconDataTableInstance.row.add([
-                    `<strong class="mono-num text-light">${item.period_month}</strong>`,
-                    `<span class="small mono-num text-muted">${item.recon_no}</span>`,
-                    `<span class="mono-num text-light">NT$ ${item.tw_bonus_total_twd.toLocaleString()}</span>`,
-                    `<span class="mono-num text-light">NT$ ${item.my_bonus_total_twd.toLocaleString()}</span>`,
-                    `<span class="mono-num text-warning">NT$ ${item.team_expenses_twd.toLocaleString()}</span>`,
-                    `<span class="mono-num text-info">NT$ ${item.operating_fund_reserve_twd.toLocaleString()}</span>`,
-                    `<strong class="mono-num text-success">NT$ ${item.net_distributable_profit_twd.toLocaleString()}</strong>`,
-                    `<span class="mono-num text-light">NT$ ${item.ray_share_twd.toLocaleString()}</span>`,
-                    dirText,
-                    statusBadge,
-                    actionBtn
-                ]);
+                return {
+                    period_month: `<strong class="mono-num text-light">${item.period_month}</strong>`,
+                    recon_no: `<span class="small mono-num text-muted">${item.recon_no}</span>`,
+                    tw_bonus_total_twd: `<span class="mono-num text-light">NT$ ${item.tw_bonus_total_twd.toLocaleString()}</span>`,
+                    my_bonus_total_twd: `<span class="mono-num text-light">NT$ ${item.my_bonus_total_twd.toLocaleString()}</span>`,
+                    team_expenses_twd: `<span class="mono-num text-warning">NT$ ${item.team_expenses_twd.toLocaleString()}</span>`,
+                    operating_fund_reserve_twd: `<span class="mono-num text-info">NT$ ${item.operating_fund_reserve_twd.toLocaleString()}</span>`,
+                    net_distributable_profit_twd: `<strong class="mono-num text-success">NT$ ${item.net_distributable_profit_twd.toLocaleString()}</strong>`,
+                    ray_share_twd: `<span class="mono-num text-light">NT$ ${item.ray_share_twd.toLocaleString()}</span>`,
+                    direction: dirText,
+                    status: statusBadge,
+                    actions: actionBtn
+                };
             });
 
-            reconDataTableInstance.draw();
+            reconDataTableInstance.clear().rows.add(rowsData).draw();
         }
 
         function updateFlowView(recon) {
@@ -981,52 +996,22 @@
 
         // 初始化 Chart.js 瀑布分流圖
         function initWaterfallChart() {
-            const ctx = document.getElementById('chartWaterfall').getContext('2d');
-            waterfallChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['雙國應發毛額', '台灣代扣稅保', '大馬107D稅', '公基金5%提撥', '代墊公費沖銷', '可分配淨利(50/50)'],
-                    datasets: [{
-                        label: '金流階梯變化 (NT$)',
-                        data: [576000, -51831, -2288, -24500, -22000, 500000],
-                        backgroundColor: [
-                            'rgba(139, 92, 246, 0.85)',
-                            'rgba(244, 63, 94, 0.85)',
-                            'rgba(244, 63, 94, 0.85)',
-                            'rgba(56, 189, 248, 0.85)',
-                            'rgba(245, 158, 11, 0.85)',
-                            'rgba(16, 185, 129, 0.85)'
-                        ],
-                        borderColor: '#120926',
-                        borderWidth: 2,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            grid: { color: 'rgba(139, 92, 246, 0.15)' },
-                            ticks: { color: '#c4b5fd', font: { family: 'JetBrains Mono', size: 10 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#c4b5fd', font: { size: 12 } }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return `金額：NT$ ${Math.abs(context.parsed.y).toLocaleString()}`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
+            if (typeof AppChart === 'undefined') return;
+            waterfallChartInstance = AppChart.render('chartWaterfall', AppChart.createBar({
+                labels: ['雙國應發毛額', '台灣代扣稅保', '大馬107D稅', '公基金5%提撥', '代墊公費沖銷', '可分配淨利(50/50)'],
+                data: [576000, -51831, -2288, -24500, -22000, 500000],
+                datasetLabel: '金流階梯變化',
+                colors: [
+                    'rgba(139, 92, 246, 0.85)',
+                    'rgba(244, 63, 94, 0.85)',
+                    'rgba(244, 63, 94, 0.85)',
+                    'rgba(56, 189, 248, 0.85)',
+                    'rgba(245, 158, 11, 0.85)',
+                    'rgba(16, 185, 129, 0.85)'
+                ],
+                unit: 'NT$',
+                yStepInteger: false
+            }));
         }
 
         function triggerExecuteSettlement(period) {

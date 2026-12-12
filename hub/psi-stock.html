@@ -36,7 +36,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -150,12 +150,12 @@
                 <nav aria-label="庫存工作區頁籤" class="mb-3">
                     <ul class="nav nav-tabs" id="stockViewTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-table" data-bs-toggle="tab" data-bs-target="#container-table-view" type="button" role="tab" aria-controls="container-table-view" aria-selected="true">
+                            <button class="nav-link active" id="tabTable" data-bs-toggle="tab" data-bs-target="#containerTableView" type="button" role="tab" aria-controls="containerTableView" aria-selected="true">
                                 <i class="fa-solid fa-table-list me-1"></i>庫存列表
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab" aria-controls="container-charts-view" aria-selected="false">
+                            <button class="nav-link" id="tabCharts" data-bs-toggle="tab" data-bs-target="#containerChartsView" type="button" role="tab" aria-controls="containerChartsView" aria-selected="false">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
                             </button>
                         </li>
@@ -166,7 +166,7 @@
                 <div class="tab-content" id="stockViewTabContent">
                     
                     <!-- 分頁 1：庫存表格清單視圖 -->
-                    <div class="tab-pane fade show active" id="container-table-view" role="tabpanel" aria-labelledby="tab-table">
+                    <div class="tab-pane fade show active" id="containerTableView" role="tabpanel" aria-labelledby="tabTable">
                         <article class="glass-panel p-3 mb-4">
                             <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-purple-subtle">
                                 <div class="d-flex align-items-center gap-2">
@@ -175,7 +175,7 @@
                             </header>
 
                             <div class="table-responsive">
-                                <table id="stockMasterTable" class="table table-dark-custom">
+                                <table id="tableStockMaster" class="table table-dark-custom">
                                     <thead>
                                         <tr>
                                             <th>庫存單號</th>
@@ -200,7 +200,7 @@
                     </div>
 
                     <!-- 分頁 2：統計圖表視圖 (彙整 8 張戰術圖表) -->
-                    <div class="tab-pane fade" id="container-charts-view" role="tabpanel" aria-labelledby="tab-charts">
+                    <div class="tab-pane fade" id="containerChartsView" role="tabpanel" aria-labelledby="tabCharts">
                         
                         <!-- 區塊 A：現貨數量與效期態勢 (4 聯甜甜圈佔比圖) -->
                         <article class="glass-panel p-3 mb-4">
@@ -344,17 +344,17 @@
         <!-- ==========================================================================
             4. 庫存批號維護 Modal (雙軌包裝架構版)
             ========================================================================== -->
-        <div class="modal fade" id="stockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalStock" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="stockModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalStockModalLabel">
                             <i class="fa-solid fa-box-archive text-primary me-1"></i>庫存批號主檔編輯
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-xl-4">
-                        <form id="stockForm" novalidate>
+                        <form id="formStock" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedAt" value="">
                             <input type="hidden" id="fieldCreatedBy" value="">

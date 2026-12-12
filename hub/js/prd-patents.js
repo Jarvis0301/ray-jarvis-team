@@ -428,12 +428,12 @@ function updateHudMetrics() {
     const active = patents.filter(p => p.is_active).length;
     const distinctProducts = new Set(appState.patentRels.map(r => r.product_id)).size;
 
-    $('#hud-total-patents').text(total);
-    $('#hud-invention-count').text(invention);
-    $('#hud-snq-count').text(snq);
-    $('#hud-gold-count').text(gold);
-    $('#hud-active-count').text(active);
-    $('#hud-rel-product-count').text(distinctProducts);
+    $('#hudTotalPatents').text(total);
+    $('#hudInventionCount').text(invention);
+    $('#hudSnqCount').text(snq);
+    $('#hudGoldCount').text(gold);
+    $('#hudActiveCount').text(active);
+    $('#hudRelProductCount').text(distinctProducts);
 }
 
 function renderPatentCards() {
@@ -516,8 +516,8 @@ function renderPatentCards() {
 }
 
 function renderPatentsTable() {
-    const $table = $('#patentsDataTable');
-    if ($.fn.DataTable.isDataTable('#patentsDataTable')) {
+    const $table = $('#tablePatents');
+    if ($.fn.DataTable.isDataTable('#tablePatents')) {
         $table.DataTable().destroy();
     }
     $table.find('tbody').empty();
@@ -553,17 +553,25 @@ function renderPatentsTable() {
 
     patentsTableInstance = $table.DataTable({
         data: dataSet,
+        autoWidth: false,
         order: [],
-        columnDefs: [
-            { className: 'cell-wrap', targets: [3, 4] },
-            { orderable: false, targets: [8] }
+        columns: [
+            { width: '70px' },
+            { width: '145px' },
+            { width: '110px' },
+            { width: '260px', className: 'cell-wrap' },
+            { width: '175px', className: 'cell-wrap' },
+            { width: '115px' },
+            { width: '105px' },
+            { width: '95px' },
+            { width: '145px', orderable: false }
         ]
     });
 }
 
 function renderPatentRelsTable() {
-    const $table = $('#patentRelsDataTable');
-    if ($.fn.DataTable.isDataTable('#patentRelsDataTable')) {
+    const $table = $('#tablePatentRels');
+    if ($.fn.DataTable.isDataTable('#tablePatentRels')) {
         $table.DataTable().destroy();
     }
     $table.find('tbody').empty();
@@ -597,10 +605,15 @@ function renderPatentRelsTable() {
 
     patentRelsTableInstance = $table.DataTable({
         data: dataSet,
+        autoWidth: false,
         order: [],
-        columnDefs: [
-            { className: 'cell-wrap', targets: [1, 2] },
-            { orderable: false, targets: [5] }
+        columns: [
+            { width: '120px' },
+            { width: '250px', className: 'cell-wrap' },
+            { width: '280px', className: 'cell-wrap' },
+            { width: '95px' },
+            { width: '155px' },
+            { width: '120px', orderable: false }
         ]
     });
 }
@@ -658,68 +671,68 @@ function updateModalRelBadgeCount() {
 
 function openPatentModalForCreate() {
     const nextId = generateNextPatentId();
-    $('#patentModalTitle').html('<i class="fa-solid fa-award text-primary me-1"></i>新增專利認證');
-    $('#pat_mode').val('add');
-    $('#pat_id').val(nextId);
-    $('#pat_no').val('');
-    $('#pat_type').val('發明專利');
-    $('#pat_title_zh').val('');
-    $('#pat_title_en').val('');
-    $('#pat_org').val('中華民國經濟部智慧財產局');
-    $('#pat_issue_date').val('');
-    $('#pat_sort_order').val((appState.patents.length + 1) * 10);
-    $('#pat_is_active').val('Y');
-    $('#pat_badge_url').val('');
-    $('#pat_cert_url').val('');
-    $('#pat_audit_box').addClass('d-none');
+    $('#modalPatentModalTitle').html('<i class="fa-solid fa-award text-primary me-1"></i>新增專利認證');
+    $('#patMode').val('add');
+    $('#patId').val(nextId);
+    $('#patNo').val('');
+    $('#patType').val('發明專利');
+    $('#patTitleZh').val('');
+    $('#patTitleEn').val('');
+    $('#patOrg').val('中華民國經濟部智慧財產局');
+    $('#patIssueDate').val('');
+    $('#patSortOrder').val((appState.patents.length + 1) * 10);
+    $('#patIsActive').val('Y');
+    $('#patBadgeUrl').val('');
+    $('#patCertUrl').val('');
+    $('#patAuditBox').addClass('d-none');
 
     $('#modalRelProductSearch').val('');
     renderModalRelChecklist('');
 
-    bootstrap.Tab.getOrCreateInstance(document.getElementById('modal-tab-basic-btn')).show();
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('patentModal')).show();
+    bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnModalTabBasic')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPatent')).show();
 }
 
 function openPatentModalForEdit(patentId) {
     const item = appState.patentMap.get(patentId);
     if (!item) return;
 
-    $('#patentModalTitle').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯專利認證（${escapeHtml(item.patent_no || item.patent_id)}）`);
-    $('#pat_mode').val('edit');
-    $('#pat_id').val(item.patent_id);
-    $('#pat_no').val(item.patent_no);
-    $('#pat_type').val(item.patent_type);
-    $('#pat_title_zh').val(item.title_zh);
-    $('#pat_title_en').val(item.title_en);
-    $('#pat_org').val(item.country_or_org);
-    $('#pat_issue_date').val(formatDateForInput(item.issue_date));
-    $('#pat_sort_order').val(item.sort_order);
-    $('#pat_is_active').val(item.is_active ? 'Y' : 'N');
-    $('#pat_badge_url').val(item.badge_icon_url);
-    $('#pat_cert_url').val(item.certificate_url);
+    $('#modalPatentModalTitle').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯專利認證（${escapeHtml(item.patent_no || item.patent_id)}）`);
+    $('#patMode').val('edit');
+    $('#patId').val(item.patent_id);
+    $('#patNo').val(item.patent_no);
+    $('#patType').val(item.patent_type);
+    $('#patTitleZh').val(item.title_zh);
+    $('#patTitleEn').val(item.title_en);
+    $('#patOrg').val(item.country_or_org);
+    $('#patIssueDate').val(formatDateForInput(item.issue_date));
+    $('#patSortOrder').val(item.sort_order);
+    $('#patIsActive').val(item.is_active ? 'Y' : 'N');
+    $('#patBadgeUrl').val(item.badge_icon_url);
+    $('#patCertUrl').val(item.certificate_url);
 
-    $('#pat_created_by_view').text(item.created_by || '-');
-    $('#pat_created_at_view').text(item.created_at || '-');
-    $('#pat_modified_by_view').text(item.modified_by || '-');
-    $('#pat_modified_at_view').text(item.modified_at || '-');
-    $('#pat_audit_box').removeClass('d-none');
+    $('#patCreatedByView').text(item.created_by || '-');
+    $('#patCreatedAtView').text(item.created_at || '-');
+    $('#patModifiedByView').text(item.modified_by || '-');
+    $('#patModifiedAtView').text(item.modified_at || '-');
+    $('#patAuditBox').removeClass('d-none');
 
     $('#modalRelProductSearch').val('');
     renderModalRelChecklist(item.patent_id);
 
-    bootstrap.Tab.getOrCreateInstance(document.getElementById('modal-tab-basic-btn')).show();
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('patentModal')).show();
+    bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnModalTabBasic')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPatent')).show();
 }
 
 async function savePatent() {
-    const mode = $('#pat_mode').val();
-    const patentId = String($('#pat_id').val() || '').trim();
-    const patentNo = String($('#pat_no').val() || '').trim();
-    const titleZh = String($('#pat_title_zh').val() || '').trim();
+    const mode = $('#patMode').val();
+    const patentId = String($('#patId').val() || '').trim();
+    const patentNo = String($('#patNo').val() || '').trim();
+    const titleZh = String($('#patTitleZh').val() || '').trim();
 
     if (!patentId || !patentNo || !titleZh) {
         AppToast.warning('請填寫必填欄位：專利／標章公號、專利中文名稱');
-        bootstrap.Tab.getOrCreateInstance(document.getElementById('modal-tab-basic-btn')).show();
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnModalTabBasic')).show();
         return;
     }
 
@@ -737,14 +750,14 @@ async function savePatent() {
         patent_id: patentId,
         patent_no: patentNo,
         title_zh: titleZh,
-        title_en: String($('#pat_title_en').val() || '').trim(),
-        country_or_org: String($('#pat_org').val() || '').trim(),
-        patent_type: $('#pat_type').val() || '發明專利',
-        badge_icon_url: String($('#pat_badge_url').val() || '').trim(),
-        certificate_url: String($('#pat_cert_url').val() || '').trim(),
-        issue_date: formatDateForSheet($('#pat_issue_date').val()),
-        sort_order: parseInt($('#pat_sort_order').val(), 10) || 0,
-        is_active: $('#pat_is_active').val() === 'Y',
+        title_en: String($('#patTitleEn').val() || '').trim(),
+        country_or_org: String($('#patOrg').val() || '').trim(),
+        patent_type: $('#patType').val() || '發明專利',
+        badge_icon_url: String($('#patBadgeUrl').val() || '').trim(),
+        certificate_url: String($('#patCertUrl').val() || '').trim(),
+        issue_date: formatDateForSheet($('#patIssueDate').val()),
+        sort_order: parseInt($('#patSortOrder').val(), 10) || 0,
+        is_active: $('#patIsActive').val() === 'Y',
         created_by: mode === 'edit' && existing ? existing.created_by : operator,
         created_at: mode === 'edit' && existing && existing.created_at ? existing.created_at : now,
         modified_by: operator,
@@ -770,7 +783,7 @@ async function savePatent() {
 
         await syncPatentRelationsForPatent(patentId, selectedRels, operator, now);
 
-        bootstrap.Modal.getInstance(document.getElementById('patentModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalPatent'))?.hide();
         await fetchGoogleSheetsData();
         AppToast.success(mode === 'edit' ? '專利認證已更新' : '已新增專利認證');
     } catch (err) {
@@ -877,13 +890,13 @@ async function deletePatent(patentId) {
 // 8. 單筆產品關聯 CRUD (prd_patent_rels)
 // ==========================================================================
 function populateRelModalSelects() {
-    const $patSel = $('#rel_patent_id');
+    const $patSel = $('#relPatentId');
     $patSel.empty();
     appState.patents.forEach(p => {
         $patSel.append(`<option value="${escapeHtml(p.patent_id)}">[${escapeHtml(p.patent_no)}] ${escapeHtml(p.title_zh)}</option>`);
     });
 
-    const $prdSel = $('#rel_product_id');
+    const $prdSel = $('#relProductId');
     $prdSel.empty();
     appState.products.forEach(prd => {
         $prdSel.append(`<option value="${escapeHtml(prd.product_id)}">[${escapeHtml(prd.region_code)}] ${escapeHtml(prd.name)} (${escapeHtml(prd.product_id)})</option>`);
@@ -896,11 +909,11 @@ function openPatentRelModalForCreate() {
         return;
     }
     populateRelModalSelects();
-    $('#patentRelModalTitle').html('<i class="fa-solid fa-link text-info me-1"></i>新增產品專利關聯');
-    $('#rel_mode').val('add');
-    $('#rel_id').val(generateNextPatentRelId());
-    $('#rel_sort_order').val(10);
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('patentRelModal')).show();
+    $('#modalPatentRelModalTitle').html('<i class="fa-solid fa-link text-info me-1"></i>新增產品專利關聯');
+    $('#relMode').val('add');
+    $('#relId').val(generateNextPatentRelId());
+    $('#relSortOrder').val(10);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPatentRel')).show();
 }
 
 function openPatentRelModalForEdit(relId) {
@@ -908,21 +921,21 @@ function openPatentRelModalForEdit(relId) {
     if (!rel) return;
 
     populateRelModalSelects();
-    $('#patentRelModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品專利關聯');
-    $('#rel_mode').val('edit');
-    $('#rel_id').val(rel.patent_rel_id);
-    $('#rel_patent_id').val(rel.patent_id);
-    $('#rel_product_id').val(rel.product_id);
-    $('#rel_sort_order').val(rel.sort_order);
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('patentRelModal')).show();
+    $('#modalPatentRelModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品專利關聯');
+    $('#relMode').val('edit');
+    $('#relId').val(rel.patent_rel_id);
+    $('#relPatentId').val(rel.patent_id);
+    $('#relProductId').val(rel.product_id);
+    $('#relSortOrder').val(rel.sort_order);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPatentRel')).show();
 }
 
 async function saveSinglePatentRel() {
-    const mode = $('#rel_mode').val();
-    const relId = String($('#rel_id').val() || '').trim();
-    const patentId = $('#rel_patent_id').val();
-    const productId = $('#rel_product_id').val();
-    const sortOrder = parseInt($('#rel_sort_order').val(), 10) || 0;
+    const mode = $('#relMode').val();
+    const relId = String($('#relId').val() || '').trim();
+    const patentId = $('#relPatentId').val();
+    const productId = $('#relProductId').val();
+    const sortOrder = parseInt($('#relSortOrder').val(), 10) || 0;
 
     if (!patentId || !productId) {
         AppToast.warning('請選擇專利項目與關聯產品');
@@ -958,7 +971,7 @@ async function saveSinglePatentRel() {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.PATENT_RELS, relId, rowArr, GAS_DEPLOY_ID.PRD);
         }
-        bootstrap.Modal.getInstance(document.getElementById('patentRelModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalPatentRel'))?.hide();
         await fetchGoogleSheetsData();
         AppToast.success(mode === 'edit' ? '關聯設定已更新' : '已新增產品專利關聯');
     } catch (err) {
@@ -1003,7 +1016,7 @@ function openCertPreviewModal(patentId) {
     $('#certPreviewPatentName').text(`${item.patent_no ? `[${item.patent_no}] ` : ''}${item.title_zh}`);
     $('#certPreviewMeta').text(`${item.country_or_org || '未指定機構'}${item.issue_date ? ` · 頒發日期：${item.issue_date}` : ''}`);
 
-    const $extLink = $('#certPreviewExternalLink');
+    const $extLink = $('#btnCertPreviewExternal');
     if (rawUrl) {
         $extLink.attr('href', rawUrl).removeClass('d-none');
     } else {
@@ -1016,5 +1029,5 @@ function openCertPreviewModal(patentId) {
         $('#certPreviewFrame').html('<div class="text-muted text-center p-4"><i class="fa-solid fa-file-circle-xmark fa-2x mb-2 opacity-50"></i><div>尚未設定證書圖檔 URL</div></div>');
     }
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('certPreviewModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCertPreview')).show();
 }

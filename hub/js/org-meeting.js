@@ -61,7 +61,7 @@ let ranksList = [];
 let selectedMeetingId = '';
 let activeModalMeetingId = '';
 let actionTrackerScope = 'PENDING';
-let dataTableInstance = null;
+let dataTableMeeting = null;
 let filterDockController = null;
 let isInitialized = false;
 
@@ -76,7 +76,7 @@ window.addEventListener('AppReady', async () => {
     isInitialized = true;
 
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     bindUIEvents();
@@ -89,19 +89,19 @@ function bindUIEvents() {
     });
 
     let keywordTimer = null;
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         clearTimeout(keywordTimer);
         keywordTimer = setTimeout(() => refreshAllViews(), 180);
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-meeting-type').val('ALL');
-        $('#filter-meeting-status').val('ALL');
-        $('#filter-host-partner').val('ALL');
-        $('#filter-recorder-partner').val('ALL');
-        $('#filter-meeting-month').val('ALL');
-        $('#filter-action-state').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterMeetingType').val('ALL');
+        $('#filterMeetingStatus').val('ALL');
+        $('#filterHostPartner').val('ALL');
+        $('#filterRecorderPartner').val('ALL');
+        $('#filterMeetingMonth').val('ALL');
+        $('#filterActionState').val('ALL');
+        $('#filterKeyword').val('');
         $('#btnClearKeyword').addClass('d-none');
         if (filterDockController) filterDockController.refresh();
         refreshAllViews();
@@ -109,8 +109,8 @@ function bindUIEvents() {
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-table-view' && dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
+        if (target === '#paneTableView' && dataTableMeeting) {
+            dataTableMeeting.columns.adjust().draw(false);
         }
     });
 
@@ -145,49 +145,49 @@ function bindUIEvents() {
         const meetingId = $(this).data('meeting-id');
         if (!meetingId) return;
         selectedMeetingId = meetingId;
-        const tabBtn = document.getElementById('tab-timeline-link');
+        const tabBtn = document.getElementById('tabTimelineLink');
         if (tabBtn) bootstrap.Tab.getOrCreateInstance(tabBtn).show();
         refreshAllViews();
     });
 
     // 新增待辦輸入列（表單內）
-    $('#btn-add-action-row').on('click', function () {
+    $('#btnAddActionRow').on('click', function () {
         appendFormActionRow();
     });
 
     $(document).on('click', '.btn-remove-form-action', function () {
         $(this).closest('.form-action-row').remove();
-        if ($('#form-action-list .form-action-row').length === 0) {
-            $('#form-action-list').html('<div class="text-muted small py-1 empty-action-hint">尚未新增待辦事項，可點擊右上方「新增待辦」建立。</div>');
+        if ($('#formActionList .form-action-row').length === 0) {
+            $('#formActionList').html('<div class="text-muted small py-1 empty-action-hint">尚未新增待辦事項，可點擊右上方「新增待辦」建立。</div>');
         }
     });
 
     // 會議日期變更時，新增模式自動更新會議編號建議值
-    $('#form-meeting-date').on('change', function () {
-        if ($('#form-mode').val() === 'add') {
-            $('#form-meeting-no').val(generateNextMeetingNo($(this).val()));
+    $('#formMeetingDate').on('change', function () {
+        if ($('#formMode').val() === 'add') {
+            $('#formMeetingNo').val(generateNextMeetingNo($(this).val()));
         }
     });
 
     // 表單送出（原生 form 已設 novalidate，統一由 AppToast 驗證提示）
-    $('#meetingForm').on('submit', async function (e) {
+    $('#formMeeting').on('submit', async function (e) {
         e.preventDefault();
         await saveMeetingRecord();
     });
 
     // 詳情 Modal 按鈕
-    $('#btn-modal-edit').on('click', function () {
+    $('#btnModalEdit').on('click', function () {
         if (!activeModalMeetingId) return;
-        const modalEl = document.getElementById('meetingDetailModal');
+        const modalEl = document.getElementById('modalMeetingDetail');
         const inst = bootstrap.Modal.getInstance(modalEl);
         if (inst) inst.hide();
         openMeetingModalForEdit(activeModalMeetingId);
     });
 
-    $('#btn-modal-delete').on('click', async function () {
+    $('#btnModalDelete').on('click', async function () {
         if (!activeModalMeetingId) return;
         const targetId = activeModalMeetingId;
-        const modalEl = document.getElementById('meetingDetailModal');
+        const modalEl = document.getElementById('modalMeetingDetail');
         const inst = bootstrap.Modal.getInstance(modalEl);
         if (inst) inst.hide();
         await deleteMeetingRecord(targetId);
@@ -377,11 +377,11 @@ function renderPriorityBadge(priority) {
 
 function populateFilterDropdowns() {
     const types = [...new Set(meetingsList.map(r => r.meeting_type).filter(Boolean))];
-    fillSelectOptions('#filter-meeting-type', 'ALL', '全部類型', types.map(v => ({ value: v, label: v })));
+    fillSelectOptions('#filterMeetingType', 'ALL', '全部類型', types.map(v => ({ value: v, label: v })));
 
     const hostIds = [...new Set(meetingsList.map(r => r.host_partner_id).filter(Boolean))];
     fillSelectOptions(
-        '#filter-host-partner',
+        '#filterHostPartner',
         'ALL',
         '全部主持人',
         hostIds.map(id => ({ value: id, label: getPartnerDisplayName(id) }))
@@ -390,7 +390,7 @@ function populateFilterDropdowns() {
 
     const recorderIds = [...new Set(meetingsList.map(r => r.recorder_partner_id).filter(Boolean))];
     fillSelectOptions(
-        '#filter-recorder-partner',
+        '#filterRecorderPartner',
         'ALL',
         '全部記錄人',
         recorderIds.map(id => ({ value: id, label: getPartnerDisplayName(id) }))
@@ -398,28 +398,28 @@ function populateFilterDropdowns() {
     );
 
     const months = [...new Set(meetingsList.map(r => extractMonthKey(r.meeting_date)).filter(Boolean))].sort().reverse();
-    fillSelectOptions('#filter-meeting-month', 'ALL', '全部月份', months.map(m => ({ value: m, label: m })));
+    fillSelectOptions('#filterMeetingMonth', 'ALL', '全部月份', months.map(m => ({ value: m, label: m })));
 }
 
 function populatePartnerSelectsInModal() {
     if (window.UISelectOptions && UISelectOptions.partner) {
         UISelectOptions.partner.populate({
-            target: '#form-host-partner-id',
+            target: '#formHostPartnerId',
             partners: partnersList,
             persons: personMasterList,
             displayMode: 2,
             placeholder: '（未指定／外部顧問）',
             searchable: true,
-            dropdownParent: '#meetingFormModal'
+            dropdownParent: '#modalMeetingForm'
         });
         UISelectOptions.partner.populate({
-            target: '#form-recorder-partner-id',
+            target: '#formRecorderPartnerId',
             partners: partnersList,
             persons: personMasterList,
             displayMode: 2,
             placeholder: '（未指定）',
             searchable: true,
-            dropdownParent: '#meetingFormModal'
+            dropdownParent: '#modalMeetingForm'
         });
         return;
     }
@@ -431,8 +431,8 @@ function populatePartnerSelectsInModal() {
         }))
         .sort((a, b) => a.label.localeCompare(b.label, 'zh-TW'));
 
-    fillSelectOptions('#form-host-partner-id', '', '（未指定／外部顧問）', partnerOptions);
-    fillSelectOptions('#form-recorder-partner-id', '', '（未指定）', partnerOptions);
+    fillSelectOptions('#formHostPartnerId', '', '（未指定／外部顧問）', partnerOptions);
+    fillSelectOptions('#formRecorderPartnerId', '', '（未指定）', partnerOptions);
 }
 
 function fillSelectOptions(selector, defaultVal, defaultLabel, items) {
@@ -451,13 +451,13 @@ function fillSelectOptions(selector, defaultVal, defaultLabel, items) {
 // 6. 篩選與視圖更新引擎
 // ============================================================================
 function getFilteredRecords() {
-    const type = $('#filter-meeting-type').val() || 'ALL';
-    const status = $('#filter-meeting-status').val() || 'ALL';
-    const hostId = $('#filter-host-partner').val() || 'ALL';
-    const recorderId = $('#filter-recorder-partner').val() || 'ALL';
-    const month = $('#filter-meeting-month').val() || 'ALL';
-    const actionState = $('#filter-action-state').val() || 'ALL';
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const type = $('#filterMeetingType').val() || 'ALL';
+    const status = $('#filterMeetingStatus').val() || 'ALL';
+    const hostId = $('#filterHostPartner').val() || 'ALL';
+    const recorderId = $('#filterRecorderPartner').val() || 'ALL';
+    const month = $('#filterMeetingMonth').val() || 'ALL';
+    const actionState = $('#filterActionState').val() || 'ALL';
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return meetingsList.filter(rec => {
         if (type !== 'ALL' && rec.meeting_type !== type) return false;
@@ -531,20 +531,20 @@ function updateHudSummary(records) {
         r.meeting_status === '已結束' || r.meeting_status === '待辦全結案' || r.meeting_status === '已完成'
     ).length;
 
-    $('#hud-total-meetings').text(totalMeetings.toLocaleString('zh-TW'));
-    $('#hud-month-meetings').text(monthMeetings.toLocaleString('zh-TW'));
-    $('#hud-total-actions').text(totalActions.toLocaleString('zh-TW'));
-    $('#hud-pending-actions').text(pendingActions.toLocaleString('zh-TW'));
-    $('#hud-avg-execution-rate').text(`${avgRate}%`);
-    $('#hud-closed-meetings').text(closedMeetings.toLocaleString('zh-TW'));
+    $('#hudTotalMeetings').text(totalMeetings.toLocaleString('zh-TW'));
+    $('#hudMonthMeetings').text(monthMeetings.toLocaleString('zh-TW'));
+    $('#hudTotalActions').text(totalActions.toLocaleString('zh-TW'));
+    $('#hudPendingActions').text(pendingActions.toLocaleString('zh-TW'));
+    $('#hudAvgExecutionRate').text(`${avgRate}%`);
+    $('#hudClosedMeetings').text(closedMeetings.toLocaleString('zh-TW'));
 }
 
 // ============================================================================
 // 7. 視圖渲染：時間軸與決議工作台 (Tab 1)
 // ============================================================================
 function renderTimelineView(records) {
-    const $container = $('#timeline-container');
-    $('#timeline-count-badge').text(`${records.length} 場`);
+    const $container = $('#timelineContainer');
+    $('#timelineCountBadge').text(`${records.length} 場`);
 
     if (records.length === 0) {
         $container.html('<div class="text-muted text-center py-5 small"><i class="fa-regular fa-folder-open fs-4 d-block mb-2"></i>目前篩選條件下無符合的會議紀錄</div>');
@@ -582,7 +582,7 @@ function renderTimelineView(records) {
 }
 
 function renderDetailWorkspace(records) {
-    const $canvas = $('#meeting-detail-canvas');
+    const $canvas = $('#meetingDetailCanvas');
     const rec = records.find(r => r.meeting_id === selectedMeetingId);
 
     if (!rec) {
@@ -710,45 +710,55 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
 // 8. 視圖渲染：會議紀錄總表 (Tab 2 DataTable - 物件資料 + columns 模式)
 // ============================================================================
 function renderDataTableView(records) {
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(records).draw(false);
+    if (dataTableMeeting) {
+        dataTableMeeting.clear().rows.add(records).draw(false);
         return;
     }
 
-    dataTableInstance = $('#meeting-datatable').DataTable({
+    dataTableMeeting = $('#tableMeeting').DataTable({
         data: records,
+        autoWidth: false,
         order: [[3, 'desc']],
         columns: [
             {
                 data: 'meeting_no',
+                width: '120px',
                 render: (data, type, row) => `<span class="text-key fw-semibold">${escapeHtml(data || row.meeting_id)}</span>`
             },
             {
                 data: 'meeting_type',
+                width: '105px',
                 render: data => renderTypeBadge(data)
             },
             {
                 data: 'meeting_title',
+                width: '250px',
                 render: (data, type, row) => `
-                    <div class="fw-semibold text-light">${escapeHtml(data)}</div>
-                    <div class="text-muted small">${escapeHtml(row.meeting_venue || '')}</div>
+                    <div class="cell-wrap">
+                        <div class="fw-semibold text-light">${escapeHtml(data)}</div>
+                        <div class="text-muted small">${escapeHtml(row.meeting_venue || '')}</div>
+                    </div>
                 `
             },
             {
                 data: 'meeting_date',
+                width: '115px',
                 render: data => `<span class="tabular-nums text-muted">${escapeHtml(data || '-')}</span>`
             },
             {
                 data: 'host_partner_id',
+                width: '110px',
                 render: data => escapeHtml(getPartnerDisplayName(data))
             },
             {
                 data: 'action_items',
+                width: '85px',
                 className: 'text-center',
                 render: data => `<span class="badge badge-gray-subtle tabular-nums">${Array.isArray(data) ? data.length : 0}</span>`
             },
             {
                 data: 'execution_rate',
+                width: '130px',
                 render: data => {
                     const rate = Number(data) || 0;
                     return `
@@ -761,23 +771,25 @@ function renderDataTableView(records) {
             },
             {
                 data: 'meeting_status',
+                width: '95px',
                 className: 'text-center',
                 render: data => renderStatusBadge(data)
             },
             {
                 data: 'meeting_id',
+                width: '110px',
                 orderable: false,
                 searchable: false,
                 className: 'text-end',
                 render: id => `
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-outline-info" title="檢視詳情" onclick="openMeetingDetailModal('${escapeHtml(id)}')">
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openMeetingDetailModal('${escapeHtml(id)}')">
                             <i class="fa-solid fa-eye"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-primary" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(id)}')">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(id)}')">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger" title="刪除" onclick="deleteMeetingRecord('${escapeHtml(id)}')">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteMeetingRecord('${escapeHtml(id)}')">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -787,8 +799,8 @@ function renderDataTableView(records) {
     });
 
     setTimeout(() => {
-        if (dataTableInstance) {
-            dataTableInstance.columns.adjust();
+        if (dataTableMeeting) {
+            dataTableMeeting.columns.adjust();
         }
     }, 50);
 }
@@ -797,7 +809,7 @@ function renderDataTableView(records) {
 // 9. 視圖渲染：跨會議待辦追蹤 (Tab 3)
 // ============================================================================
 function renderCrossActionView(records) {
-    const $container = $('#cross-action-list');
+    const $container = $('#crossActionList');
     const items = [];
 
     records.forEach(rec => {
@@ -867,7 +879,7 @@ function generateNextMeetingNo(dateStr) {
 }
 
 function appendFormActionRow(item = null) {
-    const $list = $('#form-action-list');
+    const $list = $('#formActionList');
     $list.find('.empty-action-hint').remove();
 
     const idx = $list.find('.form-action-row').length + 1;
@@ -914,7 +926,7 @@ function appendFormActionRow(item = null) {
 
 function collectFormActionItems() {
     const items = [];
-    $('#form-action-list .form-action-row').each(function (idx) {
+    $('#formActionList .form-action-row').each(function (idx) {
         const title = ($(this).find('.action-input-title').val() || '').trim();
         if (!title) return;
         items.push({
@@ -931,24 +943,24 @@ function collectFormActionItems() {
 
 function openMeetingModalForCreate() {
     const todayStr = new Date().toISOString().slice(0, 10);
-    $('#form-mode').val('add');
-    $('#form-meeting-id').val(generateNextMeetingId());
-    $('#meetingFormModalLabel').html('<i class="fa-solid fa-book-journal-whills text-primary me-1"></i>新增會議紀錄');
-    $('#form-meeting-no').val(generateNextMeetingNo(todayStr));
-    $('#form-meeting-type').val('團隊營運會議');
-    $('#form-meeting-status').val('已完成');
-    $('#form-meeting-title').val('');
-    $('#form-meeting-date').val(`${todayStr} 20:00`);
-    $('#form-host-partner-id').val('PTN-0001').trigger('change');
-    $('#form-recorder-partner-id').val('PTN-0002').trigger('change');
-    $('#form-meeting-venue').val('Google Meet');
-    $('#form-attendees-summary').val('');
-    $('#form-agenda-topics').val('');
-    $('#form-decisions-summary').val('');
-    $('#form-attachment-url').val('');
-    $('#form-action-list').html('<div class="text-muted small py-1 empty-action-hint">尚未新增待辦事項，可點擊右上方「新增待辦」建立。</div>');
+    $('#formMode').val('add');
+    $('#formMeetingId').val(generateNextMeetingId());
+    $('#modalMeetingFormModalLabel').html('<i class="fa-solid fa-book-journal-whills text-primary me-1"></i>新增會議紀錄');
+    $('#formMeetingNo').val(generateNextMeetingNo(todayStr));
+    $('#formMeetingType').val('團隊營運會議');
+    $('#formMeetingStatus').val('已完成');
+    $('#formMeetingTitle').val('');
+    $('#formMeetingDate').val(`${todayStr} 20:00`);
+    $('#formHostPartnerId').val('PTN-0001').trigger('change');
+    $('#formRecorderPartnerId').val('PTN-0002').trigger('change');
+    $('#formMeetingVenue').val('Google Meet');
+    $('#formAttendeesSummary').val('');
+    $('#formAgendaTopics').val('');
+    $('#formDecisionsSummary').val('');
+    $('#formAttachmentUrl').val('');
+    $('#formActionList').html('<div class="text-muted small py-1 empty-action-hint">尚未新增待辦事項，可點擊右上方「新增待辦」建立。</div>');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('meetingFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeetingForm')).show();
 }
 
 function openMeetingModalForEdit(meetingId) {
@@ -958,38 +970,38 @@ function openMeetingModalForEdit(meetingId) {
         return;
     }
 
-    $('#form-mode').val('edit');
-    $('#form-meeting-id').val(rec.meeting_id);
-    $('#meetingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯會議紀錄 - ${escapeHtml(rec.meeting_no || rec.meeting_id)}`);
-    $('#form-meeting-no').val(rec.meeting_no);
-    $('#form-meeting-type').val(rec.meeting_type);
-    $('#form-meeting-status').val(rec.meeting_status || '已完成');
-    $('#form-meeting-title').val(rec.meeting_title);
-    $('#form-meeting-date').val(rec.meeting_date);
-    $('#form-host-partner-id').val(rec.host_partner_id || '').trigger('change');
-    $('#form-recorder-partner-id').val(rec.recorder_partner_id || '').trigger('change');
-    $('#form-meeting-venue').val(rec.meeting_venue || '');
-    $('#form-attendees-summary').val(rec.attendees_summary || '');
-    $('#form-agenda-topics').val(rec.agenda_topics || '');
-    $('#form-decisions-summary').val(rec.decisions_summary || '');
-    $('#form-attachment-url').val(rec.attachment_url || '');
+    $('#formMode').val('edit');
+    $('#formMeetingId').val(rec.meeting_id);
+    $('#modalMeetingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯會議紀錄 - ${escapeHtml(rec.meeting_no || rec.meeting_id)}`);
+    $('#formMeetingNo').val(rec.meeting_no);
+    $('#formMeetingType').val(rec.meeting_type);
+    $('#formMeetingStatus').val(rec.meeting_status || '已完成');
+    $('#formMeetingTitle').val(rec.meeting_title);
+    $('#formMeetingDate').val(rec.meeting_date);
+    $('#formHostPartnerId').val(rec.host_partner_id || '').trigger('change');
+    $('#formRecorderPartnerId').val(rec.recorder_partner_id || '').trigger('change');
+    $('#formMeetingVenue').val(rec.meeting_venue || '');
+    $('#formAttendeesSummary').val(rec.attendees_summary || '');
+    $('#formAgendaTopics').val(rec.agenda_topics || '');
+    $('#formDecisionsSummary').val(rec.decisions_summary || '');
+    $('#formAttachmentUrl').val(rec.attachment_url || '');
 
-    const $actionList = $('#form-action-list').empty();
+    const $actionList = $('#formActionList').empty();
     if (rec.action_items.length > 0) {
         rec.action_items.forEach(item => appendFormActionRow(item));
     } else {
         $actionList.html('<div class="text-muted small py-1 empty-action-hint">尚未新增待辦事項，可點擊右上方「新增待辦」建立。</div>');
     }
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('meetingFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeetingForm')).show();
 }
 
 function openMeetingDetailModal(meetingId) {
     const rec = meetingsList.find(r => r.meeting_id === meetingId);
     if (!rec) return;
     activeModalMeetingId = meetingId;
-    $('#meeting-detail-modal-body').html(buildMeetingDetailHtml(rec, false));
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('meetingDetailModal')).show();
+    $('#modalMeetingDetailModalBody').html(buildMeetingDetailHtml(rec, false));
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeetingDetail')).show();
 }
 
 function buildMeetingRowArray(rec) {
@@ -1023,14 +1035,14 @@ function formatNowTimestamp() {
 }
 
 async function saveMeetingRecord() {
-    const mode = $('#form-mode').val();
-    const meetingId = ($('#form-meeting-id').val() || '').trim();
-    const meetingNo = ($('#form-meeting-no').val() || '').trim();
-    const meetingTitle = ($('#form-meeting-title').val() || '').trim();
-    const meetingType = ($('#form-meeting-type').val() || '').trim();
-    const meetingDate = ($('#form-meeting-date').val() || '').trim();
-    const meetingVenue = ($('#form-meeting-venue').val() || '').trim();
-    const agendaTopics = ($('#form-agenda-topics').val() || '').trim();
+    const mode = $('#formMode').val();
+    const meetingId = ($('#formMeetingId').val() || '').trim();
+    const meetingNo = ($('#formMeetingNo').val() || '').trim();
+    const meetingTitle = ($('#formMeetingTitle').val() || '').trim();
+    const meetingType = ($('#formMeetingType').val() || '').trim();
+    const meetingDate = ($('#formMeetingDate').val() || '').trim();
+    const meetingVenue = ($('#formMeetingVenue').val() || '').trim();
+    const agendaTopics = ($('#formAgendaTopics').val() || '').trim();
 
     if (!meetingNo) {
         AppToast.warning('請填寫會議編號');
@@ -1069,16 +1081,16 @@ async function saveMeetingRecord() {
         meeting_title: meetingTitle,
         meeting_type: meetingType,
         meeting_date: meetingDate,
-        host_partner_id: $('#form-host-partner-id').val() || '',
-        recorder_partner_id: $('#form-recorder-partner-id').val() || '',
+        host_partner_id: $('#formHostPartnerId').val() || '',
+        recorder_partner_id: $('#formRecorderPartnerId').val() || '',
         meeting_venue: meetingVenue,
-        attendees_summary: ($('#form-attendees-summary').val() || '').trim(),
+        attendees_summary: ($('#formAttendeesSummary').val() || '').trim(),
         agenda_topics: agendaTopics,
-        decisions_summary: ($('#form-decisions-summary').val() || '').trim(),
+        decisions_summary: ($('#formDecisionsSummary').val() || '').trim(),
         action_items: actionItems,
         execution_rate: executionRate,
-        meeting_status: $('#form-meeting-status').val() || '已完成',
-        attachment_url: ($('#form-attachment-url').val() || '').trim(),
+        meeting_status: $('#formMeetingStatus').val() || '已完成',
+        attachment_url: ($('#formAttachmentUrl').val() || '').trim(),
         created_by: existing ? existing.created_by : actor,
         created_at: existing ? existing.created_at : nowTs,
         modified_by: actor,
@@ -1086,7 +1098,7 @@ async function saveMeetingRecord() {
     };
 
     const rowDataArray = buildMeetingRowArray(recordObj);
-    const $btn = $('#btn-save-meeting');
+    const $btn = $('#btnSaveMeeting');
     $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>儲存中...');
 
     try {
@@ -1103,7 +1115,7 @@ async function saveMeetingRecord() {
             AppToast.success(`會議紀錄【${meetingNo}】已成功更新！`);
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('meetingFormModal')).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeetingForm')).hide();
         populateFilterDropdowns();
         refreshAllViews();
     } catch (err) {

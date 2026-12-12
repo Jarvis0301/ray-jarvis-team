@@ -697,31 +697,16 @@
             }
 
             function initChart() {
-                const ctx = document.getElementById('chartSvDistribution').getContext('2d');
-                chartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: partnerPool.map(p => p.name.split(' ')[0]),
-                        datasets: [{
-                            data: partnerPool.map(p => p.recommendedSv),
-                            backgroundColor: ['#a855f7', '#06b6d4', '#f59e0b', '#10b981'],
-                            borderColor: '#120d24',
-                            borderWidth: 2,
-                            hoverOffset: 4
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'right',
-                                labels: { color: '#f5f3ff', boxWidth: 12, font: { family: 'Noto Sans TC', size: 11 } }
-                            }
-                        },
-                        cutout: '70%'
-                    }
+                if (typeof AppChart === 'undefined') return;
+                const cfg = AppChart.createDoughnut({
+                    labels: partnerPool.map(p => p.name.split(' ')[0]),
+                    data: partnerPool.map(p => p.recommendedSv),
+                    colors: ['#a855f7', '#06b6d4', '#f59e0b', '#10b981'],
+                    cutout: '70%',
+                    unit: 'SV'
                 });
+                cfg.options.plugins.legend.position = 'right';
+                chartInstance = AppChart.render('chartSvDistribution', cfg);
             }
 
             function updateChart(pool) {

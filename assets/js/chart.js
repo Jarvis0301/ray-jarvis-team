@@ -26,13 +26,14 @@ const AppChart = {
     tokens: {
         text: '#f5f3ff',
         textMuted: '#94a3b8',
+        muted: '#64748b',
         grid: 'rgba(255, 255, 255, 0.06)',
         gridActive: 'rgba(139, 92, 246, 0.20)',
         border: 'rgba(255, 255, 255, 0.12)',
         palette: [
             '#8b5cf6', '#38bdf8', '#10b981', '#fbbf24', '#f43f5e',
             '#a855f7', '#06b6d4', '#f97316', '#ec4899', '#34d399',
-            '#6366f1', '#eab308', '#14b8a6', '#64748b'
+            '#6366f1', '#eab308', '#14b8a6'
         ]
     },
 
@@ -125,6 +126,45 @@ const AppChart = {
     },
 
     /**
+     * 輔助工具：判斷圖表標籤是否為「未填 / 未知 / 未設定」等缺漏分類
+     * 依全站規範，此類分類一律以灰色 (tokens.muted: #64748b) 表示
+     * 
+     * @param {string} label - 類別標籤文字
+     * @returns {boolean}
+     */
+    isMutedLabel(label) {
+        if (label === null || label === undefined) return true;
+        const s = String(label).trim();
+        if (!s || s === '-' || s === '—' || s === 'N/A' || s === 'null' || s === 'undefined') return true;
+        return /^(未填寫?|未知|未設定|未分類|不詳|不明|無資料|暫無資料|個資未知|中間未知|unfilled|unknown|unset|unspecified|none)$/i.test(s)
+            || /(?:未填寫?|未知|未設定|不詳|unfilled|unknown|unset|unspecified)/i.test(s);
+    },
+
+    /**
+     * 輔助工具：依類別標籤與傳入色彩自動解析各項目顏色
+     * 凡屬 isMutedLabel() 之標籤，強制覆寫為 tokens.muted (#64748b)
+     * 
+     * @param {Array<string>} labels - 類別標籤陣列
+     * @param {string|Array<string>|null} colors - 單一色碼、色碼陣列或 null
+     * @returns {Array<string>} 與 labels 等長的色彩陣列
+     */
+    resolveCategoryColors(labels = [], colors = null) {
+        const self = this;
+        let paletteIdx = 0;
+        const hasCustomArray = Array.isArray(colors) && colors.length > 0;
+        const singleColor = (typeof colors === 'string' && colors.trim() !== '') ? colors.trim() : null;
+
+        return labels.map((lbl, idx) => {
+            if (self.isMutedLabel(lbl)) return self.tokens.muted;
+            if (singleColor) return singleColor;
+            if (hasCustomArray) return colors[idx % colors.length];
+            const c = self.tokens.palette[paletteIdx % self.tokens.palette.length];
+            paletteIdx += 1;
+            return c;
+        });
+    },
+
+    /**
      * 統一實例註冊與銷毀管理器
      * 杜絕 Canvas is already in use 崩潰報錯，實現切換頁籤與快速篩選時的平滑重繪
      * 
@@ -135,6 +175,21 @@ const AppChart = {
     render(canvasId, config) {
         const el = typeof canvasId === 'string' ? document.getElementById(canvasId) : canvasId;
         if (!el) return null;
+
+        // 全域防禦：若為單一資料集之分類圖表，強制將「未填 / 未知」等標籤設為灰色 (tokens.muted)
+        if (config && config.data && Array.isArray(config.data.labels) && Array.isArray(config.data.datasets) && config.data.datasets.length === 1) {
+            const ds = config.data.datasets[0];
+            if (['doughnut', 'pie', 'polarArea', 'bar'].includes(config.type) && ds && ds.backgroundColor) {
+                const labels = config.data.labels;
+                if (typeof ds.backgroundColor === 'string') {
+                    ds.backgroundColor = this.resolveCategoryColors(labels, ds.backgroundColor);
+                } else if (Array.isArray(ds.backgroundColor)) {
+                    ds.backgroundColor = labels.map((lbl, i) =>
+                        this.isMutedLabel(lbl) ? this.tokens.muted : ds.backgroundColor[i % ds.backgroundColor.length]
+                    );
+                }
+            }
+        }
 
         // 核心防禦：向 Chart.js 註冊中心檢查並銷毀可能脫鉤的既有實例
         const existingChart = Chart.getChart(el);
@@ -315,15 +370,8 @@ const AppChart = {
         const valAxis = isHorizontal ? 'x' : 'y';
         const catAxis = isHorizontal ? 'y' : 'x';
 
-        // 色彩容錯處理：相容單一字串全同色、多色陣列與調色盤輪播
-        let bgColors;
-        if (typeof colors === 'string' && colors.trim() !== '') {
-            bgColors = colors.trim();
-        } else if (Array.isArray(colors) && colors.length > 0) {
-            bgColors = colors;
-        } else {
-            bgColors = labels.map((_, idx) => self.tokens.palette[idx % self.tokens.palette.length]);
-        }
+        // 色彩容錯處理：相容單一字串全同色、多色陣列與調色盤輪播（未填/未知自動轉灰色）
+        const bgColors = self.resolveCategoryColors(labels, colors);
 
         const config = {
             type: 'bar',
@@ -405,16 +453,7 @@ const AppChart = {
         const total = data.reduce((acc, cur) => acc + (Number(cur) || 0), 0);
         const isEmpty = total === 0 || labels.length === 0;
 
-        let bgColors;
-        if (isEmpty) {
-            bgColors = ['#334155'];
-        } else if (typeof colors === 'string' && colors.trim() !== '') {
-            bgColors = labels.map(() => colors.trim());
-        } else if (Array.isArray(colors) && colors.length > 0) {
-            bgColors = colors;
-        } else {
-            bgColors = self.tokens.palette.slice(0, labels.length);
-        }
+        const bgColors = isEmpty ? ['#334155'] : self.resolveCategoryColors(labels, colors);
 
         return {
             type: 'pie',
@@ -485,16 +524,7 @@ const AppChart = {
         const total = data.reduce((acc, cur) => acc + (Number(cur) || 0), 0);
         const isEmpty = total === 0 || labels.length === 0;
 
-        let bgColors;
-        if (isEmpty) {
-            bgColors = ['#334155'];
-        } else if (typeof colors === 'string' && colors.trim() !== '') {
-            bgColors = labels.map(() => colors.trim());
-        } else if (Array.isArray(colors) && colors.length > 0) {
-            bgColors = colors;
-        } else {
-            bgColors = self.tokens.palette.slice(0, labels.length);
-        }
+        const bgColors = isEmpty ? ['#334155'] : self.resolveCategoryColors(labels, colors);
 
         const plugins = [];
         // 幾何真圓心垂直置中插件：精確讀取 DatasetMeta 弧形中心，杜絕底部圖例拉偏中心
@@ -685,14 +715,7 @@ const AppChart = {
         decimals = null
     } = {}) {
         const self = this;
-        let bgColors;
-        if (typeof colors === 'string' && colors.trim() !== '') {
-            bgColors = labels.map(() => self.toRgba(colors.trim(), 0.72));
-        } else if (Array.isArray(colors) && colors.length > 0) {
-            bgColors = colors.map(c => self.toRgba(c, 0.72));
-        } else {
-            bgColors = self.tokens.palette.slice(0, labels.length).map(c => self.toRgba(c, 0.72));
-        }
+        const bgColors = self.resolveCategoryColors(labels, colors).map(c => self.toRgba(c, 0.72));
 
         return {
             type: 'polarArea',

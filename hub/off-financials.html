@@ -318,7 +318,7 @@
                 <div class="col-lg-4 col-md-5 text-md-end text-start">
                     <div class="d-inline-flex flex-wrap gap-2">
                         <button class="btn btn-outline-success btn-sm" id="btnExportSummary" onclick="FinancialEngine.exportQuickSummary()"><i class="fa-solid fa-download me-1"></i>下載財報摘要</button>
-                        <button class="btn btn-outline-info btn-sm" id="btnSyncGoogleSheets" onclick="FinancialEngine.refreshFromSheet()">
+                        <button class="btn btn-outline-info btn-sm" id="btnManualSync" onclick="FinancialEngine.refreshFromSheet()">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                     </div>
@@ -435,11 +435,11 @@
                     <div class="pitch-card">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-building-shield text-info me-1"></i>【破除吸金與倒閉疑慮】</span>
-                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch-1')">
+                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch1')">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-1">
+                        <p class="text-muted small mb-0" id="pitch1">
                             「葡眾的母公司是臺灣證券交易所股票上市逾 50 年的葡萄王生技（代號 1707），集團年營收突破 100 億元，所有財報由四大會計師事務所嚴格簽證並公開在證交所觀測站，財務完全透明、體質零負債疑慮，是全台灣最穩健的事業平台！」
                         </p>
                     </div>
@@ -449,11 +449,11 @@
                     <div class="pitch-card">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-crown text-warning me-1"></i>【葡眾獲利造血實力】</span>
-                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch-2')">
+                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch2')">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-2">
+                        <p class="text-muted small mb-0" id="pitch2">
                             「葡萄王集團每年百億營收中，超過 82% 來自葡眾這條黃金通路！這證明葡眾產品（如樟芝益、995、康爾喜益生菌）在市場具備極度強大的剛性回購力，不是靠拉人頭，而是真正建立在全台消費者對高品質機能食品的每日需求上。」
                         </p>
                     </div>
@@ -463,11 +463,11 @@
                     <div class="pitch-card">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-hand-holding-dollar text-success me-1"></i>【高獲利與制度永續】</span>
-                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch-3')">
+                            <button class="btn btn-sm btn-outline-light copy-pill" onclick="FinancialEngine.copyPitch('pitch3')">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-3">
+                        <p class="text-muted small mb-0" id="pitch3">
                             「母公司葡萄王連續多年 EPS 穩居 9~10 元高水準，且每年現金股利配發率高達 70% 以上，顯示公司現金流極度充沛。唯有具備強大獲利底氣的母公司，才能保障葡眾獎金制度長年不縮水、不歸零，讓夥伴的每一分努力都能累積為永續被動收入。」
                         </p>
                     </div>
@@ -489,7 +489,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="financialDataTable" class="table table-hover align-middle">
+                <table id="tableFinancial" class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>年度</th>
@@ -629,11 +629,9 @@
                 const uvacoRevenues = displayData.map(d => d.uvaco_revenue_billion);
                 const ratios = displayData.map(d => d.uvaco_share_ratio);
 
-                if (revenueChartInstance) {
-                    revenueChartInstance.destroy();
-                }
+                if (typeof AppChart === 'undefined') return;
 
-                revenueChartInstance = new Chart(ctx, {
+                revenueChartInstance = AppChart.render('revenueStructureChart', {
                     type: 'bar',
                     data: {
                         labels: labels,
@@ -679,30 +677,31 @@
                         plugins: {
                             legend: {
                                 labels: {
-                                    color: '#faf5ff',
-                                    font: { size: 11 }
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 }
                                 }
                             },
                             tooltip: {
                                 backgroundColor: 'rgba(21, 10, 33, 0.95)',
                                 titleColor: '#ffffff',
-                                bodyColor: '#faf5ff',
+                                bodyColor: AppChart.tokens.text,
                                 borderColor: '#a855f7',
                                 borderWidth: 1
                             }
                         },
                         scales: {
                             x: {
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
-                                ticks: { color: '#9e8eb3' }
+                                grid: { color: AppChart.tokens.grid },
+                                ticks: { color: AppChart.tokens.text, font: { size: 12 } }
                             },
                             y: {
                                 type: 'linear',
                                 display: true,
                                 position: 'left',
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
+                                grid: { color: AppChart.tokens.grid },
                                 ticks: {
-                                    color: '#9e8eb3',
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 },
                                     callback: val => val + ' 億'
                                 }
                             },
@@ -715,6 +714,7 @@
                                 max: 95,
                                 ticks: {
                                     color: '#fde047',
+                                    font: { size: 12 },
                                     callback: val => val + '%'
                                 }
                             }
@@ -725,77 +725,23 @@
 
             // 渲染 EPS 與現金股利走勢圖
             function renderEpsChart(data) {
-                const ctx = document.getElementById('epsDividendChart').getContext('2d');
+                if (typeof AppChart === 'undefined') return;
                 const displayData = [...data].reverse();
 
                 const labels = displayData.map(d => d.fiscal_year + '年');
                 const epsList = displayData.map(d => d.eps);
                 const dividendList = displayData.map(d => d.cash_dividend);
 
-                if (epsChartInstance) {
-                    epsChartInstance.destroy();
-                }
-
-                epsChartInstance = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: '每股盈餘 EPS (元)',
-                                data: epsList,
-                                borderColor: '#34d399',
-                                backgroundColor: 'rgba(52, 211, 153, 0.15)',
-                                fill: true,
-                                tension: 0.35,
-                                borderWidth: 2.5,
-                                pointBackgroundColor: '#34d399'
-                            },
-                            {
-                                label: '現金股利 (元)',
-                                data: dividendList,
-                                borderColor: '#fb7185',
-                                backgroundColor: 'rgba(251, 113, 133, 0.1)',
-                                fill: true,
-                                tension: 0.35,
-                                borderWidth: 2.5,
-                                pointBackgroundColor: '#fb7185'
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                labels: {
-                                    color: '#faf5ff',
-                                    font: { size: 11 }
-                                }
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(21, 10, 33, 0.95)',
-                                titleColor: '#ffffff',
-                                bodyColor: '#faf5ff',
-                                borderColor: '#ec4899',
-                                borderWidth: 1
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
-                                ticks: { color: '#9e8eb3' }
-                            },
-                            y: {
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
-                                ticks: {
-                                    color: '#9e8eb3',
-                                    callback: val => 'NT$ ' + val
-                                }
-                            }
-                        }
-                    }
-                });
+                epsChartInstance = AppChart.render('epsDividendChart', AppChart.createMultiLine({
+                    labels: labels,
+                    datasets: [
+                        { label: '每股盈餘 EPS', data: epsList, color: '#34d399' },
+                        { label: '現金股利', data: dividendList, color: '#fb7185' }
+                    ],
+                    unit: '元',
+                    decimals: 2,
+                    yStepInteger: false
+                }));
             }
 
             // 渲染 DataTable.js 明細表
@@ -825,8 +771,10 @@
                     dataTableInstance.destroy();
                 }
 
-                dataTableInstance = $('#financialDataTable').DataTable({
-                    responsive: true,
+                dataTableInstance = $('#tableFinancial').DataTable({
+                    scrollX: true,
+                    autoWidth: true,
+                    responsive: false,
                     pageLength: 10,
                     order: [[0, 'desc']], // 依年度降序
                     language: {

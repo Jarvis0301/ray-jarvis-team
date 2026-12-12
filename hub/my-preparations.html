@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-clipboard-list text-primary me-1"></i>總項目數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-preps">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalPreps">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已完成</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-done-preps">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudDonePreps">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-regular fa-clock text-warning me-1"></i>未完成／辦理中</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-pending-preps">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudPendingPreps">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-gauge-high text-cyan me-1"></i>完成率</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-completion-rate">0%</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudCompletionRate">0%</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-stamp text-info me-1"></i>已核對確認</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-confirmed-preps">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudConfirmedPreps">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>到期／逾期</span>
-                                    <span class="text-danger fs-6 fw-bold" id="hud-overdue-preps">0</span>
+                                    <span class="text-danger fs-6 fw-bold" id="hudOverduePreps">0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -144,10 +144,10 @@
                     </div>
 
                     <div class="col-12 col-md-12 col-xl-5">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="項目名稱 / 負責人 / 參考字號 / 備忘...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="項目名稱 / 負責人 / 參考字號 / 備忘...">
                     </div>
                 </div>
             </section>
@@ -163,7 +163,7 @@
                     <span class="small text-secondary">點擊左側核取方塊可快速切換完成狀態</span>
                 </div>
                 <div class="table-responsive">
-                    <table id="prep-datatable" class="table table-dark-custom w-100">
+                    <table id="tablePrep" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1080px;">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 48px;">完成</th>
@@ -177,7 +177,7 @@
                                 <th>操作</th>
                             </tr>
                         </thead>
-                        <tbody id="prep-table-body"></tbody>
+                        <tbody id="prepTableBody"></tbody>
                     </table>
                 </div>
             </section>
@@ -187,18 +187,18 @@
         <!-- ==========================================================================
              4. 新增 / 編輯行前準備 Modal (嚴格對應表 802 共 14 欄)
              ========================================================================== -->
-        <div class="modal fade" id="prepModal" tabindex="-1" aria-labelledby="prepModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalPrep" tabindex="-1" aria-labelledby="modalPrepModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="prepModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalPrepModalLabel">
                             <i class="fa-solid fa-list-check text-primary me-1"></i>行前準備項目
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="prepForm" novalidate>
+                        <form id="formPrep" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -271,7 +271,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSavePrep" onclick="savePrepItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存項目

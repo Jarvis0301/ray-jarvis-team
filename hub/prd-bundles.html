@@ -35,7 +35,7 @@
 
                 <div class="col-12 col-md-4 text-md-end">
                     <div class="d-flex gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <button class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenNewBundleModal">
@@ -51,7 +51,7 @@
                     <div class="col-12 col-xl-7">
                         <div class="d-flex flex-wrap gap-2" id="dimensionFilterPills">
                             <button type="button" class="filter-pill-btn active" data-dimension="ALL">
-                                <i class="fa-solid fa-layer-group me-1"></i>全部組合 <span class="badge bg-secondary bg-opacity-25 text-light ms-1" id="count-ALL">0</span>
+                                <i class="fa-solid fa-layer-group me-1"></i>全部組合 <span class="badge bg-secondary bg-opacity-25 text-light ms-1" id="countALL">0</span>
                             </button>
                             <button type="button" class="filter-pill-btn" data-dimension="腸道機能">
                                 <i class="fa-solid fa-bacteria me-1"></i>腸道機能
@@ -103,7 +103,7 @@
             <!-- 資料表視圖 -->
             <section id="bundleTableSection" class="glass-panel p-3 mb-4 d-none">
                 <div class="table-responsive">
-                    <table id="bundlesTable" class="table table-dark-custom w-100 align-middle">
+                    <table id="tableBundles" class="table table-dark-custom table-fixed-layout w-100 align-middle" style="min-width: 1180px;">
                         <thead>
                             <tr>
                                 <th>代碼</th>
@@ -175,14 +175,14 @@
         </main>
 
         <!-- 檢視組合明細 Modal -->
-        <div class="modal fade" id="bundleDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalBundleDetail" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="detailModalTitle">組合明細</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalDetailModalTitle">組合明細</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <div class="modal-body p-4" id="detailModalBody"></div>
+                    <div class="modal-body p-4" id="modalDetailModalBody"></div>
                     <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>關閉
@@ -193,14 +193,14 @@
         </div>
 
         <!-- 新增 / 編輯產品組合 Modal -->
-        <div class="modal fade" id="bundleFormModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalBundleForm" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="bundleFormModalTitle">新增產品組合</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalBundleFormModalTitle">新增產品組合</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="bundleForm">
+                    <form id="formBundle">
                         <div class="modal-body p-4">
                             <input type="hidden" id="formBundleMode" value="CREATE">
                             <div class="row g-3">

@@ -46,7 +46,7 @@ let appState = {
 
 let cartState = {}; // { product_code: qty }
 let currentView = "card";
-let dataTableInstance = null;
+let dataTableProduct = null;
 let isInitialized = false;
 
 // 圖表指標切換度量全域變數
@@ -582,7 +582,7 @@ function bindEvents() {
         renderProducts();
     });
 
-    $("#rank-select").on("change", function () {
+    $("#rankSelect").on("change", function () {
         updateCartSummary();
     });
 
@@ -594,10 +594,10 @@ function bindEvents() {
             $("#orderSettingsChevron").removeClass("fa-chevron-up").addClass("fa-chevron-down");
         });
 
-    $("#btn-view-card").on("click", function () {
+    $("#btnViewCard").on("click", function () {
         if (currentView !== "card") {
             currentView = "card";
-            $("#btn-view-table").removeClass("active");
+            $("#btnViewTable").removeClass("active");
             $(this).addClass("active");
             $("#productGrid").removeClass("d-none");
             $("#productTableCard").addClass("d-none");
@@ -605,10 +605,10 @@ function bindEvents() {
         }
     });
 
-    $("#btn-view-table").on("click", function () {
+    $("#btnViewTable").on("click", function () {
         if (currentView !== "table") {
             currentView = "table";
-            $("#btn-view-card").removeClass("active");
+            $("#btnViewCard").removeClass("active");
             $(this).addClass("active");
             $("#productGrid").addClass("d-none");
             $("#productTableCard").removeClass("d-none");
@@ -627,10 +627,10 @@ function bindEvents() {
         setupIframeFloatingPositionEngine();
     });
 
-    $("#btn-export-excel").on("click", exportOrderToExcel);
-    $("#btn-export-pdf").on("click", exportOrderToPDF);
+    $("#btnExportExcel").on("click", exportOrderToExcel);
+    $("#btnExportPdf").on("click", exportOrderToPDF);
 
-    $("#btn-clear-all").on("click", function () {
+    $("#btnClearAll").on("click", function () {
         if (Object.keys(cartState).length === 0) {
             AppToast.warning("購物車目前為空！");
             return;
@@ -776,11 +776,11 @@ function renderProducts() {
             $grid.append(cardHtml);
         });
     } else {
-        const $tbody = $("#productTable tbody");
+        const $tbody = $("#tableProduct tbody");
         
         if (filtered.length === 0) {
-            if (dataTableInstance) {
-                dataTableInstance.clear().draw();
+            if (dataTableProduct) {
+                dataTableProduct.clear().draw();
             } else {
                 $tbody.html(`
                     <tr>
@@ -833,10 +833,10 @@ function renderProducts() {
             });
 
             // 複用既有實例，不再反覆銷毀重建
-            if (dataTableInstance) {
-                dataTableInstance.clear().rows.add(formatted).draw();
+            if (dataTableProduct) {
+                dataTableProduct.clear().rows.add(formatted).draw();
             } else {
-                dataTableInstance = $('#productTable').DataTable({
+                dataTableProduct = $('#tableProduct').DataTable({
                     data: formatted,
                     order: [[1, 'asc']],
                     columns: [
@@ -849,7 +849,7 @@ function renderProducts() {
                     ]
                 });
 
-                dataTableInstance.on('draw', function () {
+                dataTableProduct.on('draw', function () {
                     Object.keys(cartState).forEach(id => {
                         updateQtyInputsUI(id);
                     });
@@ -972,7 +972,7 @@ function updateQtyInputsUI(id, activeInput = null) {
 // 9. 訂購試算摘要與運費/回饋金計算 (修復重複累加 Bug 3)
 // ==========================================
 function updateCartSummary() {
-    const $container = $("#cart-items-container");
+    const $container = $("#cartItemsContainer");
     $container.empty();
 
     let totalItemsCount = 0;
@@ -989,39 +989,39 @@ function updateCartSummary() {
         : (appState.twRegion === 'DELIVERY');
 
     if (isDelivery) {
-        $("#shipping-progress-container").removeClass("d-none");
+        $("#shippingProgressContainer").removeClass("d-none");
     } else {
-        $("#shipping-progress-container").addClass("d-none");
+        $("#shippingProgressContainer").addClass("d-none");
     }
 
     const selectedKeys = Object.keys(cartState);
 
     if (selectedKeys.length === 0) {
         $container.html(`
-            <div class="text-center text-muted d-flex flex-column align-items-center justify-content-center" style="min-height: 150px;" id="empty-cart-msg">
+            <div class="text-center text-muted d-flex flex-column align-items-center justify-content-center" style="min-height: 150px;" id="emptyCartMsg">
                 <i class="fa-solid fa-basket-shopping fa-2x mb-2 opacity-50 me-1"></i> 尚未選擇任何商品，請點擊數量增減選擇。
             </div>
         `);
 
         if (appState.country === 'MY') {
-            $("#shipping-progress-text").text(`0 / 800 RM`);
+            $("#shippingProgressText").text(`0 / 800 RM`);
         } else {
-            $("#shipping-progress-text").text(`0 / 400 SV`);
+            $("#shippingProgressText").text(`0 / 400 SV`);
         }
 
-        $("#shipping-progress-bar").css("width", `0%`);
-        $("#total-qty-badge").text(`0 件商品`);
-        $("#summary-subtotal").text(`${currSymbol}0`);
-        $("#summary-shipping").text("-");
-        $("#summary-grand-total").text(`${currSymbol}0`);
-        $("#summary-total-sv").text(`0 SV`);
-        $("#summary-rebate-cash").text(`${currSymbol}0`);
+        $("#shippingProgressBar").css("width", `0%`);
+        $("#totalQtyBadge").text(`0 件商品`);
+        $("#summarySubtotal").text(`${currSymbol}0`);
+        $("#summaryShipping").text("-");
+        $("#summaryGrandTotal").text(`${currSymbol}0`);
+        $("#summaryTotalSv").text(`0 SV`);
+        $("#summaryRebateCash").text(`${currSymbol}0`);
 
-        $("#sticky-grand-total").text(`${currSymbol}0`);
-        $("#sticky-total-sv").text(`0 SV`);
-        $("#sticky-rebate-cash").text(`${currSymbol}0`);
+        $("#stickyGrandTotal").text(`${currSymbol}0`);
+        $("#stickyTotalSv").text(`0 SV`);
+        $("#stickyRebateCash").text(`${currSymbol}0`);
 
-        $("#rebate-sv-warning, #sticky-rebate-warning").addClass("d-none");
+        $("#rebateSvWarning, #stickyRebateWarning").addClass("d-none");
 
         updateAllChartsData();
         return;
@@ -1102,7 +1102,7 @@ function updateCartSummary() {
 
         const progressRatio = AppCalc.divide(subtotalMYR, thresholdMYR, 4);
         shippingPercent = Math.min(100, AppCalc.multiply(progressRatio, 100, 1));
-        $("#shipping-progress-text").text(`${Math.round(subtotalMYR).toLocaleString()} / 800 RM`);
+        $("#shippingProgressText").text(`${Math.round(subtotalMYR).toLocaleString()} / 800 RM`);
     } else {
         const thresholdSV = 400;
         const baseShippingTWD = appState.twRegion === 'PICKUP' ? 0 : 150;
@@ -1115,13 +1115,13 @@ function updateCartSummary() {
 
         const progressRatio = AppCalc.divide(totalSV, thresholdSV, 4);
         shippingPercent = Math.min(100, AppCalc.multiply(progressRatio, 100, 1));
-        $("#shipping-progress-text").text(`${totalSV.toLocaleString()} / 400 SV`);
+        $("#shippingProgressText").text(`${totalSV.toLocaleString()} / 400 SV`);
     }
 
-    $("#shipping-progress-bar").css("width", `${shippingPercent}%`);
+    $("#shippingProgressBar").css("width", `${shippingPercent}%`);
 
     const grandTotal = AppCalc.add(subtotalDisplay, shippingFeeInDisplay);
-    const rankRatio = parseFloat($("#rank-select").val()) || 0.20;
+    const rankRatio = parseFloat($("#rankSelect").val()) || 0.20;
     const pvTw = APP_CONFIG?.ORG?.PV_RATE?.TW || 25;
     const pvMy = APP_CONFIG?.ORG?.PV_RATE?.MY || 3.5;
     const pvMultiplier = (appState.country === 'MY' || isTargetMYR) ? pvMy : pvTw;
@@ -1137,22 +1137,22 @@ function updateCartSummary() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    $("#total-qty-badge").text(`${totalItemsCount} 件商品`);
-    $("#summary-subtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
-    $("#summary-shipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
-    $("#summary-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
-    $("#summary-total-sv").text(`${totalSV.toLocaleString()} SV`);
-    $("#summary-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
+    $("#totalQtyBadge").text(`${totalItemsCount} 件商品`);
+    $("#summarySubtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
+    $("#summaryShipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
+    $("#summaryGrandTotal").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
+    $("#summaryTotalSv").text(`${totalSV.toLocaleString()} SV`);
+    $("#summaryRebateCash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
 
-    $("#sticky-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
-    $("#sticky-total-sv").text(`${totalSV.toLocaleString()} SV`);
-    $("#sticky-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
+    $("#stickyGrandTotal").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
+    $("#stickyTotalSv").text(`${totalSV.toLocaleString()} SV`);
+    $("#stickyRebateCash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
 
     const svActiveThreshold = APP_CONFIG?.ORG?.SV_LINE_ACTIVE || 160;
     if (totalSV < svActiveThreshold) {
-        $("#rebate-sv-warning, #sticky-rebate-warning").removeClass("d-none");
+        $("#rebateSvWarning, #stickyRebateWarning").removeClass("d-none");
     } else {
-        $("#rebate-sv-warning, #sticky-rebate-warning").addClass("d-none");
+        $("#rebateSvWarning, #stickyRebateWarning").addClass("d-none");
     }
 
     updateAllChartsData();
@@ -1222,7 +1222,7 @@ function updateCartSummaryTotalsOnly() {
 
         const progressRatio = AppCalc.divide(subtotalMYR, thresholdMYR, 4);
         shippingPercent = Math.min(100, AppCalc.multiply(progressRatio, 100, 1));
-        $("#shipping-progress-text").text(`${Math.round(subtotalMYR).toLocaleString()} / 800 RM`);
+        $("#shippingProgressText").text(`${Math.round(subtotalMYR).toLocaleString()} / 800 RM`);
     } else {
         const thresholdSV = 400;
         const baseShippingTWD = appState.twRegion === 'PICKUP' ? 0 : 150;
@@ -1235,13 +1235,13 @@ function updateCartSummaryTotalsOnly() {
 
         const progressRatio = AppCalc.divide(totalSV, thresholdSV, 4);
         shippingPercent = Math.min(100, AppCalc.multiply(progressRatio, 100, 1));
-        $("#shipping-progress-text").text(`${totalSV.toLocaleString()} / 400 SV`);
+        $("#shippingProgressText").text(`${totalSV.toLocaleString()} / 400 SV`);
     }
 
-    $("#shipping-progress-bar").css("width", `${shippingPercent}%`);
+    $("#shippingProgressBar").css("width", `${shippingPercent}%`);
 
     const grandTotal = AppCalc.add(subtotalDisplay, shippingFeeInDisplay);
-    const rankRatio = parseFloat($("#rank-select").val()) || 0.20;
+    const rankRatio = parseFloat($("#rankSelect").val()) || 0.20;
     const pvTw = APP_CONFIG?.ORG?.PV_RATE?.TW || 25;
     const pvMy = APP_CONFIG?.ORG?.PV_RATE?.MY || 3.5;
     const pvMultiplier = (appState.country === 'MY' || isTargetMYR) ? pvMy : pvTw;
@@ -1257,22 +1257,22 @@ function updateCartSummaryTotalsOnly() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    $("#total-qty-badge").text(`${totalItemsCount} 件商品`);
-    $("#summary-subtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
-    $("#summary-shipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
-    $("#summary-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
-    $("#summary-total-sv").text(`${totalSV.toLocaleString()} SV`);
-    $("#summary-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
+    $("#totalQtyBadge").text(`${totalItemsCount} 件商品`);
+    $("#summarySubtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
+    $("#summaryShipping").text(getShippingDisplayText(shippingFeeInDisplay, currSymbol));
+    $("#summaryGrandTotal").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
+    $("#summaryTotalSv").text(`${totalSV.toLocaleString()} SV`);
+    $("#summaryRebateCash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
 
-    $("#sticky-grand-total").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
-    $("#sticky-total-sv").text(`${totalSV.toLocaleString()} SV`);
-    $("#sticky-rebate-cash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
+    $("#stickyGrandTotal").text(`${currSymbol}${Math.round(grandTotal).toLocaleString()}`);
+    $("#stickyTotalSv").text(`${totalSV.toLocaleString()} SV`);
+    $("#stickyRebateCash").text(`${currSymbol}${Math.round(estimatedRebateDisplay).toLocaleString()}`);
 
     const svActiveThreshold = APP_CONFIG?.ORG?.SV_LINE_ACTIVE || 160;
     if (totalSV < svActiveThreshold) {
-        $("#rebate-sv-warning, #sticky-rebate-warning").removeClass("d-none");
+        $("#rebateSvWarning, #stickyRebateWarning").removeClass("d-none");
     } else {
-        $("#rebate-sv-warning, #sticky-rebate-warning").addClass("d-none");
+        $("#rebateSvWarning, #stickyRebateWarning").addClass("d-none");
     }
 
     updateAllChartsData();
@@ -1491,14 +1491,14 @@ function bindChartControls() {
     });
 
     $('#btnOpenSubSeriesModal').off('click').on('click', function () {
-        const modalElem = document.getElementById('subSeriesChartsModal');
+        const modalElem = document.getElementById('modalSubSeriesCharts');
         if (modalElem) {
             const bsModal = bootstrap.Modal.getOrCreateInstance(modalElem);
             bsModal.show();
         }
     });
 
-    $('#subSeriesChartsModal').off('shown.bs.modal').on('shown.bs.modal', function () {
+    $('#modalSubSeriesCharts').off('shown.bs.modal').on('shown.bs.modal', function () {
         updateCartSummary();
     });
 }
@@ -1542,7 +1542,7 @@ function getOrderSettingsSummary() {
         ? $('input[name="myRegion"]:checked').attr('id')
         : $('input[name="twRegion"]:checked').attr('id');
     const shippingRegionText = checkedRegionId ? $(`label[for="${checkedRegionId}"]`).text().trim() : '-';
-    const rankText = $("#rank-select option:selected").text().trim() || '-';
+    const rankText = $("#rankSelect option:selected").text().trim() || '-';
 
     return {
         currencyText,
@@ -1639,7 +1639,7 @@ function exportOrderToExcel() {
     }
 
     const grandTotal = AppCalc.add(subtotal, shipping);
-    const rankRatio = parseFloat($("#rank-select").val()) || 0.20;
+    const rankRatio = parseFloat($("#rankSelect").val()) || 0.20;
     
     // 動態讀取全域 PV 係數 (修復 Bug 5)
     const pvTw = APP_CONFIG?.ORG?.PV_RATE?.TW || 25;
@@ -1736,7 +1736,7 @@ function exportOrderToPDF() {
     }
 
     const grandTotal = AppCalc.add(subtotal, shipping);
-    const rankRatio = parseFloat($("#rank-select").val()) || 0.20;
+    const rankRatio = parseFloat($("#rankSelect").val()) || 0.20;
     const pvTw = APP_CONFIG?.ORG?.PV_RATE?.TW || 25;
     const pvMy = APP_CONFIG?.ORG?.PV_RATE?.MY || 3.5;
     const pvMultiplier = (appState.country === 'MY' || isTargetMYR) ? pvMy : pvTw;

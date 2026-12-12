@@ -180,16 +180,16 @@ function bindUIEvents() {
     });
 
     // 切換至稽核總表頁籤時校準 DataTables 欄寬
-    $('#tab-matrix-link').on('shown.bs.tab', () => {
+    $('#tabMatrixLink').on('shown.bs.tab', () => {
         if (matrixTableInstance) {
             matrixTableInstance.columns.adjust();
         }
     });
 
     // 新增模式變更年份時自動更新建議編號
-    $('#ms_year').on('change', () => {
-        if ($('#ms_mode').val() === 'add') {
-            $('#ms_id').val(generateNextMilestoneId($('#ms_year').val()));
+    $('#msYear').on('change', () => {
+        if ($('#msMode').val() === 'add') {
+            $('#msId').val(generateNextMilestoneId($('#msYear').val()));
         }
     });
 }
@@ -388,12 +388,12 @@ function updateHudStats() {
     const globalCount = allItems.filter(x => x.country_code === 'GLOBAL').length;
     const activeCount = allItems.filter(x => x.is_active).length;
 
-    $('#hud-total-milestones').text(appState.milestones.length);
-    $('#hud-total-awards').text(appState.awards.length);
-    $('#hud-tw-count').text(twCount);
-    $('#hud-my-count').text(myCount);
-    $('#hud-global-count').text(globalCount);
-    $('#hud-active-count').text(activeCount);
+    $('#hudTotalMilestones').text(appState.milestones.length);
+    $('#hudTotalAwards').text(appState.awards.length);
+    $('#hudTwCount').text(twCount);
+    $('#hudMyCount').text(myCount);
+    $('#hudGlobalCount').text(globalCount);
+    $('#hudActiveCount').text(activeCount);
 }
 
 // ==========================================================================
@@ -539,11 +539,11 @@ function renderVault() {
 }
 
 function renderMatrixTable() {
-    if ($.fn.DataTable.isDataTable('#matrixDataTable')) {
-        $('#matrixDataTable').DataTable().destroy();
+    if ($.fn.DataTable.isDataTable('#tableMatrix')) {
+        $('#tableMatrix').DataTable().destroy();
     }
 
-    const $table = $('#matrixDataTable');
+    const $table = $('#tableMatrix');
     $table.find('tbody').empty();
 
     if (appState.matrixMode === 'AWARDS') {
@@ -630,75 +630,75 @@ function renderMatrixTable() {
 // ==========================================================================
 function openMilestoneModalForCreate() {
     const defaultYear = new Date().getFullYear();
-    $('#milestoneModalTitle').html('<i class="fa-solid fa-timeline text-primary me-1"></i>新增企業大事記');
-    $('#ms_mode').val('add');
-    $('#ms_id').val(generateNextMilestoneId(defaultYear));
-    $('#ms_country').val('TW');
-    $('#ms_year').val(defaultYear);
-    $('#ms_date').val('');
-    $('#ms_title').val('');
-    $('#ms_tag').val('');
-    $('#ms_order').val(999);
-    $('#ms_active').val('Y');
-    $('#ms_desc').val('');
-    $('#ms_img').val('');
-    $('#ms_audit_box').addClass('d-none');
+    $('#modalMilestoneModalTitle').html('<i class="fa-solid fa-timeline text-primary me-1"></i>新增企業大事記');
+    $('#msMode').val('add');
+    $('#msId').val(generateNextMilestoneId(defaultYear));
+    $('#msCountry').val('TW');
+    $('#msYear').val(defaultYear);
+    $('#msDate').val('');
+    $('#msTitle').val('');
+    $('#msTag').val('');
+    $('#msOrder').val(999);
+    $('#msActive').val('Y');
+    $('#msDesc').val('');
+    $('#msImg').val('');
+    $('#msAuditBox').addClass('d-none');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('milestoneModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMilestone')).show();
 }
 
 function openMilestoneModalForEdit(milestoneId) {
     const item = appState.milestones.find(m => m.milestone_id === milestoneId);
     if (!item) return;
 
-    $('#milestoneModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯企業大事記');
-    $('#ms_mode').val('edit');
-    $('#ms_id').val(item.milestone_id);
-    $('#ms_country').val(item.country_code);
-    $('#ms_year').val(item.event_year || '');
-    $('#ms_date').val(formatDateForInput(item.event_date));
-    $('#ms_title').val(item.title);
-    $('#ms_tag').val(item.highlight_tag);
-    $('#ms_order').val(item.display_order);
-    $('#ms_active').val(item.is_active ? 'Y' : 'N');
-    $('#ms_desc').val(item.description);
-    $('#ms_img').val(item.image_url);
+    $('#modalMilestoneModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯企業大事記');
+    $('#msMode').val('edit');
+    $('#msId').val(item.milestone_id);
+    $('#msCountry').val(item.country_code);
+    $('#msYear').val(item.event_year || '');
+    $('#msDate').val(formatDateForInput(item.event_date));
+    $('#msTitle').val(item.title);
+    $('#msTag').val(item.highlight_tag);
+    $('#msOrder').val(item.display_order);
+    $('#msActive').val(item.is_active ? 'Y' : 'N');
+    $('#msDesc').val(item.description);
+    $('#msImg').val(item.image_url);
 
-    $('#ms_created_by_view').text(item.created_by || '-');
-    $('#ms_created_at_view').text(item.created_at || '-');
-    $('#ms_modified_by_view').text(item.modified_by || '-');
-    $('#ms_modified_at_view').text(item.modified_at || '-');
-    $('#ms_audit_box').removeClass('d-none');
+    $('#msCreatedByView').text(item.created_by || '-');
+    $('#msCreatedAtView').text(item.created_at || '-');
+    $('#msModifiedByView').text(item.modified_by || '-');
+    $('#msModifiedAtView').text(item.modified_at || '-');
+    $('#msAuditBox').removeClass('d-none');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('milestoneModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMilestone')).show();
 }
 
 async function saveMilestone() {
-    const mode = $('#ms_mode').val();
-    const id = $('#ms_id').val().trim();
-    const country = $('#ms_country').val();
-    const year = parseInt($('#ms_year').val(), 10);
-    const eventDate = formatDateForSheet($('#ms_date').val());
-    const title = $('#ms_title').val().trim();
-    const tag = $('#ms_tag').val().trim();
-    const order = parseInt($('#ms_order').val(), 10) || 999;
-    const isActive = $('#ms_active').val() === 'Y';
-    const desc = $('#ms_desc').val().trim();
-    const imgUrl = $('#ms_img').val().trim();
+    const mode = $('#msMode').val();
+    const id = $('#msId').val().trim();
+    const country = $('#msCountry').val();
+    const year = parseInt($('#msYear').val(), 10);
+    const eventDate = formatDateForSheet($('#msDate').val());
+    const title = $('#msTitle').val().trim();
+    const tag = $('#msTag').val().trim();
+    const order = parseInt($('#msOrder').val(), 10) || 999;
+    const isActive = $('#msActive').val() === 'Y';
+    const desc = $('#msDesc').val().trim();
+    const imgUrl = $('#msImg').val().trim();
 
     if (!year || year < 1980 || year > 2099) {
         AppToast.warning('請輸入正確的發生年份 (YYYY)');
-        $('#ms_year').focus();
+        $('#msYear').focus();
         return;
     }
     if (!title) {
         AppToast.warning('請輸入里程碑事件標題');
-        $('#ms_title').focus();
+        $('#msTitle').focus();
         return;
     }
     if (!desc) {
         AppToast.warning('請輸入歷史意涵詳細說明');
-        $('#ms_desc').focus();
+        $('#msDesc').focus();
         return;
     }
 
@@ -738,7 +738,7 @@ async function saveMilestone() {
         }
 
         refreshView();
-        bootstrap.Modal.getInstance(document.getElementById('milestoneModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalMilestone'))?.hide();
         AppToast.success(`大事記【${title}】已成功儲存`);
     } catch (err) {
         AppToast.error(`儲存失敗：${err.message}`);
@@ -794,78 +794,78 @@ async function deleteMilestone(milestoneId) {
 // ==========================================================================
 function openAwardModalForCreate() {
     const defaultYear = new Date().getFullYear();
-    $('#awardModalTitle').html('<i class="fa-solid fa-award text-warning me-1"></i>新增榮譽獎項');
-    $('#awd_mode').val('add');
-    $('#awd_id').val(generateNextAwardId());
-    $('#awd_country').val('TW');
-    $('#awd_cat').val('SNQ');
-    $('#awd_year').val(defaultYear);
-    $('#awd_date').val('');
-    $('#awd_active').val('Y');
-    $('#awd_name').val('');
-    $('#awd_org').val('');
-    $('#awd_badge').val('');
-    $('#awd_order').val(999);
-    $('#awd_desc').val('');
-    $('#awd_audit_box').addClass('d-none');
+    $('#modalAwardModalTitle').html('<i class="fa-solid fa-award text-warning me-1"></i>新增榮譽獎項');
+    $('#awdMode').val('add');
+    $('#awdId').val(generateNextAwardId());
+    $('#awdCountry').val('TW');
+    $('#awdCat').val('SNQ');
+    $('#awdYear').val(defaultYear);
+    $('#awdDate').val('');
+    $('#awdActive').val('Y');
+    $('#awdName').val('');
+    $('#awdOrg').val('');
+    $('#awdBadge').val('');
+    $('#awdOrder').val(999);
+    $('#awdDesc').val('');
+    $('#awdAuditBox').addClass('d-none');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('awardModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAward')).show();
 }
 
 function openAwardModalForEdit(awardId) {
     const item = appState.awards.find(a => a.award_id === awardId);
     if (!item) return;
 
-    $('#awardModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯榮譽獎項');
-    $('#awd_mode').val('edit');
-    $('#awd_id').val(item.award_id);
-    $('#awd_country').val(item.country_code);
-    $('#awd_cat').val(item.award_category);
-    $('#awd_year').val(item.awarded_year || '');
-    $('#awd_date').val(formatDateForInput(item.awarded_date));
-    $('#awd_active').val(item.is_active ? 'Y' : 'N');
-    $('#awd_name').val(item.award_name);
-    $('#awd_org').val(item.issuing_org);
-    $('#awd_badge').val(item.badge_img_url);
-    $('#awd_order').val(item.display_order);
-    $('#awd_desc').val(item.description);
+    $('#modalAwardModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯榮譽獎項');
+    $('#awdMode').val('edit');
+    $('#awdId').val(item.award_id);
+    $('#awdCountry').val(item.country_code);
+    $('#awdCat').val(item.award_category);
+    $('#awdYear').val(item.awarded_year || '');
+    $('#awdDate').val(formatDateForInput(item.awarded_date));
+    $('#awdActive').val(item.is_active ? 'Y' : 'N');
+    $('#awdName').val(item.award_name);
+    $('#awdOrg').val(item.issuing_org);
+    $('#awdBadge').val(item.badge_img_url);
+    $('#awdOrder').val(item.display_order);
+    $('#awdDesc').val(item.description);
 
-    $('#awd_created_by_view').text(item.created_by || '-');
-    $('#awd_created_at_view').text(item.created_at || '-');
-    $('#awd_modified_by_view').text(item.modified_by || '-');
-    $('#awd_modified_at_view').text(item.modified_at || '-');
-    $('#awd_audit_box').removeClass('d-none');
+    $('#awdCreatedByView').text(item.created_by || '-');
+    $('#awdCreatedAtView').text(item.created_at || '-');
+    $('#awdModifiedByView').text(item.modified_by || '-');
+    $('#awdModifiedAtView').text(item.modified_at || '-');
+    $('#awdAuditBox').removeClass('d-none');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('awardModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAward')).show();
 }
 
 async function saveAward() {
-    const mode = $('#awd_mode').val();
-    const id = $('#awd_id').val().trim();
-    const country = $('#awd_country').val();
-    const cat = $('#awd_cat').val();
-    const year = parseInt($('#awd_year').val(), 10);
-    const awardedDate = formatDateForSheet($('#awd_date').val());
-    const isActive = $('#awd_active').val() === 'Y';
-    const name = $('#awd_name').val().trim();
-    const org = $('#awd_org').val().trim();
-    const badgeImgUrl = $('#awd_badge').val().trim();
-    const order = parseInt($('#awd_order').val(), 10) || 999;
-    const desc = $('#awd_desc').val().trim();
+    const mode = $('#awdMode').val();
+    const id = $('#awdId').val().trim();
+    const country = $('#awdCountry').val();
+    const cat = $('#awdCat').val();
+    const year = parseInt($('#awdYear').val(), 10);
+    const awardedDate = formatDateForSheet($('#awdDate').val());
+    const isActive = $('#awdActive').val() === 'Y';
+    const name = $('#awdName').val().trim();
+    const org = $('#awdOrg').val().trim();
+    const badgeImgUrl = $('#awdBadge').val().trim();
+    const order = parseInt($('#awdOrder').val(), 10) || 999;
+    const desc = $('#awdDesc').val().trim();
 
     if (!year || year < 1980 || year > 2099) {
         AppToast.warning('請輸入正確的獲獎年份 (YYYY)');
-        $('#awd_year').focus();
+        $('#awdYear').focus();
         return;
     }
     if (!name) {
         AppToast.warning('請輸入獎項全銜名稱');
-        $('#awd_name').focus();
+        $('#awdName').focus();
         return;
     }
     if (!org) {
         AppToast.warning('請輸入頒獎機構／評鑑單位');
-        $('#awd_org').focus();
+        $('#awdOrg').focus();
         return;
     }
 
@@ -906,7 +906,7 @@ async function saveAward() {
         }
 
         refreshView();
-        bootstrap.Modal.getInstance(document.getElementById('awardModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalAward'))?.hide();
         AppToast.success(`榮譽獎項【${name}】已成功儲存`);
     } catch (err) {
         AppToast.error(`儲存失敗：${err.message}`);

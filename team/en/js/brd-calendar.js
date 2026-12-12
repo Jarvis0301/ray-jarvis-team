@@ -54,7 +54,7 @@ const MONTH_NAMES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
 // 2. State Management
 // ============================================================================
 let eventsList = [];
-let eventsDataTable = null;
+let dataTableEvents = null;
 let distributionChart = null;
 let tempCopyText = '';
 
@@ -82,20 +82,20 @@ function bindUIEvents() {
         refreshAllViews();
     });
 
-    $('#filter-event-keyword').on('input', function () {
+    $('#filterEventKeyword').on('input', function () {
         refreshAllViews();
     });
 
-    $('#btn-reset-filters').on('click', function () {
-        $('#filter-event-region').val('ALL');
-        $('#filter-event-type').val('ALL');
-        $('#filter-event-rank').val('ALL');
-        $('#filter-event-status').val('ALL');
-        $('#filter-event-keyword').val('');
+    $('#btnResetFilters').on('click', function () {
+        $('#filterEventRegion').val('ALL');
+        $('#filterEventType').val('ALL');
+        $('#filterEventRank').val('ALL');
+        $('#filterEventStatus').val('ALL');
+        $('#filterEventKeyword').val('');
         refreshAllViews();
     });
 
-    $('#btn-manual-sync').on('click', async function () {
+    $('#btnManualSync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await fetchGoogleSheetsData();
@@ -105,14 +105,14 @@ function bindUIEvents() {
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-table-view' && eventsDataTable) {
-            eventsDataTable.columns.adjust().draw(false);
-        } else if (target === '#tab-calendar-view') {
+        if (target === '#paneTableView' && dataTableEvents) {
+            dataTableEvents.columns.adjust().draw(false);
+        } else if (target === '#paneCalendarView') {
             renderCalendarView();
         }
     });
 
-    $('#btn-cal-prev').on('click', function () {
+    $('#btnCalPrev').on('click', function () {
         calendarCursor.month -= 1;
         if (calendarCursor.month < 0) {
             calendarCursor.month = 11;
@@ -121,7 +121,7 @@ function bindUIEvents() {
         refreshMonthScopedViews();
     });
 
-    $('#btn-cal-next').on('click', function () {
+    $('#btnCalNext').on('click', function () {
         calendarCursor.month += 1;
         if (calendarCursor.month > 11) {
             calendarCursor.month = 0;
@@ -130,7 +130,7 @@ function bindUIEvents() {
         refreshMonthScopedViews();
     });
 
-    $('#btn-cal-today').on('click', function () {
+    $('#btnCalToday').on('click', function () {
         const today = new Date();
         calendarCursor.year = today.getFullYear();
         calendarCursor.month = today.getMonth();
@@ -248,7 +248,7 @@ function resolveEffectiveStatus(rawStatus, startStr, endStr) {
 }
 
 function populateDynamicRegionFilter() {
-    const $select = $('#filter-event-region');
+    const $select = $('#filterEventRegion');
     const currentVal = $select.val() || 'ALL';
     const preferredOrder = ['線上', '台北', '台中', '高雄', '吉隆坡', '其他'];
     const regionSet = new Set();
@@ -279,7 +279,7 @@ function populateDynamicRegionFilter() {
 }
 
 function populateDynamicTypeFilter() {
-    const $select = $('#filter-event-type');
+    const $select = $('#filterEventType');
     const currentVal = $select.val() || 'ALL';
     const preferredOrder = ['ONLINE_MEET', 'OFFLINE_OP', 'RALLY', 'TRAINING'];
     const typeSet = new Set();
@@ -313,11 +313,11 @@ function populateDynamicTypeFilter() {
 // 5. Filtering & Refresh Engine
 // ============================================================================
 function getFilteredEvents() {
-    const region = $('#filter-event-region').val() || 'ALL';
-    const type = $('#filter-event-type').val() || 'ALL';
-    const rank = $('#filter-event-rank').val() || 'ALL';
-    const status = $('#filter-event-status').val() || 'ALL';
-    const keyword = ($('#filter-event-keyword').val() || '').trim().toLowerCase();
+    const region = $('#filterEventRegion').val() || 'ALL';
+    const type = $('#filterEventType').val() || 'ALL';
+    const rank = $('#filterEventRank').val() || 'ALL';
+    const status = $('#filterEventStatus').val() || 'ALL';
+    const keyword = ($('#filterEventKeyword').val() || '').trim().toLowerCase();
 
     return eventsList.filter(item => {
         if (region !== 'ALL' && item.evt_region !== region) return false;
@@ -373,12 +373,12 @@ function updateHudStats() {
     const rally = eventsList.filter(e => e.evt_type === 'RALLY').length;
     const ended = eventsList.filter(e => e.effective_status === 'ENDED').length;
 
-    $('#hud-total-events').text(total);
-    $('#hud-upcoming-events').text(upcoming);
-    $('#hud-online-events').text(online);
-    $('#hud-offline-events').text(offline);
-    $('#hud-rally-events').text(rally);
-    $('#hud-ended-events').text(ended);
+    $('#hudTotalEvents').text(total);
+    $('#hudUpcomingEvents').text(upcoming);
+    $('#hudOnlineEvents').text(online);
+    $('#hudOfflineEvents').text(offline);
+    $('#hudRallyEvents').text(rally);
+    $('#hudEndedEvents').text(ended);
 }
 
 // ============================================================================
@@ -388,7 +388,7 @@ function renderCalendarView(filteredInput) {
     const filtered = filteredInput || getFilteredEvents();
     const { year, month } = calendarCursor;
 
-    $('#calendar-month-label').text(`${MONTH_NAMES_EN[month]} ${year}`);
+    $('#calendarMonthLabel').text(`${MONTH_NAMES_EN[month]} ${year}`);
 
     const calcMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
     const perfCal = (window.AppDate && typeof AppDate.getPerfCalendar === 'function')
@@ -452,7 +452,7 @@ function renderCalendarView(filteredInput) {
 }
 
 function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr) {
-    const $banner = $('#perf-calendar-banner');
+    const $banner = $('#perfCalendarBanner');
     if (!perfCal || (!closingDayStr && !suppDayStr && !perfCal.holiday_notes)) {
         $banner.addClass('d-none').empty();
         return;
@@ -591,9 +591,9 @@ function renderEventsDataTable(filtered) {
             `<span class="small text-nowrap">${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}</span>`,
             escapeHtml(regionLabel),
             `<span class="badge ${typeMeta.badgeClass}">${typeMeta.label}</span>`,
-            `<div class="fw-semibold text-light text-wrap">${escapeHtml(item.evt_title)}</div>`,
+            `<div class="fw-semibold text-light cell-wrap">${escapeHtml(item.evt_title)}</div>`,
             escapeHtml(item.evt_speaker || '-'),
-            `<span class="small text-secondary">${escapeHtml(item.evt_location || item.evt_addr || '-')}</span>`,
+            `<div class="small text-secondary cell-wrap">${escapeHtml(item.evt_location || item.evt_addr || '-')}</div>`,
             `<span class="badge ${rankMeta.badgeClass}">${rankMeta.label}</span>`,
             `<span class="badge ${statusMeta.badgeClass}">${statusMeta.label}</span>`,
             `<div class="d-flex align-items-center justify-content-end gap-1">
@@ -607,18 +607,25 @@ function renderEventsDataTable(filtered) {
         ];
     });
 
-    if (eventsDataTable) {
-        eventsDataTable.clear().rows.add(tableRows).draw(false);
+    if (dataTableEvents) {
+        dataTableEvents.clear().rows.add(tableRows).draw(false);
         return;
     }
 
-    eventsDataTable = $('#eventsDataTable').DataTable({
+    dataTableEvents = $('#tableEvents').DataTable({
         data: tableRows,
+        autoWidth: false,
         order: [[0, 'desc']],
-        columnDefs: [
-            { className: 'col-event-title', targets: [3] },
-            { orderable: false, targets: [8] },
-            { className: 'text-end', targets: [8] }
+        columns: [
+            { width: '150px' },
+            { width: '85px' },
+            { width: '110px' },
+            { width: '240px' },
+            { width: '105px' },
+            { width: '210px' },
+            { width: '90px' },
+            { width: '95px' },
+            { width: '115px', orderable: false, className: 'text-end' }
         ]
     });
 }
@@ -627,7 +634,7 @@ function renderEventsDataTable(filtered) {
 // 8. View 3: Google Calendar Dark/Light Filter Toggle
 // ============================================================================
 function initCalendarThemeToggle() {
-    $('#toggleThemeBtn').on('click', function () {
+    $('#btnToggleTheme').on('click', function () {
         const $wrapper = $('#calendarContainer');
         $wrapper.toggleClass('light-mode');
 
@@ -647,7 +654,7 @@ function renderDistributionChart(monthEvents) {
     if (!canvas || typeof Chart === 'undefined') return;
 
     const { year, month } = calendarCursor;
-    $('#chart-month-badge').text(`${MONTH_NAMES_EN[month]} ${year}`);
+    $('#chartMonthBadge').text(`${MONTH_NAMES_EN[month]} ${year}`);
 
     const counts = {
         ONLINE_MEET: monthEvents.filter(e => e.evt_type === 'ONLINE_MEET').length,
@@ -744,7 +751,7 @@ function openDetailModal(evtId) {
         : `${item.evt_location || '-'}${item.evt_addr ? ' (' + item.evt_addr + ')' : ''}`;
 
     const regTarget = item.evt_reg_url || (isMeet && /^https?:\/\//i.test(item.evt_addr) ? item.evt_addr : '');
-    const $regBtn = $('#modalRegLinkBtn');
+    const $regBtn = $('#btnModalRegLink');
     if (regTarget) {
         $regBtn.attr('href', regTarget).removeClass('d-none');
     } else {
@@ -789,8 +796,8 @@ function openDetailModal(evtId) {
         </div>
     `;
 
-    $('#detailModalBody').html(bodyHtml);
-    $('#eventDetailModal').modal('show');
+    $('#modalDetailModalBody').html(bodyHtml);
+    $('#modalEventDetail').modal('show');
 }
 
 function executeCopyText() {

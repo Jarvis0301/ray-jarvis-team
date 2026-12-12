@@ -322,7 +322,7 @@
 
                 <!-- 頂部操作按鈕群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnManualSync" title="透過 PapaParse / GViz 抓取 Google 試算表">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-neon-ghost btn-sm px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapseAnalyticsPanel">
@@ -564,7 +564,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="swapsDataTable" class="table table-custom w-100 align-middle">
+                <table id="tableSwaps" class="table table-custom w-100 align-middle">
                     <thead>
                         <tr>
                             <th>對沖單號</th>
@@ -730,7 +730,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h6 class="modal-title fw-bold text-light" id="previewSwapTitle">
+                    <h6 class="modal-title fw-bold text-light" id="modalPreviewSwapTitle">
                         <i class="fa-solid fa-scale-balanced text-primary me-1"></i>跨境對沖單據審驗
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1031,76 +1031,34 @@
         }
 
         function initCharts(stats) {
+            if (typeof AppChart === "undefined") return;
             // 1. 各階段環形圖
-            const ctxStage = document.getElementById("chartStageDoughnut").getContext("2d");
-            if (stageChartInstance) stageChartInstance.destroy();
-
-            stageChartInstance = new Chart(ctxStage, {
-                type: "doughnut",
-                data: {
-                    labels: ["台灣已交貨", "大馬已下單", "帳目兩平", "已結案核銷"],
-                    datasets: [{
-                        data: [
-                            stats.stageCounts.STAGE1_TW_DELIVERED,
-                            stats.stageCounts.STAGE2_MY_ORDERED,
-                            stats.stageCounts.STAGE3_BALANCED,
-                            stats.stageCounts.SETTLED
-                        ],
-                        backgroundColor: [
-                            "rgba(245, 158, 11, 0.85)",
-                            "rgba(6, 182, 212, 0.85)",
-                            "rgba(139, 92, 246, 0.85)",
-                            "rgba(16, 185, 129, 0.85)"
-                        ],
-                        borderWidth: 2,
-                        borderColor: "#120926"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: "bottom", labels: { color: "#c4b5fd", font: { size: 12 } } }
-                    }
-                }
-            });
+            stageChartInstance = AppChart.render("chartStageDoughnut", AppChart.createDoughnut({
+                labels: ["台灣已交貨", "大馬已下單", "帳目兩平", "已結案核銷"],
+                data: [
+                    stats.stageCounts.STAGE1_TW_DELIVERED,
+                    stats.stageCounts.STAGE2_MY_ORDERED,
+                    stats.stageCounts.STAGE3_BALANCED,
+                    stats.stageCounts.SETTLED
+                ],
+                colors: [
+                    "rgba(245, 158, 11, 0.85)",
+                    "rgba(6, 182, 212, 0.85)",
+                    "rgba(139, 92, 246, 0.85)",
+                    "rgba(16, 185, 129, 0.85)"
+                ],
+                unit: "筆"
+            }));
 
             // 2. SV 目標 vs 實際下單對比柱狀圖
-            const ctxSv = document.getElementById("chartSvComparisonBar").getContext("2d");
-            if (svChartInstance) svChartInstance.destroy();
-
-            svChartInstance = new Chart(ctxSv, {
-                type: "bar",
-                data: {
-                    labels: ["目標 SV 總量", "大馬實補 SV"],
-                    datasets: [{
-                        label: "SV 點數",
-                        data: [stats.totalTargetSv, stats.totalActualSv],
-                        backgroundColor: [
-                            "rgba(139, 92, 246, 0.85)",
-                            "rgba(236, 72, 153, 0.85)"
-                        ],
-                        borderRadius: 6,
-                        borderWidth: 1,
-                        borderColor: "rgba(255,255,255,0.2)"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: {
-                            grid: { color: "rgba(139, 92, 246, 0.12)" },
-                            ticks: { color: "#9e8eb3", font: { family: "JetBrains Mono", size: 10 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: "#c4b5fd", font: { size: 12 } }
-                        }
-                    }
-                }
-            });
+            svChartInstance = AppChart.render("chartSvComparisonBar", AppChart.createBar({
+                labels: ["目標 SV 總量", "大馬實補 SV"],
+                data: [stats.totalTargetSv, stats.totalActualSv],
+                datasetLabel: "SV 點數",
+                colors: ["rgba(139, 92, 246, 0.85)", "rgba(236, 72, 153, 0.85)"],
+                unit: "SV",
+                yStepInteger: false
+            }));
         }
 
         /**
@@ -1209,8 +1167,25 @@
          * =========================================================================
          */
         function initDataTable() {
-            dataTableInstance = $("#swapsDataTable").DataTable({
-                responsive: true,
+            dataTableInstance = $("#tableSwaps").DataTable({
+                data: [],
+                columns: [
+                    { data: 'swap_no' },
+                    { data: 'tw_partner_name' },
+                    { data: 'my_partner_id' },
+                    { data: 'tw_product' },
+                    { data: 'tw_total_sv_target' },
+                    { data: 'my_order' },
+                    { data: 'my_actual_sv' },
+                    { data: 'fx_rate_applied' },
+                    { data: 'sv_difference' },
+                    { data: 'cash_difference_twd' },
+                    { data: 'stage' },
+                    { data: 'actions', orderable: false }
+                ],
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 pageLength: 10,
                 order: [[0, "desc"]],
                 language: {
@@ -1230,34 +1205,33 @@
 
         function reloadDataTable() {
             if (!dataTableInstance) return;
-            dataTableInstance.clear();
 
-            swapsDatabase.forEach(item => {
+            const rowsData = swapsDatabase.map(item => {
                 const stageBadge = getStageBadge(item.swap_stage);
                 const actionBtns = `
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-neon-ghost py-0.5 px-2" onclick="previewSwap('${item.swap_no}')" title="審驗"><i class="fa-solid fa-eye"></i></button>
-                        <button class="btn btn-neon-ghost py-0.5 px-2 text-danger" onclick="deleteSwap(${item.id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="previewSwap('${item.swap_no}')" title="審驗"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deleteSwap(${item.id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `;
 
-                dataTableInstance.row.add([
-                    `<span class="mono-num fw-bold text-light">${item.swap_no}</span>`,
-                    `<strong class="text-secondary">${item.tw_partner_name}</strong>`,
-                    `<span class="text-info">${item.my_partner_id}</span>`,
-                    `<div><span class="text-light">${item.tw_product_name}</span> <span class="badge bg-purple-subtle text-accent">x${item.tw_delivered_qty}</span></div><small class="text-muted mono-num">NT$ ${item.tw_total_cost_twd.toLocaleString()}</small>`,
-                    `<span class="mono-num text-info">${item.tw_total_sv_target.toFixed(2)}</span>`,
-                    `<div><span class="mono-num text-muted small">${item.my_order_no || '無單號'}</span></div><small class="text-accent mono-num">RM ${item.my_order_amount_myr.toLocaleString()}</small>`,
-                    `<span class="mono-num text-light">${item.my_actual_sv.toFixed(2)}</span>`,
-                    `<span class="mono-num text-muted small">${item.fx_rate_applied.toFixed(4)}</span>`,
-                    `<span class="mono-num ${item.sv_difference === 0 ? 'text-success' : 'text-warning'} fw-bold">${item.sv_difference.toFixed(2)}</span>`,
-                    `<span class="mono-num ${item.cash_difference_twd === 0 ? 'text-muted' : 'text-warning'}">NT$ ${Math.round(item.cash_difference_twd)}</span>`,
-                    stageBadge,
-                    actionBtns
-                ]);
+                return {
+                    swap_no: `<span class="mono-num fw-bold text-light">${item.swap_no}</span>`,
+                    tw_partner_name: `<strong class="text-secondary">${item.tw_partner_name}</strong>`,
+                    my_partner_id: `<span class="text-info">${item.my_partner_id}</span>`,
+                    tw_product: `<div><span class="text-light">${item.tw_product_name}</span> <span class="badge bg-purple-subtle text-accent">x${item.tw_delivered_qty}</span></div><small class="text-muted mono-num">NT$ ${item.tw_total_cost_twd.toLocaleString()}</small>`,
+                    tw_total_sv_target: `<span class="mono-num text-info">${item.tw_total_sv_target.toFixed(2)}</span>`,
+                    my_order: `<div><span class="mono-num text-muted small">${item.my_order_no || '無單號'}</span></div><small class="text-accent mono-num">RM ${item.my_order_amount_myr.toLocaleString()}</small>`,
+                    my_actual_sv: `<span class="mono-num text-light">${item.my_actual_sv.toFixed(2)}</span>`,
+                    fx_rate_applied: `<span class="mono-num text-muted small">${item.fx_rate_applied.toFixed(4)}</span>`,
+                    sv_difference: `<span class="mono-num ${item.sv_difference === 0 ? 'text-success' : 'text-warning'} fw-bold">${item.sv_difference.toFixed(2)}</span>`,
+                    cash_difference_twd: `<span class="mono-num ${item.cash_difference_twd === 0 ? 'text-muted' : 'text-warning'}">NT$ ${Math.round(item.cash_difference_twd)}</span>`,
+                    stage: stageBadge,
+                    actions: actionBtns
+                };
             });
 
-            dataTableInstance.draw();
+            dataTableInstance.clear().rows.add(rowsData).draw();
             renderKanban();
             renderCardsGrid();
         }
@@ -1382,7 +1356,7 @@
             });
 
             // Google 試算表 GViz / PapaParse 同步
-            $("#btnSyncGoogleSheets").on("click", function() {
+            $("#btnManualSync").on("click", function() {
                 const btn = $(this);
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
                 setTimeout(() => {

@@ -35,7 +35,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -56,37 +56,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-hourglass-half text-primary me-1"></i>預警數量</span>
-                                    <span class="text-primary fs-6 fw-bold" id="count-alerts-total">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="countAlertsTotal">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-bell text-info me-1"></i>待處理預警</span>
-                                    <span class="text-info fs-6 fw-bold" id="stat-pending-count">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="statPendingCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-exclamation text-orange me-1"></i>低於水位</span>
-                                    <span class="text-orange fs-6 fw-bold" id="stat-stockout-count">0</span>
+                                    <span class="text-orange fs-6 fw-bold" id="statStockoutCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-hourglass-half text-warning me-1"></i>接近有效日期</span>
-                                    <span class="text-warning fs-6 fw-bold" id="stat-expiry90-count">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="statExpiry90Count">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>即將過期</span>
-                                    <span class="text-danger fs-6 fw-bold" id="stat-expiry30-count">0</span>
+                                    <span class="text-danger fs-6 fw-bold" id="statExpiry30Count">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-skull text-accent me-1"></i>已過期</span>
-                                    <span class="text-accent fs-6 fw-bold" id="stat-expired-count">0</span>
+                                    <span class="text-accent fs-6 fw-bold" id="statExpiredCount">0</span>
                                 </div>
                             </div>
                         </div>
@@ -96,28 +96,28 @@
                 <div class="row align-items-center g-3 mt-2 border-top border-primary">
                     <!-- 1. 據點倉儲 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-warehouse">
+                        <label class="form-label small text-secondary mb-1" for="filterWarehouse">
                             <i class="fa-solid fa-warehouse text-primary me-1"></i>據點倉儲
                         </label>
-                        <select class="form-select form-select-sm" id="filter-warehouse">
+                        <select class="form-select form-select-sm" id="filterWarehouse">
                             <option value="ALL">全部據點倉儲</option>
                         </select>
                     </div>
                     <!-- 2. 產品品項 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-product">
+                        <label class="form-label small text-secondary mb-1" for="filterProduct">
                             <i class="fa-solid fa-box text-info me-1"></i>產品品項
                         </label>
-                        <select class="form-select form-select-sm" id="filter-product">
+                        <select class="form-select form-select-sm" id="filterProduct">
                             <option value="ALL">全部產品品項</option>
                         </select>
                     </div>
                     <!-- 3. 預警類型 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-alert-type">
+                        <label class="form-label small text-secondary mb-1" for="filterAlertType">
                             <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>預警類型
                         </label>
-                        <select class="form-select form-select-sm" id="filter-alert-type">
+                        <select class="form-select form-select-sm" id="filterAlertType">
                             <option value="ALL">全部預警類型</option>
                             <option value="低於安全水位">低於安全水位</option>
                             <option value="90天近效期">90天近效期</option>
@@ -128,10 +128,10 @@
                     </div>
                     <!-- 4. 嚴重性 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-alert-level">
+                        <label class="form-label small text-secondary mb-1" for="filterAlertLevel">
                             <i class="fa-solid fa-circle-exclamation text-danger me-1"></i>嚴重性
                         </label>
-                        <select class="form-select form-select-sm" id="filter-alert-level">
+                        <select class="form-select form-select-sm" id="filterAlertLevel">
                             <option value="ALL">全部嚴重性</option>
                             <option value="緊急">緊急</option>
                             <option value="注意">注意</option>
@@ -140,10 +140,10 @@
                     </div>
                     <!-- 5. 處置狀態 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-status">
+                        <label class="form-label small text-secondary mb-1" for="filterStatus">
                             <i class="fa-solid fa-list-check text-success me-1"></i>處置狀態
                         </label>
-                        <select class="form-select form-select-sm" id="filter-status">
+                        <select class="form-select form-select-sm" id="filterStatus">
                             <option value="ALL">全部處置狀態</option>
                             <option value="未處理">未處理</option>
                             <option value="已知悉">已知悉</option>
@@ -153,10 +153,10 @@
                     </div>
                     <!-- 6. 監控狀態 -->
                     <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filter-monitored">
+                        <label class="form-label small text-secondary mb-1" for="filterMonitored">
                             <i class="fa-solid fa-bell text-secondary me-1"></i>監控狀態
                         </label>
-                        <select class="form-select form-select-sm" id="filter-monitored">
+                        <select class="form-select form-select-sm" id="filterMonitored">
                             <option value="ALL">全部監控狀態</option>
                             <option value="Y">啟動監控中</option>
                             <option value="N">暫停掃描</option>
@@ -169,24 +169,24 @@
             <nav aria-label="庫存預警工作區頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="psiAlertTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link active" id="tab-btn-alerts" onclick="switchMainWorkspace('ALERTS')" role="tab">
+                        <button type="button" class="nav-link active" id="tabAlerts" onclick="switchMainWorkspace('ALERTS')" role="tab">
                             <i class="fa-solid fa-triangle-exclamation me-1"></i>即時預警
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link" id="tab-btn-thresholds" onclick="switchMainWorkspace('THRESHOLDS')" role="tab">
+                        <button type="button" class="nav-link" id="tabThresholds" onclick="switchMainWorkspace('THRESHOLDS')" role="tab">
                             <i class="fa-solid fa-sliders me-1"></i>門檻規則
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link" id="tab-btn-charts" onclick="switchMainWorkspace('CHARTS')" role="tab">
+                        <button type="button" class="nav-link" id="tabCharts" onclick="switchMainWorkspace('CHARTS')" role="tab">
                             <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
                         </button>
                     </li>
                 </ul>
             </nav>
 
-            <section id="workspace-alerts" class="glass-panel p-3 mb-4">
+            <section id="workspaceAlerts" class="glass-panel p-3 mb-4">
                 <div class="row align-items-center g-3 pb-3 border-bottom">
                     <div class="col-12 col-md-12 col-xl-10">
                         <div class="row row-cols-2 row-cols-md-auto g-2">
@@ -231,10 +231,10 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table id="alertsDataTable" class="table table-dark-custom">
+                    <table id="tableAlerts" class="table table-dark-custom">
                         <thead>
                             <tr>
-                                <th style="width: 40px;"><input type="checkbox" id="check-all-alerts" class="form-check-input"></th>
+                                <th style="width: 40px;"><input type="checkbox" id="checkAllAlerts" class="form-check-input"></th>
                                 <th>告警編號</th>
                                 <th>預警類型</th>
                                 <th>據點倉儲</th>
@@ -247,13 +247,13 @@
                                 <th>處置操作</th>
                             </tr>
                         </thead>
-                        <tbody id="alerts-table-body">
+                        <tbody id="alertsTableBody">
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <section id="workspace-thresholds" class="glass-panel p-3 mb-4 d-none">
+            <section id="workspaceThresholds" class="glass-panel p-3 mb-4 d-none">
                 <div class="row align-items-center g-3 pb-3 border-bottom">
                     <div class="col-12">
                         <h5 class="fw-bold text-white mb-0">
@@ -266,7 +266,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table id="thresholdsDataTable" class="table table-dark-custom">
+                    <table id="tableThresholds" class="table table-dark-custom">
                         <thead>
                             <tr>
                                 <th>門檻代碼</th>
@@ -277,13 +277,13 @@
                                 <th>規則維護</th>
                             </tr>
                         </thead>
-                        <tbody id="thresholds-table-body">
+                        <tbody id="thresholdsTableBody">
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <section id="workspace-charts" class="glass-panel p-3 mb-4 d-none" aria-label="統計圖表工作區">
+            <section id="workspaceCharts" class="glass-panel p-3 mb-4 d-none" aria-label="統計圖表工作區">
                 <header class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
                     <div>
                         <h5 class="fw-bold text-white mb-0">
@@ -378,17 +378,17 @@
 
         </main>
 
-        <div class="modal fade" id="thresholdModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalThreshold" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="thresholdModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalThresholdModalLabel">
                             <i class="fa-solid fa-sliders text-primary me-1"></i>門檻規則調整
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <form id="thresholdForm" novalidate>
+                        <form id="formThreshold" novalidate>
                             <input type="hidden" id="thresholdFormMode" value="add">
                             <input type="hidden" id="thresholdFieldCreatedAt" value="">
                             <input type="hidden" id="thresholdFieldCreatedBy" value="">
@@ -448,7 +448,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="resolveAlertModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalResolveAlert" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">

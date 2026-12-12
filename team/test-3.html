@@ -223,7 +223,7 @@
             <h3 class="fw-bold mb-0 text-white"><i class="fa-solid fa-layer-group me-1"></i>組合推薦配置中樞</h3>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <button id="btnSyncGoogleSheets" class="btn btn-outline-info btn-sm">
+            <button id="btnManualSync" class="btn btn-outline-info btn-sm">
                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
             </button>
             <button id="btnResetBundle" class="btn btn-outline-secondary btn-sm">
@@ -668,7 +668,7 @@
             });
 
             // 18. Google 試算表 GViz / PapaParse 解耦同步示範
-            $('#btnSyncGoogleSheets').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const $btn = $(this);
                 $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
                 

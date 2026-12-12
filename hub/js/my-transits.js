@@ -28,8 +28,8 @@ let appState = {
     searchKeyword: ''
 };
 
-let flightsDataTableInstance = null;
-let transitsDataTableInstance = null;
+let dataTableFlights = null;
+let dataTableTransits = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -68,14 +68,14 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
     $('button[data-bs-toggle="pill"]').on('shown.bs.tab', function () {
-        if (flightsDataTableInstance) flightsDataTableInstance.columns.adjust();
-        if (transitsDataTableInstance) transitsDataTableInstance.columns.adjust();
+        if (dataTableFlights) dataTableFlights.columns.adjust();
+        if (dataTableTransits) dataTableTransits.columns.adjust();
     });
 }
 
@@ -274,8 +274,8 @@ function refreshView() {
     const transits = getFilteredTransits();
 
     renderHudStats(flights, transits);
-    $('#count-flights-tab').text(flights.length);
-    $('#count-transits-tab').text(transits.length);
+    $('#countFlightsTab').text(flights.length);
+    $('#countTransitsTab').text(transits.length);
 
     renderFlightCards(flights);
     renderFlightsTable(flights);
@@ -289,16 +289,16 @@ function renderHudStats(flights, transits) {
     const favCount = transits.filter(t => t.is_favorite === 'Y').length;
     const totalFare = transits.reduce((sum, t) => sum + (t.estimated_fare || 0), 0);
 
-    $('#hud-total-flights').text(flights.length);
-    $('#hud-outbound-inbound').text(`${outCount} / ${inCount}`);
-    $('#hud-flight-cost').text(formatCurrency(totalFlightCost, 'TWD'));
-    $('#hud-total-transits').text(transits.length);
-    $('#hud-fav-transits').text(favCount);
-    $('#hud-transit-fare').text(formatCurrency(totalFare, 'MYR'));
+    $('#hudTotalFlights').text(flights.length);
+    $('#hudOutboundInbound').text(`${outCount} / ${inCount}`);
+    $('#hudFlightCost').text(formatCurrency(totalFlightCost, 'TWD'));
+    $('#hudTotalTransits').text(transits.length);
+    $('#hudFavTransits').text(favCount);
+    $('#hudTransitFare').text(formatCurrency(totalFare, 'MYR'));
 }
 
 function renderFlightCards(list) {
-    const $container = $('#flights-card-container');
+    const $container = $('#flightsCardContainer');
     $container.empty();
 
     if (list.length === 0) {
@@ -363,7 +363,7 @@ function renderFlightCards(list) {
                             <span class="small text-secondary text-truncate" style="max-width: 65%;">${tripDisplay}</span>
                             <div class="d-flex gap-1">
                                 <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal('${f.flight_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -404,17 +404,17 @@ function renderFlightsTable(list) {
         actions: `
             <div class="d-flex gap-1 justify-content-center">
                 <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal('${f.flight_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
 
-    if (flightsDataTableInstance) {
-        flightsDataTableInstance.clear();
-        flightsDataTableInstance.rows.add(formatted);
-        flightsDataTableInstance.draw();
+    if (dataTableFlights) {
+        dataTableFlights.clear();
+        dataTableFlights.rows.add(formatted);
+        dataTableFlights.draw();
     } else {
-        flightsDataTableInstance = $('#flights-datatable').DataTable({
+        dataTableFlights = $('#tableFlights').DataTable({
             data: formatted,
             order: [[3, 'desc']],
             pageLength: 10,
@@ -450,8 +450,8 @@ function renderTransitsTable(list) {
                 ? `<button class="btn btn-xs btn-outline-success rounded-pill py-0 px-2" onclick="copyText('${t.grab_keyword.replace(/'/g, "\\'")}', 'Grab 關鍵字')"><i class="fa-regular fa-copy me-1"></i>${t.grab_keyword}</button>`
                 : '-',
             address: `
-                <div class="small">
-                    <div class="text-secondary text-wrap" style="max-width: 280px;">${t.full_address || '-'}</div>
+                <div class="small cell-wrap">
+                    <div class="text-secondary">${t.full_address || '-'}</div>
                     ${t.route_guide ? `<div class="text-info">${t.route_guide}</div>` : ''}
                     ${navUrl ? `<a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="small text-cyan text-decoration-none"><i class="fa-solid fa-location-arrow me-1"></i>Google Maps</a>` : ''}
                 </div>
@@ -463,7 +463,7 @@ function renderTransitsTable(list) {
                 </div>
             `,
             memo: `
-                <div class="small text-secondary">
+                <div class="small text-secondary cell-wrap">
                     ${t.tng_memo ? `<div><i class="fa-solid fa-credit-card text-info me-1"></i>${t.tng_memo}</div>` : ''}
                     ${t.memo ? `<div>${t.memo}</div>` : ''}
                 </div>
@@ -471,29 +471,30 @@ function renderTransitsTable(list) {
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <button class="btn btn-sm btn-outline-primary" onclick="openEditTransitModal('${t.transit_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTransitItem('${t.transit_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTransitItem('${t.transit_id}')"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
     });
 
-    if (transitsDataTableInstance) {
-        transitsDataTableInstance.clear();
-        transitsDataTableInstance.rows.add(formatted);
-        transitsDataTableInstance.draw();
+    if (dataTableTransits) {
+        dataTableTransits.clear();
+        dataTableTransits.rows.add(formatted);
+        dataTableTransits.draw();
     } else {
-        transitsDataTableInstance = $('#transits-datatable').DataTable({
+        dataTableTransits = $('#tableTransits').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[1, 'asc']],
             pageLength: 10,
             columns: [
-                { data: 'trip' },
-                { data: 'point' },
-                { data: 'grab' },
-                { data: 'address' },
-                { data: 'fare', className: 'text-center' },
-                { data: 'memo' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'trip', width: '130px' },
+                { data: 'point', width: '140px' },
+                { data: 'grab', width: '150px' },
+                { data: 'address', width: '260px' },
+                { data: 'fare', className: 'text-center', width: '110px' },
+                { data: 'memo', width: '220px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
         });
     }
@@ -510,23 +511,23 @@ function generateFlightId() {
 }
 
 function openAddFlightModal() {
-    $('#flightModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增航班機票');
+    $('#modalFlightModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增航班機票');
     $('#fltFormMode').val('add');
-    $('#flightForm')[0].reset();
+    $('#formFlight')[0].reset();
     $('#fltId').val('');
     if (appState.tripFilter !== 'ALL') $('#fltTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fltTripId').val(appState.trips[0].trip_id);
     $('#fltType').val('去程');
     $('#fltCreatedBy').val('');
     $('#fltCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('flightModal')).show();
+    new bootstrap.Modal(document.getElementById('modalFlight')).show();
 }
 
 function openEditFlightModal(flightId) {
     const f = appState.flights.find(item => item.flight_id === flightId);
     if (!f) return;
 
-    $('#flightModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯航班機票');
+    $('#modalFlightModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯航班機票');
     $('#fltFormMode').val('edit');
     $('#fltId').val(f.flight_id);
     $('#fltTripId').val(f.trip_id);
@@ -551,7 +552,7 @@ function openEditFlightModal(flightId) {
     $('#fltCreatedBy').val(f.created_by);
     $('#fltCreatedAt').val(f.created_at);
 
-    new bootstrap.Modal(document.getElementById('flightModal')).show();
+    new bootstrap.Modal(document.getElementById('modalFlight')).show();
 }
 
 async function saveFlightItem() {
@@ -623,7 +624,7 @@ async function saveFlightItem() {
             if (idx !== -1) appState.flights[idx] = updatedObj;
             AppToast.success('已更新航班機票');
         }
-        bootstrap.Modal.getInstance(document.getElementById('flightModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalFlight')).hide();
         populateDropdowns();
         refreshView();
     } catch (err) {
@@ -662,9 +663,9 @@ function generateTransitId() {
 }
 
 function openAddTransitModal() {
-    $('#transitModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增當地交通路線');
+    $('#modalTransitModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增當地交通路線');
     $('#trnFormMode').val('add');
-    $('#transitForm')[0].reset();
+    $('#formTransit')[0].reset();
     $('#trnId').val('');
     if (appState.tripFilter !== 'ALL') $('#trnTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#trnTripId').val(appState.trips[0].trip_id);
@@ -672,14 +673,14 @@ function openAddTransitModal() {
     $('#trnIsFav').prop('checked', false);
     $('#trnCreatedBy').val('');
     $('#trnCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('transitModal')).show();
+    new bootstrap.Modal(document.getElementById('modalTransit')).show();
 }
 
 function openEditTransitModal(transitId) {
     const t = appState.transits.find(item => item.transit_id === transitId);
     if (!t) return;
 
-    $('#transitModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯當地交通路線');
+    $('#modalTransitModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯當地交通路線');
     $('#trnFormMode').val('edit');
     $('#trnId').val(t.transit_id);
     $('#trnTripId').val(t.trip_id);
@@ -700,7 +701,7 @@ function openEditTransitModal(transitId) {
     $('#trnCreatedBy').val(t.created_by);
     $('#trnCreatedAt').val(t.created_at);
 
-    new bootstrap.Modal(document.getElementById('transitModal')).show();
+    new bootstrap.Modal(document.getElementById('modalTransit')).show();
 }
 
 async function saveTransitItem() {
@@ -767,7 +768,7 @@ async function saveTransitItem() {
             if (idx !== -1) appState.transits[idx] = updatedObj;
             AppToast.success('已更新交通路線');
         }
-        bootstrap.Modal.getInstance(document.getElementById('transitModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalTransit')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存交通路線失敗:', err);

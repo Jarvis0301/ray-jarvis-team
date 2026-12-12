@@ -126,7 +126,7 @@
 }
 
 /* 3. 雙表清單長欄位自動換行 */
-#matrixDataTable td.cell-wrap {
+#tableMatrix td.cell-wrap {
     white-space: normal !important;
     word-break: break-word;
     min-width: 180px;

@@ -106,7 +106,8 @@ function initSvChart() {
         ]
     };
 
-    svChartInstance = new Chart(ctx, {
+    if (typeof AppChart === 'undefined') return;
+    svChartInstance = AppChart.render(ctx, {
         type: 'line',
         data: chartData,
         options: {
@@ -119,11 +120,8 @@ function initSvChart() {
             plugins: {
                 legend: {
                     labels: {
-                        color: '#e9d5ff',
-                        font: {
-                            family: "'Plus Jakarta Sans', sans-serif",
-                            size: 12
-                        }
+                        color: AppChart.tokens.text,
+                        font: { size: 12 }
                     }
                 },
                 tooltip: {
@@ -139,19 +137,13 @@ function initSvChart() {
             },
             scales: {
                 x: {
-                    grid: {
-                        color: 'rgba(139, 92, 246, 0.1)'
-                    },
-                    ticks: {
-                        color: '#f5f3ff'
-                    }
+                    grid: { color: AppChart.tokens.grid },
+                    ticks: { color: AppChart.tokens.text }
                 },
                 y: {
-                    grid: {
-                        color: 'rgba(139, 92, 246, 0.1)'
-                    },
+                    grid: { color: AppChart.tokens.grid },
                     ticks: {
-                        color: '#f5f3ff',
+                        color: AppChart.tokens.text,
                         callback: function (value) {
                             return (value / 1000) + 'k SV';
                         }
@@ -225,9 +217,11 @@ function initPsiDataTable() {
     const mappedDataset = rawMockRows.map(row => mapDecoupledRow(row, SCHEMA_MAPPING.psiAlerts));
 
     // 初始化 DataTable
-    $('#psiAlertTable').DataTable({
+    $('#tablePsiAlert').DataTable({
         data: mappedDataset,
-        responsive: true,
+        scrollX: true,
+        autoWidth: false,
+        responsive: false,
         pageLength: 4,
         lengthMenu: [4, 10, 25],
         language: {
@@ -244,24 +238,28 @@ function initPsiDataTable() {
         columns: [
             { 
                 data: 'warehouseName',
+                width: '160px',
                 render: function (data) {
                     return `<span class="fw-semibold text-white"><i class="fa-solid fa-location-dot text-purple me-1"></i>${data}</span>`;
                 }
             },
             { 
                 data: 'productName',
+                width: '180px',
                 render: function (data) {
                     return `<strong class="text-light">${data}</strong>`;
                 }
             },
             { 
                 data: 'batchNumber',
+                width: '130px',
                 render: function (data) {
                     return `<span class="text-secondary">${data}</span>`;
                 }
             },
             { 
                 data: 'currentStock',
+                width: '110px',
                 render: function (data, type, row) {
                     const isLow = data.includes('低於') || data.includes('見底');
                     return `<span class="fw-bold ${isLow ? 'text-danger' : 'text-warning'}">${data}</span>`;
@@ -269,6 +267,7 @@ function initPsiDataTable() {
             },
             { 
                 data: 'expiryDate',
+                width: '140px',
                 render: function (data) {
                     const isNear = data.includes('剩');
                     return `<span class="${isNear ? 'text-pink fw-semibold' : 'text-secondary'}">${data}</span>`;
@@ -276,6 +275,7 @@ function initPsiDataTable() {
             },
             { 
                 data: 'alertType',
+                width: '100px',
                 render: function (data) {
                     if (data === 'CRITICAL') {
                         return '<span class="badge badge-danger rounded-pill px-2 py-1"><i class="fa-solid fa-skull-crossbones me-1"></i>極急迫</span>';
@@ -288,8 +288,9 @@ function initPsiDataTable() {
             },
             { 
                 data: 'actionSuggestion',
+                width: '200px',
                 render: function (data) {
-                    return `<span class="small text-info"><i class="fa-solid fa-bolt me-1"></i>${data}</span>`;
+                    return `<div class="small text-info cell-wrap"><i class="fa-solid fa-bolt me-1"></i>${data}</div>`;
                 }
             }
         ]

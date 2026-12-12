@@ -25,7 +25,7 @@ let appState = {
     searchKeyword: ''
 };
 
-let announcementDataTableInstance = null;
+let dataTableAnnouncement = null;
 
 // ==========================================================================
 // 3. 市場連動公告類型與標籤字典 (對齊試算表與 brd-announcements.js)
@@ -243,7 +243,7 @@ function getCategoryOptionText(cat) {
  */
 function syncCategoryFilterOptions(marketFilter, desiredValue = 'ALL') {
     const categories = getCategoriesForMarket(marketFilter);
-    const $select = $('#filter-category').empty();
+    const $select = $('#filterCategory').empty();
     $select.append('<option value="ALL">全部類型</option>');
 
     categories.forEach(cat => {
@@ -326,28 +326,28 @@ function buildAnnouncementRow(item) {
 // 7. 介面事件綁定與視圖渲染
 // ==========================================================================
 function bindUIEvents() {
-    $('#filter-country').on('change', function() {
+    $('#filterCountry').on('change', function() {
         appState.filterCountry = $(this).val();
         syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
         refreshView();
     });
 
-    $('#filter-category').on('change', function() {
+    $('#filterCategory').on('change', function() {
         appState.filterCategory = $(this).val();
         refreshView();
     });
 
-    $('#filter-publisher').on('change', function() {
+    $('#filterPublisher').on('change', function() {
         appState.filterPublisher = $(this).val();
         refreshView();
     });
 
-    $('#filter-expired').on('change', function() {
+    $('#filterExpired').on('change', function() {
         appState.filterExpired = $(this).val();
         refreshView();
     });
 
-    $('#quick-search').on('input', function() {
+    $('#quickSearch').on('input', function() {
         appState.searchKeyword = $(this).val().toLowerCase().trim();
         refreshView();
     });
@@ -357,25 +357,25 @@ function bindUIEvents() {
         syncModalCategoryOptions($(this).val());
     });
 
-    $('#btn-reset-filters').on('click', function() {
+    $('#btnResetFilters').on('click', function() {
         appState.filterCountry   = 'ALL';
         appState.filterCategory  = 'ALL';
         appState.filterPublisher = 'ALL';
         appState.filterExpired   = 'ALL';
         appState.searchKeyword   = '';
 
-        $('#filter-country').val('ALL');
+        $('#filterCountry').val('ALL');
         syncCategoryFilterOptions('ALL', 'ALL');
-        $('#filter-publisher').val('ALL');
-        $('#filter-expired').val('ALL');
-        $('#quick-search').val('');
+        $('#filterPublisher').val('ALL');
+        $('#filterExpired').val('ALL');
+        $('#quickSearch').val('');
 
         refreshView();
     });
 
-    $('button[data-bs-target="#tab-table-view"]').on('shown.bs.tab', function() {
-        if (announcementDataTableInstance) {
-            announcementDataTableInstance.columns.adjust();
+    $('button[data-bs-target="#paneTableView"]').on('shown.bs.tab', function() {
+        if (dataTableAnnouncement) {
+            dataTableAnnouncement.columns.adjust();
         }
     });
 }
@@ -425,12 +425,12 @@ function renderStats(list) {
     const draftCount     = list.filter(a => a.status === '草稿' || a.status === 'DRAFT' || a.status === 'SCHEDULED').length;
     const publishedCount = list.filter(a => a.status === '已發布' || a.status === 'PUBLISHED').length;
 
-    $('#stat-tw-count').text(twCount);
-    $('#stat-my-count').text(myCount);
-    $('#stat-all-count').text(allCount);
-    $('#stat-pinned-count').text(pinnedCount);
-    $('#stat-draft-count').text(draftCount);
-    $('#stat-published-count').text(publishedCount);
+    $('#statTwCount').text(twCount);
+    $('#statMyCount').text(myCount);
+    $('#statAllCount').text(allCount);
+    $('#statPinnedCount').text(pinnedCount);
+    $('#statDraftCount').text(draftCount);
+    $('#statPublishedCount').text(publishedCount);
 }
 
 function getCategoryBadge(category) {
@@ -451,7 +451,7 @@ function getCountryIconAndLabel(countryCode) {
 }
 
 function renderGridCards(list) {
-    const $container = $('#announcement-grid-container').empty();
+    const $container = $('#announcementGridContainer').empty();
 
     if (list.length === 0) {
         $container.html(`
@@ -525,7 +525,7 @@ function renderGridCards(list) {
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteAnnouncementItem('${idEsc}')" title="刪除公告">
-                                    <i class="fa-solid fa-trash-alt"></i>
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </div>
@@ -540,23 +540,24 @@ function renderGridCards(list) {
 function renderAnnouncementDataTable(list) {
     const formatted = list.map(a => formatTableRow(a));
 
-    if (announcementDataTableInstance) {
-        announcementDataTableInstance.clear();
-        announcementDataTableInstance.rows.add(formatted);
-        announcementDataTableInstance.draw();
+    if (dataTableAnnouncement) {
+        dataTableAnnouncement.clear();
+        dataTableAnnouncement.rows.add(formatted);
+        dataTableAnnouncement.draw();
     } else {
-        announcementDataTableInstance = $('#announcement-datatable').DataTable({
+        dataTableAnnouncement = $('#tableAnnouncement').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [],
             pageLength: -1,
             columns: [
-                { data: 'title' },
-                { data: 'category', className: 'text-center' },
-                { data: 'country', className: 'text-center' },
-                { data: 'publisher_scope' },
-                { data: 'publish_time' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'title', width: '280px' },
+                { data: 'category', className: 'text-center', width: '110px' },
+                { data: 'country', className: 'text-center', width: '100px' },
+                { data: 'publisher_scope', width: '170px' },
+                { data: 'publish_time', width: '150px' },
+                { data: 'status', className: 'text-center', width: '105px' },
+                { data: 'actions', className: 'text-center', width: '115px', orderable: false }
             ]
         });
     }
@@ -572,8 +573,10 @@ function formatTableRow(a) {
 
     return {
         title: `
-            <div class="fw-bold text-white">${pinIcon}${titleEsc}</div>
-            <div class="small text-key font-monospace">${idEsc}</div>
+            <div class="cell-wrap">
+                <div class="fw-bold text-white">${pinIcon}${titleEsc}</div>
+                <div class="small text-key font-monospace">${idEsc}</div>
+            </div>
         `,
         category: getCategoryBadge(a.category),
         country:  getCountryIconAndLabel(a.country_code),
@@ -589,7 +592,7 @@ function formatTableRow(a) {
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2" onclick="deleteAnnouncementItem('${idEsc}')" title="刪除">
-                    <i class="fa-solid fa-trash-alt"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
         `
@@ -600,7 +603,7 @@ function formatTableRow(a) {
 // 8. CRUD Modal 與操作函式
 // ==========================================================================
 function openAddAnnouncementModal() {
-    $('#announcementForm')[0].reset();
+    $('#formAnnouncement')[0].reset();
     $('#formMode').val('add');
     $('#fieldCreatedAt').val('');
     $('#fieldCreatedBy').val('');
@@ -617,8 +620,8 @@ function openAddAnnouncementModal() {
     $('#fieldPublishEnd').val('');
     $('#fieldIsPinned').prop('checked', false);
 
-    $('#announcementModalLabel').html('<i class="fa-solid fa-bullhorn text-primary me-1"></i>發布新公告');
-    new bootstrap.Modal(document.getElementById('announcementModal')).show();
+    $('#modalAnnouncementModalLabel').html('<i class="fa-solid fa-bullhorn text-primary me-1"></i>發布新公告');
+    new bootstrap.Modal(document.getElementById('modalAnnouncement')).show();
 }
 
 function openEditModal(annId) {
@@ -646,8 +649,8 @@ function openEditModal(annId) {
     $('#fieldViewCount').val(item.view_count || 0);
     $('#fieldIsPinned').prop('checked', item.is_pinned === true);
 
-    $('#announcementModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯公告 [${escapeHtml(item.announcement_id)}]`);
-    new bootstrap.Modal(document.getElementById('announcementModal')).show();
+    $('#modalAnnouncementModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯公告 [${escapeHtml(item.announcement_id)}]`);
+    new bootstrap.Modal(document.getElementById('modalAnnouncement')).show();
 }
 
 async function saveAnnouncementItem() {
@@ -710,7 +713,7 @@ async function saveAnnouncementItem() {
 
         syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
 
-        const modalEl = document.getElementById('announcementModal');
+        const modalEl = document.getElementById('modalAnnouncement');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
 

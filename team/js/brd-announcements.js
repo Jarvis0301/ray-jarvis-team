@@ -68,8 +68,8 @@ window.addEventListener('AppReady', async () => {
 function initDefaultViewMode() {
     const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
     appState.viewMode = isMobile ? 'grid' : 'list';
-    $('#view-grid-btn').toggleClass('active', appState.viewMode === 'grid');
-    $('#view-list-btn').toggleClass('active', appState.viewMode === 'list');
+    $('#btnViewGrid').toggleClass('active', appState.viewMode === 'grid');
+    $('#btnViewList').toggleClass('active', appState.viewMode === 'list');
 }
 
 // ==========================================================================
@@ -271,7 +271,7 @@ function getCategoriesForMarket(marketFilter) {
 
 function syncCategoryFilterOptions(marketFilter, desiredValue = 'ALL') {
     const categories = getCategoriesForMarket(marketFilter);
-    const $select = $('#filter-category').empty();
+    const $select = $('#filterCategory').empty();
     $select.append('<option value="ALL">全部類型</option>');
 
     categories.forEach(cat => {
@@ -293,43 +293,43 @@ function syncCategoryFilterOptions(marketFilter, desiredValue = 'ALL') {
 // 7. 介面事件綁定與視圖渲染
 // ==========================================================================
 function bindUIEvents() {
-    $('#filter-country').on('change', function () {
+    $('#filterCountry').on('change', function () {
         appState.filterCountry = $(this).val();
         syncCategoryFilterOptions(appState.filterCountry, appState.filterCategory);
         refreshView();
     });
 
-    $('#filter-category').on('change', function () {
+    $('#filterCategory').on('change', function () {
         appState.filterCategory = $(this).val();
         refreshView();
     });
 
-    $('#filter-publisher').on('change', function () {
+    $('#filterPublisher').on('change', function () {
         appState.filterPublisher = $(this).val();
         refreshView();
     });
 
-    $('#filter-time').on('change', function () {
+    $('#filterTime').on('change', function () {
         appState.filterTime = $(this).val();
         refreshView();
     });
 
-    $('#announcement-search').on('input', function () {
+    $('#announcementSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
-    $('#view-list-btn').on('click', function () {
+    $('#btnViewList').on('click', function () {
         appState.viewMode = 'list';
-        $('#view-list-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
+        $('#btnViewList').addClass('active');
+        $('#btnViewGrid').removeClass('active');
         refreshView();
     });
 
-    $('#view-grid-btn').on('click', function () {
+    $('#btnViewGrid').on('click', function () {
         appState.viewMode = 'grid';
-        $('#view-grid-btn').addClass('active');
-        $('#view-list-btn').removeClass('active');
+        $('#btnViewGrid').addClass('active');
+        $('#btnViewList').removeClass('active');
         refreshView();
     });
 }
@@ -342,12 +342,12 @@ function updateStatsBar() {
     const pinnedCount = list.filter(a => a.is_pinned).length;
     const companyCount = list.filter(a => a.publisher_unit === 'COMPANY').length;
 
-    $('#stat-tw-count').text(twCount);
-    $('#stat-my-count').text(myCount);
-    $('#stat-all-count').text(allCount);
-    $('#stat-pinned-count').text(pinnedCount);
-    $('#stat-company-count').text(companyCount);
-    $('#stat-active-count').text(list.length);
+    $('#statTwCount').text(twCount);
+    $('#statMyCount').text(myCount);
+    $('#statAllCount').text(allCount);
+    $('#statPinnedCount').text(pinnedCount);
+    $('#statCompanyCount').text(companyCount);
+    $('#statActiveCount').text(list.length);
 }
 
 function getFilteredAnnouncements() {
@@ -380,9 +380,9 @@ function getFilteredAnnouncements() {
 
 function refreshView() {
     const filtered = getFilteredAnnouncements();
-    const $list = $('#announcement-list-container').empty();
-    const $grid = $('#announcement-grid-container').empty();
-    const $empty = $('#announcement-empty-state');
+    const $list = $('#announcementListContainer').empty();
+    const $grid = $('#announcementGridContainer').empty();
+    const $empty = $('#announcementEmptyState');
 
     if (filtered.length === 0) {
         $list.addClass('d-none');
@@ -484,9 +484,9 @@ function renderGridView(items, $container) {
 }
 
 function renderErrorState() {
-    $('#announcement-list-container').addClass('d-none');
-    $('#announcement-grid-container').addClass('d-none');
-    $('#announcement-empty-state').removeClass('d-none').html(`
+    $('#announcementListContainer').addClass('d-none');
+    $('#announcementGridContainer').addClass('d-none');
+    $('#announcementEmptyState').removeClass('d-none').html(`
         <i class="fa-solid fa-circle-exclamation fa-2x text-danger mb-2"></i>
         <div class="text-danger">無法載入最新公告，請檢查網路連線或試算表權限</div>
     `);
@@ -517,15 +517,15 @@ function handleAnnouncementClick(announcementId) {
         <span class="badge ${pubCfg.cls}"><i class="${pubCfg.icon} me-1"></i>${escapeHtml(pubCfg.label)}</span>
         ${getMarketBadgeHtml(item.country_code)}
     `);
-    $('#detailModalTitle').text(item.title);
+    $('#modalDetailModalTitle').text(item.title);
     $('#detailModalId').text(item.announcement_id);
 
     const coverUrl = parseDriveImageUrl(item.cover_image_url);
     if (coverUrl) {
-        $('#detailModalCover').attr('src', coverUrl);
+        $('#modalDetailModalCover').attr('src', coverUrl);
         $('#detailModalCoverWrap').removeClass('d-none');
     } else {
-        $('#detailModalCover').attr('src', '');
+        $('#modalDetailModalCover').attr('src', '');
         $('#detailModalCoverWrap').addClass('d-none');
     }
 
@@ -546,14 +546,14 @@ function handleAnnouncementClick(announcementId) {
         $('#detailModalContent').html('<p class="text-muted mb-0">本公告無額外詳細內文，請點擊下方相關連結查看。</p>');
     }
 
-    const $extBtn = $('#detailModalExternalBtn');
+    const $extBtn = $('#btnDetailModalExternal');
     if (isSafeExternalUrl(item.link_url)) {
         $extBtn.attr('href', item.link_url).removeClass('d-none');
     } else {
         $extBtn.attr('href', '#').addClass('d-none');
     }
 
-    const modalEl = document.getElementById('announcementDetailModal');
+    const modalEl = document.getElementById('modalAnnouncementDetail');
     if (modalEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }

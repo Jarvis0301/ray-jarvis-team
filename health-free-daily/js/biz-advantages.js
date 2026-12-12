@@ -98,9 +98,9 @@ window.addEventListener('AppReady', function () {
 
     // 2. 切換「葡眾永續累積」與「傳統業務歸零」模式
     $('input[name="business-type"]').on('change', function () {
-        const isPj = $('#btn-pj').is(':checked');
-        $('#pj-content').toggleClass('d-none', !isPj);
-        $('#trad-content').toggleClass('d-none', isPj);
+        const isPj = $('#btnPj').is(':checked');
+        $('#pjContent').toggleClass('d-none', !isPj);
+        $('#tradContent').toggleClass('d-none', isPj);
 
         if (comparisonChart) {
             comparisonChart.data.datasets[0].borderWidth = isPj ? 3.5 : 1.5;
@@ -120,11 +120,11 @@ window.addEventListener('AppReady', function () {
         $('.calc-step').removeClass('active');
         $(this).addClass('active');
 
-        $('#calc-badge').text(info.badge);
-        $('#calc-time').html(`<i class="fa-regular fa-clock me-1"></i>${info.time}`);
-        $('#calc-income').text(info.title);
-        $('#calc-desc').text(info.desc);
-        $('#calc-milestones').html(
+        $('#calcBadge').text(info.badge);
+        $('#calcTime').html(`<i class="fa-regular fa-clock me-1"></i>${info.time}`);
+        $('#calcIncome').text(info.title);
+        $('#calcDesc').text(info.desc);
+        $('#calcMilestones').html(
             info.chips.map(c => `<span class="milestone-chip">${c}</span>`).join('')
         );
     });

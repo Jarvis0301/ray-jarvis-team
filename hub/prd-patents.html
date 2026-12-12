@@ -34,12 +34,12 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openPatentModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openPatentModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i>新增專利
                             </button>
                         </div>
@@ -55,37 +55,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-certificate text-primary me-1"></i>專利總數</span>
-                                    <span class="fw-bold text-primary fs-6 tabular-nums" id="hud-total-patents">0</span>
+                                    <span class="fw-bold text-primary fs-6 tabular-nums" id="hudTotalPatents">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-microchip text-info me-1"></i>發明專利</span>
-                                    <span class="fw-bold text-info fs-6 tabular-nums" id="hud-invention-count">0</span>
+                                    <span class="fw-bold text-info fs-6 tabular-nums" id="hudInventionCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-medal text-success me-1"></i>SNQ 標章</span>
-                                    <span class="fw-bold text-success fs-6 tabular-nums" id="hud-snq-count">0</span>
+                                    <span class="fw-bold text-success fs-6 tabular-nums" id="hudSnqCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-trophy text-warning me-1"></i>國際金牌</span>
-                                    <span class="fw-bold text-warning fs-6 tabular-nums" id="hud-gold-count">0</span>
+                                    <span class="fw-bold text-warning fs-6 tabular-nums" id="hudGoldCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-eye text-accent me-1"></i>前台展示中</span>
-                                    <span class="fw-bold text-accent fs-6 tabular-nums" id="hud-active-count">0</span>
+                                    <span class="fw-bold text-accent fs-6 tabular-nums" id="hudActiveCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-link text-light me-1"></i>關聯產品數</span>
-                                    <span class="fw-bold text-light fs-6 tabular-nums" id="hud-rel-product-count">0</span>
+                                    <span class="fw-bold text-light fs-6 tabular-nums" id="hudRelProductCount">0</span>
                                 </div>
                             </div>
                         </div>
@@ -93,8 +93,8 @@
                 </div>
 
                 <!-- 多維度篩選導航塢 -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label for="filterPatentType" class="form-label"><i class="fa-solid fa-tags me-1"></i>認證類別</label>
@@ -148,10 +148,10 @@
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
@@ -171,17 +171,17 @@
             <nav aria-label="專利認證頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="patentsTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards" type="button" role="tab">
+                        <button class="nav-link active" id="tabCardsLink" data-bs-toggle="tab" data-bs-target="#paneCards" type="button" role="tab">
                             <i class="fa-solid fa-grip me-1"></i>專利陳列卡片
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-list-link" data-bs-toggle="tab" data-bs-target="#tab-list" type="button" role="tab">
+                        <button class="nav-link" id="tabListLink" data-bs-toggle="tab" data-bs-target="#paneList" type="button" role="tab">
                             <i class="fa-solid fa-table-list me-1"></i>專利主檔清單
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-rels-link" data-bs-toggle="tab" data-bs-target="#tab-rels" type="button" role="tab">
+                        <button class="nav-link" id="tabRelsLink" data-bs-toggle="tab" data-bs-target="#paneRels" type="button" role="tab">
                             <i class="fa-solid fa-diagram-project me-1"></i>產品關聯矩陣
                         </button>
                     </li>
@@ -192,14 +192,14 @@
             <section class="tab-content" id="patentsTabsContent">
 
                 <!-- Tab 1: 專利陳列卡片 -->
-                <section class="tab-pane fade show active" id="tab-cards" role="tabpanel" aria-labelledby="tab-cards-link">
+                <section class="tab-pane fade show active" id="paneCards" role="tabpanel" aria-labelledby="tabCardsLink">
                     <div class="row g-3" id="patentCardsContainer">
                         <!-- 由 prd-patents.js 動態渲染 -->
                     </div>
                 </section>
 
                 <!-- Tab 2: 專利主檔清單 (DataTables) -->
-                <section class="tab-pane fade" id="tab-list" role="tabpanel" aria-labelledby="tab-list-link">
+                <section class="tab-pane fade" id="paneList" role="tabpanel" aria-labelledby="tabListLink">
                     <article class="glass-panel p-3">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="fw-bold text-light mb-0">
@@ -210,7 +210,7 @@
                             </span>
                         </div>
                         <div class="table-responsive w-100">
-                            <table id="patentsDataTable" class="table table-dark-custom">
+                            <table id="tablePatents" class="table table-dark-custom table-fixed-layout" style="min-width: 1220px;">
                                 <thead>
                                     <tr>
                                         <th>排序</th>
@@ -231,7 +231,7 @@
                 </section>
 
                 <!-- Tab 3: 產品關聯矩陣 (prd_patent_rels) -->
-                <section class="tab-pane fade" id="tab-rels" role="tabpanel" aria-labelledby="tab-rels-link">
+                <section class="tab-pane fade" id="paneRels" role="tabpanel" aria-labelledby="tabRelsLink">
                     <article class="glass-panel p-3">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="fw-bold text-light mb-0">
@@ -242,7 +242,7 @@
                             </button>
                         </div>
                         <div class="table-responsive w-100">
-                            <table id="patentRelsDataTable" class="table table-dark-custom">
+                            <table id="tablePatentRels" class="table table-dark-custom table-fixed-layout" style="min-width: 1020px;">
                                 <thead>
                                     <tr>
                                         <th>關聯 ID</th>
@@ -263,11 +263,11 @@
         </main>
 
         <!-- Modal 1: 新增／編輯專利主檔 + 關聯產品 -->
-        <div class="modal fade" id="patentModal" tabindex="-1" aria-labelledby="patentModalTitle" aria-hidden="true">
+        <div class="modal fade" id="modalPatent" tabindex="-1" aria-labelledby="modalPatentModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="patentModalTitle">
+                        <h5 class="modal-title fw-bold text-light" id="modalPatentModalTitle">
                             <i class="fa-solid fa-award text-primary me-1"></i>新增專利認證
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -275,34 +275,34 @@
                     <div class="modal-body p-3 p-md-4">
                         <ul class="nav nav-pills nav-fill mb-3 gap-2" id="patentModalTabs" role="tablist">
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link active btn-sm" id="modal-tab-basic-btn" data-bs-toggle="pill" data-bs-target="#modal-tab-basic" type="button" role="tab">
+                                <button class="nav-link active btn-sm" id="tabBtnModalTabBasic" data-bs-toggle="pill" data-bs-target="#modalTabBasic" type="button" role="tab">
                                     <i class="fa-solid fa-file-lines me-1"></i>1. 專利主檔資料
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link btn-sm" id="modal-tab-rels-btn" data-bs-toggle="pill" data-bs-target="#modal-tab-rels" type="button" role="tab">
+                                <button class="nav-link btn-sm" id="tabBtnModalTabRels" data-bs-toggle="pill" data-bs-target="#modalTabRels" type="button" role="tab">
                                     <i class="fa-solid fa-boxes-stacked me-1"></i>2. 關聯產品設定 (<span id="modalRelCountBadge">0</span>)
                                 </button>
                             </li>
                         </ul>
 
-                        <form id="patentForm" novalidate>
-                            <input type="hidden" id="pat_mode" value="add">
+                        <form id="formPatent" novalidate>
+                            <input type="hidden" id="patMode" value="add">
                             <div class="tab-content">
                                 <!-- 分頁 1：專利主檔 -->
-                                <div class="tab-pane fade show active" id="modal-tab-basic" role="tabpanel">
+                                <div class="tab-pane fade show active" id="modalTabBasic" role="tabpanel">
                                     <div class="row g-3">
                                         <div class="col-md-4">
-                                            <label for="pat_id" class="form-label">專利識別碼 (patent_id) <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-sm font-monospace" id="pat_id" readonly>
+                                            <label for="patId" class="form-label">專利識別碼 (patent_id) <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm font-monospace" id="patId" readonly>
                                         </div>
                                         <div class="col-md-4">
-                                            <label for="pat_no" class="form-label">專利／標章公號 <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-sm font-monospace" id="pat_no" required placeholder="例：I524814 或 SNQ2025-A018">
+                                            <label for="patNo" class="form-label">專利／標章公號 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm font-monospace" id="patNo" required placeholder="例：I524814 或 SNQ2025-A018">
                                         </div>
                                         <div class="col-md-4">
-                                            <label for="pat_type" class="form-label">認證類別 <span class="text-danger">*</span></label>
-                                            <select class="form-select form-select-sm" id="pat_type" required>
+                                            <label for="patType" class="form-label">認證類別 <span class="text-danger">*</span></label>
+                                            <select class="form-select form-select-sm" id="patType" required>
                                                 <option value="發明專利">發明專利</option>
                                                 <option value="SNQ 國家品質標章">SNQ 國家品質標章</option>
                                                 <option value="金牌">金牌（國際發明展）</option>
@@ -310,53 +310,53 @@
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label for="pat_title_zh" class="form-label">專利中文名稱 <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-sm" id="pat_title_zh" required placeholder="例：樟芝菌絲體活性成分萃取與護肝用途">
+                                            <label for="patTitleZh" class="form-label">專利中文名稱 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm" id="patTitleZh" required placeholder="例：樟芝菌絲體活性成分萃取與護肝用途">
                                         </div>
                                         <div class="col-md-6">
-                                            <label for="pat_title_en" class="form-label">專利英文名稱</label>
-                                            <input type="text" class="form-control form-control-sm" id="pat_title_en" placeholder="English patent or certification title">
+                                            <label for="patTitleEn" class="form-label">專利英文名稱</label>
+                                            <input type="text" class="form-control form-control-sm" id="patTitleEn" placeholder="English patent or certification title">
                                         </div>
                                         <div class="col-md-5">
-                                            <label for="pat_org" class="form-label">頒發國別或權威機構</label>
-                                            <input type="text" class="form-control form-control-sm" id="pat_org" placeholder="例：中華民國經濟部智慧財產局 / 美國 USPTO">
+                                            <label for="patOrg" class="form-label">頒發國別或權威機構</label>
+                                            <input type="text" class="form-control form-control-sm" id="patOrg" placeholder="例：中華民國經濟部智慧財產局 / 美國 USPTO">
                                         </div>
                                         <div class="col-md-3">
-                                            <label for="pat_issue_date" class="form-label">公告／頒發日期</label>
-                                            <input type="date" class="form-control form-control-sm" id="pat_issue_date">
+                                            <label for="patIssueDate" class="form-label">公告／頒發日期</label>
+                                            <input type="date" class="form-control form-control-sm" id="patIssueDate">
                                         </div>
                                         <div class="col-md-2">
-                                            <label for="pat_sort_order" class="form-label">展示排序</label>
-                                            <input type="number" class="form-control form-control-sm" id="pat_sort_order" value="10" min="0">
+                                            <label for="patSortOrder" class="form-label">展示排序</label>
+                                            <input type="number" class="form-control form-control-sm" id="patSortOrder" value="10" min="0">
                                         </div>
                                         <div class="col-md-2">
-                                            <label for="pat_is_active" class="form-label">前台展示 <span class="text-danger">*</span></label>
-                                            <select class="form-select form-select-sm" id="pat_is_active">
+                                            <label for="patIsActive" class="form-label">前台展示 <span class="text-danger">*</span></label>
+                                            <select class="form-select form-select-sm" id="patIsActive">
                                                 <option value="Y">啟用 (Y)</option>
                                                 <option value="N">隱藏 (N)</option>
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label for="pat_badge_url" class="form-label">專利／勳章小圖示 URL</label>
-                                            <input type="url" class="form-control form-control-sm" id="pat_badge_url" placeholder="https://... 或 Google Drive 連結">
+                                            <label for="patBadgeUrl" class="form-label">專利／勳章小圖示 URL</label>
+                                            <input type="url" class="form-control form-control-sm" id="patBadgeUrl" placeholder="https://... 或 Google Drive 連結">
                                         </div>
                                         <div class="col-md-6">
-                                            <label for="pat_cert_url" class="form-label">官方專利證書高清圖 URL</label>
-                                            <input type="url" class="form-control form-control-sm" id="pat_cert_url" placeholder="https://... 或 Google Drive 連結">
+                                            <label for="patCertUrl" class="form-label">官方專利證書高清圖 URL</label>
+                                            <input type="url" class="form-control form-control-sm" id="patCertUrl" placeholder="https://... 或 Google Drive 連結">
                                         </div>
-                                        <div class="col-12 d-none" id="pat_audit_box">
+                                        <div class="col-12 d-none" id="patAuditBox">
                                             <div class="p-2 rounded border border-secondary border-opacity-25 small text-muted d-flex flex-wrap gap-3">
-                                                <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="pat_created_by_view" class="text-light">-</strong></span>
-                                                <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="pat_created_at_view" class="text-light">-</strong></span>
-                                                <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="pat_modified_by_view" class="text-light">-</strong></span>
-                                                <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="pat_modified_at_view" class="text-light">-</strong></span>
+                                                <span><i class="fa-solid fa-user-pen me-1"></i>建立者：<strong id="patCreatedByView" class="text-light">-</strong></span>
+                                                <span><i class="fa-regular fa-clock me-1"></i>建立時間：<strong id="patCreatedAtView" class="text-light">-</strong></span>
+                                                <span><i class="fa-solid fa-user-check me-1"></i>異動者：<strong id="patModifiedByView" class="text-light">-</strong></span>
+                                                <span><i class="fa-solid fa-clock-rotate-left me-1"></i>異動時間：<strong id="patModifiedAtView" class="text-light">-</strong></span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- 分頁 2：關聯產品設定 -->
-                                <div class="tab-pane fade" id="modal-tab-rels" role="tabpanel">
+                                <div class="tab-pane fade" id="modalTabRels" role="tabpanel">
                                     <div class="mb-2">
                                         <input type="text" class="form-control form-control-sm" id="modalRelProductSearch" placeholder="輸入產品編號或名稱快速篩選...">
                                     </div>
@@ -383,34 +383,34 @@
         </div>
 
         <!-- Modal 2: 新增／編輯單筆產品關聯 -->
-        <div class="modal fade" id="patentRelModal" tabindex="-1" aria-labelledby="patentRelModalTitle" aria-hidden="true">
+        <div class="modal fade" id="modalPatentRel" tabindex="-1" aria-labelledby="modalPatentRelModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="patentRelModalTitle">
+                        <h5 class="modal-title fw-bold text-light" id="modalPatentRelModalTitle">
                             <i class="fa-solid fa-link text-info me-1"></i>新增產品專利關聯
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <form id="patentRelForm" novalidate>
-                            <input type="hidden" id="rel_mode" value="add">
+                        <form id="formPatentRel" novalidate>
+                            <input type="hidden" id="relMode" value="add">
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label for="rel_id" class="form-label">關聯識別碼 (patent_rel_id)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="rel_id" readonly>
+                                    <label for="relId" class="form-label">關聯識別碼 (patent_rel_id)</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="relId" readonly>
                                 </div>
                                 <div class="col-12">
-                                    <label for="rel_patent_id" class="form-label">專利項目 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="rel_patent_id" required></select>
+                                    <label for="relPatentId" class="form-label">專利項目 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="relPatentId" required></select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="rel_product_id" class="form-label">關聯產品 SKU <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="rel_product_id" required></select>
+                                    <label for="relProductId" class="form-label">關聯產品 SKU <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="relProductId" required></select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="rel_sort_order" class="form-label">產品頁徽章排序</label>
-                                    <input type="number" class="form-control form-control-sm" id="rel_sort_order" value="0" min="0">
+                                    <label for="relSortOrder" class="form-label">產品頁徽章排序</label>
+                                    <input type="number" class="form-control form-control-sm" id="relSortOrder" value="0" min="0">
                                 </div>
                             </div>
                         </form>
@@ -428,11 +428,11 @@
         </div>
 
         <!-- Modal 3: 證書高清檢視 Lightbox -->
-        <div class="modal fade" id="certPreviewModal" tabindex="-1" aria-labelledby="certPreviewTitle" aria-hidden="true">
+        <div class="modal fade" id="modalCertPreview" tabindex="-1" aria-labelledby="modalCertPreviewTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="certPreviewTitle">
+                        <h5 class="modal-title fw-bold text-light" id="modalCertPreviewTitle">
                             <i class="fa-solid fa-file-shield text-warning me-1"></i>官方證書檢視
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -443,7 +443,7 @@
                                 <div class="fw-bold text-light" id="certPreviewPatentName">-</div>
                                 <div class="small text-muted" id="certPreviewMeta">-</div>
                             </div>
-                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill d-none" id="certPreviewExternalLink">
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill d-none" id="btnCertPreviewExternal">
                                 <i class="fa-solid fa-up-right-from-square me-1"></i>開啟原始圖檔
                             </a>
                         </div>

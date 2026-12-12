@@ -195,12 +195,12 @@ function updateSummaryStats() {
         }
     });
 
-    $('#stat-total').text(totalCount);
-    $('#stat-active').text(activeTotal);
-    $('#stat-online').text(onlineCount);
-    $('#stat-offline').text(offlineCount);
-    $('#stat-rally').text(rallyCount);
-    $('#stat-expired').text(expiredTotal);
+    $('#statTotal').text(totalCount);
+    $('#statActive').text(activeTotal);
+    $('#statOnline').text(onlineCount);
+    $('#statOffline').text(offlineCount);
+    $('#statRally').text(rallyCount);
+    $('#statExpired').text(expiredTotal);
 }
 
 // 5. 動態生成篩選膠囊 DOM
@@ -225,7 +225,7 @@ function renderFilterPills(typeSet, regionSet) {
             </div>
         `;
     });
-    $('#type-pills').html(typeHtml);
+    $('#typePills').html(typeHtml);
 
     // 2. 活動地區膠囊
     let regionHtml = `
@@ -244,11 +244,11 @@ function renderFilterPills(typeSet, regionSet) {
             </div>
         `;
     });
-    $('#region-pills').html(regionHtml);
+    $('#regionPills').html(regionHtml);
 
     if (typeof UI !== 'undefined' && UI.syncFilterPillWidths) {
-        UI.syncFilterPillWidths('#type-pills label');
-        UI.syncFilterPillWidths('#region-pills label');
+        UI.syncFilterPillWidths('#typePills label');
+        UI.syncFilterPillWidths('#regionPills label');
     }
 }
 
@@ -267,7 +267,7 @@ function bindFilterEvents() {
     });
 
     // 搜尋輸入框事件
-    $('#search-input').on('input keyup', function () {
+    $('#searchInput').on('input keyup', function () {
         searchTerm = $(this).val().toLowerCase().trim();
         filterAndRender();
     });
@@ -346,8 +346,8 @@ function formatEventTime(item) {
 
 // 7. 核心篩選與渲染繪製邏輯
 function filterAndRender() {
-    const activeContainer = $('#active-events-container').empty();
-    const expiredContainer = $('#expired-events-container').empty();
+    const activeContainer = $('#activeEventsContainer').empty();
+    const expiredContainer = $('#expiredEventsContainer').empty();
 
     let activeCount = 0;
     let expiredCount = 0;
@@ -378,25 +378,25 @@ function filterAndRender() {
     });
 
     // UI 狀態顯示邏輯
-    $('#active-count').text(activeCount);
-    $('#expired-count').text(expiredCount);
+    $('#activeCount').text(activeCount);
+    $('#expiredCount').text(expiredCount);
 
     if (activeCount > 0) {
-        $('#active-events-section').removeClass('d-none');
+        $('#activeEventsSection').removeClass('d-none');
     } else {
-        $('#active-events-section').addClass('d-none');
+        $('#activeEventsSection').addClass('d-none');
     }
 
     if (expiredCount > 0) {
-        $('#expired-events-section').removeClass('d-none');
+        $('#expiredEventsSection').removeClass('d-none');
     } else {
-        $('#expired-events-section').addClass('d-none');
+        $('#expiredEventsSection').addClass('d-none');
     }
 
     if (activeCount === 0 && expiredCount === 0) {
-        $('#no-events-found').removeClass('d-none');
+        $('#noEventsFound').removeClass('d-none');
     } else {
-        $('#no-events-found').addClass('d-none');
+        $('#noEventsFound').addClass('d-none');
     }
 }
 

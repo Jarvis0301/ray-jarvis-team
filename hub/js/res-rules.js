@@ -27,7 +27,7 @@ const RANK_MAP = {
 };
 
 let policyDocsList = [];
-let dataTableInstance = null;
+let dataTablePolicyDocs = null;
 
 window.addEventListener('AppReady', async () => {
     if (window.SheetAdapter) {
@@ -38,21 +38,21 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindEvents() {
-    $('#filter-category, #filter-rank, #filter-active').on('change', () => {
+    $('#filterCategory, #filterRank, #filterActive').on('change', () => {
         applyFiltersAndRender();
     });
 
-    $('#filter-keyword').on('input', function () {
-        if (dataTableInstance) {
-            dataTableInstance.search(this.value.trim()).draw();
+    $('#filterKeyword').on('input', function () {
+        if (dataTablePolicyDocs) {
+            dataTablePolicyDocs.search(this.value.trim()).draw();
         }
     });
 
     $('#btnResetFilters').on('click', () => {
-        $('#filter-category').val('ALL');
-        $('#filter-rank').val('ALL');
-        $('#filter-active').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterCategory').val('ALL');
+        $('#filterRank').val('ALL');
+        $('#filterActive').val('ALL');
+        $('#filterKeyword').val('');
         applyFiltersAndRender();
     });
 
@@ -126,18 +126,18 @@ function parsePolicyRows(rows) {
 }
 
 function updateHudStats(list) {
-    $('#hud-total-rules').text(list.length);
-    $('#hud-active-rules').text(list.filter(d => d.is_active === 'Y').length);
-    $('#hud-cat-rules').text(list.filter(d => d.category === '營業守則').length);
-    $('#hud-cat-clause').text(list.filter(d => d.category === '制度條文').length);
-    $('#hud-cat-notice').text(list.filter(d => d.category === '官方函文').length);
-    $('#hud-cat-penalty').text(list.filter(d => d.category === '處分規範').length);
+    $('#hudTotalRules').text(list.length);
+    $('#hudActiveRules').text(list.filter(d => d.is_active === 'Y').length);
+    $('#hudCatRules').text(list.filter(d => d.category === '營業守則').length);
+    $('#hudCatClause').text(list.filter(d => d.category === '制度條文').length);
+    $('#hudCatNotice').text(list.filter(d => d.category === '官方函文').length);
+    $('#hudCatPenalty').text(list.filter(d => d.category === '處分規範').length);
 }
 
 function applyFiltersAndRender() {
-    const cat = $('#filter-category').val();
-    const rank = $('#filter-rank').val();
-    const active = $('#filter-active').val();
+    const cat = $('#filterCategory').val();
+    const rank = $('#filterRank').val();
+    const active = $('#filterActive').val();
 
     const filtered = policyDocsList.filter(item => {
         if (cat !== 'ALL' && item.category !== cat) return false;
@@ -150,9 +150,9 @@ function applyFiltersAndRender() {
 }
 
 function renderDataTable(data) {
-    if (dataTableInstance) {
-        dataTableInstance.destroy();
-        dataTableInstance = null;
+    if (dataTablePolicyDocs) {
+        dataTablePolicyDocs.destroy();
+        dataTablePolicyDocs = null;
     }
 
     const $tbody = $('#policyTableBody');
@@ -170,22 +170,24 @@ function renderDataTable(data) {
                 <td><span class="font-monospace fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
                 <td><span class="badge ${catCfg.badgeClass}"><i class="fa-solid ${catCfg.icon} me-1"></i>${escapeHtml(item.category)}</span></td>
                 <td>
-                    <div class="fw-semibold text-white">${escapeHtml(item.title)}</div>
-                    <small class="text-secondary">${item.file_size_kb > 0 ? `${(item.file_size_kb / 1024).toFixed(2)} MB` : '雲端檔案'}</small>
+                    <div class="cell-wrap">
+                        <div class="fw-semibold text-white">${escapeHtml(item.title)}</div>
+                        <small class="text-secondary">${item.file_size_kb > 0 ? `${(item.file_size_kb / 1024).toFixed(2)} MB` : '雲端檔案'}</small>
+                    </div>
                 </td>
                 <td><span class="badge badge-info-subtle">${escapeHtml(item.version)}</span></td>
                 <td><span class="rank-pill ${rankCfg.borderClass} ${rankCfg.colorClass}">${escapeHtml(rankCfg.name)}</span></td>
                 <td><small class="text-secondary">${escapeHtml(item.effective_date || '-')}</small></td>
                 <td>${statusHtml}</td>
                 <td class="text-center">
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-info btn-preview-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="詳情">
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-preview-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="詳情">
                             <i class="fa-solid fa-eye"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-light btn-edit-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="編輯">
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2 btn-edit-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="編輯">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-delete-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="刪除">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="刪除">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -195,8 +197,20 @@ function renderDataTable(data) {
         $tbody.append(rowHtml);
     });
 
-    dataTableInstance = $('#policyDocsTable').DataTable({
-        responsive: true,
+    dataTablePolicyDocs = $('#tablePolicyDocs').DataTable({
+        scrollX: true,
+        autoWidth: false,
+        responsive: false,
+        columns: [
+            { width: '115px' },
+            { width: '115px' },
+            { width: '280px' },
+            { width: '85px' },
+            { width: '120px' },
+            { width: '115px' },
+            { width: '100px' },
+            { width: '140px', orderable: false }
+        ],
         pageLength: 10,
         order: [[5, 'desc']],
         dom: '<"row"<"col-12"tr>><"row align-items-center mt-3"<"col-sm-6 text-secondary small"i><"col-sm-6 d-flex justify-content-end"p>>',
@@ -211,20 +225,20 @@ function renderDataTable(data) {
         }
     });
 
-    const kw = $('#filter-keyword').val().trim();
-    if (kw) dataTableInstance.search(kw).draw();
+    const kw = $('#filterKeyword').val().trim();
+    if (kw) dataTablePolicyDocs.search(kw).draw();
 }
 
 function openRuleModalForCreate() {
-    $('#policyDocForm')[0].reset();
+    $('#formPolicyDoc')[0].reset();
     $('#formDocId').val('');
     $('#formCreatedBy').val('');
     $('#formCreatedAt').val('');
     $('#formVersion').val('v1.0');
     $('#formMinRank').val('MEM');
     $('#formIsActive').prop('checked', true);
-    $('#ruleFormModalLabel').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>新增營運守則');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('ruleFormModal')).show();
+    $('#modalRuleFormModalLabel').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>新增營運守則');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRuleForm')).show();
 }
 
 function openRuleModalForEdit(docId) {
@@ -244,8 +258,8 @@ function openRuleModalForEdit(docId) {
     $('#formFileSize').val(doc.file_size_kb);
     $('#formIsActive').prop('checked', doc.is_active === 'Y');
 
-    $('#ruleFormModalLabel').html('<i class="fa-solid fa-file-pen text-warning me-1"></i>編輯營運守則');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('ruleFormModal')).show();
+    $('#modalRuleFormModalLabel').html('<i class="fa-solid fa-file-pen text-warning me-1"></i>編輯營運守則');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRuleForm')).show();
 }
 
 async function savePolicyDoc() {
@@ -306,7 +320,7 @@ async function savePolicyDoc() {
             if (window.AppToast) AppToast.success(`規章【${item.doc_code}】已新增！`);
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('ruleFormModal')).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRuleForm')).hide();
         updateHudStats(policyDocsList);
         applyFiltersAndRender();
     } catch (err) {

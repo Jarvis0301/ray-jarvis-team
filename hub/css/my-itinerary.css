@@ -2,13 +2,6 @@
    my-itinerary.css - 馬來西亞行程排程頁面專屬樣式
    ========================================================================== */
 
-.date-scrubber {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding: 0.25rem;
-}
-
 .date-pill {
     flex: 0 0 auto;
     min-width: 96px;

@@ -36,7 +36,7 @@ let appState = {
     presetScheduleId: ''
 };
 
-let notesDataTableInstance = null;
+let dataTableNotes = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -75,28 +75,28 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
-    $('#view-grid-btn').on('click', () => switchViewMode('grid'));
-    $('#view-table-btn').on('click', () => switchViewMode('table'));
+    $('#btnViewGrid').on('click', () => switchViewMode('grid'));
+    $('#btnViewTable').on('click', () => switchViewMode('table'));
 }
 
 function switchViewMode(mode) {
     appState.viewMode = mode;
     if (mode === 'grid') {
-        $('#view-grid-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#notes-grid-container').removeClass('d-none');
-        $('#notes-table-container').addClass('d-none');
+        $('#btnViewGrid').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#notesGridContainer').removeClass('d-none');
+        $('#notesTableContainer').addClass('d-none');
     } else {
-        $('#view-table-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
-        $('#notes-grid-container').addClass('d-none');
-        $('#notes-table-container').removeClass('d-none');
-        if (notesDataTableInstance) notesDataTableInstance.columns.adjust();
+        $('#btnViewTable').addClass('active');
+        $('#btnViewGrid').removeClass('active');
+        $('#notesGridContainer').addClass('d-none');
+        $('#notesTableContainer').removeClass('d-none');
+        if (dataTableNotes) dataTableNotes.columns.adjust();
     }
 }
 
@@ -271,16 +271,16 @@ function renderHudStats(list) {
     const unsynced = total - synced;
     const followup = list.filter(n => n.next_followup_date || n.action_items).length;
 
-    $('#hud-total-notes').text(total);
-    $('#hud-grade-a').text(gradeA);
-    $('#hud-grade-b').text(gradeB);
-    $('#hud-synced-crm').text(synced);
-    $('#hud-unsynced-crm').text(unsynced);
-    $('#hud-followup-count').text(followup);
+    $('#hudTotalNotes').text(total);
+    $('#hudGradeA').text(gradeA);
+    $('#hudGradeB').text(gradeB);
+    $('#hudSyncedCrm').text(synced);
+    $('#hudUnsyncedCrm').text(unsynced);
+    $('#hudFollowupCount').text(followup);
 }
 
 function renderGrid(list) {
-    const $container = $('#notes-grid-container');
+    const $container = $('#notesGridContainer');
     $container.empty();
 
     if (list.length === 0) {
@@ -346,7 +346,7 @@ function renderGrid(list) {
                             <span class="small text-secondary text-truncate" style="max-width: 60%;">${tripDisplay}</span>
                             <div class="d-flex gap-1">
                                 <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal('${n.note_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -378,13 +378,13 @@ function renderDataTable(list) {
             </div>
         `,
         summary: `
-            <div class="small">
+            <div class="small cell-wrap">
                 <div class="text-light">${n.meeting_summary || '-'}</div>
                 ${n.pain_points ? `<div class="text-warning-emphasis mt-1">痛點：${n.pain_points}</div>` : ''}
             </div>
         `,
         followup: `
-            <div class="small">
+            <div class="small cell-wrap">
                 <div class="text-cyan">${n.action_items || '-'}</div>
                 ${n.next_followup_date ? `<div class="font-monospace text-secondary">${formatDateDisplay(n.next_followup_date)}</div>` : ''}
             </div>
@@ -397,28 +397,29 @@ function renderDataTable(list) {
         actions: `
             <div class="d-flex gap-1 justify-content-center">
                 <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal('${n.note_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
 
-    if (notesDataTableInstance) {
-        notesDataTableInstance.clear();
-        notesDataTableInstance.rows.add(formatted);
-        notesDataTableInstance.draw();
+    if (dataTableNotes) {
+        dataTableNotes.clear();
+        dataTableNotes.rows.add(formatted);
+        dataTableNotes.draw();
     } else {
-        notesDataTableInstance = $('#notes-datatable').DataTable({
+        dataTableNotes = $('#tableNotes').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[0, 'desc']],
             pageLength: 10,
             columns: [
-                { data: 'trip' },
-                { data: 'contact' },
-                { data: 'grade', className: 'text-center' },
-                { data: 'summary' },
-                { data: 'followup' },
-                { data: 'sync', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'trip', width: '150px' },
+                { data: 'contact', width: '150px' },
+                { data: 'grade', className: 'text-center', width: '110px' },
+                { data: 'summary', width: '260px' },
+                { data: 'followup', width: '240px' },
+                { data: 'sync', className: 'text-center', width: '95px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
         });
     }
@@ -477,9 +478,9 @@ async function toggleSyncCrm(noteId) {
 }
 
 function openAddNoteModal() {
-    $('#noteModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增考察筆記');
+    $('#modalNoteModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增考察筆記');
     $('#formMode').val('add');
-    $('#noteForm')[0].reset();
+    $('#formNote')[0].reset();
     $('#fieldNoteId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
@@ -488,14 +489,14 @@ function openAddNoteModal() {
     $('#fieldSyncCrm').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('noteModal')).show();
+    new bootstrap.Modal(document.getElementById('modalNote')).show();
 }
 
 function openEditNoteModal(noteId) {
     const n = appState.notes.find(item => item.note_id === noteId);
     if (!n) return;
 
-    $('#noteModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯考察筆記');
+    $('#modalNoteModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯考察筆記');
     $('#formMode').val('edit');
     $('#fieldNoteId').val(n.note_id);
     $('#fieldTripId').val(n.trip_id);
@@ -517,7 +518,7 @@ function openEditNoteModal(noteId) {
     $('#fieldCreatedBy').val(n.created_by);
     $('#fieldCreatedAt').val(n.created_at);
 
-    new bootstrap.Modal(document.getElementById('noteModal')).show();
+    new bootstrap.Modal(document.getElementById('modalNote')).show();
 }
 
 async function saveNoteItem() {
@@ -578,7 +579,7 @@ async function saveNoteItem() {
             if (idx !== -1) appState.notes[idx] = updatedObj;
             AppToast.success('已更新考察筆記');
         }
-        bootstrap.Modal.getInstance(document.getElementById('noteModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalNote')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存考察筆記失敗:', err);

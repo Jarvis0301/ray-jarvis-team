@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-list text-primary me-1"></i>備品項數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-items">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalItems">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-box-archive text-success me-1"></i>已打包項數</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-packed-items">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudPackedItems">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-gauge-high text-cyan me-1"></i>打包完成率</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-pack-rate">0%</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudPackRate">0%</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-bullseye text-info me-1"></i>應帶總數</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-target-qty">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudTargetQty">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-suitcase text-warning me-1"></i>實帶總數</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-packed-qty">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudPackedQty">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-hand-holding-heart text-accent me-1"></i>當地已發放</span>
-                                    <span class="text-accent fs-6 fw-bold" id="hud-consumed-qty">0</span>
+                                    <span class="text-accent fs-6 fw-bold" id="hudConsumedQty">0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -138,10 +138,10 @@
                     </div>
 
                     <div class="col-12 col-md-12 col-xl-5">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="備品名稱 / 產品代碼 / 負責人 / 收納位置...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="備品名稱 / 產品代碼 / 負責人 / 收納位置...">
                     </div>
                 </div>
             </section>
@@ -157,7 +157,7 @@
                     <span class="small text-secondary">勾選左側核取方塊可即時切換打包狀態</span>
                 </div>
                 <div class="table-responsive">
-                    <table id="supplies-datatable" class="table table-dark-custom w-100">
+                    <table id="tableSupplies" class="table table-dark-custom w-100">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 48px;">打包</th>
@@ -179,18 +179,18 @@
         <!-- ==========================================================================
              4. 新增 / 編輯試用備品 Modal (嚴格對應表 807 共 21 欄)
              ========================================================================== -->
-        <div class="modal fade" id="supplyModal" tabindex="-1" aria-labelledby="supplyModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalSupply" tabindex="-1" aria-labelledby="modalSupplyModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="supplyModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalSupplyModalLabel">
                             <i class="fa-solid fa-boxes-packing text-primary me-1"></i>試用備品設定
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="supplyForm" novalidate>
+                        <form id="formSupply" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -305,7 +305,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveSupply" onclick="saveSupplyItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存備品

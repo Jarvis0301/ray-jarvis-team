@@ -38,7 +38,7 @@
 
                 <div class="col-12 col-md-5 col-xl-4 text-md-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                        <button class="btn btn-outline-info btn-sm rounded-pill" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <button class="btn btn-primary btn-sm rounded-pill" onclick="openAddFlightModal()">
@@ -61,37 +61,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-ticket text-primary me-1"></i>航班段數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-flights">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalFlights">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-plane-departure text-cyan me-1"></i>去程 / 回程</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-outbound-inbound">0 / 0</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudOutboundInbound">0 / 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-coins text-warning me-1"></i>機票總額</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-flight-cost">NT$ 0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudFlightCost">NT$ 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-map-pin text-info me-1"></i>交通點位</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-total-transits">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudTotalTransits">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-star text-success me-1"></i>常用點位</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-fav-transits">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudFavTransits">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-taxi text-yellow me-1"></i>預估車資合計</span>
-                                    <span class="text-yellow fs-6 fw-bold" id="hud-transit-fare">RM 0</span>
+                                    <span class="text-yellow fs-6 fw-bold" id="hudTransitFare">RM 0</span>
                                 </div>
                             </div>
                         </div>
@@ -99,7 +99,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -132,10 +132,10 @@
                     </div>
 
                     <div class="col-12 col-md-12 col-xl-5">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="航班號 / PNR / 搭乘人 / Grab 關鍵字 / 地址...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="航班號 / PNR / 搭乘人 / Grab 關鍵字 / 地址...">
                     </div>
                 </div>
             </section>
@@ -145,28 +145,28 @@
                  ========================================================================== -->
             <ul class="nav nav-pills mb-3 gap-2" id="transitTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active rounded-pill px-4" id="tab-flights-btn" data-bs-toggle="pill" data-bs-target="#tab-flights" type="button" role="tab">
-                        <i class="fa-solid fa-plane-up me-1"></i>航班機票 (<span id="count-flights-tab">0</span>)
+                    <button class="nav-link active rounded-pill px-4" id="tabFlights" data-bs-toggle="pill" data-bs-target="#paneFlights" type="button" role="tab">
+                        <i class="fa-solid fa-plane-up me-1"></i>航班機票 (<span id="countFlightsTab">0</span>)
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill px-4" id="tab-transits-btn" data-bs-toggle="pill" data-bs-target="#tab-transits" type="button" role="tab">
-                        <i class="fa-solid fa-route me-1"></i>當地交通路線 (<span id="count-transits-tab">0</span>)
+                    <button class="nav-link rounded-pill px-4" id="tabTransits" data-bs-toggle="pill" data-bs-target="#paneTransits" type="button" role="tab">
+                        <i class="fa-solid fa-route me-1"></i>當地交通路線 (<span id="countTransitsTab">0</span>)
                     </button>
                 </li>
             </ul>
 
             <div class="tab-content">
                 <!-- Tab 1: 航班機票 -->
-                <div class="tab-pane fade show active" id="tab-flights" role="tabpanel">
-                    <div id="flights-card-container" class="row g-3 mb-4"></div>
+                <div class="tab-pane fade show active" id="paneFlights" role="tabpanel">
+                    <div id="flightsCardContainer" class="row g-3 mb-4"></div>
 
                     <section class="glass-panel p-3 mb-4">
                         <h5 class="mb-3 text-white fw-bold">
                             <i class="fa-solid fa-table-cells text-secondary me-1"></i>航班機票總表
                         </h5>
                         <div class="table-responsive">
-                            <table id="flights-datatable" class="table table-dark-custom w-100">
+                            <table id="tableFlights" class="table table-dark-custom w-100">
                                 <thead>
                                     <tr>
                                         <th>航段 / 航班</th>
@@ -185,13 +185,13 @@
                 </div>
 
                 <!-- Tab 2: 當地交通路線 -->
-                <div class="tab-pane fade" id="tab-transits" role="tabpanel">
+                <div class="tab-pane fade" id="paneTransits" role="tabpanel">
                     <section class="glass-panel p-3 mb-4">
                         <h5 class="mb-3 text-white fw-bold">
                             <i class="fa-solid fa-taxi text-secondary me-1"></i>當地交通與常用點位清單
                         </h5>
                         <div class="table-responsive">
-                            <table id="transits-datatable" class="table table-dark-custom w-100">
+                            <table id="tableTransits" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1120px;">
                                 <thead>
                                     <tr>
                                         <th>出差任務</th>
@@ -215,18 +215,18 @@
         <!-- ==========================================================================
              4. Modal 1：新增 / 編輯航班機票 (表 803 共 24 欄)
              ========================================================================== -->
-        <div class="modal fade" id="flightModal" tabindex="-1" aria-labelledby="flightModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalFlight" tabindex="-1" aria-labelledby="modalFlightModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="flightModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalFlightModalLabel">
                             <i class="fa-solid fa-plane text-primary me-1"></i>航班機票資料
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="flightForm" novalidate>
+                        <form id="formFlight" novalidate>
                             <input type="hidden" id="fltFormMode" value="add">
                             <input type="hidden" id="fltCreatedBy" value="">
                             <input type="hidden" id="fltCreatedAt" value="">
@@ -325,7 +325,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveFlight" onclick="saveFlightItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存航班
@@ -338,18 +338,18 @@
         <!-- ==========================================================================
              5. Modal 2：新增 / 編輯當地交通路線 (表 809 共 20 欄)
              ========================================================================== -->
-        <div class="modal fade" id="transitModal" tabindex="-1" aria-labelledby="transitModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalTransit" tabindex="-1" aria-labelledby="modalTransitModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="transitModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalTransitModalLabel">
                             <i class="fa-solid fa-route text-primary me-1"></i>當地交通路線設定
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="transitForm" novalidate>
+                        <form id="formTransit" novalidate>
                             <input type="hidden" id="trnFormMode" value="add">
                             <input type="hidden" id="trnCreatedBy" value="">
                             <input type="hidden" id="trnCreatedAt" value="">
@@ -438,7 +438,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveTransit" onclick="saveTransitItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存路線

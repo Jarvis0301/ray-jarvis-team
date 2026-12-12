@@ -32,8 +32,8 @@ let appState = {
     searchKeyword: ''
 };
 
-let assessmentsDt = null;
-let rulesDt = null;
+let dataTableAssessments = null;
+let dataTableRules = null;
 let isInitialized = false;
 
 window.addEventListener('AppReady', async () => {
@@ -270,8 +270,8 @@ function renderAssessmentTiles(list) {
 }
 
 function renderAssessmentsTable(list) {
-    if ($.fn.DataTable.isDataTable('#assessmentsTable')) {
-        $('#assessmentsTable').DataTable().destroy();
+    if ($.fn.DataTable.isDataTable('#tableAssessments')) {
+        $('#tableAssessments').DataTable().destroy();
     }
     const $tbody = $('#assessmentsTableBody').empty();
     list.forEach(a => {
@@ -283,24 +283,40 @@ function renderAssessmentsTable(list) {
                     <div class="small text-muted">${a.phone || '-'} / ${a.line_id || '-'}</div>
                 </td>
                 <td><span class="fw-bold">${a.total_score}</span></td>
-                <td class="small text-warning">${a.concern_tags || '-'}</td>
-                <td class="small text-info">${resolveBundleName(a.recommended_bundle_code)}</td>
+                <td class="small text-warning"><div class="cell-wrap">${a.concern_tags || '-'}</div></td>
+                <td class="small text-info"><div class="cell-wrap">${resolveBundleName(a.recommended_bundle_code)}</div></td>
                 <td class="small">${resolvePartnerName(a.ref_partner_id)}</td>
                 <td>${getStatusBadge(a.lead_status)}</td>
                 <td class="small text-muted">${a.created_at || '-'}</td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openAssessmentModal('${a.assessment_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAssessment('${a.assessment_id}')"><i class="fa-solid fa-trash"></i></button>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openAssessmentModal('${a.assessment_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteAssessment('${a.assessment_id}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </td>
             </tr>
         `);
     });
-    assessmentsDt = $('#assessmentsTable').DataTable({ order: [[7, 'desc']], columnDefs: [{ orderable: false, targets: [8] }] });
+    dataTableAssessments = $('#tableAssessments').DataTable({
+        autoWidth: false,
+        order: [[7, 'desc']],
+        columns: [
+            { width: '120px' },
+            { width: '160px' },
+            { width: '90px' },
+            { width: '200px' },
+            { width: '180px' },
+            { width: '110px' },
+            { width: '100px' },
+            { width: '140px' },
+            { width: '110px', orderable: false }
+        ]
+    });
 }
 
 function renderRulesTable() {
-    if ($.fn.DataTable.isDataTable('#rulesTable')) {
-        $('#rulesTable').DataTable().destroy();
+    if ($.fn.DataTable.isDataTable('#tableRules')) {
+        $('#tableRules').DataTable().destroy();
     }
     const $tbody = $('#rulesTableBody').empty();
     appState.rules.forEach(r => {
@@ -313,17 +329,32 @@ function renderRulesTable() {
                 </td>
                 <td><span class="badge bg-primary bg-opacity-25 text-info">${r.dimension}</span></td>
                 <td>${r.min_score} ～ ${r.max_score}</td>
-                <td class="small text-warning">${r.required_tags || '不限'}</td>
-                <td class="small text-info fw-bold">${resolveBundleName(r.target_bundle_code)}</td>
+                <td class="small text-warning"><div class="cell-wrap">${r.required_tags || '不限'}</div></td>
+                <td class="small text-info fw-bold"><div class="cell-wrap">${resolveBundleName(r.target_bundle_code)}</div></td>
                 <td>${r.is_valid === 'Y' ? '<span class="badge bg-success">啟用</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openRuleModal('${r.rule_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRule('${r.rule_id}')"><i class="fa-solid fa-trash"></i></button>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openRuleModal('${r.rule_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRule('${r.rule_id}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </td>
             </tr>
         `);
     });
-    rulesDt = $('#rulesTable').DataTable({ order: [[0, 'asc']], columnDefs: [{ orderable: false, targets: [7] }] });
+    dataTableRules = $('#tableRules').DataTable({
+        autoWidth: false,
+        order: [[0, 'asc']],
+        columns: [
+            { width: '80px' },
+            { width: '180px' },
+            { width: '120px' },
+            { width: '100px' },
+            { width: '200px' },
+            { width: '200px' },
+            { width: '90px' },
+            { width: '110px', orderable: false }
+        ]
+    });
 }
 
 function nextDatedId(list, key, prefix) {
@@ -342,7 +373,7 @@ function openAssessmentModal(id = null) {
     const isEdit = Boolean(id);
     const a = isEdit ? appState.assessments.find(x => x.assessment_id === id) : null;
     $('#formAssessmentMode').val(isEdit ? 'UPDATE' : 'CREATE');
-    $('#assessmentModalTitle').text(isEdit ? `編輯測評 - ${a.respondent_name}` : '登錄線下測評');
+    $('#modalAssessmentModalTitle').text(isEdit ? `編輯測評 - ${a.respondent_name}` : '登錄線下測評');
     $('#formAssessmentId').val(isEdit ? a.assessment_id : nextDatedId(appState.assessments, 'assessment_id', 'HLT'));
     $('#formVisitorName').val(isEdit ? a.respondent_name : '');
     $('#formPhone').val(isEdit ? a.phone : '');
@@ -353,7 +384,7 @@ function openAssessmentModal(id = null) {
     $('#formTotalScore').val(isEdit ? a.total_score : 75);
     $('#formAssessmentChannel').val(isEdit ? a.assessment_channel : '夥伴代填');
     $('#formConcernTags').val(isEdit ? a.concern_tags : '');
-    new bootstrap.Modal(document.getElementById('assessmentModal')).show();
+    new bootstrap.Modal(document.getElementById('modalAssessment')).show();
 }
 
 async function handleSaveAssessment(e) {
@@ -396,7 +427,7 @@ async function handleSaveAssessment(e) {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, row, GAS_DEPLOY_ID.CRM);
         }
-        bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalAssessment')).hide();
         AppToast.success('問卷測評紀錄已儲存');
         await fetchGoogleSheetsData();
     } catch (err) {
@@ -424,7 +455,7 @@ function openRuleModal(id = null) {
     const isEdit = Boolean(id);
     const r = isEdit ? appState.rules.find(x => x.rule_id === id) : null;
     $('#formRuleMode').val(isEdit ? 'UPDATE' : 'CREATE');
-    $('#ruleModalTitle').text(isEdit ? `編輯推薦規則 - ${r.rule_name}` : '新增問卷推薦規則');
+    $('#modalRuleModalTitle').text(isEdit ? `編輯推薦規則 - ${r.rule_name}` : '新增問卷推薦規則');
     $('#formRuleId').val(isEdit ? r.rule_id : nextDatedId(appState.rules, 'rule_id', 'RUL'));
     $('#formRuleCode').val(isEdit ? r.rule_code : '');
     $('#formRuleName').val(isEdit ? r.rule_name : '');
@@ -436,7 +467,7 @@ function openRuleModal(id = null) {
     $('#formRuleTargetBundleCode').val(isEdit ? r.target_bundle_code : '');
     $('#formRuleRequiredTags').val(isEdit ? r.required_tags : '');
     $('#formRuleEducationPhrase').val(isEdit ? r.analysis_template : '');
-    new bootstrap.Modal(document.getElementById('ruleModal')).show();
+    new bootstrap.Modal(document.getElementById('modalRule')).show();
 }
 
 async function handleSaveRule(e) {
@@ -471,7 +502,7 @@ async function handleSaveRule(e) {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.ASSESSMENT_RULES, id, row, GAS_DEPLOY_ID.CRM);
         }
-        bootstrap.Modal.getInstance(document.getElementById('ruleModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalRule')).hide();
         AppToast.success('問卷推薦規則已儲存');
         await fetchGoogleSheetsData();
     } catch (err) {
@@ -520,11 +551,11 @@ function bindEvents() {
         $('#btnViewTiles').removeClass('active');
         $('#assessmentTableContainer').removeClass('d-none');
         $('#assessmentTilesContainer').addClass('d-none');
-        if (assessmentsDt) assessmentsDt.columns.adjust();
+        if (dataTableAssessments) dataTableAssessments.columns.adjust();
     });
 
     $('#btnOpenNewAssessmentModal').on('click', () => openAssessmentModal());
     $('#btnOpenNewRuleModal').on('click', () => openRuleModal());
-    $('#assessmentForm').on('submit', handleSaveAssessment);
-    $('#ruleForm').on('submit', handleSaveRule);
+    $('#formAssessment').on('submit', handleSaveAssessment);
+    $('#formRule').on('submit', handleSaveRule);
 }

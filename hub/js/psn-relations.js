@@ -52,7 +52,7 @@ let partnerByIdMap = new Map();
 let customerByPersonMap = new Map();
 
 let filterDockCtrl = null;
-let dataTableInstance = null;
+let dataTableRelations = null;
 let chartInstances = {};
 let graphZoomLevel = 1;
 let currentGraphCenterPersonId = '';
@@ -72,7 +72,7 @@ window.addEventListener('AppReady', async function () {
 function bindEvents() {
     if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
         filterDockCtrl = UI.initResponsiveFilterDock({
-            keywordSelector: '#filter-keyword'
+            keywordSelector: '#filterKeyword'
         });
     }
 
@@ -81,39 +81,39 @@ function bindEvents() {
         refreshView();
     });
 
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         refreshView();
     });
 
     $('#btnClearKeyword').on('click', function () {
-        $('#filter-keyword').val('').trigger('input');
+        $('#filterKeyword').val('').trigger('input');
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-relation-type').val('ALL');
-        $('#filter-identity-type').val('ALL');
-        $('#filter-cohabiting').val('ALL');
-        $('#filter-decision-role').val('ALL');
-        $('#filter-region').val('ALL');
-        $('#filter-conversion').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterRelationType').val('ALL');
+        $('#filterIdentityType').val('ALL');
+        $('#filterCohabiting').val('ALL');
+        $('#filterDecisionRole').val('ALL');
+        $('#filterRegion').val('ALL');
+        $('#filterConversion').val('ALL');
+        $('#filterKeyword').val('');
         refreshView();
     });
 
     // 頁籤切換時重繪對應視圖
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#container-table-view' && dataTableInstance) {
-            dataTableInstance.columns.adjust();
-        } else if (target === '#container-graph-view') {
+        if (target === '#containerTableView' && dataTableRelations) {
+            dataTableRelations.columns.adjust();
+        } else if (target === '#containerGraphView') {
             renderRelationGraph();
-        } else if (target === '#container-charts-view') {
+        } else if (target === '#containerChartsView') {
             renderCharts();
         }
     });
 
     // 互動圖表中心人物與圖層切換
-    $('#select-graph-center').on('change', function () {
+    $('#selectGraphCenter').on('change', function () {
         currentGraphCenterPersonId = $(this).val() || '';
         renderRelationGraph();
     });
@@ -124,12 +124,12 @@ function bindEvents() {
     });
 
     // 表單人物選擇連動家戶長與保健決策人選項
-    $('#form-person-id, #form-related-person-id').on('change', function () {
+    $('#formPersonId, #formRelatedPersonId').on('change', function () {
         syncHouseholdAndDecisionDropdowns();
     });
 
     // 表單送出儲存
-    $('#relationEditForm').on('submit', async function (e) {
+    $('#formRelationEdit').on('submit', async function (e) {
         e.preventDefault();
         await saveRelation();
     });
@@ -295,18 +295,18 @@ function initDropdowns() {
     // 關係類型（合併基準選單與雲端現有值）
     const existingTypes = familyRelationsList.map(f => (f.relation_type || '').trim()).filter(Boolean);
     const mergedTypes = Array.from(new Set([...BASE_RELATION_TYPES, ...existingTypes]));
-    const curFilterType = $('#filter-relation-type').val() || 'ALL';
-    $('#filter-relation-type').empty().append('<option value="ALL">全部類型</option>');
-    $('#form-relation-type').empty().append('<option value="">請選擇關係類型</option>');
+    const curFilterType = $('#filterRelationType').val() || 'ALL';
+    $('#filterRelationType').empty().append('<option value="ALL">全部類型</option>');
+    $('#formRelationType').empty().append('<option value="">請選擇關係類型</option>');
     mergedTypes.forEach(t => {
         const safeT = escapeHtml(t);
-        $('#filter-relation-type').append(`<option value="${safeT}">${safeT}</option>`);
-        $('#form-relation-type').append(`<option value="${safeT}">${safeT}</option>`);
+        $('#filterRelationType').append(`<option value="${safeT}">${safeT}</option>`);
+        $('#formRelationType').append(`<option value="${safeT}">${safeT}</option>`);
     });
-    $('#filter-relation-type').val(mergedTypes.includes(curFilterType) ? curFilterType : 'ALL');
+    $('#filterRelationType').val(mergedTypes.includes(curFilterType) ? curFilterType : 'ALL');
 
     // 地區篩選
-    const regionSelect = $('#filter-region');
+    const regionSelect = $('#filterRegion');
     const currentRegion = regionSelect.val() || 'ALL';
     const regions = Array.from(new Set(personMasterList.map(p => (p.current_residence || '').trim()).filter(Boolean))).sort();
     regionSelect.empty().append('<option value="ALL">全部地區</option>');
@@ -321,8 +321,8 @@ function initDropdowns() {
         const label = `${getPersonDisplayName(p.person_id)} (${p.person_id})`;
         personOptionsHtml.push(`<option value="${escapeHtml(p.person_id)}">${escapeHtml(label)}</option>`);
     });
-    $('#form-person-id').html(personOptionsHtml.join(''));
-    $('#form-related-person-id').html(personOptionsHtml.join(''));
+    $('#formPersonId').html(personOptionsHtml.join(''));
+    $('#formRelatedPersonId').html(personOptionsHtml.join(''));
 
     // 圖譜中心人物選單（優先列出有關聯的人物）
     const relatedIds = new Set();
@@ -330,7 +330,7 @@ function initDropdowns() {
         relatedIds.add(f.person_id);
         relatedIds.add(f.related_person_id);
     });
-    const $graphSelect = $('#select-graph-center');
+    const $graphSelect = $('#selectGraphCenter');
     const prevCenter = currentGraphCenterPersonId || $graphSelect.val();
     $graphSelect.empty();
     const graphCandidates = personMasterList.filter(p => relatedIds.has(p.person_id));
@@ -351,13 +351,13 @@ function initDropdowns() {
 // 5. 篩選引擎與整合重繪 (refreshView)
 // ============================================================================
 function getFilteredRelations() {
-    const relType = $('#filter-relation-type').val() || 'ALL';
-    const identityType = $('#filter-identity-type').val() || 'ALL';
-    const cohabiting = $('#filter-cohabiting').val() || 'ALL';
-    const decisionRole = $('#filter-decision-role').val() || 'ALL';
-    const region = $('#filter-region').val() || 'ALL';
-    const conversion = $('#filter-conversion').val() || 'ALL';
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const relType = $('#filterRelationType').val() || 'ALL';
+    const identityType = $('#filterIdentityType').val() || 'ALL';
+    const cohabiting = $('#filterCohabiting').val() || 'ALL';
+    const decisionRole = $('#filterDecisionRole').val() || 'ALL';
+    const region = $('#filterRegion').val() || 'ALL';
+    const conversion = $('#filterConversion').val() || 'ALL';
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return familyRelationsList.filter(f => {
         const pA = personMap.get(f.person_id);
@@ -421,9 +421,9 @@ function refreshView() {
     renderRelationsDataTable(filtered);
 
     const activeTab = $('.nav-link.active').attr('data-bs-target');
-    if (activeTab === '#container-graph-view') {
+    if (activeTab === '#containerGraphView') {
         renderRelationGraph();
-    } else if (activeTab === '#container-charts-view') {
+    } else if (activeTab === '#containerChartsView') {
         renderCharts(filtered);
     }
 
@@ -462,19 +462,19 @@ function updateHudStats(filteredList) {
         }
     });
 
-    $('#hud-total-relations').text(filteredList.length);
-    $('#hud-total-households').text(households.size);
-    $('#hud-decision-makers').text(decisionMakers.size);
-    $('#hud-cohabiting-count').text(cohabitingCount);
-    $('#hud-cross-role-count').text(crossRoleCount);
-    $('#hud-prospect-family-count').text(prospectFamilyCount);
+    $('#hudTotalRelations').text(filteredList.length);
+    $('#hudTotalHouseholds').text(households.size);
+    $('#hudDecisionMakers').text(decisionMakers.size);
+    $('#hudCohabitingCount').text(cohabitingCount);
+    $('#hudCrossRoleCount').text(crossRoleCount);
+    $('#hudProspectFamilyCount').text(prospectFamilyCount);
 }
 
 // ============================================================================
 // 7. 視圖 1：家戶／人脈卡片渲染
 // ============================================================================
 function renderHouseholdCards(filteredList) {
-    const $grid = $('#relation-cards-grid');
+    const $grid = $('#relationCardsGrid');
     $grid.empty();
 
     if (filteredList.length === 0) {
@@ -617,16 +617,16 @@ function renderRelationsDataTable(filteredList) {
         modified_at: f.modified_at || f.created_at || ''
     }));
 
-    if ($.fn.DataTable.isDataTable('#relations-datatable')) {
-        dataTableInstance.clear().rows.add(tableData).draw(false);
-        dataTableInstance.columns.adjust();
+    if ($.fn.DataTable.isDataTable('#tableRelations')) {
+        dataTableRelations.clear().rows.add(tableData).draw(false);
+        dataTableRelations.columns.adjust();
         return;
     }
 
-    dataTableInstance = $('#relations-datatable').DataTable({
+    dataTableRelations = $('#tableRelations').DataTable({
         data: tableData,
         scrollX: true,
-        autoWidth: true,
+        autoWidth: false,
         responsive: false,
         order: [[0, 'desc']],
         language: {
@@ -635,10 +635,12 @@ function renderRelationsDataTable(filteredList) {
         columns: [
             {
                 data: 'relation_id',
+                width: '120px',
                 render: (data) => `<a href="javascript:void(0)" class="text-key fw-bold text-decoration-none" onclick="openRelationViewModal('${escapeHtml(data)}')">${escapeHtml(data)}</a>`
             },
             {
                 data: 'person_name',
+                width: '130px',
                 render: (data, type, row) => {
                     const p = personMap.get(row.person_id);
                     return `<div class="d-flex align-items-center gap-2"><span>${escapeHtml(data)}</span>${getIdentityBadgeHtml(p)}</div>`;
@@ -646,10 +648,12 @@ function renderRelationsDataTable(filteredList) {
             },
             {
                 data: 'relation_type',
+                width: '100px',
                 render: (data) => `<span class="badge badge-purple-subtle">${escapeHtml(data)}</span>`
             },
             {
                 data: 'related_person_name',
+                width: '130px',
                 render: (data, type, row) => {
                     const p = personMap.get(row.related_person_id);
                     return `<div class="d-flex align-items-center gap-2"><span>${escapeHtml(data)}</span>${getIdentityBadgeHtml(p)}</div>`;
@@ -657,24 +661,29 @@ function renderRelationsDataTable(filteredList) {
             },
             {
                 data: 'household_head',
+                width: '105px',
                 render: (data) => escapeHtml(data)
             },
             {
                 data: 'health_dm',
+                width: '115px',
                 render: (data) => data !== '未指定'
                     ? `<span class="text-warning fw-bold"><i class="fa-solid fa-crown me-1"></i> ${escapeHtml(data)}</span>`
                     : '<span class="text-secondary">未指定</span>'
             },
             {
                 data: 'is_cohabiting',
+                width: '95px',
                 render: (data) => getCohabitingBadgeHtml(data)
             },
             {
                 data: 'notes',
-                render: (data) => `<span class="text-truncate d-inline-block" style="max-width: 180px;" title="${escapeHtml(data)}">${escapeHtml(data)}</span>`
+                width: '210px',
+                render: (data) => `<div class="cell-wrap">${escapeHtml(data)}</div>`
             },
             {
                 data: 'modified_at',
+                width: '110px',
                 render: (data, type) => {
                     if (window.AppDate && typeof AppDate.dtRender === 'function') {
                         return AppDate.dtRender(data, type, 'D');
@@ -684,6 +693,7 @@ function renderRelationsDataTable(filteredList) {
             },
             {
                 data: 'relation_id',
+                width: '125px',
                 orderable: false,
                 className: 'text-end',
                 render: (id) => `
@@ -703,8 +713,8 @@ function renderRelationsDataTable(filteredList) {
 // ============================================================================
 function focusPersonInGraph(personId) {
     currentGraphCenterPersonId = personId;
-    $('#select-graph-center').val(personId);
-    const graphTabEl = document.getElementById('tab-graph');
+    $('#selectGraphCenter').val(personId);
+    const graphTabEl = document.getElementById('tabGraph');
     if (graphTabEl) {
         bootstrap.Tab.getOrCreateInstance(graphTabEl).show();
     }
@@ -722,12 +732,12 @@ function resetRelationGraphZoom() {
 }
 
 function applyGraphZoom() {
-    $('#relation-graph-stage').css('transform', `scale(${graphZoomLevel})`);
-    $('#graph-zoom-level-text').text(`${Math.round(graphZoomLevel * 100)}%`);
+    $('#relationGraphStage').css('transform', `scale(${graphZoomLevel})`);
+    $('#graphZoomLevelText').text(`${Math.round(graphZoomLevel * 100)}%`);
 }
 
 function renderRelationGraph() {
-    const $stage = $('#relation-graph-stage');
+    const $stage = $('#relationGraphStage');
     $stage.empty();
 
     if (!currentGraphCenterPersonId || !personMap.has(currentGraphCenterPersonId)) {
@@ -882,7 +892,7 @@ function renderCharts(filteredList) {
         const t = f.relation_type || '未分類';
         typeCounts[t] = (typeCounts[t] || 0) + 1;
     });
-    drawChart('chart-relation-types', 'bar', {
+    drawChart('chartRelationTypes', 'bar', {
         labels: Object.keys(typeCounts),
         datasets: [{
             label: '關係筆數',
@@ -908,7 +918,7 @@ function renderCharts(filteredList) {
         else if (f.is_cohabiting === 'N') cohabN++;
         else cohabUnset++;
     });
-    drawChart('chart-cohabiting-split', 'doughnut', {
+    drawChart('chartCohabitingSplit', 'doughnut', {
         labels: ['同住（可合併配送）', '非同住', '未設定'],
         datasets: [{
             data: [cohabY, cohabN, cohabUnset],
@@ -934,7 +944,7 @@ function renderCharts(filteredList) {
         const t = p ? (p.identity_type || '未設定') : '未設定';
         idCounts[t] = (idCounts[t] || 0) + 1;
     });
-    drawChart('chart-member-identities', 'bar', {
+    drawChart('chartMemberIdentities', 'bar', {
         labels: Object.keys(idCounts),
         datasets: [{
             label: '人數',
@@ -957,7 +967,7 @@ function renderCharts(filteredList) {
         const t = p ? (p.identity_type || '未設定') : '未設定';
         dmRoleCounts[t] = (dmRoleCounts[t] || 0) + 1;
     });
-    drawChart('chart-decision-maker-roles', 'doughnut', {
+    drawChart('chartDecisionMakerRoles', 'doughnut', {
         labels: Object.keys(dmRoleCounts).length > 0 ? Object.keys(dmRoleCounts) : ['尚無資料'],
         datasets: [{
             data: Object.keys(dmRoleCounts).length > 0 ? Object.values(dmRoleCounts) : [0],
@@ -970,12 +980,8 @@ function renderCharts(filteredList) {
 }
 
 function drawChart(canvasId, type, data, customOptions) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas || typeof Chart === 'undefined') return;
-    if (chartInstances[canvasId]) {
-        chartInstances[canvasId].destroy();
-    }
-    chartInstances[canvasId] = new Chart(canvas, {
+    if (typeof AppChart === 'undefined') return;
+    chartInstances[canvasId] = AppChart.render(canvasId, {
         type,
         data,
         options: {
@@ -990,8 +996,8 @@ function drawChart(canvasId, type, data, customOptions) {
 // 11. 新增 / 編輯 / 檢視 / 刪除 (CRUD 與樂觀更新)
 // ============================================================================
 function syncHouseholdAndDecisionDropdowns(presetHeadId = '', presetDmId = '') {
-    const pidA = $('#form-person-id').val();
-    const pidB = $('#form-related-person-id').val();
+    const pidA = $('#formPersonId').val();
+    const pidB = $('#formRelatedPersonId').val();
     const candidates = [pidA, pidB].filter(Boolean);
 
     const buildOpts = (selected) => {
@@ -1008,24 +1014,24 @@ function syncHouseholdAndDecisionDropdowns(presetHeadId = '', presetDmId = '') {
         return opts.join('');
     };
 
-    const curHead = presetHeadId || $('#form-household-head-id').val() || '';
-    const curDm = presetDmId || $('#form-health-dm-id').val() || '';
-    $('#form-household-head-id').html(buildOpts(curHead)).val(curHead);
-    $('#form-health-dm-id').html(buildOpts(curDm)).val(curDm);
+    const curHead = presetHeadId || $('#formHouseholdHeadId').val() || '';
+    const curDm = presetDmId || $('#formHealthDmId').val() || '';
+    $('#formHouseholdHeadId').html(buildOpts(curHead)).val(curHead);
+    $('#formHealthDmId').html(buildOpts(curDm)).val(curDm);
 }
 
 function openRelationModalForCreate() {
-    $('#edit-mode').val('CREATE');
-    $('#relationEditModalLabel').html('<i class="fa-solid fa-people-arrows text-primary me-1"></i> 新增人脈關係');
-    $('#form-relation-id').val(generateNextFamilyRelationId());
-    $('#form-relation-type').val('');
-    $('#form-is-cohabiting').val('');
-    $('#form-person-id').val('').prop('disabled', false);
-    $('#form-related-person-id').val('').prop('disabled', false);
-    $('#form-relation-notes').val('');
+    $('#editMode').val('CREATE');
+    $('#modalRelationEditModalLabel').html('<i class="fa-solid fa-people-arrows text-primary me-1"></i> 新增人脈關係');
+    $('#formRelationId').val(generateNextFamilyRelationId());
+    $('#formRelationType').val('');
+    $('#formIsCohabiting').val('');
+    $('#formPersonId').val('').prop('disabled', false);
+    $('#formRelatedPersonId').val('').prop('disabled', false);
+    $('#formRelationNotes').val('');
     syncHouseholdAndDecisionDropdowns('', '');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('relationEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRelationEdit')).show();
 }
 
 function openRelationModalForEdit(relationId) {
@@ -1035,17 +1041,17 @@ function openRelationModalForEdit(relationId) {
         return;
     }
 
-    $('#edit-mode').val('UPDATE');
-    $('#relationEditModalLabel').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i> 編輯人脈關係（${escapeHtml(rel.relation_id)}）`);
-    $('#form-relation-id').val(rel.relation_id);
-    $('#form-relation-type').val(rel.relation_type);
-    $('#form-is-cohabiting').val(rel.is_cohabiting);
-    $('#form-person-id').val(rel.person_id);
-    $('#form-related-person-id').val(rel.related_person_id);
-    $('#form-relation-notes').val(rel.notes);
+    $('#editMode').val('UPDATE');
+    $('#modalRelationEditModalLabel').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i> 編輯人脈關係（${escapeHtml(rel.relation_id)}）`);
+    $('#formRelationId').val(rel.relation_id);
+    $('#formRelationType').val(rel.relation_type);
+    $('#formIsCohabiting').val(rel.is_cohabiting);
+    $('#formPersonId').val(rel.person_id);
+    $('#formRelatedPersonId').val(rel.related_person_id);
+    $('#formRelationNotes').val(rel.notes);
     syncHouseholdAndDecisionDropdowns(rel.household_head_person_id, rel.health_decision_maker_id);
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('relationEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRelationEdit')).show();
 }
 
 function openRelationViewModal(relationId) {
@@ -1079,7 +1085,7 @@ function openRelationViewModal(relationId) {
         </div>
     `;
 
-    $('#relation-view-body').html(`
+    $('#modalRelationViewBody').html(`
         <div class="dossier-hero-card mb-3">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
@@ -1119,24 +1125,24 @@ function openRelationViewModal(relationId) {
         </div>
     `);
 
-    $('#btn-view-to-edit').off('click').on('click', function () {
-        bootstrap.Modal.getInstance(document.getElementById('relationViewModal'))?.hide();
+    $('#btnViewToEdit').off('click').on('click', function () {
+        bootstrap.Modal.getInstance(document.getElementById('modalRelationView'))?.hide();
         openRelationModalForEdit(rel.relation_id);
     });
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('relationViewModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRelationView')).show();
 }
 
 async function saveRelation() {
-    const mode = $('#edit-mode').val();
-    const relationId = ($('#form-relation-id').val() || '').trim();
-    const relationType = ($('#form-relation-type').val() || '').trim();
-    const personId = ($('#form-person-id').val() || '').trim();
-    const relatedPersonId = ($('#form-related-person-id').val() || '').trim();
-    const householdHeadId = ($('#form-household-head-id').val() || '').trim();
-    const healthDmId = ($('#form-health-dm-id').val() || '').trim();
-    const isCohabiting = ($('#form-is-cohabiting').val() || '').trim();
-    const notes = ($('#form-relation-notes').val() || '').trim();
+    const mode = $('#editMode').val();
+    const relationId = ($('#formRelationId').val() || '').trim();
+    const relationType = ($('#formRelationType').val() || '').trim();
+    const personId = ($('#formPersonId').val() || '').trim();
+    const relatedPersonId = ($('#formRelatedPersonId').val() || '').trim();
+    const householdHeadId = ($('#formHouseholdHeadId').val() || '').trim();
+    const healthDmId = ($('#formHealthDmId').val() || '').trim();
+    const isCohabiting = ($('#formIsCohabiting').val() || '').trim();
+    const notes = ($('#formRelationNotes').val() || '').trim();
 
     if (!relationType) {
         AppToast.warning('請選擇「關係類型」');
@@ -1203,7 +1209,7 @@ async function saveRelation() {
             else familyRelationsList.unshift(updatedObj);
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('relationEditModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalRelationEdit'))?.hide();
         initDropdowns();
         refreshView();
         AppToast.success(`人脈關係【${relationId}】已成功儲存！`);

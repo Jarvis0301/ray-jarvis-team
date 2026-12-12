@@ -213,7 +213,7 @@
 }
 
 /* 6. 清單 DataTable 活動主題欄位自動換行 */
-#eventsDataTable tbody td.col-event-title {
+#tableEvents tbody td.col-event-title {
     white-space: normal !important;
     min-width: 180px;
     max-width: 340px;

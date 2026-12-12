@@ -405,17 +405,17 @@
                 <div class="tactical-panel p-3 p-md-4 h-100 d-flex flex-column">
                     <ul class="nav nav-pills mb-3 gap-2 border-bottom border-secondary border-opacity-25 pb-2" id="complianceTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active py-1 px-3 small" id="tab-issues-tab" data-bs-toggle="pill" data-bs-target="#tab-issues" type="button" role="tab">
+                            <button class="nav-link active py-1 px-3 small" id="tabIssues" data-bs-toggle="pill" data-bs-target="#paneIssues" type="button" role="tab">
                                 <i class="fa-solid fa-list-check me-1"></i>違規診斷 (<span id="tabIssueCount">0</span>)
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link py-1 px-3 small" id="tab-social-tab" data-bs-toggle="pill" data-bs-target="#tab-social" type="button" role="tab">
+                            <button class="nav-link py-1 px-3 small" id="tabSocial" data-bs-toggle="pill" data-bs-target="#paneSocial" type="button" role="tab">
                                 <i class="fa-solid fa-mobile-screen me-1"></i>預覽
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link py-1 px-3 small" id="tab-dictionary-tab" data-bs-toggle="pill" data-bs-target="#tab-dictionary" type="button" role="tab">
+                            <button class="nav-link py-1 px-3 small" id="tabDictionary" data-bs-toggle="pill" data-bs-target="#paneDictionary" type="button" role="tab">
                                 <i class="fa-solid fa-book-bookmark me-1"></i>敏感詞雲端庫
                             </button>
                         </li>
@@ -423,7 +423,7 @@
 
                     <div class="tab-content flex-grow-1 overflow-hidden" id="complianceTabsContent">
                         
-                        <div class="tab-pane fade show active h-100 d-flex flex-column" id="tab-issues" role="tabpanel">
+                        <div class="tab-pane fade show active h-100 d-flex flex-column" id="paneIssues" role="tabpanel">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small text-secondary">
                                     <i class="fa-solid fa-magnifying-glass me-1"></i>即時命中的敏感詞與法規風險：
@@ -437,7 +437,7 @@
                             </div>
                         </div>
 
-                        <div class="tab-pane fade h-100 overflow-y-auto" id="tab-social" role="tabpanel">
+                        <div class="tab-pane fade h-100 overflow-y-auto" id="paneSocial" role="tabpanel">
                             <div class="mb-3">
                                 <label class="form-label">
                                     <i class="fa-solid fa-share-nodes me-1"></i>選擇預覽社群平台：
@@ -476,17 +476,17 @@
                             </div>
                         </div>
 
-                        <div class="tab-pane fade h-100 d-flex flex-column" id="tab-dictionary" role="tabpanel">
+                        <div class="tab-pane fade h-100 d-flex flex-column" id="paneDictionary" role="tabpanel">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small text-secondary">
                                     <i class="fa-solid fa-cloud-arrow-down me-1"></i>Google 試算表解耦詞庫：
                                 </span>
-                                <button type="button" class="btn btn-tactical-outline btn-sm py-0 px-2" id="btnSyncGoogleSheets">
+                                <button type="button" class="btn btn-tactical-outline btn-sm py-0 px-2" id="btnManualSync">
                                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步
                                 </button>
                             </div>
                             <div class="table-responsive flex-grow-1" style="max-height: 420px;">
-                                <table id="rulesTable" class="table table-sm table-hover align-middle w-100">
+                                <table id="tableRules" class="table table-sm table-hover align-middle w-100">
                                     <thead>
                                         <tr>
                                             <th>敏感字詞</th>
@@ -674,7 +674,7 @@
                     rulesDataTable.destroy();
                 }
 
-                const tableBody = $('#rulesTable tbody');
+                const tableBody = $('#tableRules tbody');
                 tableBody.empty();
 
                 complianceRules.forEach(rule => {
@@ -698,7 +698,7 @@
                     `);
                 });
 
-                rulesDataTable = $('#rulesTable').DataTable({
+                rulesDataTable = $('#tableRules').DataTable({
                     language: {
                         search: '<i class="fa-solid fa-magnifying-glass me-1"></i>搜尋詞庫：',
                         lengthMenu: "每頁 _MENU_ 筆",
@@ -708,7 +708,9 @@
                     },
                     pageLength: 6,
                     lengthChange: false,
-                    responsive: true,
+                    scrollX: true,
+                    autoWidth: true,
+                    responsive: false,
                     dom: '<"d-flex justify-content-between align-items-center mb-2"f>t<"d-flex justify-content-between align-items-center mt-2"ip>'
                 });
             }
@@ -996,7 +998,7 @@
             $('#copyTextInput').on('input propertychange', triggerComplianceScan);
 
             // 15. Google 試算表欄位解耦同步 (GViz / PapaParse)
-            $('#btnSyncGoogleSheets').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const $btn = $(this);
                 $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
 

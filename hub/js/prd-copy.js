@@ -47,7 +47,7 @@ let copywritingList = [];
 let productsList = [];
 let complianceKeywords = [];
 
-let dataTableInstance = null;
+let dataTableCopy = null;
 let filterDockController = null;
 let currentPreviewCopyId = null;
 let activeDetailCopyId = null;
@@ -65,7 +65,7 @@ window.addEventListener('AppReady', async () => {
     }
 
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     bindUIEvents();
@@ -77,17 +77,17 @@ function bindUIEvents() {
         refreshAllViews();
     });
 
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         refreshAllViews();
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-product-id').val('ALL');
-        $('#filter-copy-type').val('ALL');
-        $('#filter-target-audience').val('ALL');
-        $('#filter-is-active').val('ALL');
-        $('#filter-compliance').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterProductId').val('ALL');
+        $('#filterCopyType').val('ALL');
+        $('#filterTargetAudience').val('ALL');
+        $('#filterIsActive').val('ALL');
+        $('#filterCompliance').val('ALL');
+        $('#filterKeyword').val('');
         if (filterDockController) filterDockController.refresh();
         refreshAllViews();
     });
@@ -104,9 +104,9 @@ function bindUIEvents() {
     // 頁籤切換時重整 DataTable 欄寬或重繪圖表
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-table-view' && dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
-        } else if (target === '#tab-stats-view') {
+        if (target === '#paneTableView' && dataTableCopy) {
+            dataTableCopy.columns.adjust().draw(false);
+        } else if (target === '#paneStatsView') {
             requestAnimationFrame(() => {
                 renderStatsCharts(getFilteredRecords());
             });
@@ -137,7 +137,7 @@ function bindUIEvents() {
     // 表單：插入 Token 按鈕
     $('.btn-insert-token').on('click', function () {
         const token = $(this).data('token');
-        const textarea = document.getElementById('form-content');
+        const textarea = document.getElementById('formContent');
         if (!textarea) return;
         const start = textarea.selectionStart || 0;
         const end = textarea.selectionEnd || 0;
@@ -149,26 +149,26 @@ function bindUIEvents() {
     });
 
     // 表單：即時字數與法遵安檢
-    $('#form-title, #form-content').on('input', function () {
+    $('#formTitle, #formContent').on('input', function () {
         updateFormComplianceAndCount();
     });
 
     // 表單：配圖 URL 即時預覽
-    $('#form-image-url').on('input', function () {
+    $('#formImageUrl').on('input', function () {
         updateFormImagePreview($(this).val());
     });
 
     // 表單送出
-    $('#copyForm').on('submit', handleCopyFormSubmit);
+    $('#formCopy').on('submit', handleCopyFormSubmit);
 
     // 詳情 Modal 快捷按鈕
-    $('#btn-detail-copy').on('click', function () {
+    $('#btnDetailCopy').on('click', function () {
         if (activeDetailCopyId) copyTextById(activeDetailCopyId);
     });
 
-    $('#btn-detail-edit').on('click', function () {
+    $('#btnDetailEdit').on('click', function () {
         if (!activeDetailCopyId) return;
-        const modalEl = document.getElementById('copyDetailModal');
+        const modalEl = document.getElementById('modalCopyDetail');
         const modalInst = bootstrap.Modal.getInstance(modalEl);
         if (modalInst) modalInst.hide();
         openCopyModalForEdit(activeDetailCopyId);
@@ -253,36 +253,36 @@ function parseComplianceTable(rows) {
  */
 function parseCopywritingsTable(rows) {
     return rows.map((r, idx) => {
-        const copywriting_id = getVal(r, 0, `CPY-${String(idx + 1).padStart(4, '0')}`);
-        const product_id = getVal(r, 1, '');
+        const copywritingId = getVal(r, 0, `CPY-${String(idx + 1).padStart(4, '0')}`);
+        const productId = getVal(r, 1, '');
         const title = getVal(r, 2, '');
         const content = getVal(r, 3, '');
-        const image_url = getVal(r, 4, '');
-        const copy_type = getVal(r, 5, '貼文') || '貼文';
-        const target_audience = getVal(r, 6, '');
-        const sort_order = parseInt(getVal(r, 7, '0'), 10) || 0;
-        const is_active = getVal(r, 8, 'Y').toUpperCase() === 'N' ? 'N' : 'Y';
-        const created_by = getVal(r, 9, 'SYSTEM');
-        const created_at = getVal(r, 10, '');
-        const modified_by = getVal(r, 11, 'SYSTEM');
-        const modified_at = getVal(r, 12, '');
+        const imageUrl = getVal(r, 4, '');
+        const copyType = getVal(r, 5, '貼文') || '貼文';
+        const targetAudience = getVal(r, 6, '');
+        const sortOrder = parseInt(getVal(r, 7, '0'), 10) || 0;
+        const isActive = getVal(r, 8, 'Y').toUpperCase() === 'N' ? 'N' : 'Y';
+        const createdBy = getVal(r, 9, 'SYSTEM');
+        const createdAt = getVal(r, 10, '');
+        const modifiedBy = getVal(r, 11, 'SYSTEM');
+        const modifiedAt = getVal(r, 12, '');
 
         const compliance = checkCompliance(`${title}\n${content}`);
 
         return {
-            copywriting_id,
-            product_id,
+            copywriting_id: copywritingId,
+            product_id: productId,
             title,
             content,
-            image_url,
-            copy_type,
-            target_audience,
-            sort_order,
-            is_active,
-            created_by,
-            created_at,
-            modified_by,
-            modified_at,
+            image_url: imageUrl,
+            copy_type: copyType,
+            target_audience: targetAudience,
+            sort_order: sortOrder,
+            is_active: isActive,
+            created_by: createdBy,
+            created_at: createdAt,
+            modified_by: modifiedBy,
+            modified_at: modifiedAt,
             compliance
         };
     })
@@ -295,7 +295,7 @@ function parseCopywritingsTable(rows) {
 // ============================================================================
 function populateFilterOptions() {
     // 1. 關聯產品
-    const $prodFilter = $('#filter-product-id');
+    const $prodFilter = $('#filterProductId');
     const prevProd = $prodFilter.val() || 'ALL';
     $prodFilter.empty().append('<option value="ALL">全部產品</option>');
     const usedProdIds = new Set(copywritingList.map(c => c.product_id).filter(Boolean));
@@ -310,7 +310,7 @@ function populateFilterOptions() {
     }
 
     // 2. 文案類型（保留預設三種並補入資料表內出現的其他類型）
-    const $typeFilter = $('#filter-copy-type');
+    const $typeFilter = $('#filterCopyType');
     const prevType = $typeFilter.val() || 'ALL';
     const baseTypes = ['貼文', '15秒短語', '痛點剖析'];
     const extraTypes = [...new Set(copywritingList.map(c => c.copy_type).filter(t => t && !baseTypes.includes(t)))];
@@ -323,7 +323,7 @@ function populateFilterOptions() {
     }
 
     // 3. 目標受眾
-    const $audFilter = $('#filter-target-audience');
+    const $audFilter = $('#filterTargetAudience');
     const prevAud = $audFilter.val() || 'ALL';
     const audiences = [...new Set(copywritingList.map(c => c.target_audience).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
     $audFilter.empty().append('<option value="ALL">全部受眾</option>');
@@ -336,7 +336,7 @@ function populateFilterOptions() {
 }
 
 function populateFormProductDropdown() {
-    const $sel = $('#form-product-id');
+    const $sel = $('#formProductId');
     if (!$sel.length) return;
     const prevVal = $sel.val();
     $sel.empty().append('<option value="">請選擇關聯產品...</option>');
@@ -349,12 +349,12 @@ function populateFormProductDropdown() {
 }
 
 function getFilteredRecords() {
-    const productId = $('#filter-product-id').val() || 'ALL';
-    const copyType = $('#filter-copy-type').val() || 'ALL';
-    const audience = $('#filter-target-audience').val() || 'ALL';
-    const isActive = $('#filter-is-active').val() || 'ALL';
-    const compliance = $('#filter-compliance').val() || 'ALL';
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const productId = $('#filterProductId').val() || 'ALL';
+    const copyType = $('#filterCopyType').val() || 'ALL';
+    const audience = $('#filterTargetAudience').val() || 'ALL';
+    const isActive = $('#filterIsActive').val() || 'ALL';
+    const compliance = $('#filterCompliance').val() || 'ALL';
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return copywritingList.filter(item => {
         if (productId !== 'ALL' && item.product_id !== productId) return false;
@@ -407,7 +407,7 @@ function refreshAllViews() {
     renderCardsView(filtered);
     renderDataTableView(filtered);
 
-    if ($('#tab-stats-view').hasClass('active')) {
+    if ($('#paneStatsView').hasClass('active')) {
         renderStatsCharts(filtered);
     }
 }
@@ -420,12 +420,12 @@ function updateHudMetrics(records) {
     const audienceCount = new Set(records.map(r => r.target_audience).filter(Boolean)).size;
     const riskCount = records.filter(r => !r.compliance.passed).length;
 
-    $('#hud-total-count').text(total);
-    $('#hud-active-count').text(activeCount);
-    $('#hud-inactive-count').text(inactiveCount);
-    $('#hud-product-count').text(productCount);
-    $('#hud-audience-count').text(audienceCount);
-    $('#hud-risk-count').text(riskCount);
+    $('#hudTotalCount').text(total);
+    $('#hudActiveCount').text(activeCount);
+    $('#hudInactiveCount').text(inactiveCount);
+    $('#hudProductCount').text(productCount);
+    $('#hudAudienceCount').text(audienceCount);
+    $('#hudRiskCount').text(riskCount);
 }
 
 function renderCardsView(records) {
@@ -507,7 +507,7 @@ function renderCardsView(records) {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">
-                                <i class="fa-solid fa-trash-alt"></i>
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </div>
@@ -533,11 +533,11 @@ function renderDataTableView(records) {
 
         return {
             sort_order: `<span class="tabular-nums text-muted">${item.sort_order}</span>`,
-            title: `<div class="fw-semibold text-light">${escapeHtml(item.title)}</div><div class="small text-muted font-monospace">${escapeHtml(item.copywriting_id)}</div>`,
+            title: `<div class="cell-wrap"><div class="fw-semibold text-light">${escapeHtml(item.title)}</div><div class="small text-muted font-monospace">${escapeHtml(item.copywriting_id)}</div></div>`,
             product: renderProductBadge(item.product_id),
             audience: item.target_audience ? `<span class="badge badge-warning-subtle">${escapeHtml(item.target_audience)}</span>` : '<span class="text-muted small">-</span>',
             copy_type: renderCopyTypeBadge(item.copy_type),
-            summary: `<span class="small text-muted">${plainSummary}</span>`,
+            summary: `<div class="small text-muted cell-wrap">${plainSummary}</div>`,
             compliance: complianceHtml,
             status: statusHtml,
             actions: `
@@ -552,35 +552,36 @@ function renderDataTableView(records) {
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">
-                        <i class="fa-solid fa-trash-alt"></i>
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
             `
         };
     });
 
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableCopy) {
+        dataTableCopy.clear().rows.add(formatted).draw();
     } else {
-        dataTableInstance = $('#copy-datatable').DataTable({
+        dataTableCopy = $('#tableCopy').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[0, 'asc']],
             columns: [
-                { data: 'sort_order', className: 'text-center' },
-                { data: 'title' },
-                { data: 'product' },
-                { data: 'audience', className: 'text-center' },
-                { data: 'copy_type', className: 'text-center' },
-                { data: 'summary' },
-                { data: 'compliance', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-end', orderable: false }
+                { data: 'sort_order', className: 'text-center', width: '70px' },
+                { data: 'title', width: '220px' },
+                { data: 'product', width: '130px' },
+                { data: 'audience', className: 'text-center', width: '115px' },
+                { data: 'copy_type', className: 'text-center', width: '110px' },
+                { data: 'summary', width: '250px' },
+                { data: 'compliance', className: 'text-center', width: '105px' },
+                { data: 'status', className: 'text-center', width: '85px' },
+                { data: 'actions', className: 'text-end', width: '155px', orderable: false }
             ]
         });
     }
 
     setTimeout(() => {
-        if (dataTableInstance) dataTableInstance.columns.adjust();
+        if (dataTableCopy) dataTableCopy.columns.adjust();
     }, 50);
 }
 
@@ -597,7 +598,7 @@ function renderStatsCharts(records) {
     const typeLabels = Object.keys(typeCounts);
     const typeData = typeLabels.map(l => typeCounts[l]);
 
-    AppChart.render('chart-type-dist', AppChart.createDoughnut({
+    AppChart.render('chartTypeDist', AppChart.createDoughnut({
         labels: typeLabels.length ? typeLabels : ['無資料'],
         data: typeData.length ? typeData : [0],
         colors: ['#8b5cf6', '#ec4899', '#38bdf8', '#10b981', '#fbbf24'],
@@ -616,7 +617,7 @@ function renderStatsCharts(records) {
     });
     const sortedEntries = Object.entries(prodCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
-    AppChart.render('chart-product-dist', AppChart.createBar({
+    AppChart.render('chartProductDist', AppChart.createBar({
         labels: sortedEntries.length ? sortedEntries.map(e => e[0]) : ['無資料'],
         datasets: [{
             label: '文案數量',
@@ -700,44 +701,44 @@ async function copyTextById(copyId) {
 // 8. CRUD 表單、詳情 Modal 與試算表寫入
 // ============================================================================
 function openCopyModalForCreate() {
-    $('#copyForm')[0].reset();
-    $('#form-mode').val('add');
-    $('#form-copy-id').val(generateNextCopyId());
-    $('#form-copy-type').val('貼文');
-    $('#form-sort-order').val((copywritingList.length + 1) * 10);
-    $('#form-is-active').val('Y');
-    $('#form-audit-meta-wrap').addClass('d-none');
-    $('#copyFormModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行銷文案');
+    $('#formCopy')[0].reset();
+    $('#formMode').val('add');
+    $('#formCopyId').val(generateNextCopyId());
+    $('#formCopyType').val('貼文');
+    $('#formSortOrder').val((copywritingList.length + 1) * 10);
+    $('#formIsActive').val('Y');
+    $('#formAuditMetaWrap').addClass('d-none');
+    $('#modalCopyFormModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行銷文案');
 
     updateFormComplianceAndCount();
     updateFormImagePreview('');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('copyFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCopyForm')).show();
 }
 
 function openCopyModalForEdit(copyId) {
     const item = copywritingList.find(c => c.copywriting_id === copyId);
     if (!item) return;
 
-    $('#form-mode').val('edit');
-    $('#form-copy-id').val(item.copywriting_id);
-    $('#form-product-id').val(item.product_id);
-    $('#form-title').val(item.title);
-    $('#form-copy-type').val(item.copy_type);
-    $('#form-target-audience').val(item.target_audience);
-    $('#form-content').val(item.content);
-    $('#form-image-url').val(item.image_url);
-    $('#form-sort-order').val(item.sort_order);
-    $('#form-is-active').val(item.is_active);
+    $('#formMode').val('edit');
+    $('#formCopyId').val(item.copywriting_id);
+    $('#formProductId').val(item.product_id);
+    $('#formTitle').val(item.title);
+    $('#formCopyType').val(item.copy_type);
+    $('#formTargetAudience').val(item.target_audience);
+    $('#formContent').val(item.content);
+    $('#formImageUrl').val(item.image_url);
+    $('#formSortOrder').val(item.sort_order);
+    $('#formIsActive').val(item.is_active);
 
-    $('#form-audit-meta').text(`建立：${item.created_by} (${item.created_at || '-'}) ｜ 最後異動：${item.modified_by} (${item.modified_at || '-'})`);
-    $('#form-audit-meta-wrap').removeClass('d-none');
-    $('#copyFormModalLabel').html(`<i class="fa-solid fa-file-pen text-warning me-1"></i>編輯行銷文案 (${escapeHtml(item.copywriting_id)})`);
+    $('#formAuditMeta').text(`建立：${item.created_by} (${item.created_at || '-'}) ｜ 最後異動：${item.modified_by} (${item.modified_at || '-'})`);
+    $('#formAuditMetaWrap').removeClass('d-none');
+    $('#modalCopyFormModalLabel').html(`<i class="fa-solid fa-file-pen text-warning me-1"></i>編輯行銷文案 (${escapeHtml(item.copywriting_id)})`);
 
     updateFormComplianceAndCount();
     updateFormImagePreview(item.image_url);
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('copyFormModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCopyForm')).show();
 }
 
 function openCopyDetailModal(copyId) {
@@ -777,23 +778,23 @@ function openCopyDetailModal(copyId) {
         <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark bg-opacity-50" style="white-space: pre-wrap; line-height: 1.65;">${escapeHtml(injectPartnerTokens(item.content))}</div>
     `;
 
-    $('#copyDetailBody').html(html);
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('copyDetailModal')).show();
+    $('#modalCopyDetailBody').html(html);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCopyDetail')).show();
 }
 
 async function handleCopyFormSubmit(e) {
     e.preventDefault();
 
-    const mode = $('#form-mode').val();
-    const copyId = ($('#form-copy-id').val() || '').trim() || generateNextCopyId();
-    const productId = ($('#form-product-id').val() || '').trim();
-    const title = ($('#form-title').val() || '').trim();
-    const copyType = ($('#form-copy-type').val() || '貼文').trim();
-    const audience = ($('#form-target-audience').val() || '').trim();
-    const content = ($('#form-content').val() || '').trim();
-    const imageUrl = ($('#form-image-url').val() || '').trim();
-    const sortOrder = parseInt($('#form-sort-order').val(), 10) || 0;
-    const isActive = $('#form-is-active').val() === 'N' ? 'N' : 'Y';
+    const mode = $('#formMode').val();
+    const copyId = ($('#formCopyId').val() || '').trim() || generateNextCopyId();
+    const productId = ($('#formProductId').val() || '').trim();
+    const title = ($('#formTitle').val() || '').trim();
+    const copyType = ($('#formCopyType').val() || '貼文').trim();
+    const audience = ($('#formTargetAudience').val() || '').trim();
+    const content = ($('#formContent').val() || '').trim();
+    const imageUrl = ($('#formImageUrl').val() || '').trim();
+    const sortOrder = parseInt($('#formSortOrder').val(), 10) || 0;
+    const isActive = $('#formIsActive').val() === 'N' ? 'N' : 'Y';
 
     if (!productId || !title || !content) {
         AppToast.warning('請填寫關聯產品、文案標題與內文！');
@@ -840,7 +841,7 @@ async function handleCopyFormSubmit(e) {
             AppToast.success(`已更新行銷文案「${title}」`);
         }
 
-        const modalEl = document.getElementById('copyFormModal');
+        const modalEl = document.getElementById('modalCopyForm');
         const modalInst = bootstrap.Modal.getInstance(modalEl);
         if (modalInst) modalInst.hide();
 
@@ -876,13 +877,13 @@ async function deleteCopywriting(copyId) {
 // 9. UI 輔助工具函式
 // ============================================================================
 function updateFormComplianceAndCount() {
-    const title = $('#form-title').val() || '';
-    const content = $('#form-content').val() || '';
-    $('#form-char-count').text(content.length);
+    const title = $('#formTitle').val() || '';
+    const content = $('#formContent').val() || '';
+    $('#formCharCount').text(content.length);
 
     const result = checkCompliance(`${title}\n${content}`);
-    const $status = $('#form-compliance-status');
-    const $alert = $('#form-compliance-alert');
+    const $status = $('#formComplianceStatus');
+    const $alert = $('#formComplianceAlert');
 
     if (result.passed) {
         $status.html('<span class="text-success"><i class="fa-solid fa-shield-check me-1"></i>法遵安檢：未偵測到敏感詞彙</span>');
@@ -899,11 +900,11 @@ function updateFormComplianceAndCount() {
 function updateFormImagePreview(url) {
     const trimmed = String(url || '').trim();
     if (trimmed && /^https?:\/\//i.test(trimmed)) {
-        $('#form-image-preview').attr('src', trimmed);
-        $('#form-image-preview-wrap').removeClass('d-none');
+        $('#formImagePreview').attr('src', trimmed);
+        $('#formImagePreviewWrap').removeClass('d-none');
     } else {
-        $('#form-image-preview').attr('src', '');
-        $('#form-image-preview-wrap').addClass('d-none');
+        $('#formImagePreview').attr('src', '');
+        $('#formImagePreviewWrap').addClass('d-none');
     }
 }
 

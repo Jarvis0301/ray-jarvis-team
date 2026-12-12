@@ -324,7 +324,7 @@ function updateTacticalBar() {
 function openPrescriptionModal() {
     const s = getCurrentSummary();
     $('#modalPlanTitle').text(`推薦方案 - ${s.title}`);
-    const $tbody = $('#modalItemsTable tbody').empty();
+    const $tbody = $('#tableModalItems tbody').empty();
     s.items.forEach(it => {
         $tbody.append(`
             <tr>

@@ -34,7 +34,7 @@ let appState = {
     viewMode: 'grid'
 };
 
-let tripsDataTableInstance = null;
+let dataTableTrips = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -62,16 +62,16 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
 
-    $('#view-grid-btn').on('click', function () {
+    $('#btnViewGrid').on('click', function () {
         switchViewMode('grid');
     });
 
-    $('#view-table-btn').on('click', function () {
+    $('#btnViewTable').on('click', function () {
         switchViewMode('table');
     });
 }
@@ -79,17 +79,17 @@ function bindUIEvents() {
 function switchViewMode(mode) {
     appState.viewMode = mode;
     if (mode === 'grid') {
-        $('#view-grid-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#trips-grid-container').removeClass('d-none');
-        $('#trips-table-container').addClass('d-none');
+        $('#btnViewGrid').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#tripsGridContainer').removeClass('d-none');
+        $('#tripsTableContainer').addClass('d-none');
     } else {
-        $('#view-table-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
-        $('#trips-grid-container').addClass('d-none');
-        $('#trips-table-container').removeClass('d-none');
-        if (tripsDataTableInstance) {
-            tripsDataTableInstance.columns.adjust();
+        $('#btnViewTable').addClass('active');
+        $('#btnViewGrid').removeClass('active');
+        $('#tripsGridContainer').addClass('d-none');
+        $('#tripsTableContainer').removeClass('d-none');
+        if (dataTableTrips) {
+            dataTableTrips.columns.adjust();
         }
     }
 }
@@ -236,16 +236,16 @@ function renderHudStats(list) {
     const budgetTwd = list.reduce((sum, t) => sum + (t.budget_twd || 0), 0);
     const budgetMyr = list.reduce((sum, t) => sum + (t.budget_myr || 0), 0);
 
-    $('#hud-total-trips').text(total);
-    $('#hud-preparing-trips').text(preparing);
-    $('#hud-active-trips').text(active);
-    $('#hud-closed-trips').text(closed);
-    $('#hud-budget-twd').text(formatCurrency(budgetTwd, 'TWD'));
-    $('#hud-budget-myr').text(formatCurrency(budgetMyr, 'MYR'));
+    $('#hudTotalTrips').text(total);
+    $('#hudPreparingTrips').text(preparing);
+    $('#hudActiveTrips').text(active);
+    $('#hudClosedTrips').text(closed);
+    $('#hudBudgetTwd').text(formatCurrency(budgetTwd, 'TWD'));
+    $('#hudBudgetMyr').text(formatCurrency(budgetMyr, 'MYR'));
 }
 
 function renderGrid(list) {
-    const $container = $('#trips-grid-container');
+    const $container = $('#tripsGridContainer');
     $container.empty();
 
     if (list.length === 0) {
@@ -328,7 +328,7 @@ function renderGrid(list) {
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                     <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem('${t.trip_id}')" title="刪除任務">
-                                        <i class="fa-solid fa-trash-alt"></i>
+                                        <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </div>
                             </div>
@@ -380,18 +380,18 @@ function renderDataTable(list) {
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal('${t.trip_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem('${t.trip_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem('${t.trip_id}')"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
     });
 
-    if (tripsDataTableInstance) {
-        tripsDataTableInstance.clear();
-        tripsDataTableInstance.rows.add(formatted);
-        tripsDataTableInstance.draw();
+    if (dataTableTrips) {
+        dataTableTrips.clear();
+        dataTableTrips.rows.add(formatted);
+        dataTableTrips.draw();
     } else {
-        tripsDataTableInstance = $('#trips-datatable').DataTable({
+        dataTableTrips = $('#tableTrips').DataTable({
             data: formatted,
             order: [[2, 'desc']],
             pageLength: 10,
@@ -413,9 +413,9 @@ function renderDataTable(list) {
 // 7. Modal 新增 / 編輯 / 刪除 (嚴格對齊表 801 Index 0 ~ 22)
 // ==========================================================================
 function openAddTripModal() {
-    $('#tripModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增出差任務');
+    $('#modalTripModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增出差任務');
     $('#formMode').val('add');
-    $('#tripForm')[0].reset();
+    $('#formTrip')[0].reset();
     $('#fieldTripId').val('');
     $('#fieldCountryCode').val('MY');
     $('#fieldCity').val('Kuala Lumpur');
@@ -423,14 +423,14 @@ function openAddTripModal() {
     $('#fieldExchangeRate').val(APP_CONFIG.FIN.EXCHANGE_RATE.MYR_TWD);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('tripModal')).show();
+    new bootstrap.Modal(document.getElementById('modalTrip')).show();
 }
 
 function openEditTripModal(tripId) {
     const t = appState.trips.find(item => item.trip_id === tripId);
     if (!t) return;
 
-    $('#tripModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯出差任務');
+    $('#modalTripModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯出差任務');
     $('#formMode').val('edit');
     $('#fieldTripId').val(t.trip_id);
     $('#fieldTripCode').val(t.trip_code);
@@ -454,7 +454,7 @@ function openEditTripModal(tripId) {
     $('#fieldCreatedBy').val(t.created_by);
     $('#fieldCreatedAt').val(t.created_at);
 
-    new bootstrap.Modal(document.getElementById('tripModal')).show();
+    new bootstrap.Modal(document.getElementById('modalTrip')).show();
 }
 
 async function saveTripItem() {
@@ -561,7 +561,7 @@ async function saveTripItem() {
             AppToast.success('已更新出差任務');
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('tripModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalTrip')).hide();
         populateYearFilterOptions();
         refreshView();
     } catch (err) {

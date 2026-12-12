@@ -50,7 +50,7 @@ const STATUS_META = {
 // 2. 系統狀態管理 (State Management)
 // ============================================================================
 let eventsList = [];
-let eventsDataTable = null;
+let dataTableEvents = null;
 let countdownTimer = null;
 let activeDetailEventId = null;
 let tempCopyText = '';
@@ -82,7 +82,7 @@ function bindUIEvents() {
         refreshAllViews();
     });
 
-    $('#filter-event-keyword').on('input', function () {
+    $('#filterEventKeyword').on('input', function () {
         refreshAllViews();
     });
 
@@ -90,22 +90,22 @@ function bindUIEvents() {
         renderCalendarView();
     });
 
-    $('#btn-reset-filters').on('click', function () {
-        $('#filter-event-region').val('ALL');
-        $('#filter-event-type').val('ALL');
-        $('#filter-event-rank').val('ALL');
-        $('#filter-event-status').val('ALL');
-        $('#filter-event-keyword').val('');
+    $('#btnResetFilters').on('click', function () {
+        $('#filterEventRegion').val('ALL');
+        $('#filterEventType').val('ALL');
+        $('#filterEventRank').val('ALL');
+        $('#filterEventStatus').val('ALL');
+        $('#filterEventKeyword').val('');
         refreshAllViews();
     });
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-table-view' && eventsDataTable) {
-            eventsDataTable.columns.adjust().draw(false);
-        } else if (target === '#tab-calendar-view') {
+        if (target === '#paneTableView' && dataTableEvents) {
+            dataTableEvents.columns.adjust().draw(false);
+        } else if (target === '#paneCalendarView') {
             renderCalendarView();
-        } else if (target === '#tab-stats-view') {
+        } else if (target === '#paneStatsView') {
             requestAnimationFrame(() => {
                 setTimeout(() => {
                     renderStatsCharts(getFilteredEvents());
@@ -115,7 +115,7 @@ function bindUIEvents() {
         }
     });
 
-    $('#toggleThemeBtn').on('click', function () {
+    $('#btnToggleTheme').on('click', function () {
         const $wrapper = $('#calendarContainer');
         $wrapper.toggleClass('light-mode');
         if ($wrapper.hasClass('light-mode')) {
@@ -125,7 +125,7 @@ function bindUIEvents() {
         }
     });
 
-    $('#btn-cal-prev').on('click', function () {
+    $('#btnCalPrev').on('click', function () {
         calendarCursor.month -= 1;
         if (calendarCursor.month < 0) {
             calendarCursor.month = 11;
@@ -134,7 +134,7 @@ function bindUIEvents() {
         renderCalendarView();
     });
 
-    $('#btn-cal-next').on('click', function () {
+    $('#btnCalNext').on('click', function () {
         calendarCursor.month += 1;
         if (calendarCursor.month > 11) {
             calendarCursor.month = 0;
@@ -143,17 +143,17 @@ function bindUIEvents() {
         renderCalendarView();
     });
 
-    $('#btn-cal-today').on('click', function () {
+    $('#btnCalToday').on('click', function () {
         const today = new Date();
         calendarCursor.year = today.getFullYear();
         calendarCursor.month = today.getMonth();
         renderCalendarView();
     });
 
-    $('#btn-detail-edit').on('click', function () {
+    $('#btnDetailEdit').on('click', function () {
         if (!activeDetailEventId) return;
         const targetId = activeDetailEventId;
-        $('#eventDetailModal').modal('hide');
+        $('#modalEventDetail').modal('hide');
         openEventModalForEdit(targetId);
     });
 }
@@ -301,24 +301,24 @@ function populateDynamicFilters() {
     const sortedRegions = sortValuesWithPreference(actualRegions, ['線上', '台北', '台中', '高雄', '吉隆坡', '其他']);
     const sortedTypes = sortValuesWithPreference(actualTypes, ['線上講座', '線下聚會', '創業說明會', '內部培訓', '表揚大會', '其他']);
 
-    renderDynamicFilterOptions($('#filter-event-region'), '全部地區', sortedRegions, (r) => {
+    renderDynamicFilterOptions($('#filterEventRegion'), '全部地區', sortedRegions, (r) => {
         if (r === '線上') return '線上 Meet';
         if (r === '吉隆坡') return '吉隆坡 (MY)';
         return r;
     });
 
-    renderDynamicFilterOptions($('#filter-event-type'), '全部型態', sortedTypes);
+    renderDynamicFilterOptions($('#filterEventType'), '全部型態', sortedTypes);
 }
 
 // ============================================================================
 // 5. 篩選與全局視圖重繪
 // ============================================================================
 function getFilteredEvents() {
-    const region = $('#filter-event-region').val() || 'ALL';
-    const type = $('#filter-event-type').val() || 'ALL';
-    const rank = $('#filter-event-rank').val() || 'ALL';
-    const status = $('#filter-event-status').val() || 'ALL';
-    const keyword = ($('#filter-event-keyword').val() || '').trim().toLowerCase();
+    const region = $('#filterEventRegion').val() || 'ALL';
+    const type = $('#filterEventType').val() || 'ALL';
+    const rank = $('#filterEventRank').val() || 'ALL';
+    const status = $('#filterEventStatus').val() || 'ALL';
+    const keyword = ($('#filterEventKeyword').val() || '').trim().toLowerCase();
 
     return eventsList.filter(item => {
         if (region !== 'ALL' && item.evt_region !== region) return false;
@@ -351,7 +351,7 @@ function refreshAllViews() {
     renderEventCards(filtered);
     renderCalendarView(filtered);
     renderEventsDataTable(filtered);
-    if ($('#tab-stats-view').hasClass('active')) {
+    if ($('#paneStatsView').hasClass('active')) {
         renderStatsCharts(filtered);
     }
 }
@@ -364,12 +364,12 @@ function updateHudStats() {
     const rally = eventsList.filter(e => e.evt_type === '表揚大會').length;
     const ended = eventsList.filter(e => e.effective_status === '已結束').length;
 
-    $('#hud-total-events').text(total);
-    $('#hud-upcoming-events').text(upcoming);
-    $('#hud-online-events').text(online);
-    $('#hud-offline-events').text(offline);
-    $('#hud-rally-events').text(rally);
-    $('#hud-ended-events').text(ended);
+    $('#hudTotalEvents').text(total);
+    $('#hudUpcomingEvents').text(upcoming);
+    $('#hudOnlineEvents').text(online);
+    $('#hudOfflineEvents').text(offline);
+    $('#hudRallyEvents').text(rally);
+    $('#hudEndedEvents').text(ended);
 }
 
 // ============================================================================
@@ -387,7 +387,7 @@ function renderHeroSpotlight() {
         .sort((a, b) => parseDateTimeMs(a.evt_start) - parseDateTimeMs(b.evt_start));
 
     const hero = upcomingEvents.find(e => e.evt_type === '表揚大會') || upcomingEvents[0];
-    const $section = $('#hero-spotlight-section');
+    const $section = $('#heroSpotlightSection');
 
     if (!hero) {
         $section.addClass('d-none');
@@ -397,22 +397,22 @@ function renderHeroSpotlight() {
     $section.removeClass('d-none');
     const typeMeta = EVENT_TYPE_META[hero.evt_type] || EVENT_TYPE_META['線上講座'];
 
-    $('#hero-type-badge').html(`<span class="badge ${typeMeta.badgeClass}"><i class="fa-solid ${typeMeta.icon} me-1"></i>${typeMeta.label}</span>`);
-    $('#hero-region-badge').html(`<i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(hero.evt_region)}`);
-    $('#hero-event-title').text(hero.evt_title);
+    $('#heroTypeBadge').html(`<span class="badge ${typeMeta.badgeClass}"><i class="fa-solid ${typeMeta.icon} me-1"></i>${typeMeta.label}</span>`);
+    $('#heroRegionBadge').html(`<i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(hero.evt_region)}`);
+    $('#heroEventTitle').text(hero.evt_title);
 
     const pills = [];
     if (hero.evt_org_name) pills.push(`<span class="cast-pill"><i class="fa-solid fa-sitemap text-primary"></i>主辦：${escapeHtml(hero.evt_org_name)}</span>`);
     if (hero.evt_speaker) pills.push(`<span class="cast-pill"><i class="fa-solid fa-user-tie text-warning"></i>主講：${escapeHtml(hero.evt_speaker)}</span>`);
     if (hero.evt_host) pills.push(`<span class="cast-pill"><i class="fa-solid fa-microphone text-info"></i>司儀：${escapeHtml(hero.evt_host)}</span>`);
     if (hero.evt_performers) pills.push(`<span class="cast-pill"><i class="fa-solid fa-guitar text-accent"></i>藝人：${escapeHtml(hero.evt_performers)}</span>`);
-    $('#hero-cast-pills').html(pills.join(''));
+    $('#heroCastPills').html(pills.join(''));
 
-    $('#hero-location-text').html(`<i class="fa-solid fa-map-pin text-danger me-1"></i>${escapeHtml(hero.evt_location || hero.evt_addr || '待公布')}`);
-    $('#hero-datetime-text').text(`${hero.evt_start}${hero.evt_end ? ' ~ ' + hero.evt_end : ''}`);
+    $('#heroLocationText').html(`<i class="fa-solid fa-map-pin text-danger me-1"></i>${escapeHtml(hero.evt_location || hero.evt_addr || '待公布')}`);
+    $('#heroDatetimeText').text(`${hero.evt_start}${hero.evt_end ? ' ~ ' + hero.evt_end : ''}`);
 
-    $('#btn-hero-detail').off('click').on('click', () => openDetailModal(hero.evt_id));
-    $('#btn-hero-copy').off('click').on('click', () => copyInvitationText(hero.evt_id));
+    $('#btnHeroDetail').off('click').on('click', () => openDetailModal(hero.evt_id));
+    $('#btnHeroCopy').off('click').on('click', () => copyInvitationText(hero.evt_id));
 
     const targetMs = parseDateTimeMs(hero.evt_start);
     const tick = () => {
@@ -422,10 +422,10 @@ function renderHeroSpotlight() {
         const mins = Math.floor((diff % 3600000) / 60000);
         const secs = Math.floor((diff % 60000) / 1000);
 
-        $('#cd-days').text(String(days).padStart(2, '0'));
-        $('#cd-hours').text(String(hours).padStart(2, '0'));
-        $('#cd-mins').text(String(mins).padStart(2, '0'));
-        $('#cd-secs').text(String(secs).padStart(2, '0'));
+        $('#cdDays').text(String(days).padStart(2, '0'));
+        $('#cdHours').text(String(hours).padStart(2, '0'));
+        $('#cdMins').text(String(mins).padStart(2, '0'));
+        $('#cdSecs').text(String(secs).padStart(2, '0'));
     };
 
     tick();
@@ -546,7 +546,7 @@ function renderCalendarView(filteredInput) {
     const filtered = filteredInput || getFilteredEvents();
     const { year, month } = calendarCursor;
 
-    $('#calendar-month-label').text(`${year} 年 ${month + 1} 月`);
+    $('#calendarMonthLabel').text(`${year} 年 ${month + 1} 月`);
 
     const calcMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
     const regionCode = ($('#perfCalendarRegionSelect').val() || 'TW').toUpperCase();
@@ -614,7 +614,7 @@ function renderCalendarView(filteredInput) {
 }
 
 function renderPerfCalendarBanner(calcMonthStr, perfCal, closingDayStr, suppDayStr, regionCode = 'TW') {
-    const $banner = $('#perf-calendar-banner');
+    const $banner = $('#perfCalendarBanner');
     if (!$banner.length) return;
     const marketBadge = regionCode === 'MY'
         ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-earth-asia me-1"></i>馬來西亞市場 (MY)</span>'
@@ -660,9 +660,9 @@ function renderEventsDataTable(filtered) {
             `<span class="font-monospace small text-secondary">${escapeHtml(item.evt_id)}</span>`,
             escapeHtml(item.evt_region),
             `<span class="badge ${typeMeta.badgeClass}">${typeMeta.label}</span>`,
-            `<div class="fw-semibold text-light">${escapeHtml(item.evt_title)}</div>`,
+            `<div class="fw-semibold text-light cell-wrap">${escapeHtml(item.evt_title)}</div>`,
             `<span class="small">${escapeHtml(formatDateRange(item.evt_start, item.evt_end))}</span>`,
-            `<span class="small text-secondary">${escapeHtml(item.evt_location || item.evt_addr || '-')}</span>`,
+            `<div class="small text-secondary cell-wrap">${escapeHtml(item.evt_location || item.evt_addr || '-')}</div>`,
             escapeHtml(item.evt_speaker || '-'),
             `<span class="badge ${rankMeta.badgeClass}">${rankMeta.label}</span>`,
             `<span class="badge ${statusMeta.badgeClass}">${statusMeta.label}</span>`,
@@ -680,17 +680,26 @@ function renderEventsDataTable(filtered) {
         ];
     });
 
-    if (eventsDataTable) {
-        eventsDataTable.clear().rows.add(tableRows).draw(false);
+    if (dataTableEvents) {
+        dataTableEvents.clear().rows.add(tableRows).draw(false);
         return;
     }
 
-    eventsDataTable = $('#eventsDataTable').DataTable({
+    dataTableEvents = $('#tableEvents').DataTable({
         data: tableRows,
+        autoWidth: false,
         order: [[4, 'desc']],
-        columnDefs: [
-            { orderable: false, targets: [9] },
-            { className: 'text-end', targets: [9] }
+        columns: [
+            { width: '110px' },
+            { width: '85px' },
+            { width: '110px' },
+            { width: '240px' },
+            { width: '150px' },
+            { width: '210px' },
+            { width: '105px' },
+            { width: '90px' },
+            { width: '95px' },
+            { width: '125px', orderable: false, className: 'text-end' }
         ]
     });
 }
@@ -860,8 +869,8 @@ function openDetailModal(evtId) {
         </div>
     `;
 
-    $('#detailModalBody').html(bodyHtml);
-    $('#eventDetailModal').modal('show');
+    $('#modalDetailModalBody').html(bodyHtml);
+    $('#modalEventDetail').modal('show');
 }
 
 function executeCopyText() {
@@ -901,7 +910,7 @@ function generateNextEventId(targetDateStr = '') {
 }
 
 function openEventModalForCreate(presetDateStr = '') {
-    $('#eventForm')[0].reset();
+    $('#formEvent')[0].reset();
     $('#formMode').val('CREATE');
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
@@ -917,15 +926,15 @@ function openEventModalForCreate(presetDateStr = '') {
         $('#formEnd').val(`${presetDateStr}T21:00`);
     }
 
-    $('#eventEditModalTitle').html('<i class="fa-solid fa-calendar-plus text-primary me-1"></i>發布新活動講座');
-    $('#eventEditModal').modal('show');
+    $('#modalEventEditModalTitle').html('<i class="fa-solid fa-calendar-plus text-primary me-1"></i>發布新活動講座');
+    $('#modalEventEdit').modal('show');
 }
 
 function openEventModalForEdit(evtId) {
     const item = eventsList.find(e => e.evt_id === evtId);
     if (!item) return;
 
-    $('#eventForm')[0].reset();
+    $('#formEvent')[0].reset();
     $('#formMode').val('EDIT');
     $('#fieldCreatedBy').val(item.created_by || '');
     $('#fieldCreatedAt').val(item.created_at || '');
@@ -952,8 +961,8 @@ function openEventModalForEdit(evtId) {
     $('#formStatus').val(item.evt_status || '即將舉行');
     $('#formCover').val(item.evt_cover);
 
-    $('#eventEditModalTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯活動：${escapeHtml(item.evt_id)}`);
-    $('#eventEditModal').modal('show');
+    $('#modalEventEditModalTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯活動：${escapeHtml(item.evt_id)}`);
+    $('#modalEventEdit').modal('show');
 }
 
 function getCurrentOperatorEmail() {
@@ -971,7 +980,7 @@ function getNowTimestamp() {
 }
 
 async function saveEventForm() {
-    const form = document.getElementById('eventForm');
+    const form = document.getElementById('formEvent');
     if (form && !form.reportValidity()) return;
 
     const mode = $('#formMode').val();
@@ -1030,7 +1039,7 @@ async function saveEventForm() {
             AppToast.success(`已發布活動「${evtTitle}」`);
         }
 
-        $('#eventEditModal').modal('hide');
+        $('#modalEventEdit').modal('hide');
         await fetchGoogleSheetsData();
     } catch (err) {
         console.error('儲存活動失敗:', err);

@@ -138,57 +138,6 @@
     transform: scale(1.03);
 }
 
-.img-caption-badge {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    background: rgba(8, 22, 18, 0.85);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--uvaco-border-color);
-    color: var(--uvaco-secondary);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.35rem 0.75rem;
-    border-radius: 50rem;
-}
-
-/* 品牌與認證 Logo 展示盒 (深綠霧面融入背景，不溢位) */
-.brand-showcase-box {
-    background: radial-gradient(circle at center, rgba(16, 185, 129, 0.12) 0%, rgba(8, 22, 18, 0.92) 75%);
-    border: 1px solid var(--uvaco-border-color);
-    border-radius: 14px;
-    padding: 26px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    min-height: 250px;
-    overflow: hidden;
-}
-
-.brand-logo-pill {
-    background: rgba(15, 41, 34, 0.68);
-    border: 1px solid rgba(52, 211, 153, 0.25);
-    border-radius: 12px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 100%;
-    width: 100%;
-    overflow: hidden;
-}
-
-.brand-logo-pill img {
-    max-width: 100%;
-    max-height: 62px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
-}
-
 .cert-logo-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

@@ -199,13 +199,13 @@
     padding: 1.25rem;
 }
 
-#rulesDataTable {
+#tableRules {
     color: var(--rules-text-primary) !important;
     border-color: var(--rules-border) !important;
     margin-bottom: 0 !important;
 }
 
-#rulesDataTable thead th {
+#tableRules thead th {
     background-color: #0b132b !important;
     color: var(--rules-accent-sky) !important;
     border-bottom: 2px solid var(--rules-border) !important;
@@ -213,14 +213,14 @@
     white-space: nowrap;
 }
 
-#rulesDataTable tbody td {
+#tableRules tbody td {
     background-color: var(--rules-bg-surface) !important;
     border-color: rgba(42, 56, 91, 0.65) !important;
     color: var(--rules-text-primary) !important;
     vertical-align: middle;
 }
 
-#rulesDataTable tbody tr:hover td {
+#tableRules tbody tr:hover td {
     background-color: rgba(56, 189, 248, 0.06) !important;
 }
 

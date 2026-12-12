@@ -7,7 +7,7 @@
 const RESOURCES_STATE = {
     allResources: [],
     activeCategory: 'ALL',
-    dataTable: null
+    dataTableResource: null
 };
 
 // --------------------------------------------------------------------------
@@ -19,7 +19,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindResourceEvents() {
-    $('#btn-manual-sync').on('click', async function () {
+    $('#btnManualSync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadResourcesData();
@@ -36,15 +36,6 @@ function bindResourceEvents() {
         setActiveCategoryFilter(category);
         document.getElementById('resourceTableSection')?.scrollIntoView({ behavior: 'smooth' });
     });
-}
-
-function getCurrentSessionEmail() {
-    try {
-        const raw = localStorage.getItem('ray_team_auth_session');
-        return raw ? (JSON.parse(raw).user || '') : '';
-    } catch (e) {
-        return '';
-    }
 }
 
 function setActiveCategoryFilter(category) {
@@ -141,16 +132,16 @@ function parseResourcesRows(rows) {
 // 3. 表格渲染與操作
 // --------------------------------------------------------------------------
 function renderResourcesTable() {
-    if (RESOURCES_STATE.dataTable) {
-        RESOURCES_STATE.dataTable.destroy();
-        RESOURCES_STATE.dataTable = null;
+    if (RESOURCES_STATE.dataTableResource) {
+        RESOURCES_STATE.dataTableResource.destroy();
+        RESOURCES_STATE.dataTableResource = null;
     }
 
     const filtered = RESOURCES_STATE.activeCategory === 'ALL'
         ? RESOURCES_STATE.allResources
         : RESOURCES_STATE.allResources.filter(item => item.category.includes(RESOURCES_STATE.activeCategory));
 
-    const $tbody = $('#resourceTable tbody');
+    const $tbody = $('#tableResource tbody');
     $tbody.empty();
 
     filtered.forEach(item => {
@@ -164,11 +155,11 @@ function renderResourcesTable() {
 
         const actionHtml = item.driveUrl
             ? `
-                <div class="btn-group btn-group-sm">
-                    <a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="btn btn-outline-info">
-                        <i class="fa-solid fa-cloud-arrow-down me-1"></i>開啟
+                <div class="d-flex align-items-center justify-content-end gap-1">
+                    <a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info py-1 px-2" title="開啟">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
                     </a>
-                    <button type="button" class="btn btn-outline-secondary btn-copy-res-link" data-url="${escapeHtml(item.driveUrl)}" title="複製連結">
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 btn-copy-res-link" data-url="${escapeHtml(item.driveUrl)}" title="複製連結">
                         <i class="fa-regular fa-copy"></i>
                     </button>
                 </div>
@@ -188,8 +179,10 @@ function renderResourcesTable() {
         `);
     });
 
-    RESOURCES_STATE.dataTable = $('#resourceTable').DataTable({
-        responsive: true,
+    RESOURCES_STATE.dataTableResource = $('#tableResource').DataTable({
+        scrollX: true,
+        autoWidth: true,
+        responsive: false,
         pageLength: 10,
         order: [],
         language: {

@@ -192,7 +192,7 @@
                 </span>
                 <input type="month" id="filterTargetMonth" class="form-control form-control-sm bg-dark border-secondary border-opacity-50 text-white" value="2026-09" onchange="filterTacticalData()">
             </div>
-            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
             </button>
             <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow" onclick="openCreateScheduleModal()">
@@ -398,7 +398,7 @@
         </div>
 
         <div class="table-responsive">
-            <table id="scheduleDataTable" class="table table-dark table-hover align-middle w-100" style="font-size: 0.88rem;">
+            <table id="tableSchedule" class="table table-dark table-hover table-fixed-layout align-middle w-100" style="font-size: 0.88rem; min-width: 1410px;">
                 <thead>
                     <tr class="text-secondary border-secondary border-opacity-25">
                         <th>排程單號</th>
@@ -424,17 +424,17 @@
 </main>
 
 <!-- 新增/編輯採購協調排程 Modal -->
-<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalSchedule" tabindex="-1" aria-labelledby="modalScheduleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <section class="modal-content">
             <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="scheduleModalLabel">
+                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalScheduleModalLabel">
                     <i class="fa-solid fa-calendar-plus text-purple-neon me-1"></i><span id="modalActionTitle">新增採購協調排程</span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </header>
             <div class="modal-body p-3 p-md-4">
-                <form id="scheduleForm" novalidate onsubmit="return false;">
+                <form id="formSchedule" novalidate onsubmit="return false;">
                     <input type="hidden" id="formScheduleId">
 
                     <!-- 第一列：客戶與目標夥伴 -->
@@ -576,11 +576,11 @@
 </div>
 
 <!-- 一鍵轉為銷貨出庫單 Modal -->
-<div class="modal fade" id="convertOutboundModal" tabindex="-1" aria-labelledby="convertModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalConvertOutbound" tabindex="-1" aria-labelledby="modalConvertModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <section class="modal-content">
             <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="convertModalLabel">
+                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalConvertModalLabel">
                     <i class="fa-solid fa-cart-flatbed text-purple-neon me-1"></i>結轉銷貨出庫單 (psi_outbound_orders)
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -802,8 +802,10 @@
 
     // 初始化 DataTables（物件直接載入模式）
     function initDataTable() {
-        dataTableInstance = $('#scheduleDataTable').DataTable({
-            responsive: true,
+        dataTableInstance = $('#tableSchedule').DataTable({
+            scrollX: true,
+            autoWidth: false,
+            responsive: false,
             data: scheduleMemoryStore,
             language: {
                 search: "_INPUT_",
@@ -822,24 +824,28 @@
             columns: [
                 { 
                     data: 'schedule_id',
+                    width: '120px',
                     render: function(data) {
                         return `<span class="font-monospace text-secondary">${data}</span>`;
                     }
                 },
                 {
                     data: 'customer_name',
+                    width: '125px',
                     render: function(data, type, row) {
                         return `<div class="fw-bold text-white">${data}</div><small class="text-secondary font-monospace">${row.customer_id}</small>`;
                     }
                 },
                 {
                     data: 'product_name',
+                    width: '150px',
                     render: function(data, type, row) {
                         return `<div>${data}</div><small class="text-secondary font-monospace">${row.product_code}</small>`;
                     }
                 },
                 {
                     data: 'planned_quantity',
+                    width: '85px',
                     className: 'text-end font-monospace',
                     render: function(data) {
                         return `${data} <span class="text-secondary small">盒</span>`;
@@ -847,6 +853,7 @@
                 },
                 {
                     data: 'planned_sv',
+                    width: '95px',
                     className: 'text-end font-monospace',
                     render: function(data) {
                         return `<span class="text-teal fw-bold">${data}</span> <span class="text-secondary small">SV</span>`;
@@ -854,14 +861,17 @@
                 },
                 {
                     data: 'original_exhaust_date',
+                    width: '110px',
                     className: 'font-monospace text-secondary'
                 },
                 {
                     data: 'scheduled_order_date',
+                    width: '110px',
                     className: 'font-monospace text-white fw-semibold'
                 },
                 {
                     data: 'strategy_type',
+                    width: '105px',
                     render: function(data) {
                         if (data === '提前下單') return `<span class="badge strategy-badge-early px-2 py-1"><i class="fa-solid fa-forward me-1"></i>提前下單</span>`;
                         if (data === '延後下單') return `<span class="badge strategy-badge-delay px-2 py-1"><i class="fa-solid fa-hourglass-start me-1"></i>延後下單</span>`;
@@ -870,6 +880,7 @@
                 },
                 {
                     data: 'coordination_status',
+                    width: '105px',
                     render: function(data) {
                         let colorClass = 'bg-secondary';
                         let icon = 'fa-clock';
@@ -881,28 +892,31 @@
                 },
                 {
                     data: 'incentive_offer',
+                    width: '200px',
                     render: function(data) {
-                        return data ? `<span class="text-yellow small"><i class="fa-solid fa-gift me-1"></i>${data}</span>` : `<span class="text-secondary small">無誘因登記</span>`;
+                        return data ? `<div class="cell-wrap text-yellow small"><i class="fa-solid fa-gift me-1"></i>${data}</div>` : `<span class="text-secondary small">無誘因登記</span>`;
                     }
                 },
                 {
                     data: 'target_partner_name',
+                    width: '105px',
                     render: function(data, type, row) {
                         return `<span class="text-purple-neon small">${data}</span>`;
                     }
                 },
                 {
                     data: null,
+                    width: '100px',
                     orderable: false,
                     className: 'text-center',
                     render: function(data, type, row) {
                         const canConvert = (row.coordination_status === '顧客同意');
                         return `
-                            <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-light btn-sm" onclick="editScheduleRecord('${row.schedule_id}')" title="編輯協調細節">
+                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                <button type="button" class="btn btn-outline-light btn-sm py-1 px-2" onclick="editScheduleRecord('${row.schedule_id}')" title="編輯協調細節">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button type="button" class="btn btn-outline-success btn-sm ${canConvert ? '' : 'disabled'}" onclick="openConvertOutboundModal('${row.schedule_id}')" title="一鍵結轉出貨單">
+                                <button type="button" class="btn btn-outline-success btn-sm py-1 px-2 ${canConvert ? '' : 'disabled'}" onclick="openConvertOutboundModal('${row.schedule_id}')" title="一鍵結轉出貨單">
                                     <i class="fa-solid fa-cart-arrow-down"></i>
                                 </button>
                             </div>
@@ -916,39 +930,16 @@
 
     // 初始化 Chart.js（圓形甜甜圈圖，懸停顯示百分比）
     function initIncentiveChart() {
-        const ctx = document.getElementById('incentiveChart').getContext('2d');
-        incentiveChartInstance = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['贈搖搖杯/周邊', '贈體驗包加碼', '免運特惠回饋'],
-                datasets: [{
-                    data: [320, 280, 160],
-                    backgroundColor: ['#8b5cf6', '#ec4899', '#fde047'],
-                    borderWidth: 2,
-                    borderColor: '#140c2b'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function (context) {
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const value = context.parsed;
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return ` ${context.label}: ${value} SV (${percentage}%)`;
-                            }
-                        }
-                    }
-                },
-                cutout: '72%'
-            }
+        if (typeof AppChart === 'undefined') return;
+        const cfg = AppChart.createDoughnut({
+            labels: ['贈搖搖杯/周邊', '贈體驗包加碼', '免運特惠回饋'],
+            data: [320, 280, 160],
+            colors: ['#8b5cf6', '#ec4899', '#fde047'],
+            cutout: '72%',
+            unit: 'SV'
         });
+        cfg.options.plugins.legend.display = false;
+        incentiveChartInstance = AppChart.render('incentiveChart', cfg);
     }
 
     // 重新計算並繪製戰術 HUD、流動管道甘特卡片與圖表
@@ -1116,7 +1107,7 @@
     // 打開新增排程彈窗
     function openCreateScheduleModal() {
         $('#modalActionTitle').text('新增採購協調排程');
-        $('#scheduleForm')[0].reset();
+        $('#formSchedule')[0].reset();
         $('#formScheduleId').val('');
         
         // 預設給定日期
@@ -1128,7 +1119,7 @@
         calculatePlannedSv();
         detectStrategyType();
 
-        const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+        const modal = new bootstrap.Modal(document.getElementById('modalSchedule'));
         modal.show();
     }
 
@@ -1152,13 +1143,13 @@
         $('#formIncentiveOffer').val(item.incentive_offer || '');
         $('#formRemarks').val(item.remarks || '');
 
-        const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+        const modal = new bootstrap.Modal(document.getElementById('modalSchedule'));
         modal.show();
     }
 
     // 儲存排程（樂觀更新 Optimistic Update）
     function saveScheduleRecord() {
-        const form = document.getElementById('scheduleForm');
+        const form = document.getElementById('formSchedule');
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
@@ -1229,7 +1220,7 @@
         }
 
         // 關閉 Modal 並刷新前端視圖
-        const modalEl = document.getElementById('scheduleModal');
+        const modalEl = document.getElementById('modalSchedule');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
 
@@ -1249,7 +1240,7 @@
         $('#convTotalSv').text(`${item.planned_sv} SV`);
         $('#convShipDate').val(item.scheduled_order_date);
 
-        const modal = new bootstrap.Modal(document.getElementById('convertOutboundModal'));
+        const modal = new bootstrap.Modal(document.getElementById('modalConvertOutbound'));
         modal.show();
     }
 
@@ -1263,7 +1254,7 @@
             scheduleMemoryStore[idx].coordination_status = '已轉出貨單';
         }
 
-        const modalEl = document.getElementById('convertOutboundModal');
+        const modalEl = document.getElementById('modalConvertOutbound');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
 

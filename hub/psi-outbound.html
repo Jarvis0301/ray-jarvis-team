@@ -36,7 +36,7 @@
                                 <button class="btn btn-outline-success btn-sm rounded-pill w-100" onclick="exportOutboundCSV()"><i class="fa-solid fa-file-csv me-1"></i>下載 CSV</button>
                             </div>
                             <div class="col">
-                                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                                 </button>
                             </div>
@@ -205,12 +205,12 @@
                 <nav aria-label="銷貨出庫工作區頁籤" class="mb-3">
                     <ul class="nav nav-tabs" id="outboundViewTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-orders" data-bs-toggle="tab" data-bs-target="#container-orders-view" type="button" role="tab" aria-controls="container-orders-view" aria-selected="true">
+                            <button class="nav-link active" id="tabOrders" data-bs-toggle="tab" data-bs-target="#containerOrdersView" type="button" role="tab" aria-controls="containerOrdersView" aria-selected="true">
                                 <i class="fa-solid fa-file-invoice-dollar me-1"></i>出貨單據
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab" aria-controls="container-charts-view" aria-selected="false">
+                            <button class="nav-link" id="tabCharts" data-bs-toggle="tab" data-bs-target="#containerChartsView" type="button" role="tab" aria-controls="containerChartsView" aria-selected="false">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
                             </button>
                         </li>
@@ -221,7 +221,7 @@
                 <div class="tab-content" id="outboundViewTabContent">
 
                     <!-- Tab 1：出貨單據 (滿版出貨單據表) -->
-                    <div class="tab-pane fade show active" id="container-orders-view" role="tabpanel" aria-labelledby="tab-orders">
+                    <div class="tab-pane fade show active" id="containerOrdersView" role="tabpanel" aria-labelledby="tabOrders">
                         <section class="row g-3 mb-4">
                             <div class="col-12">
                                 <div class="glass-panel p-3 p-lg-4 h-100">
@@ -235,7 +235,7 @@
                                     </header>
 
                                     <div class="table-responsive">
-                                        <table id="outboundDataTable" class="table table-dark-custom">
+                                        <table id="tableOutbound" class="table table-dark-custom">
                                             <thead>
                                                 <tr>
                                                     <th>銷貨單號 / 類別</th>
@@ -260,7 +260,7 @@
                     </div>
 
                     <!-- Tab 2：統計圖表 (2 大趨勢走勢 + 8 大深入戰術甜甜圈圖) -->
-                    <div class="tab-pane fade" id="container-charts-view" role="tabpanel" aria-labelledby="tab-charts">
+                    <div class="tab-pane fade" id="containerChartsView" role="tabpanel" aria-labelledby="tabCharts">
                         <article class="glass-panel p-3 mb-4">
                             <!-- 第一層：銷貨規模 vs 毛利走勢雙軌分析 (折線圖) -->
                             <div class="row g-3">
@@ -404,17 +404,17 @@
             </section>
         </main>
 
-        <div class="modal fade" id="outboundModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalOutbound" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="outboundModalTitle">
+                        <h5 class="modal-title fw-bold text-white" id="modalOutboundModalTitle">
                             <i class="fa-solid fa-file-circle-plus text-primary me-1"></i>開立銷貨出庫單據
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <form id="outboundForm" novalidate>
+                        <form id="formOutbound" novalidate>
                             <input type="hidden" id="formMode" value="add">
 
                             <div class="row g-2 mb-2">
@@ -627,7 +627,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="outboundDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalOutboundDetail" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
@@ -700,7 +700,7 @@
                                     </div>
                                     <button type="button" class="btn-close btn-close-white small" onclick="closeInlineItemForm()"></button>
                                 </div>
-                                <form id="inlineItemForm" novalidate>
+                                <form id="formInlineItem" novalidate>
                                     <input type="hidden" id="inlineItemId" value="">
                                     <input type="hidden" id="inlineIsFeeItem" value="N">
                                     <input type="hidden" id="inlinePackRatioSnapshot" value="1">
@@ -817,7 +817,7 @@
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <div class="text-secondary small">出庫整件 / 散件</div>
-                                    <div class="h6 mb-0 text-white fw-bold"><span id="sumBoxes tabular-nums">0</span> / <span id="sumPieces tabular-nums">0</span></div>
+                                    <div class="h6 mb-0 text-white fw-bold"><span id="sumBoxes tabularNums">0</span> / <span id="sumPieces tabularNums">0</span></div>
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <div class="text-secondary small">銷售實收總額</div>

@@ -282,7 +282,7 @@
                         <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-calendar-day"></i></span>
                         <input type="month" class="form-control form-control-sm" id="targetMonth" value="2026-08">
                     </div>
-                    <button class="btn btn-outline-info border-secondary" id="btnRefreshData">
+                    <button class="btn btn-outline-info border-secondary" id="btnManualSync">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none;" data-bs-toggle="modal" data-bs-target="#modalBulkOptimizer">
@@ -357,12 +357,12 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <ul class="nav nav-pills" id="viewModeTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active rounded-pill px-3 py-1" id="tab-sandbox-btn" data-bs-toggle="pill" data-bs-target="#view-sandbox" type="button">
+                    <button class="nav-link active rounded-pill px-3 py-1" id="tabSandbox" data-bs-toggle="pill" data-bs-target="#viewSandbox" type="button">
                         <i class="fa-solid fa-chess-board me-1"></i>戰術沙盤看版
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill px-3 py-1 text-light" id="tab-grid-btn" data-bs-toggle="pill" data-bs-target="#view-grid" type="button">
+                    <button class="nav-link rounded-pill px-3 py-1 text-light" id="tabGrid" data-bs-toggle="pill" data-bs-target="#viewGrid" type="button">
                         <i class="fa-solid fa-table-list me-1"></i>門檻數據總表
                     </button>
                 </li>
@@ -375,7 +375,7 @@
 
         <div class="tab-content" id="viewModeTabContent">
 
-            <div class="tab-pane fade show active" id="view-sandbox" role="tabpanel">
+            <div class="tab-pane fade show active" id="viewSandbox" role="tabpanel">
                 <div class="row g-3">
                     
                     <div class="col-12 col-lg-4">
@@ -426,10 +426,10 @@
                 </div>
             </div>
 
-            <div class="tab-pane fade" id="view-grid" role="tabpanel">
+            <div class="tab-pane fade" id="viewGrid" role="tabpanel">
                 <div class="tactical-card p-3 p-md-4">
                     <div class="table-responsive">
-                        <table id="dispatchTable" class="table align-middle w-100">
+                        <table id="tableDispatch" class="table align-middle w-100">
                             <thead>
                                 <tr>
                                     <th>經理夥伴</th>
@@ -772,9 +772,11 @@
          * 初始化 DataTables 視圖
          */
         function initializeDataTable() {
-            dataTableInstance = $('#dispatchTable').DataTable({
+            dataTableInstance = $('#tableDispatch').DataTable({
                 data: monitorDataStore,
-                responsive: true,
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 language: {
                     search: "_INPUT_",
                     searchPlaceholder: "搜尋經理、上線或狀態...",
@@ -966,7 +968,7 @@
                 alert('已為 ' + activeEditingItem.partner_name + ' 啟動轉點借貸單 (AST-202608-01)，發薪日將自動自 20% 回饋金扣抵！');
             });
 
-            $('#btnRefreshData').on('click', function() {
+            $('#btnManualSync').on('click', function() {
                 $(this).find('i').addClass('fa-spin');
                 setTimeout(() => {
                     $(this).find('i').removeClass('fa-spin');

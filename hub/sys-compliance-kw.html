@@ -309,24 +309,24 @@
                         <i class="fa-solid fa-book-bookmark text-primary"></i>
                         <div>
                             <div class="small text-muted" style="font-size: 0.75rem;">已收錄合格規範</div>
-                            <div class="fw-bold fs-6 text-white" id="stat-total-rules">128 條</div>
+                            <div class="fw-bold fs-6 text-white" id="statTotalRules">128 條</div>
                         </div>
                     </div>
                     <div class="hud-metric-pill">
                         <i class="fa-solid fa-skull-crossbones text-danger"></i>
                         <div>
                             <div class="small text-muted" style="font-size: 0.75rem;">致命禁絕詞</div>
-                            <div class="fw-bold fs-6 text-danger" id="stat-critical-count">42 個</div>
+                            <div class="fw-bold fs-6 text-danger" id="statCriticalCount">42 個</div>
                         </div>
                     </div>
                     <div class="hud-metric-pill">
                         <i class="fa-solid fa-triangle-exclamation text-warning"></i>
                         <div>
                             <div class="small text-muted" style="font-size: 0.75rem;">高敏警示詞</div>
-                            <div class="fw-bold fs-6 text-warning" id="stat-warning-count">56 個</div>
+                            <div class="fw-bold fs-6 text-warning" id="statWarningCount">56 個</div>
                         </div>
                     </div>
-                    <button class="btn btn-outline-info" id="btn-sync-cloud" title="同步最新 Google 試算表法規庫">
+                    <button class="btn btn-outline-info" id="btnManualSync" title="同步最新 Google 試算表法規庫">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
@@ -343,17 +343,17 @@
                                 <span class="fw-bold fs-6 text-white">直銷文案即時合格掃描與替換沙盒</span>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <button class="btn btn-sm btn-purple-subtle" id="btn-load-sample">
+                                <button class="btn btn-sm btn-purple-subtle" id="btnLoadSample">
                                     <i class="fa-solid fa-file-lines me-1"></i>載入違規測試範例文案
                                 </button>
-                                <button class="btn btn-sm btn-outline-secondary" id="btn-clear-text">
+                                <button class="btn btn-sm btn-outline-secondary" id="btnClearText">
                                     <i class="fa-solid fa-eraser me-1"></i>清空
                                 </button>
                             </div>
                         </div>
 
                         <div class="mb-3 position-relative">
-                            <textarea class="form-control form-control-sm scanner-textarea p-3" id="scanner-input" rows="4" 
+                            <textarea class="form-control form-control-sm scanner-textarea p-3" id="scannerInput" rows="4" 
                                 placeholder="請在此貼上欲發佈之 FB 貼文、IG 限動、LINE 招商話術或產品介紹文案（例如：樟芝益可以有效治療腫瘤、降血糖...）"></textarea>
                         </div>
 
@@ -362,9 +362,9 @@
                                 <label class="small text-muted mb-0">
                                     <i class="fa-solid fa-magnifying-glass-chart me-1"></i>智慧語意染色檢測結果（點擊標籤可即時查看法條與替換）：
                                 </label>
-                                <span class="small text-muted" id="scan-feedback-summary">已就緒，等待檢測</span>
+                                <span class="small text-muted" id="scanFeedbackSummary">已就緒，等待檢測</span>
                             </div>
-                            <div class="scanner-result-box" id="scanner-output">
+                            <div class="scanner-result-box" id="scannerOutput">
                                 <span class="text-muted fst-italic">即時輸入文案後，系統將自動進行語意剖析與違規詞彙高亮標記...</span>
                             </div>
                         </div>
@@ -379,10 +379,10 @@
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <button class="btn btn-purple-subtle" id="btn-auto-fix" disabled>
+                            <button class="btn btn-purple-subtle" id="btnAutoFix" disabled>
                                 <i class="fa-solid fa-bolt-lightning text-warning me-1"></i>一鍵安全合格替換
                             </button>
-                            <button class="btn btn-purple-primary" id="btn-copy-safe" disabled>
+                            <button class="btn btn-purple-primary" id="btnCopySafe" disabled>
                                 <i class="fa-solid fa-copy me-1"></i>複製安全文案
                             </button>
                         </div>
@@ -398,7 +398,7 @@
                                 <i class="fa-solid fa-chart-pie text-gradient-purple fs-5"></i>
                                 <span class="fw-bold fs-6 text-white">文案合格指數與風險雷達</span>
                             </div>
-                            <span class="badge" id="risk-rating-badge" style="background: rgba(16, 185, 129, 0.2); color: var(--uvaco-success); border: 1px solid var(--uvaco-success);">
+                            <span class="badge" id="riskRatingBadge" style="background: rgba(16, 185, 129, 0.2); color: var(--uvaco-success); border: 1px solid var(--uvaco-success);">
                                 評估中
                             </span>
                         </div>
@@ -407,18 +407,18 @@
                             <div class="col-5 text-center position-relative">
                                 <svg width="105" height="105" viewBox="0 0 100 100">
                                     <circle cx="50" cy="50" r="42" fill="transparent" stroke="rgba(139, 92, 246, 0.15)" stroke-width="8"></circle>
-                                    <circle id="score-gauge-circle" class="score-gauge-ring" cx="50" cy="50" r="42" fill="transparent" 
+                                    <circle id="scoreGaugeCircle" class="score-gauge-ring" cx="50" cy="50" r="42" fill="transparent" 
                                             stroke="#10b981" stroke-width="8" stroke-dashoffset="0" transform="rotate(-90 50 50)" stroke-linecap="round"></circle>
                                 </svg>
                                 <div class="position-absolute top-50 start-50 translate-middle text-center">
-                                    <div class="fw-bold fs-4 text-white lh-1" id="compliance-score-text">100</div>
+                                    <div class="fw-bold fs-4 text-white lh-1" id="complianceScoreText">100</div>
                                     <div class="text-muted" style="font-size: 0.65rem;">合格指數</div>
                                 </div>
                             </div>
                             <div class="col-7">
                                 <div class="small text-muted mb-1">預估違規罰鍰風險：</div>
-                                <div class="fs-6 fw-bold text-success mb-2" id="penalty-risk-estimate">NT$ 0 元 (安全)</div>
-                                <div class="small text-muted" style="font-size: 0.78rem;" id="penalty-law-reference">
+                                <div class="fs-6 fw-bold text-success mb-2" id="penaltyRiskEstimate">NT$ 0 元 (安全)</div>
+                                <div class="small text-muted" style="font-size: 0.78rem;" id="penaltyLawReference">
                                     <i class="fa-solid fa-scale-balanced me-1"></i>符合食安法第28條與公平會規範
                                 </div>
                             </div>
@@ -451,7 +451,7 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap align-items-center gap-1" id="category-filter-container">
+                <div class="d-flex flex-wrap align-items-center gap-1" id="categoryFilterContainer">
                     <span class="filter-chip active" data-category="ALL">
                         <i class="fa-solid fa-layer-group me-1"></i>全部詞彙
                     </span>
@@ -473,15 +473,15 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm btn-purple-subtle" id="btn-add-keyword" data-bs-toggle="modal" data-bs-target="#modal-add-keyword">
+                    <button class="btn btn-sm btn-purple-subtle" id="btnAddKeyword" data-bs-toggle="modal" data-bs-target="#modalAddKeyword">
                         <i class="fa-solid fa-plus me-1"></i>新增合格詞
                     </button>
-                    <button class="btn btn-sm btn-outline-success" id="btn-export-csv"><i class="fa-solid fa-download me-1"></i>下載清單</button>
+                    <button class="btn btn-sm btn-outline-success" id="btnExportCsv"><i class="fa-solid fa-download me-1"></i>下載清單</button>
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-compliance align-middle w-100" id="complianceTable">
+                <table class="table table-compliance table-fixed-layout align-middle w-100" id="tableCompliance" style="min-width: 1120px;">
                     <thead>
                         <tr>
                             <th style="width: 12%;">禁用 / 敏感詞</th>
@@ -493,7 +493,7 @@
                             <th style="width: 10%; text-align: center;">操作</th>
                         </tr>
                     </thead>
-                    <tbody id="compliance-table-body">
+                    <tbody id="complianceTableBody">
                         </tbody>
                 </table>
             </div>
@@ -501,7 +501,7 @@
 
     </div>
 
-    <div class="modal fade" id="modal-add-keyword" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalAddKeyword" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content cyber-glass-card border-0" style="background: #150d2a;">
                 <div class="modal-header border-secondary border-opacity-10">
@@ -511,15 +511,15 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="form-compliance-rule">
+                    <form id="formComplianceRule">
                         <div class="mb-3">
                             <label class="form-label small text-muted">禁用 / 敏感關鍵字 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-sm scanner-textarea" id="modal-input-keyword" placeholder="例如：消炎、抗癌、排毒" required>
+                            <input type="text" class="form-control form-control-sm scanner-textarea" id="modalInputKeyword" placeholder="例如：消炎、抗癌、排毒" required>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-6">
                                 <label class="form-label small text-muted">風險嚴重級別</label>
-                                <select class="form-select form-select-sm scanner-textarea" id="modal-input-severity">
+                                <select class="form-select form-select-sm scanner-textarea" id="modalInputSeverity">
                                     <option value="CRITICAL">致命違規 (Critical)</option>
                                     <option value="WARNING">高敏警示 (Warning)</option>
                                     <option value="NOTICE">優化提醒 (Notice)</option>
@@ -527,7 +527,7 @@
                             </div>
                             <div class="col-6">
                                 <label class="form-label small text-muted">違規所屬分類</label>
-                                <select class="form-select form-select-sm scanner-textarea" id="modal-input-category">
+                                <select class="form-select form-select-sm scanner-textarea" id="modalInputCategory">
                                     <option value="醫療效能">醫療效能</option>
                                     <option value="器官機能">器官機能</option>
                                     <option value="誇大療程">誇大療程</option>
@@ -538,17 +538,17 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label small text-muted">建議合格替代詞（以逗號分隔）</label>
-                            <input type="text" class="form-control form-control-sm scanner-textarea" id="modal-input-suggest" placeholder="例如：營養補給、調節生理機能、促進新陳代謝">
+                            <input type="text" class="form-control form-control-sm scanner-textarea" id="modalInputSuggest" placeholder="例如：營養補給、調節生理機能、促進新陳代謝">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small text-muted">法規依據與說明</label>
-                            <textarea class="form-control form-control-sm scanner-textarea" id="modal-input-law" rows="2" placeholder="例如：食安法第28條第2項：食品宣稱醫療效能，裁罰40萬至400萬元"></textarea>
+                            <textarea class="form-control form-control-sm scanner-textarea" id="modalInputLaw" rows="2" placeholder="例如：食安法第28條第2項：食品宣稱醫療效能，裁罰40萬至400萬元"></textarea>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-10">
                     <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                    <button type="button" class="btn btn-sm btn-purple-primary" id="btn-save-keyword">
+                    <button type="button" class="btn btn-sm btn-purple-primary" id="btnSaveKeyword">
                         <i class="fa-solid fa-floppy-disk me-1"></i>儲存規範
                     </button>
                 </div>
@@ -723,11 +723,11 @@
              * 初始化 DataTable 表格
              */
             function initDataTable(data) {
-                if ($.fn.DataTable.isDataTable('#complianceTable')) {
-                    $('#complianceTable').DataTable().destroy();
+                if ($.fn.DataTable.isDataTable('#tableCompliance')) {
+                    $('#tableCompliance').DataTable().destroy();
                 }
 
-                const tbody = $('#compliance-table-body');
+                const tbody = $('#complianceTableBody');
                 tbody.empty();
 
                 data.forEach(item => {
@@ -763,30 +763,32 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="d-flex flex-wrap">${suggestHtml}</div>
+                                <div class="d-flex flex-wrap cell-wrap">${suggestHtml}</div>
                             </td>
                             <td>
-                                <div class="small text-muted" style="line-height: 1.4;">
+                                <div class="small text-muted cell-wrap" style="line-height: 1.4;">
                                     <i class="fa-solid fa-scale-balanced text-warning opacity-75 me-1"></i>${item.lawReference}
                                 </div>
                             </td>
                             <td>
                                 <span class="badge bg-dark border border-secondary border-opacity-25 text-muted">${item.targetScope}</span>
                             </td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-link text-purple-subtle p-1" title="編輯此詞條" onclick="SysComplianceNexus.editKeyword('${item.id}')">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
-                                <button class="btn btn-outline-danger btn-sm p-1" title="刪除此詞條" onclick="SysComplianceNexus.deleteKeyword('${item.id}')">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
+                            <td class="text-end">
+                                <div class="d-flex align-items-center justify-content-end gap-1">
+                                    <button class="btn btn-sm btn-link text-purple-subtle py-1 px-2" title="編輯此詞條" onclick="SysComplianceNexus.editKeyword('${item.id}')">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm py-1 px-2" title="刪除此詞條" onclick="SysComplianceNexus.deleteKeyword('${item.id}')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
                     tbody.append(rowHtml);
                 });
 
-                dataTableInstance = $('#complianceTable').DataTable({
+                dataTableInstance = $('#tableCompliance').DataTable({
                     language: {
                         search: '<i class="fa-solid fa-magnifying-glass"></i>',
                         searchPlaceholder: '搜尋違規詞、法規或替代用語...',
@@ -802,7 +804,18 @@
                     },
                     pageLength: 8,
                     lengthChange: false,
-                    responsive: true,
+                    scrollX: true,
+                    autoWidth: false,
+                    responsive: false,
+                    columns: [
+                        { width: '140px' },
+                        { width: '105px' },
+                        { width: '120px' },
+                        { width: '240px' },
+                        { width: '280px' },
+                        { width: '125px' },
+                        { width: '100px', orderable: false }
+                    ],
                     dom: '<"d-flex justify-content-between align-items-center mb-3"f>rt<"d-flex justify-content-between align-items-center mt-3"ip>'
                 });
 
@@ -813,83 +826,39 @@
              * 更新頂部 HUD 態勢計數
              */
             function updateStatsCards(data) {
-                $('#stat-total-rules').text(`${data.length} 條`);
+                $('#statTotalRules').text(`${data.length} 條`);
                 const criticalCount = data.filter(d => d.severity === 'CRITICAL').length;
                 const warningCount = data.filter(d => d.severity === 'WARNING').length;
-                $('#stat-critical-count').text(`${criticalCount} 個`);
-                $('#stat-warning-count').text(`${warningCount} 個`);
+                $('#statCriticalCount').text(`${criticalCount} 個`);
+                $('#statWarningCount').text(`${warningCount} 個`);
             }
 
             /**
              * 初始化 Chart.js 違規雷達圖
              */
             function initRiskRadarChart() {
-                const ctx = document.getElementById('riskRadarChart').getContext('2d');
-                
-                radarChartInstance = new Chart(ctx, {
-                    type: 'radar',
-                    data: {
-                        labels: ['醫療效能', '器官機能', '誇大療程', '收入保證', '專利誤導', '未授權背書'],
-                        datasets: [{
-                            label: '當前文案違規風險分佈',
-                            data: [0, 0, 0, 0, 0, 0],
-                            backgroundColor: 'rgba(244, 63, 94, 0.25)',
-                            borderColor: '#f43f5e',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#fb7185',
-                            pointBorderColor: '#fff',
-                            pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: '#f43f5e'
-                        }, {
-                            label: '團隊安全基準線',
-                            data: [1, 1, 1, 1, 1, 1],
-                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                            borderColor: 'rgba(139, 92, 246, 0.4)',
-                            borderWidth: 1,
-                            borderDash: [4, 4],
-                            pointRadius: 0
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(18, 11, 36, 0.95)',
-                                titleColor: '#c084fc',
-                                bodyColor: '#f3f0ff',
-                                borderColor: 'rgba(139, 92, 246, 0.3)',
-                                borderWidth: 1
-                            }
-                        },
-                        scales: {
-                            r: {
-                                angleLines: { color: 'rgba(139, 92, 246, 0.15)' },
-                                grid: { color: 'rgba(139, 92, 246, 0.15)' },
-                                pointLabels: {
-                                    color: '#a79bbd',
-                                    font: { size: 10, family: "'Noto Sans TC', sans-serif" }
-                                },
-                                ticks: { display: false, maxTicksLimit: 4 },
-                                suggestedMin: 0,
-                                suggestedMax: 5
-                            }
-                        }
-                    }
+                if (typeof AppChart === 'undefined') return;
+                const cfg = AppChart.createRadar({
+                    labels: ['醫療效能', '器官機能', '誇大療程', '收入保證', '專利誤導', '未授權背書'],
+                    datasets: [
+                        { label: '當前文案違規風險分佈', data: [0, 0, 0, 0, 0, 0], color: '#f43f5e' },
+                        { label: '團隊安全基準線', data: [1, 1, 1, 1, 1, 1], color: '#8b5cf6' }
+                    ],
+                    maxVal: 5,
+                    unit: '級'
                 });
+                cfg.options.plugins.legend.display = false;
+                radarChartInstance = AppChart.render('riskRadarChart', cfg);
             }
 
             /**
              * 核心掃描引擎：即時文案語意高亮與評分演算法
              */
             function scanTextContent() {
-                const text = $('#scanner-input').val();
-                const outputBox = $('#scanner-output');
-                const btnAutoFix = $('#btn-auto-fix');
-                const btnCopySafe = $('#btn-copy-safe');
+                const text = $('#scannerInput').val();
+                const outputBox = $('#scannerOutput');
+                const btnAutoFix = $('#btnAutoFix');
+                const btnCopySafe = $('#btnCopySafe');
 
                 if (!text || text.trim() === '') {
                     outputBox.html('<span class="text-muted fst-italic">即時輸入文案後，系統將自動進行語意剖析與違規詞彙高亮標記...</span>');
@@ -897,7 +866,7 @@
                     updateRadarChart([0, 0, 0, 0, 0, 0]);
                     btnAutoFix.prop('disabled', true);
                     btnCopySafe.prop('disabled', true);
-                    $('#scan-feedback-summary').text('已就緒，等待檢測');
+                    $('#scanFeedbackSummary').text('已就緒，等待檢測');
                     return;
                 }
 
@@ -964,11 +933,11 @@
                 if (totalHits > 0) {
                     btnAutoFix.prop('disabled', false);
                     btnCopySafe.prop('disabled', false);
-                    $('#scan-feedback-summary').html(`<span class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>偵測到 ${totalHits} 處潛在違規風險</span>`);
+                    $('#scanFeedbackSummary').html(`<span class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>偵測到 ${totalHits} 處潛在違規風險</span>`);
                 } else {
                     btnAutoFix.prop('disabled', true);
                     btnCopySafe.prop('disabled', false);
-                    $('#scan-feedback-summary').html(`<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>完美合格！未發現違規敏感詞</span>`);
+                    $('#scanFeedbackSummary').html(`<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>完美合格！未發現違規敏感詞</span>`);
                 }
             }
 
@@ -976,16 +945,16 @@
              * 更新分數儀表與裁罰預估
              */
             function updateScoreDisplay(score, criticalCount, warningCount) {
-                $('#compliance-score-text').text(score);
-                const circle = $('#score-gauge-circle');
+                $('#complianceScoreText').text(score);
+                const circle = $('#scoreGaugeCircle');
                 const circumference = 2 * Math.PI * 42; // 約 263.89
                 const offset = circumference - (score / 100) * circumference;
                 circle.css('stroke-dasharray', circumference);
                 circle.css('stroke-dashoffset', offset);
 
-                const ratingBadge = $('#risk-rating-badge');
-                const penaltyEstimate = $('#penalty-risk-estimate');
-                const lawRef = $('#penalty-law-reference');
+                const ratingBadge = $('#riskRatingBadge');
+                const penaltyEstimate = $('#penaltyRiskEstimate');
+                const lawRef = $('#penaltyLawReference');
 
                 if (score >= 90) {
                     circle.attr('stroke', '#10b981');
@@ -1019,7 +988,7 @@
              * 一鍵安全替換功能
              */
             function autoFixViolations() {
-                let text = $('#scanner-input').val();
+                let text = $('#scannerInput').val();
                 const sortedLexicon = [...complianceLexicon].sort((a, b) => b.keyword.length - a.keyword.length);
 
                 sortedLexicon.forEach(item => {
@@ -1029,7 +998,7 @@
                     text = text.replace(regex, replaceWord);
                 });
 
-                $('#scanner-input').val(text);
+                $('#scannerInput').val(text);
                 scanTextContent();
             }
 
@@ -1037,10 +1006,10 @@
              * 單一詞彙點擊替換
              */
             function applySingleReplace(sourceWord, targetWord) {
-                let text = $('#scanner-input').val();
+                let text = $('#scannerInput').val();
                 const regex = new RegExp(escapeRegExp(sourceWord), 'gi');
                 text = text.replace(regex, targetWord);
-                $('#scanner-input').val(text);
+                $('#scannerInput').val(text);
                 scanTextContent();
             }
 
@@ -1048,11 +1017,11 @@
              * 複製安全文案到剪貼簿
              */
             function copySafeContent() {
-                const text = $('#scanner-input').val();
+                const text = $('#scannerInput').val();
                 if (!text) return;
 
                 navigator.clipboard.writeText(text).then(() => {
-                    const btn = $('#btn-copy-safe');
+                    const btn = $('#btnCopySafe');
                     const originalHtml = btn.html();
                     btn.html('<i class="fa-solid fa-check text-success me-1"></i>已複製到剪貼簿！').addClass('btn-outline-success');
                     setTimeout(() => {
@@ -1088,27 +1057,27 @@
              */
             function bindEvents() {
                 // 輸入即時掃描
-                $('#scanner-input').on('input propertychange', function () {
+                $('#scannerInput').on('input propertychange', function () {
                     scanTextContent();
                 });
 
                 // 載入範例與清空
-                $('#btn-load-sample').on('click', function () {
-                    $('#scanner-input').val(sampleViolations);
+                $('#btnLoadSample').on('click', function () {
+                    $('#scannerInput').val(sampleViolations);
                     scanTextContent();
                 });
 
-                $('#btn-clear-text').on('click', function () {
-                    $('#scanner-input').val('');
+                $('#btnClearText').on('click', function () {
+                    $('#scannerInput').val('');
                     scanTextContent();
                 });
 
                 // 一鍵替換與複製
-                $('#btn-auto-fix').on('click', autoFixViolations);
-                $('#btn-copy-safe').on('click', copySafeContent);
+                $('#btnAutoFix').on('click', autoFixViolations);
+                $('#btnCopySafe').on('click', copySafeContent);
 
                 // 分類 Chips 篩選 DataTable
-                $('#category-filter-container').on('click', '.filter-chip', function () {
+                $('#categoryFilterContainer').on('click', '.filter-chip', function () {
                     $('.filter-chip').removeClass('active');
                     $(this).addClass('active');
 
@@ -1121,7 +1090,7 @@
                 });
 
                 // 試算表熱同步模擬
-                $('#btn-sync-cloud').on('click', function () {
+                $('#btnManualSync').on('click', function () {
                     const btn = $(this);
                     btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步資料庫中...').prop('disabled', true);
                     
@@ -1134,8 +1103,8 @@
                 });
 
                 // 儲存新增關鍵字
-                $('#btn-save-keyword').on('click', function () {
-                    const kw = $('#modal-input-keyword').val().trim();
+                $('#btnSaveKeyword').on('click', function () {
+                    const kw = $('#modalInputKeyword').val().trim();
                     if (!kw) {
                         alert('請輸入敏感關鍵字！');
                         return;
@@ -1144,18 +1113,18 @@
                     const newEntry = {
                         id: `KW-${String(complianceLexicon.length + 1).padStart(3, '0')}`,
                         keyword: kw,
-                        severity: $('#modal-input-severity').val(),
-                        category: $('#modal-input-category').val(),
-                        replacement: $('#modal-input-suggest').val().split(/[,、，]/).map(s => s.trim()).filter(Boolean),
-                        lawReference: $('#modal-input-law').val().trim() || '依食安法規辦理',
+                        severity: $('#modalInputSeverity').val(),
+                        category: $('#modalInputCategory').val(),
+                        replacement: $('#modalInputSuggest').val().split(/[,、，]/).map(s => s.trim()).filter(Boolean),
+                        lawReference: $('#modalInputLaw').val().trim() || '依食安法規辦理',
                         targetScope: '自訂項目',
                         isActive: 'Y'
                     };
 
                     complianceLexicon.unshift(newEntry);
                     initDataTable(complianceLexicon);
-                    $('#modal-add-keyword').modal('hide');
-                    $('#form-compliance-rule')[0].reset();
+                    $('#modalAddKeyword').modal('hide');
+                    $('#formComplianceRule')[0].reset();
                     scanTextContent();
                 });
             }
@@ -1171,12 +1140,12 @@
                 editKeyword: function (id) {
                     const item = complianceLexicon.find(k => k.id === id);
                     if (item) {
-                        $('#modal-input-keyword').val(item.keyword);
-                        $('#modal-input-severity').val(item.severity);
-                        $('#modal-input-category').val(item.category);
-                        $('#modal-input-suggest').val(Array.isArray(item.replacement) ? item.replacement.join(', ') : item.replacement);
-                        $('#modal-input-law').val(item.lawReference);
-                        $('#modal-add-keyword').modal('show');
+                        $('#modalInputKeyword').val(item.keyword);
+                        $('#modalInputSeverity').val(item.severity);
+                        $('#modalInputCategory').val(item.category);
+                        $('#modalInputSuggest').val(Array.isArray(item.replacement) ? item.replacement.join(', ') : item.replacement);
+                        $('#modalInputLaw').val(item.lawReference);
+                        $('#modalAddKeyword').modal('show');
                     }
                 },
                 deleteKeyword: function (id) {

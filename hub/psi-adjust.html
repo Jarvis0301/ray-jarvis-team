@@ -36,7 +36,7 @@
                                 <button class="btn btn-outline-success btn-sm rounded-pill w-100" onclick="exportAdjustmentsCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載 CSV</button>
                             </div>
                             <div class="col">
-                                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                                 </button>
                             </div>
@@ -157,17 +157,17 @@
                 <nav aria-label="盤點調撥工作區頁籤" class="mb-3">
                     <ul class="nav nav-tabs" id="adjustViewTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-audit" data-bs-toggle="tab" data-bs-target="#container-audit-view" type="button" role="tab" aria-controls="container-audit-view" aria-selected="true">
+                            <button class="nav-link active" id="tabAudit" data-bs-toggle="tab" data-bs-target="#containerAuditView" type="button" role="tab" aria-controls="containerAuditView" aria-selected="true">
                                 <i class="fa-solid fa-clipboard-check me-1"></i>盤點損益
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-transfer" data-bs-toggle="tab" data-bs-target="#container-transfer-view" type="button" role="tab" aria-controls="container-transfer-view" aria-selected="false">
+                            <button class="nav-link" id="tabTransfer" data-bs-toggle="tab" data-bs-target="#containerTransferView" type="button" role="tab" aria-controls="containerTransferView" aria-selected="false">
                                 <i class="fa-solid fa-truck-ramp-box me-1"></i>跨倉調撥
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-charts" data-bs-toggle="tab" data-bs-target="#container-charts-view" type="button" role="tab" aria-controls="container-charts-view" aria-selected="false">
+                            <button class="nav-link" id="tabCharts" data-bs-toggle="tab" data-bs-target="#containerChartsView" type="button" role="tab" aria-controls="containerChartsView" aria-selected="false">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
                             </button>
                         </li>
@@ -178,7 +178,7 @@
                 <div class="tab-content" id="adjustViewTabContent">
 
                     <!-- Tab 1：盤點損益 (滿版 col-12 表格，標題右側為彈窗觸發按鈕) -->
-                    <div class="tab-pane fade show active" id="container-audit-view" role="tabpanel" aria-labelledby="tab-audit">
+                    <div class="tab-pane fade show active" id="containerAuditView" role="tabpanel" aria-labelledby="tabAudit">
                         <section class="row g-3 mb-4">
                             <div class="col-12">
                                 <div class="glass-panel p-3 p-lg-4 h-100">
@@ -217,7 +217,7 @@
                     </div>
 
                     <!-- Tab 2：跨倉調撥 (滿版 col-12 表格，標題右側為彈窗觸發按鈕) -->
-                    <div class="tab-pane fade" id="container-transfer-view" role="tabpanel" aria-labelledby="tab-transfer">
+                    <div class="tab-pane fade" id="containerTransferView" role="tabpanel" aria-labelledby="tabTransfer">
                         <section class="row g-3 mb-4">
                             <div class="col-12">
                                 <div class="glass-panel p-3 p-lg-4 h-100">
@@ -257,7 +257,7 @@
                     </div>
 
                     <!-- Tab 3：統計圖表 (彙整原有趨勢佔比 + 4 組全新深入戰術圖表) -->
-                    <div class="tab-pane fade" id="container-charts-view" role="tabpanel" aria-labelledby="tab-charts">
+                    <div class="tab-pane fade" id="containerChartsView" role="tabpanel" aria-labelledby="tabCharts">
                         
                         <article class="glass-panel p-3 mb-4">
 
@@ -348,17 +348,17 @@
         <!-- ==========================================================================
             新增盤點調撥單據 Modal
             ========================================================================== -->
-        <div class="modal fade" id="adjustModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalAdjust" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="adjustModalTitle">
+                        <h5 class="modal-title fw-bold text-white" id="modalAdjustModalTitle">
                             <i class="fa-solid fa-file-circle-plus text-primary me-1"></i>新增盤點調撥單據
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-xl-4">
-                        <form id="adjustForm" novalidate>
+                        <form id="formAdjust" novalidate>
                             <input type="hidden" id="formMode" value="add">
 
                             <div class="row g-2 mb-2">

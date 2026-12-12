@@ -329,7 +329,7 @@
                 </div>
             </div>
             <div class="col-12 col-xl-5 text-xl-end d-flex flex-wrap justify-content-xl-end gap-2">
-                <button class="btn btn-outline-info btn-sm d-inline-flex align-items-center" id="btnSyncGviz" onclick="fetchGoogleSheetGviz()">
+                <button class="btn btn-outline-info btn-sm d-inline-flex align-items-center" id="btnManualSync" onclick="fetchGoogleSheetGviz()">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
                 <button class="btn btn-sm d-inline-flex align-items-center text-white" style="background: linear-gradient(135deg, #7c3aed, #ec4899);" data-bs-toggle="modal" data-bs-target="#modalAddLegal">
@@ -423,7 +423,7 @@
 
     <div id="containerTableView" class="glass-panel p-3 d-none">
         <div class="table-responsive">
-            <table id="legalAuditDataTable" class="table table-dark table-hover w-100 align-middle">
+            <table id="tableLegalAudit" class="table table-dark table-hover table-fixed-layout w-100 align-middle" style="min-width: 1240px;">
                 <thead>
                     <tr>
                         <th>公文字號 / 識別碼</th>
@@ -450,7 +450,7 @@
             <div class="modal-header modal-header-core py-2 px-3">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fa-solid fa-file-pdf text-danger fa-lg"></i>
-                    <h5 class="modal-title fs-6 fw-bold text-white" id="pdfDrawerTitle">官方報備公文檢閱</h5>
+                    <h5 class="modal-title fs-6 fw-bold text-white" id="modalPdfDrawerTitle">官方報備公文檢閱</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -751,8 +751,8 @@
      * =========================================================================
      */
     function renderDataTable() {
-        if ($.fn.DataTable.isDataTable('#legalAuditDataTable')) {
-            $('#legalAuditDataTable').DataTable().destroy();
+        if ($.fn.DataTable.isDataTable('#tableLegalAudit')) {
+            $('#tableLegalAudit').DataTable().destroy();
         }
 
         const $tbody = $('#legalTableBody');
@@ -767,10 +767,10 @@
                     </td>
                     <td>${renderCategoryBadge(item.rep_cat)}</td>
                     <td><span class="cert-authority-seal">${item.rep_gov}</span></td>
-                    <td class="fw-semibold text-white">${item.rep_title}</td>
+                    <td class="fw-semibold text-white"><div class="cell-wrap">${item.rep_title}</div></td>
                     <td class="font-monospace">${item.rep_date}</td>
                     <td>${renderStatusBadge(item.rep_status)}</td>
-                    <td><div class="text-truncate" style="max-width: 240px;" title="${item.rep_summary}">${item.rep_summary}</div></td>
+                    <td><div class="cell-wrap">${item.rep_summary}</div></td>
                     <td class="text-center">
                         <button class="btn btn-sm btn-outline-info px-2 py-1" onclick="showPdfDrawer('${item.rep_title}', '${item.rep_no}', '${item.rep_pdf}')" title="檢閱公文">
                             <i class="fa-solid fa-file-pdf"></i>
@@ -780,8 +780,20 @@
             `);
         });
 
-        dataTableInstance = $('#legalAuditDataTable').DataTable({
-            responsive: true,
+        dataTableInstance = $('#tableLegalAudit').DataTable({
+            scrollX: true,
+            autoWidth: false,
+            responsive: false,
+            columns: [
+                { width: '140px' },
+                { width: '110px' },
+                { width: '140px' },
+                { width: '240px' },
+                { width: '110px' },
+                { width: '105px' },
+                { width: '280px' },
+                { width: '90px', orderable: false }
+            ],
             pageLength: 10,
             language: {
                 search: "清單快速檢索：",
@@ -860,7 +872,7 @@
      * =========================================================================
      */
     function showPdfDrawer(title, filingNo, pdfUrl) {
-        $('#pdfDrawerTitle').text(title);
+        $('#modalPdfDrawerTitle').text(title);
         $('#pdfDrawerFilingNo').html(`<i class="fa-solid fa-stamp" style="color: var(--core-secondary);"></i>&nbsp; 法定備查文號：<strong>${filingNo}</strong>`);
         $('#pdfViewerFrame').attr('src', pdfUrl);
         $('#btnDownloadPdfNative').attr('href', pdfUrl);
@@ -920,7 +932,7 @@
      * =========================================================================
      */
     function fetchGoogleSheetGviz() {
-        const $btn = $('#btnSyncGviz');
+        const $btn = $('#btnManualSync');
         $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i>&nbsp; 正在同步雲端資料...');
 
         // 模擬 GViz 異步回傳與欄位解耦對齊邏輯

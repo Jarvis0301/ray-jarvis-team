@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-note-sticky text-primary me-1"></i>筆記總數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-notes">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalNotes">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-fire text-danger me-1"></i>高意向</span>
-                                    <span class="text-danger fs-6 fw-bold" id="hud-grade-a">0</span>
+                                    <span class="text-danger fs-6 fw-bold" id="hudGradeA">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-seedling text-warning me-1"></i>穩定培育</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-grade-b">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudGradeB">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-cloud-check text-success me-1"></i>已同步 CRM</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-synced-crm">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudSyncedCrm">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-hourglass-half text-info me-1"></i>待同步 CRM</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-unsynced-crm">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudUnsyncedCrm">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-bell text-cyan me-1"></i>有跟進排程</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-followup-count">0</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudFollowupCount">0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -134,18 +134,18 @@
                     </div>
 
                     <div class="col-12 col-md-8 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="姓名 / 電話 / 痛點 / 摘要 / 待辦...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="姓名 / 電話 / 痛點 / 摘要 / 待辦...">
                     </div>
 
                     <div class="col-12 col-md-4 col-xl-2 d-flex align-items-end justify-content-xl-end">
                         <div class="btn-group btn-group-sm w-100">
-                            <button type="button" class="btn btn-outline-secondary active" id="view-grid-btn" title="卡片視圖">
+                            <button type="button" class="btn btn-outline-secondary active" id="btnViewGrid" title="卡片視圖">
                                 <i class="fa-solid fa-grip me-1"></i>卡片
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" id="view-table-btn" title="表格視圖">
+                            <button type="button" class="btn btn-outline-secondary" id="btnViewTable" title="表格視圖">
                                 <i class="fa-solid fa-table-list me-1"></i>表格
                             </button>
                         </div>
@@ -156,14 +156,14 @@
             <!-- ==========================================================================
                  3. 資料視圖區：卡片網格 / DataTables 表格
                  ========================================================================== -->
-            <section id="notes-grid-container" class="row g-3 mb-4"></section>
+            <section id="notesGridContainer" class="row g-3 mb-4"></section>
 
-            <section id="notes-table-container" class="glass-panel p-3 d-none mb-4">
+            <section id="notesTableContainer" class="glass-panel p-3 d-none mb-4">
                 <h5 class="mb-3 text-white fw-bold">
                     <i class="fa-solid fa-table-cells text-secondary me-1"></i>考察筆記總表
                 </h5>
                 <div class="table-responsive">
-                    <table id="notes-datatable" class="table table-dark-custom w-100">
+                    <table id="tableNotes" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1120px;">
                         <thead>
                             <tr>
                                 <th>出差任務 / 排程</th>
@@ -185,18 +185,18 @@
         <!-- ==========================================================================
              4. 新增 / 編輯考察筆記 Modal (嚴格對應表 808 共 21 欄)
              ========================================================================== -->
-        <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalNote" tabindex="-1" aria-labelledby="modalNoteModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="noteModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalNoteModalLabel">
                             <i class="fa-solid fa-clipboard text-primary me-1"></i>考察筆記資料
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="noteForm" novalidate>
+                        <form id="formNote" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -296,7 +296,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveNote" onclick="saveNoteItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存筆記

@@ -337,7 +337,7 @@
     flex-direction: column;
 }
 
-#page-content-container {
+#pageContentContainer {
     flex: 1;
     width: 100%;
     position: relative;

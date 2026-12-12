@@ -76,7 +76,7 @@ async function fetchGoogleSheetCsv(spreadsheetId, sheetName) {
  * 全域手動同步雲端試算表通用觸發器（相容所有模組讀取函式與防連點保護）
  */
 async function manualSyncSheetsData(btnElement) {
-    const $btn = btnElement ? $(btnElement) : $('#btn-manual-sync');
+    const $btn = btnElement ? $(btnElement) : $('#btnManualSync');
     const originalHtml = $btn.html();
     const isEn = (document.documentElement.lang === 'en' || window.location.pathname.includes('/en/') || localStorage.getItem('ray_team_lang_pref') === 'en');
     const syncText = isEn ? 'Syncing...' : '同步中...';

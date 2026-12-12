@@ -176,7 +176,7 @@ function openPerfCalModal(calendarId = null) {
     const defaultRegion = $('#filterPerfCalRegion').val() === 'MY' ? 'MY' : 'TW';
 
     $('#perfCalMode').val(isEdit ? 'edit' : 'add');
-    $('#perfCalModalTitle').text(isEdit ? `編輯業績日曆 (${c.region_code} ${c.calc_month})` : '新增業績日曆');
+    $('#modalPerfCalModalTitle').text(isEdit ? `編輯業績日曆 (${c.region_code} ${c.calc_month})` : '新增業績日曆');
     $('#calId').val(isEdit ? c.calendar_id : generateUuidLike());
     $('#calRegion').val(isEdit ? c.region_code : defaultRegion);
     $('#calMonth').val(isEdit ? c.calc_month : AppDate.now('month'));
@@ -188,11 +188,11 @@ function openPerfCalModal(calendarId = null) {
     $('#calIsSealed').val(isEdit ? c.is_sealed : 'N');
     $('#calNotes').val(isEdit ? c.holiday_notes : '');
 
-    new bootstrap.Modal(document.getElementById('perfCalModal')).show();
+    new bootstrap.Modal(document.getElementById('modalPerfCal')).show();
 }
 
 async function savePerfCal() {
-    const form = document.getElementById('perfCalForm');
+    const form = document.getElementById('formPerfCal');
     if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -229,7 +229,7 @@ async function savePerfCal() {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.PERF_CAL, calId, row, GAS_DEPLOY_ID.SYS, { silent: true });
         }
-        bootstrap.Modal.getInstance(document.getElementById('perfCalModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalPerfCal')).hide();
         AppToast.success('業績日曆已成功儲存');
         await fetchAllConfigData();
     } catch (err) {
@@ -239,18 +239,23 @@ async function savePerfCal() {
     }
 }
 
-async function deletePerfCal(calendarId) {
-    if (!confirm(`確定要刪除業績日曆 ${calendarId} 嗎？`)) return;
-    try {
-        AppLoading.show('刪除中...', '正在移除業績日曆...');
-        await SheetAdapter.deleteRow(SHEET_NAMES.PERF_CAL, calendarId, GAS_DEPLOY_ID.SYS, { silent: true });
-        AppToast.success('已刪除該筆業績日曆');
-        await fetchAllConfigData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    } finally {
-        AppLoading.hide();
-    }
+function deletePerfCal(calendarId) {
+    AppDialog.confirm(
+        `確定要刪除業績日曆 ${calendarId} 嗎？`,
+        async function () {
+            try {
+                AppLoading.show('刪除中...', '正在移除業績日曆...');
+                await SheetAdapter.deleteRow(SHEET_NAMES.PERF_CAL, calendarId, GAS_DEPLOY_ID.SYS, { silent: true });
+                AppToast.success('已刪除該筆業績日曆');
+                await fetchAllConfigData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            } finally {
+                AppLoading.hide();
+            }
+        },
+        { title: '確認刪除業績日曆', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 // ==========================================================================
@@ -331,7 +336,7 @@ function openGlobalCfgModal(configId = null) {
     const c = isEdit ? appState.globalConfigs.find(x => x.config_id === configId) : null;
 
     $('#cfgMode').val(isEdit ? 'edit' : 'add');
-    $('#globalCfgModalTitle').text(isEdit ? `編輯全域參數 (${c.config_key})` : '新增全域參數');
+    $('#modalGlobalCfgModalTitle').text(isEdit ? `編輯全域參數 (${c.config_key})` : '新增全域參數');
     $('#cfgId').val(isEdit ? c.config_id : generateNextCfgId());
     $('#cfgGroup').val(isEdit ? c.config_group : 'SYS');
     $('#cfgRegion').val(isEdit ? c.region_code : 'ALL');
@@ -342,11 +347,11 @@ function openGlobalCfgModal(configId = null) {
     $('#cfgDesc').val(isEdit ? c.description : '');
     $('#cfgActive').val(isEdit ? c.is_active : 'Y');
 
-    new bootstrap.Modal(document.getElementById('globalCfgModal')).show();
+    new bootstrap.Modal(document.getElementById('modalGlobalCfg')).show();
 }
 
 async function saveGlobalCfg() {
-    const form = document.getElementById('globalCfgForm');
+    const form = document.getElementById('formGlobalCfg');
     if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -380,7 +385,7 @@ async function saveGlobalCfg() {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.GLOBAL_CFG, cfgId, row, GAS_DEPLOY_ID.SYS, { silent: true });
         }
-        bootstrap.Modal.getInstance(document.getElementById('globalCfgModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalGlobalCfg')).hide();
         AppToast.success('全域參數已成功儲存');
         await fetchAllConfigData();
     } catch (err) {
@@ -390,18 +395,23 @@ async function saveGlobalCfg() {
     }
 }
 
-async function deleteGlobalCfg(configId) {
-    if (!confirm(`確定要刪除全域參數 ${configId} 嗎？`)) return;
-    try {
-        AppLoading.show('刪除中...', '正在移除全域參數...');
-        await SheetAdapter.deleteRow(SHEET_NAMES.GLOBAL_CFG, configId, GAS_DEPLOY_ID.SYS, { silent: true });
-        AppToast.success('已刪除該筆全域參數');
-        await fetchAllConfigData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    } finally {
-        AppLoading.hide();
-    }
+function deleteGlobalCfg(configId) {
+    AppDialog.confirm(
+        `確定要刪除全域參數 ${configId} 嗎？`,
+        async function () {
+            try {
+                AppLoading.show('刪除中...', '正在移除全域參數...');
+                await SheetAdapter.deleteRow(SHEET_NAMES.GLOBAL_CFG, configId, GAS_DEPLOY_ID.SYS, { silent: true });
+                AppToast.success('已刪除該筆全域參數');
+                await fetchAllConfigData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            } finally {
+                AppLoading.hide();
+            }
+        },
+        { title: '確認刪除全域參數', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 // ==========================================================================
@@ -481,7 +491,7 @@ function openTaxCfgModal(configId = null) {
     const t = isEdit ? appState.taxConfigs.find(x => String(x.config_id) === String(configId)) : null;
 
     $('#taxMode').val(isEdit ? 'edit' : 'add');
-    $('#taxCfgModalTitle').text(isEdit ? `編輯稅務健保參數 (${t.tax_name})` : '新增稅務健保參數');
+    $('#modalTaxCfgModalTitle').text(isEdit ? `編輯稅務健保參數 (${t.tax_name})` : '新增稅務健保參數');
     $('#taxId').val(isEdit ? t.config_id : generateNextTaxId());
     $('#taxCountry').val(isEdit ? t.country_code : 'TW');
     $('#taxType').val(isEdit ? t.tax_type : '所得稅');
@@ -495,11 +505,11 @@ function openTaxCfgModal(configId = null) {
     $('#taxExpDate').val(isEdit && t.expiration_date ? AppDate.toInput(t.expiration_date) : '');
     $('#taxDesc').val(isEdit ? t.description : '');
 
-    new bootstrap.Modal(document.getElementById('taxCfgModal')).show();
+    new bootstrap.Modal(document.getElementById('modalTaxCfg')).show();
 }
 
 async function saveTaxCfg() {
-    const form = document.getElementById('taxCfgForm');
+    const form = document.getElementById('formTaxCfg');
     if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -536,7 +546,7 @@ async function saveTaxCfg() {
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.FIN_TAX, taxId, row, GAS_DEPLOY_ID.FIN, { silent: true });
         }
-        bootstrap.Modal.getInstance(document.getElementById('taxCfgModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalTaxCfg')).hide();
         AppToast.success('稅務健保參數已成功儲存');
         await fetchAllConfigData();
     } catch (err) {
@@ -546,18 +556,23 @@ async function saveTaxCfg() {
     }
 }
 
-async function deleteTaxCfg(configId) {
-    if (!confirm(`確定要刪除稅務規則 #${configId} 嗎？`)) return;
-    try {
-        AppLoading.show('刪除中...', '正在移除稅務健保規則...');
-        await SheetAdapter.deleteRow(SHEET_NAMES.FIN_TAX, configId, GAS_DEPLOY_ID.FIN, { silent: true });
-        AppToast.success('已刪除該筆稅務規則');
-        await fetchAllConfigData();
-    } catch (err) {
-        AppToast.error(err.message || '刪除失敗');
-    } finally {
-        AppLoading.hide();
-    }
+function deleteTaxCfg(configId) {
+    AppDialog.confirm(
+        `確定要刪除稅務規則 #${configId} 嗎？`,
+        async function () {
+            try {
+                AppLoading.show('刪除中...', '正在移除稅務健保規則...');
+                await SheetAdapter.deleteRow(SHEET_NAMES.FIN_TAX, configId, GAS_DEPLOY_ID.FIN, { silent: true });
+                AppToast.success('已刪除該筆稅務規則');
+                await fetchAllConfigData();
+            } catch (err) {
+                AppToast.error(err.message || '刪除失敗');
+            } finally {
+                AppLoading.hide();
+            }
+        },
+        { title: '確認刪除稅務規則', confirmText: '確認刪除', btnClass: 'btn-danger' }
+    );
 }
 
 // ==========================================================================

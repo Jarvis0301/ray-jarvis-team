@@ -295,42 +295,26 @@ function renderResultUI(totalScore, scores, concerns, rule, bundle) {
 }
 
 function renderRadarChart(scores) {
-    const ctx = document.getElementById('quizRadarChart');
-    if (!ctx || typeof Chart === 'undefined') return;
-    if (radarChartInstance) radarChartInstance.destroy();
-
-    radarChartInstance = new Chart(ctx, {
-        type: 'radar',
-        data: {
-            labels: ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'],
-            datasets: [{
-                label: '體質平衡指數',
-                data: [
-                    scores['腸道機能'],
-                    scores['免疫調節'],
-                    scores['精神活力'],
-                    scores['睡眠舒壓'],
-                    scores['新陳代謝'],
-                    scores['循環健康']
-                ],
-                backgroundColor: 'rgba(16, 185, 129, 0.25)',
-                borderColor: '#34d399',
-                pointBackgroundColor: '#10b981'
-            }]
-        },
-        options: {
-            scales: {
-                r: {
-                    min: 0,
-                    max: 100,
-                    ticks: { display: false },
-                    grid: { color: 'rgba(255,255,255,0.1)' },
-                    pointLabels: { color: '#e2e8f0', font: { size: 12 } }
-                }
-            },
-            plugins: { legend: { display: false } }
-        }
+    if (typeof AppChart === 'undefined') return;
+    const cfg = AppChart.createRadar({
+        labels: ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'],
+        datasets: [{
+            label: '體質平衡指數',
+            data: [
+                scores['腸道機能'],
+                scores['免疫調節'],
+                scores['精神活力'],
+                scores['睡眠舒壓'],
+                scores['新陳代謝'],
+                scores['循環健康']
+            ],
+            color: '#34d399'
+        }],
+        maxVal: 100,
+        unit: '分'
     });
+    cfg.options.plugins.legend.display = false;
+    radarChartInstance = AppChart.render('quizRadarChart', cfg);
 }
 
 async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle) {

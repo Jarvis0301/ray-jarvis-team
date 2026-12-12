@@ -314,22 +314,22 @@
             <div class="studio-card p-3 h-100">
                 <ul class="nav nav-tabs studio-nav-tabs mb-3" id="toolTab" role="tablist">
                     <li class="nav-item flex-fill text-center" role="presentation">
-                        <button class="nav-link active w-100" id="blind-tab" data-bs-toggle="tab" data-bs-target="#tabBlind" type="button" role="tab">
+                        <button class="nav-link active w-100" id="tabBlind" data-bs-toggle="tab" data-bs-target="#tabBlind" type="button" role="tab">
                             <i class="fa-solid fa-user-secret me-1"></i>隱形盲標
                         </button>
                     </li>
                     <li class="nav-item flex-fill text-center" role="presentation">
-                        <button class="nav-link w-100" id="watermark-tab" data-bs-toggle="tab" data-bs-target="#tabWatermark" type="button" role="tab">
+                        <button class="nav-link w-100" id="tabWatermark" data-bs-toggle="tab" data-bs-target="#tabWatermark" type="button" role="tab">
                             <i class="fa-solid fa-shield-halved me-1"></i>明文字印
                         </button>
                     </li>
                     <li class="nav-item flex-fill text-center" role="presentation">
-                        <button class="nav-link w-100" id="backdrop-tab" data-bs-toggle="tab" data-bs-target="#tabBackdrop" type="button" role="tab">
+                        <button class="nav-link w-100" id="tabBackdrop" data-bs-toggle="tab" data-bs-target="#tabBackdrop" type="button" role="tab">
                             <i class="fa-solid fa-layer-group me-1"></i>去背底板
                         </button>
                     </li>
                     <li class="nav-item flex-fill text-center" role="presentation">
-                        <button class="nav-link w-100" id="compress-tab" data-bs-toggle="tab" data-bs-target="#tabCompress" type="button" role="tab">
+                        <button class="nav-link w-100" id="tabCompress" data-bs-toggle="tab" data-bs-target="#tabCompress" type="button" role="tab">
                             <i class="fa-solid fa-sliders me-1"></i>調色壓縮
                         </button>
                     </li>
@@ -573,7 +573,7 @@
             <span class="small text-muted font-mono"><i class="fa-solid fa-database me-1"></i>表 47 sys_access_logs 映射已就緒</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-cyber table-hover align-middle w-100" id="forensicLogsTable">
+            <table class="table table-cyber table-hover align-middle w-100" id="tableForensicLogs">
                 <thead>
                     <tr class="text-muted small">
                         <th>日誌代碼</th>
@@ -1026,8 +1026,21 @@
             },
 
             initDataTable: function() {
-                this.dataTableInstance = $('#forensicLogsTable').DataTable({
-                    responsive: true,
+                this.dataTableInstance = $('#tableForensicLogs').DataTable({
+                    data: [],
+                    columns: [
+                        { data: 'id' },
+                        { data: 'mode' },
+                        { data: 'name' },
+                        { data: 'uid' },
+                        { data: 'tag' },
+                        { data: 'depth' },
+                        { data: 'time' },
+                        { data: 'status' }
+                    ],
+                    scrollX: true,
+                    autoWidth: true,
+                    responsive: false,
                     pageLength: 5,
                     lengthChange: false,
                     searching: true,
@@ -1043,16 +1056,16 @@
             },
 
             addAuditLog: function(id, mode, name, uid, tag, depth, status) {
-                this.dataTableInstance.row.add([
-                    `<code class="text-info">${id}</code>`,
-                    mode,
-                    `<span class="fw-semibold text-light">${name}</span>`,
-                    `<code>${uid}</code>`,
-                    `<span class="small text-muted">${tag}</span>`,
-                    depth,
-                    `<span class="small text-muted">${new Date().toLocaleTimeString()}</span>`,
-                    status
-                ]).draw(false);
+                this.dataTableInstance.rows.add([{
+                    id: `<code class="text-info">${id}</code>`,
+                    mode: mode,
+                    name: `<span class="fw-semibold text-light">${name}</span>`,
+                    uid: `<code>${uid}</code>`,
+                    tag: `<span class="small text-muted">${tag}</span>`,
+                    depth: depth,
+                    time: `<span class="small text-muted">${new Date().toLocaleTimeString()}</span>`,
+                    status: status
+                }]).draw(false);
             }
         };
 

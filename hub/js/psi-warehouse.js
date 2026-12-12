@@ -23,7 +23,7 @@ let appState = {
     selectedWarehouseId: ''
 };
 
-let warehouseDataTableInstance = null;
+let dataTableWarehouse = null;
 
 // ==========================================================================
 // 3. 生命週期初始化 (對接共用 AppReady)
@@ -102,23 +102,23 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function() {
+    $('#quickSearch').on('input', function() {
         appState.searchKeyword = $(this).val().toLowerCase().trim();
         refreshView();
     });
 
-    $('#view-grid-btn').on('click', function() {
-        $('#view-grid-btn').addClass('active');
-        $('#view-table-btn').removeClass('active');
-        $('#warehouse-grid-container').removeClass('d-none');
-        $('#warehouse-table-container').addClass('d-none');
+    $('#btnViewGrid').on('click', function() {
+        $('#btnViewGrid').addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#warehouseGridContainer').removeClass('d-none');
+        $('#warehouseTableContainer').addClass('d-none');
     });
 
-    $('#view-table-btn').on('click', function() {
-        $('#view-table-btn').addClass('active');
-        $('#view-grid-btn').removeClass('active');
-        $('#warehouse-grid-container').addClass('d-none');
-        $('#warehouse-table-container').removeClass('d-none');
+    $('#btnViewTable').on('click', function() {
+        $('#btnViewTable').addClass('active');
+        $('#btnViewGrid').removeClass('active');
+        $('#warehouseGridContainer').addClass('d-none');
+        $('#warehouseTableContainer').removeClass('d-none');
     });
 }
 
@@ -155,12 +155,12 @@ function renderStats(list) {
     const activeCount = list.filter(w => w.is_active === 'Y').length;
     const activeRate = list.length ? Math.round((activeCount / list.length) * 100) : 0;
 
-    $('#stat-tw-count').text(`${twCount}`);
-    $('#stat-my-count').text(`${myCount}`);
-    $('#stat-official-count').text(`${officialCount}`);
-    $('#stat-private-count').text(`${privateCount}`);
-    $('#stat-overseas-count').text(`${overseasCount}`);
-    $('#stat-active-count').text(`${activeCount}`);
+    $('#statTwCount').text(`${twCount}`);
+    $('#statMyCount').text(`${myCount}`);
+    $('#statOfficialCount').text(`${officialCount}`);
+    $('#statPrivateCount').text(`${privateCount}`);
+    $('#statOverseasCount').text(`${overseasCount}`);
+    $('#statActiveCount').text(`${activeCount}`);
     $('#stat-active-rate').text(`${activeRate}%`);
 
     $('#count-all').text(list.length);
@@ -171,7 +171,7 @@ function renderStats(list) {
 }
 
 function renderGridCards(list) {
-    const $container = $('#warehouse-grid-container').empty();
+    const $container = $('#warehouseGridContainer').empty();
 
     if (list.length === 0) {
         $container.html(`
@@ -202,7 +202,7 @@ function renderGridCards(list) {
                 <i class="fa-solid fa-pen"></i>
             </button>
             <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteWarehouseItem('${w.id}')" title="刪除據點">
-                <i class="fa-solid fa-trash-alt"></i>
+                <i class="fa-solid fa-trash-can"></i>
             </button>
         `;
         
@@ -210,11 +210,11 @@ function renderGridCards(list) {
             ? `${w.address}`
             : `<span class="text-muted">無</span>`;
         
-        const contact_phone = w.contact_phone
+        const contactPhone = w.contact_phone
             ? `${w.contact_phone}`
             : `<span class="text-muted">無</span>`;
 
-        const operating_hours = w.operating_hours
+        const operatingHours = w.operating_hours
             ? `${w.operating_hours}`
             : `<span class="text-muted">無</span>`;
 
@@ -250,11 +250,11 @@ function renderGridCards(list) {
                             </div>
 
                             <div class="small text-secondary mb-2">
-                                <i class="fa-solid fa-phone me-1"></i>電話：${contact_phone}
+                                <i class="fa-solid fa-phone me-1"></i>電話：${contactPhone}
                             </div>
 
                             <div class="small text-secondary mb-2">
-                                <i class="fa-solid fa-clock me-1"></i>時間：${operating_hours}
+                                <i class="fa-solid fa-clock me-1"></i>時間：${operatingHours}
                             </div>
 
                             ${remarksHtml}
@@ -288,23 +288,24 @@ function renderGridCards(list) {
 function renderWarehouseDataTable(list) {
     const formatted = list.map(w => formatTableRow(w));
 
-    if (warehouseDataTableInstance) {
-        warehouseDataTableInstance.clear();
-        warehouseDataTableInstance.rows.add(formatted);
-        warehouseDataTableInstance.draw();
+    if (dataTableWarehouse) {
+        dataTableWarehouse.clear();
+        dataTableWarehouse.rows.add(formatted);
+        dataTableWarehouse.draw();
     } else {
-        warehouseDataTableInstance = $('#warehouse-datatable').DataTable({
+        dataTableWarehouse = $('#tableWarehouse').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[1, "asc"]],
             pageLength: -1,
             columns: [
-                { data: 'name' },
-                { data: 'type', className: 'text-center' },
-                { data: 'country', className: 'text-center' },
-                { data: 'phone_address' },
-                { data: 'hours' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'name', width: '160px' },
+                { data: 'type', className: 'text-center', width: '105px' },
+                { data: 'country', className: 'text-center', width: '90px' },
+                { data: 'phone_address', width: '320px' },
+                { data: 'hours', width: '200px' },
+                { data: 'status', className: 'text-center', width: '95px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
         });
     }
@@ -320,8 +321,10 @@ function formatTableRow(w) {
     const activePill = UIBadges.common.boolean(w.is_active === 'Y', '營運中', '已停用');
 
     const actionButtons = `
-        <button class="btn btn-sm btn-outline-primary" onclick="openEditModal('${w.id}')"><i class="fa-solid fa-pen"></i></button>
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteWarehouseItem('${w.id}')"><i class="fa-solid fa-trash-alt"></i></button>
+        <div class="d-flex align-items-center justify-content-end gap-1">
+            <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${w.id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteWarehouseItem('${w.id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
     `;
 
     return {
@@ -336,12 +339,12 @@ function formatTableRow(w) {
         type: typeBadge,
         country: countryBadge,
         phone_address: `
-            <div>
+            <div class="cell-wrap">
                 <div>${w.contact_phone || '-'}</div>
-                <div class="text-secondary text-wrap" style="max-width: 350px;">${w.address || '-'}</div>
+                <div class="text-secondary">${w.address || '-'}</div>
             </div>
         `,
-        hours: `<span class="text-secondary text-wrap" style="max-width: 200px;">${w.operating_hours || '-'}</span>`,
+        hours: `<div class="text-secondary cell-wrap">${w.operating_hours || '-'}</div>`,
         status: activePill,
         actions: actionButtons
     };
@@ -351,9 +354,9 @@ function formatTableRow(w) {
 // 6. Modal 表單操作 (嚴格依據表 301 欄位物理順序寫入)
 // ==========================================================================
 function openAddWarehouseModal() {
-    $('#warehouseModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增據點倉儲');
+    $('#modalWarehouseModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增據點倉儲');
     $('#formMode').val('add');
-    $('#warehouseForm')[0].reset();
+    $('#formWarehouse')[0].reset();
     $('#fieldId').prop('readonly', false).val('');
     $('#fieldType').val('官方營運中心'); // 預設值設為中文
     $('#fieldCountry').val('TW');
@@ -361,14 +364,14 @@ function openAddWarehouseModal() {
     $('#fieldIsActive').prop('checked', true);
     $('#fieldCreatedAt').val('');
     $('#fieldCreatedBy').val('');
-    new bootstrap.Modal(document.getElementById('warehouseModal')).show();
+    new bootstrap.Modal(document.getElementById('modalWarehouse')).show();
 }
 
 function openEditModal(warehouseId) {
     const w = appState.warehouses.find(item => item.id === warehouseId);
     if (!w) return;
 
-    $('#warehouseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯據點倉儲');
+    $('#modalWarehouseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯據點倉儲');
     $('#formMode').val('edit');
     $('#fieldId').prop('readonly', true).val(w.id);
     $('#fieldName').val(w.warehouse_name);
@@ -384,7 +387,7 @@ function openEditModal(warehouseId) {
     $('#fieldCreatedAt').val(w.created_at);
     $('#fieldCreatedBy').val(w.created_by);
 
-    new bootstrap.Modal(document.getElementById('warehouseModal')).show();
+    new bootstrap.Modal(document.getElementById('modalWarehouse')).show();
 }
 
 async function saveWarehouseItem() {
@@ -484,7 +487,7 @@ async function saveWarehouseItem() {
 
         refreshView();
 
-        const modalEl = document.getElementById('warehouseModal');
+        const modalEl = document.getElementById('modalWarehouse');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
         if (modalInstance) modalInstance.hide();
 

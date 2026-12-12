@@ -44,7 +44,7 @@ let appState = {
     viewMode: 'cards'
 };
 
-let dataTableInstance = null;
+let dataTableTestimonials = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -255,11 +255,11 @@ function parseTestimonialsTable(rows, rels, images, products) {
 // 4. 下拉選單、詞典與合規檢測引擎
 // ==========================================================================
 function populateProductFiltersAndCheckboxes() {
-    const $filterProd = $('#filter-product');
+    const $filterProd = $('#filterProduct');
     const prevVal = $filterProd.val() || 'ALL';
     $filterProd.empty().append('<option value="ALL">全部關聯產品</option>');
 
-    const $chkPool = $('#edit-product-checkboxes').empty();
+    const $chkPool = $('#editProductCheckboxes').empty();
 
     if (!appState.products.length) {
         $chkPool.html('<span class="text-muted small">尚無產品主檔資料</span>');
@@ -297,8 +297,8 @@ function scanCompliance(text) {
 }
 
 function renderComplianceDictTable() {
-    $('#txt-banned-count').text(appState.complianceKeywords.length);
-    const $tbody = $('#compliance-dict-tbody').empty();
+    $('#txtBannedCount').text(appState.complianceKeywords.length);
+    const $tbody = $('#complianceDictTbody').empty();
 
     if (!appState.complianceKeywords.length) {
         $tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">尚無啟用中的合規詞彙</td></tr>');
@@ -326,11 +326,11 @@ function renderComplianceDictTable() {
 // 5. 篩選、KPI 與雙視圖渲染
 // ==========================================================================
 function getFilteredTestimonials() {
-    const prodId = $('#filter-product').val() || 'ALL';
-    const status = $('#filter-status').val() || 'ALL';
-    const verified = $('#filter-verified').val() || 'ALL';
-    const rating = $('#filter-rating').val() || 'ALL';
-    const kw = ($('#txt-search-keyword').val() || '').trim().toLowerCase();
+    const prodId = $('#filterProduct').val() || 'ALL';
+    const status = $('#filterStatus').val() || 'ALL';
+    const verified = $('#filterVerified').val() || 'ALL';
+    const rating = $('#filterRating').val() || 'ALL';
+    const kw = ($('#txtSearchKeyword').val() || '').trim().toLowerCase();
 
     return appState.testimonials.filter(item => {
         if (prodId !== 'ALL' && !item.related_products.some(p => p.product_id === prodId)) return false;
@@ -352,12 +352,12 @@ function getFilteredTestimonials() {
 
 function updateKPIs() {
     const list = appState.testimonials;
-    $('#kpi-total-count').text(list.length);
-    $('#kpi-approved-count').text(list.filter(d => d.status === 'APPROVED').length);
-    $('#kpi-pending-count').text(list.filter(d => d.status === 'PENDING').length);
-    $('#kpi-rejected-count').text(list.filter(d => d.status === 'REJECTED').length);
-    $('#kpi-verified-count').text(list.filter(d => d.is_verified).length);
-    $('#kpi-with-images-count').text(list.filter(d => d.images.length > 0).length);
+    $('#kpiTotalCount').text(list.length);
+    $('#kpiApprovedCount').text(list.filter(d => d.status === 'APPROVED').length);
+    $('#kpiPendingCount').text(list.filter(d => d.status === 'PENDING').length);
+    $('#kpiRejectedCount').text(list.filter(d => d.status === 'REJECTED').length);
+    $('#kpiVerifiedCount').text(list.filter(d => d.is_verified).length);
+    $('#kpiWithImagesCount').text(list.filter(d => d.images.length > 0).length);
 }
 
 function getStatusBadgeHtml(status) {
@@ -388,7 +388,7 @@ function refreshView() {
 }
 
 function renderCards(dataList) {
-    const $container = $('#testimonial-cards-container').empty();
+    const $container = $('#testimonialCardsContainer').empty();
 
     if (!dataList.length) {
         $container.html(`
@@ -487,15 +487,16 @@ function renderCards(dataList) {
 }
 
 function renderTable(dataList) {
-    $('#chk-select-all').prop('checked', false);
+    $('#chkSelectAll').prop('checked', false);
 
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(dataList).draw();
+    if (dataTableTestimonials) {
+        dataTableTestimonials.clear().rows.add(dataList).draw();
         return;
     }
 
-    dataTableInstance = $('#table-testimonials').DataTable({
+    dataTableTestimonials = $('#tableTestimonials').DataTable({
         data: dataList,
+        autoWidth: false,
         order: [[1, 'desc']],
         drawCallback: function () {
             $(window).trigger('resize');
@@ -503,16 +504,19 @@ function renderTable(dataList) {
         columns: [
             {
                 data: 'testimonial_id',
+                width: '48px',
                 className: 'text-center',
                 orderable: false,
                 render: (id) => `<input type="checkbox" class="form-check-input chk-row" value="${escapeHtml(id)}">`
             },
             {
                 data: 'testimonial_id',
+                width: '120px',
                 render: (id) => `<span class="badge badge-gray-subtle font-monospace">${escapeHtml(id)}</span>`
             },
             {
                 data: null,
+                width: '150px',
                 render: (row) => `
                     <div>
                         <strong class="text-light">${escapeHtml(row.author_name || '匿名')}</strong>
@@ -522,21 +526,25 @@ function renderTable(dataList) {
             },
             {
                 data: 'title',
-                render: (title) => `<div class="small text-light text-truncate" style="max-width: 220px;" title="${escapeHtml(title)}">${escapeHtml(title || '—')}</div>`
+                width: '240px',
+                render: (title) => `<div class="small text-light cell-wrap">${escapeHtml(title || '—')}</div>`
             },
             {
                 data: 'related_products',
+                width: '180px',
                 render: (prods) => prods.length
-                    ? prods.map(p => `<span class="badge badge-primary-subtle me-1">${escapeHtml(p.name)}</span>`).join('')
+                    ? `<div class="cell-wrap">${prods.map(p => `<span class="badge badge-primary-subtle me-1">${escapeHtml(p.name)}</span>`).join('')}</div>`
                     : '<span class="text-muted small">—</span>'
             },
             {
                 data: 'rating',
+                width: '85px',
                 className: 'text-center',
                 render: (val) => `<span class="text-warning fw-bold tabular-nums"><i class="fa-solid fa-star me-1"></i>${val}.0</span>`
             },
             {
                 data: 'is_verified',
+                width: '95px',
                 className: 'text-center',
                 render: (v) => v
                     ? '<span class="badge badge-primary-subtle">已核對</span>'
@@ -544,17 +552,19 @@ function renderTable(dataList) {
             },
             {
                 data: 'status',
+                width: '100px',
                 className: 'text-center',
                 render: (status) => getStatusBadgeHtml(status)
             },
             {
                 data: 'testimonial_id',
+                width: '140px',
                 orderable: false,
                 className: 'text-center text-nowrap',
                 render: (id) => {
                     const safeId = escapeHtml(id);
                     return `
-                        <div class="btn-group btn-group-sm">
+                        <div class="d-flex align-items-center justify-content-end gap-1">
                             <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-share-modal" data-id="${safeId}" title="產生 LINE 分享話術"><i class="fa-solid fa-share-nodes"></i></button>
                             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 btn-edit-item" data-id="${safeId}" title="編輯與審核"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-item" data-id="${safeId}" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
@@ -583,7 +593,7 @@ function generateNextTestimonialId() {
 
 function addImageEditorRow(img = {}) {
     const resolved = resolveImageUrl(img.image_url || '');
-    const sortVal = img.sort_order ?? ($('#edit-images-list .image-editor-row').length + 1);
+    const sortVal = img.sort_order ?? ($('#editImagesList .image-editor-row').length + 1);
     const $row = $(`
         <div class="row g-2 align-items-center image-editor-row p-2 rounded border border-secondary border-opacity-25">
             <div class="col-auto">
@@ -605,7 +615,7 @@ function addImageEditorRow(img = {}) {
             </div>
         </div>
     `);
-    $('#edit-images-list').append($row);
+    $('#editImagesList').append($row);
 }
 
 function openEditModal(testimonialId = null) {
@@ -613,22 +623,22 @@ function openEditModal(testimonialId = null) {
     const item = isEdit ? appState.testimonials.find(d => d.testimonial_id === testimonialId) : null;
     if (isEdit && !item) return;
 
-    $('#edit-mode').val(isEdit ? 'UPDATE' : 'CREATE');
+    $('#editMode').val(isEdit ? 'UPDATE' : 'CREATE');
     $('#modalTestimonialEditTitle').html(
         isEdit
             ? `<i class="fa-solid fa-pen-to-square text-primary me-2"></i>編輯見證案例 - ${escapeHtml(item.testimonial_id)}`
             : '<i class="fa-solid fa-plus text-primary me-2"></i>新增見證案例'
     );
 
-    $('#edit-id').val(isEdit ? item.testimonial_id : generateNextTestimonialId()).prop('readonly', isEdit);
-    $('#edit-title').val(isEdit ? item.title : '');
-    $('#edit-author-name').val(isEdit ? item.author_name : '');
-    $('#edit-author-identity').val(isEdit ? item.author_identity : '');
-    $('#edit-author-avatar').val(isEdit ? item.author_avatar : '');
-    $('#edit-rating').val(isEdit ? String(item.rating) : '5');
-    $('#edit-status').val(isEdit ? item.status : 'PENDING');
-    $('#edit-is-verified').prop('checked', isEdit ? item.is_verified : false);
-    $('#edit-content-text').val(isEdit ? item.content : '');
+    $('#editId').val(isEdit ? item.testimonial_id : generateNextTestimonialId()).prop('readonly', isEdit);
+    $('#editTitle').val(isEdit ? item.title : '');
+    $('#editAuthorName').val(isEdit ? item.author_name : '');
+    $('#editAuthorIdentity').val(isEdit ? item.author_identity : '');
+    $('#editAuthorAvatar').val(isEdit ? item.author_avatar : '');
+    $('#editRating').val(isEdit ? String(item.rating) : '5');
+    $('#editStatus').val(isEdit ? item.status : 'PENDING');
+    $('#editIsVerified').prop('checked', isEdit ? item.is_verified : false);
+    $('#editContentText').val(isEdit ? item.content : '');
 
     // 回填 N:M 產品複選
     const selectedProdIds = new Set(isEdit ? item.related_products.map(p => p.product_id) : []);
@@ -637,7 +647,7 @@ function openEditModal(testimonialId = null) {
     });
 
     // 回填 1:N 見證圖片
-    $('#edit-images-list').empty();
+    $('#editImagesList').empty();
     if (isEdit && item.images.length) {
         item.images.forEach(img => addImageEditorRow(img));
     }
@@ -648,12 +658,12 @@ function openEditModal(testimonialId = null) {
 }
 
 function triggerComplianceCheck() {
-    const title = $('#edit-title').val() || '';
-    const content = $('#edit-content-text').val() || '';
+    const title = $('#editTitle').val() || '';
+    const content = $('#editContentText').val() || '';
     const result = scanCompliance(`${title}\n${content}`);
-    const $badge = $('#badge-compliance-status');
-    const $alertBox = $('#box-compliance-alerts');
-    const $wordContainer = $('#container-detected-words').empty();
+    const $badge = $('#badgeComplianceStatus');
+    const $alertBox = $('#boxComplianceAlerts');
+    const $wordContainer = $('#containerDetectedWords').empty();
 
     if (result.isCompliant) {
         $badge.removeClass('bg-danger bg-warning text-dark').addClass('bg-success')
@@ -685,12 +695,12 @@ function triggerComplianceCheck() {
 async function handleSaveTestimonial(e) {
     e.preventDefault();
 
-    const mode = $('#edit-mode').val();
-    const testimonialId = $('#edit-id').val().trim();
-    const title = $('#edit-title').val().trim();
-    const content = $('#edit-content-text').val().trim();
-    const authorName = $('#edit-author-name').val().trim();
-    let status = $('#edit-status').val();
+    const mode = $('#editMode').val();
+    const testimonialId = $('#editId').val().trim();
+    const title = $('#editTitle').val().trim();
+    const content = $('#editContentText').val().trim();
+    const authorName = $('#editAuthorName').val().trim();
+    let status = $('#editStatus').val();
 
     if (!testimonialId || !title || !content || !authorName) {
         AppToast.warning('請填寫必填欄位（編號、標題、見證人、心得內文）');
@@ -702,7 +712,7 @@ async function handleSaveTestimonial(e) {
         AppDialog.confirm(
             `內文或標題包含法規敏感詞（${compResult.matchedItems.map(m => m.keyword).join('、')}），不得直接設為「已核准」。是否改以「駁回／需修改 (REJECTED)」儲存？`,
             async function () {
-                $('#edit-status').val('REJECTED');
+                $('#editStatus').val('REJECTED');
                 await executeSaveTestimonial(mode, testimonialId, 'REJECTED');
             },
             { title: '法規合規防護攔截', confirmText: '改為 REJECTED 並儲存', btnClass: 'btn-warning' }
@@ -720,13 +730,13 @@ async function executeSaveTestimonial(mode, testimonialId, status) {
 
     const rowData = [
         testimonialId,
-        $('#edit-title').val().trim(),
-        $('#edit-content-text').val().trim(),
-        parseInt($('#edit-rating').val(), 10) || 5,
-        $('#edit-author-name').val().trim(),
-        $('#edit-author-avatar').val().trim(),
-        $('#edit-author-identity').val().trim(),
-        $('#edit-is-verified').is(':checked') ? 'Y' : 'N',
+        $('#editTitle').val().trim(),
+        $('#editContentText').val().trim(),
+        parseInt($('#editRating').val(), 10) || 5,
+        $('#editAuthorName').val().trim(),
+        $('#editAuthorAvatar').val().trim(),
+        $('#editAuthorIdentity').val().trim(),
+        $('#editIsVerified').is(':checked') ? 'Y' : 'N',
         status,
         existing ? existing.created_by : user,
         existing ? existing.created_at : now,
@@ -750,7 +760,7 @@ async function executeSaveTestimonial(mode, testimonialId, status) {
     });
 
     const imageRows = [];
-    $('#edit-images-list .image-editor-row').each(function (idx) {
+    $('#editImagesList .image-editor-row').each(function (idx) {
         const url = $(this).find('.img-url-input').val().trim();
         if (!url) return;
         const caption = $(this).find('.img-caption-input').val().trim();
@@ -818,7 +828,7 @@ function deleteTestimonial(testimonialId) {
 
 async function batchUpdateTestimonials(actionType) {
     const selectedIds = [];
-    $('#table-testimonials tbody .chk-row:checked').each(function () {
+    $('#tableTestimonials tbody .chk-row:checked').each(function () {
         selectedIds.push($(this).val());
     });
 
@@ -893,33 +903,33 @@ function bindEvents() {
     // 篩選器連動
     $('.form-filter-control').on('change input', () => refreshView());
 
-    $('#btn-reset-filters').on('click', () => {
-        $('#filter-product').val('ALL');
-        $('#filter-status').val('ALL');
-        $('#filter-verified').val('ALL');
-        $('#filter-rating').val('ALL');
-        $('#txt-search-keyword').val('');
+    $('#btnResetFilters').on('click', () => {
+        $('#filterProduct').val('ALL');
+        $('#filterStatus').val('ALL');
+        $('#filterVerified').val('ALL');
+        $('#filterRating').val('ALL');
+        $('#txtSearchKeyword').val('');
         refreshView();
     });
 
     // 頁籤切換時重新校正 DataTable 欄寬
     $('#testimonialTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
-        if (e.target.id === 'tab-list-link' && dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
+        if (e.target.id === 'tabListLink' && dataTableTestimonials) {
+            dataTableTestimonials.columns.adjust().draw(false);
         }
     });
 
     // 全選與批次操作
-    $('#chk-select-all').on('change', function () {
+    $('#chkSelectAll').on('change', function () {
         const checked = $(this).is(':checked');
-        $('#table-testimonials tbody .chk-row').prop('checked', checked);
+        $('#tableTestimonials tbody .chk-row').prop('checked', checked);
     });
 
-    $('#btn-batch-approve').on('click', () => batchUpdateTestimonials('APPROVE'));
-    $('#btn-batch-verify').on('click', () => batchUpdateTestimonials('VERIFY'));
+    $('#btnBatchApprove').on('click', () => batchUpdateTestimonials('APPROVE'));
+    $('#btnBatchVerify').on('click', () => batchUpdateTestimonials('VERIFY'));
 
     // 新增與編輯
-    $('#btn-create-testimonial').on('click', () => openEditModal(null));
+    $('#btnOpenCreateModal').on('click', () => openEditModal(null));
     $(document).on('click', '.btn-edit-item', function () {
         openEditModal($(this).data('id'));
     });
@@ -928,7 +938,7 @@ function bindEvents() {
     });
 
     // 標題與內文即時合規檢測
-    $('#edit-title, #edit-content-text').on('input', () => triggerComplianceCheck());
+    $('#editTitle, #editContentText').on('input', () => triggerComplianceCheck());
 
     // 一鍵替換敏感詞
     $(document).on('click', '.compliance-replace-btn', function () {
@@ -936,18 +946,18 @@ function bindEvents() {
         const rep = String($(this).data('rep') || '');
         if (!kw || !rep) return;
 
-        $('#edit-title').val(($('#edit-title').val() || '').split(kw).join(rep));
-        $('#edit-content-text').val(($('#edit-content-text').val() || '').split(kw).join(rep));
+        $('#editTitle').val(($('#editTitle').val() || '').split(kw).join(rep));
+        $('#editContentText').val(($('#editContentText').val() || '').split(kw).join(rep));
         triggerComplianceCheck();
         AppToast.success(`已將「${kw}」替換為「${rep}」`);
     });
 
     // 圖片列管理
-    $('#btn-add-image-row').on('click', () => addImageEditorRow());
-    $('#edit-images-list').on('click', '.btn-remove-image-row', function () {
+    $('#btnAddImageRow').on('click', () => addImageEditorRow());
+    $('#editImagesList').on('click', '.btn-remove-image-row', function () {
         $(this).closest('.image-editor-row').remove();
     });
-    $('#edit-images-list').on('input', '.img-url-input', function () {
+    $('#editImagesList').on('input', '.img-url-input', function () {
         const resolved = resolveImageUrl($(this).val());
         const $thumb = $(this).closest('.image-editor-row').find('.img-editor-thumb');
         if (resolved) {
@@ -958,10 +968,10 @@ function bindEvents() {
     });
 
     // 儲存表單
-    $('#form-testimonial-edit').on('submit', handleSaveTestimonial);
+    $('#formTestimonialEdit').on('submit', handleSaveTestimonial);
 
     // 打開法規詞庫
-    $('#btn-open-compliance-modal').on('click', () => {
+    $('#btnOpenComplianceModal').on('click', () => {
         new bootstrap.Modal(document.getElementById('modalComplianceDict')).show();
     });
 
@@ -977,17 +987,17 @@ function bindEvents() {
         const meta = item.author_identity ? ` (${item.author_identity})` : '';
         const shareTemplate = `【🌟 葡眾夥伴真實體感見證分享】\n\n📌 主題：${item.title}\n👤 見證者：${item.author_name}${meta}\n🌿 搭配產品：${prodNames}\n\n💬 真實體感回饋：\n「${item.content}」\n\n⚠️ 免責聲明：本心得為個人真實食用感受分享，保健食品非藥品，不具醫療效能，實際效果因個人體質而異。維持健康請配合均衡飲食與作息。`;
 
-        $('#txt-share-payload').val(shareTemplate);
+        $('#txtSharePayload').val(shareTemplate);
         new bootstrap.Modal(document.getElementById('modalShareCopy')).show();
     });
 
-    $('#btn-copy-share-text').on('click', async () => {
-        const text = $('#txt-share-payload').val() || '';
+    $('#btnCopyShareText').on('click', async () => {
+        const text = $('#txtSharePayload').val() || '';
         try {
             if (navigator.clipboard && window.isSecureContext) {
                 await navigator.clipboard.writeText(text);
             } else {
-                const el = document.getElementById('txt-share-payload');
+                const el = document.getElementById('txtSharePayload');
                 el.select();
                 document.execCommand('copy');
             }

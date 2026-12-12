@@ -45,39 +45,39 @@
             <section class="glass-panel p-2 p-md-3">
                 <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" id="officialInsightsTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active text-nowrap" id="tab-industry-btn" data-bs-toggle="tab" data-bs-target="#pane-industry" type="button" role="tab" data-frame="frame-industry" data-src="off-industry.html">
+                        <button class="nav-link active text-nowrap" id="tabIndustry" data-bs-toggle="tab" data-bs-target="#paneIndustry" type="button" role="tab" data-frame="frameIndustry" data-src="off-industry.html">
                             <i class="fa-solid fa-building-columns me-1"></i> 傳銷產業
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link text-nowrap" id="tab-financials-btn" data-bs-toggle="tab" data-bs-target="#pane-financials" type="button" role="tab" data-frame="frame-financials" data-src="off-financials.html">
+                        <button class="nav-link text-nowrap" id="tabFinancials" data-bs-toggle="tab" data-bs-target="#paneFinancials" type="button" role="tab" data-frame="frameFinancials" data-src="off-financials.html">
                             <i class="fa-solid fa-file-invoice me-1"></i> 公司報表
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link text-nowrap" id="tab-dsnrank-btn" data-bs-toggle="tab" data-bs-target="#pane-dsnrank" type="button" role="tab" data-frame="frame-dsnrank" data-src="off-dsnrank.html">
+                        <button class="nav-link text-nowrap" id="tabDsnrank" data-bs-toggle="tab" data-bs-target="#paneDsnrank" type="button" role="tab" data-frame="frameDsnrank" data-src="off-dsnrank.html">
                             <i class="fa-solid fa-trophy me-1"></i> 全球百大
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link text-nowrap" id="tab-trends-btn" data-bs-toggle="tab" data-bs-target="#pane-trends" type="button" role="tab" data-frame="frame-trends" data-src="off-trends.html">
+                        <button class="nav-link text-nowrap" id="tabTrends" data-bs-toggle="tab" data-bs-target="#paneTrends" type="button" role="tab" data-frame="frameTrends" data-src="off-trends.html">
                             <i class="fa-solid fa-arrow-trend-up me-1"></i> 市場趨勢
                         </button>
                     </li>
                 </ul>
 
                 <div class="tab-content" id="officialInsightsTabContent">
-                    <div class="tab-pane fade show active" id="pane-industry" role="tabpanel">
-                        <iframe id="frame-industry" class="insights-frame" src="off-industry.html" scrolling="no" title="傳銷產業統計"></iframe>
+                    <div class="tab-pane fade show active" id="paneIndustry" role="tabpanel">
+                        <iframe id="frameIndustry" class="insights-frame" src="off-industry.html" scrolling="no" title="傳銷產業統計"></iframe>
                     </div>
-                    <div class="tab-pane fade" id="pane-financials" role="tabpanel">
-                        <iframe id="frame-financials" class="insights-frame" data-src="off-financials.html" scrolling="no" title="公司財務報表"></iframe>
+                    <div class="tab-pane fade" id="paneFinancials" role="tabpanel">
+                        <iframe id="frameFinancials" class="insights-frame" data-src="off-financials.html" scrolling="no" title="公司財務報表"></iframe>
                     </div>
-                    <div class="tab-pane fade" id="pane-dsnrank" role="tabpanel">
-                        <iframe id="frame-dsnrank" class="insights-frame" data-src="off-dsnrank.html" scrolling="no" title="DSN 全球百大排名"></iframe>
+                    <div class="tab-pane fade" id="paneDsnrank" role="tabpanel">
+                        <iframe id="frameDsnrank" class="insights-frame" data-src="off-dsnrank.html" scrolling="no" title="DSN 全球百大排名"></iframe>
                     </div>
-                    <div class="tab-pane fade" id="pane-trends" role="tabpanel">
-                        <iframe id="frame-trends" class="insights-frame" data-src="off-trends.html" scrolling="no" title="保健食品市場趨勢"></iframe>
+                    <div class="tab-pane fade" id="paneTrends" role="tabpanel">
+                        <iframe id="frameTrends" class="insights-frame" data-src="off-trends.html" scrolling="no" title="保健食品市場趨勢"></iframe>
                     </div>
                 </div>
             </section>
@@ -107,7 +107,7 @@
             }
 
             window.addEventListener('AppReady', function () {
-                const firstFrame = document.getElementById('frame-industry');
+                const firstFrame = document.getElementById('frameIndustry');
                 if (firstFrame) {
                     firstFrame.addEventListener('load', () => syncInnerFrameHeight(firstFrame));
                     syncInnerFrameHeight(firstFrame);

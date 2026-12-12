@@ -101,9 +101,9 @@ function bindUIEvents() {
     $('#btnShareUrl').on('click', function() {
         const url = window.location.href;
         navigator.clipboard.writeText(url).then(() => {
-            alert('文章連結已成功複製至剪貼簿！');
+            AppToast.success('文章連結已成功複製至剪貼簿！');
         }).catch(() => {
-            alert('複製失敗，請手動複製網址。');
+            AppToast.error('複製失敗，請手動複製網址。');
         });
     });
 }
@@ -251,11 +251,11 @@ function getPlaceholderHtml() {
 
 // 渲染 DataTable.js 表格
 function renderDataTable(data) {
-    if ($.fn.DataTable.isDataTable('#conceptDataTable')) {
-        $('#conceptDataTable').DataTable().destroy();
+    if ($.fn.DataTable.isDataTable('#tableConcept')) {
+        $('#tableConcept').DataTable().destroy();
     }
 
-    const tbody = $('#conceptDataTable tbody');
+    const tbody = $('#tableConcept tbody');
     tbody.empty();
 
     data.forEach(item => {
@@ -266,8 +266,8 @@ function renderDataTable(data) {
                         <i class="fa-solid fa-tag me-1"></i>${item.category}
                     </span>
                 </td>
-                <td class="fw-bold text-white">${item.title}</td>
-                <td class="text-muted small">${item.summary}</td>
+                <td class="fw-bold text-white"><div class="cell-wrap">${item.title}</div></td>
+                <td class="text-muted small"><div class="cell-wrap">${item.summary}</div></td>
                 <td class="text-nowrap small text-muted">${item.date}</td>
                 <td>
                     <button class="btn btn-sm btn-outline-primary btn-open-detail" data-id="${item.id}">
@@ -278,7 +278,16 @@ function renderDataTable(data) {
         `);
     });
 
-    $('#conceptDataTable').DataTable();
+    $('#tableConcept').DataTable({
+        autoWidth: false,
+        columns: [
+            { width: '120px' },
+            { width: '240px' },
+            { width: '380px' },
+            { width: '120px' },
+            { width: '120px', orderable: false }
+        ]
+    });
 }
 
 // 渲染 Chart.js 分析圖表
@@ -291,35 +300,17 @@ function renderChart(data) {
     const labels = Object.keys(categoryCounts);
     const counts = Object.values(categoryCounts);
 
-    const ctx = document.getElementById('conceptChart').getContext('2d');
-    
-    if (categoryChartInstance) {
-        categoryChartInstance.destroy();
-    }
-
-    categoryChartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: labels,
-            datasets: [{
-                data: counts,
-                backgroundColor: [
-                    '#10B981', '#34D399', '#059669', '#6EE7B7', '#047857'
-                ],
-                borderColor: '#0d221a',
-                borderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
+    if (typeof AppChart === 'undefined') return;
+    const totalCount = counts.reduce((sum, v) => sum + v, 0);
+    const cfg = AppChart.createDoughnut({
+        labels: labels,
+        data: counts,
+        colors: ['#10B981', '#34D399', '#059669', '#6EE7B7', '#047857'],
+        unit: '篇',
+        centerKpi: { label: '總計', value: `${totalCount} 篇` }
     });
+    cfg.options.plugins.legend.display = false;
+    categoryChartInstance = AppChart.render('conceptChart', cfg);
 
     // 渲染右側 Legend 清單
     const legendList = $('#chartLegendList');
@@ -375,7 +366,7 @@ function openDetailModal(conceptId) {
     const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?id=' + item.id;
     window.history.pushState({ path: newUrl }, '', newUrl);
 
-    const detailModal = new bootstrap.Modal(document.getElementById('conceptDetailModal'));
+    const detailModal = new bootstrap.Modal(document.getElementById('modalConceptDetail'));
     detailModal.show();
 }
 

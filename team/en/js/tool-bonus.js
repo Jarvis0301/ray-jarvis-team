@@ -39,7 +39,7 @@ let downlinePartners = [
     { id: 1, name: "Partner A", rank: "RANK_01_MEMBER", sv: 0 }
 ];
 
-let bonusDataTableInstance = null;
+let dataTableBonusAudit = null;
 
 // ============================================================================
 // 2. Google Sheets Rank Loading & Data Parsing Engine
@@ -744,8 +744,8 @@ function renderBonusTableData(dataset, grossTotal) {
     const amountColTitle = appState.currency === 'MYR' ? 'Estimated Amount (RM)' : 'Estimated Amount (NT$)';
 
     // 1. 首次有試算資料時，才正式初始化 DataTable 實例
-    if (!bonusDataTableInstance) {
-        bonusDataTableInstance = $('#tblBonusAudit').DataTable({
+    if (!dataTableBonusAudit) {
+        dataTableBonusAudit = $('#tableBonusAudit').DataTable({
             paging: false,
             searching: false,
             info: false,
@@ -770,12 +770,12 @@ function renderBonusTableData(dataset, grossTotal) {
         });
     } else {
         // 2. 已有實例時，塞入新試算資料重繪並即刻強制校準欄寬
-        bonusDataTableInstance.clear().rows.add(dataset).draw();
-        bonusDataTableInstance.columns.adjust();
+        dataTableBonusAudit.clear().rows.add(dataset).draw();
+        dataTableBonusAudit.columns.adjust();
     }
 
     // 同步更新表頭幣別標註與表尾合計
-    //$('.dataTables_scrollHead thead th, #tblBonusAudit thead th').eq(1).text(amountColTitle);
+    //$('.dataTables_scrollHead thead th, #tableBonusAudit thead th').eq(1).text(amountColTitle);
     $("#valTableGrossTotal").text(`${formatCurrency(grossTotal, appState.currency)}`);
 }
 

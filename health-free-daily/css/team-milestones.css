@@ -76,36 +76,11 @@
     box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.2);
 }
 
-.year-jump-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.75rem;
-    border-radius: 50rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    background: rgba(15, 41, 34, 0.75);
-    border: 1px solid var(--uvaco-border-color);
-    color: var(--uvaco-text-primary);
-    cursor: pointer;
-    transition: var(--uvaco-transition-fast);
-    text-decoration: none;
-}
-
-.year-jump-chip:hover {
-    border-color: var(--uvaco-primary);
-    color: var(--uvaco-secondary);
-    background: var(--uvaco-bg-card-hover);
-}
-
 /* 主時間軸外層 */
 .timeline-container-wrapper {
     max-width: 1080px;
     margin: 0 auto;
 }
-
-/* 隱藏滾動條 (年份跳轉列) */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* 年份群組容器 */
 .year-group {
@@ -268,17 +243,6 @@
 
 .event-photo-container:hover .event-photo {
     transform: scale(1.04);
-}
-
-.event-photo-zoom-hint {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    background: rgba(8, 22, 18, 0.8);
-    color: var(--uvaco-text-primary);
-    font-size: 0.72rem;
-    padding: 3px 8px;
-    border-radius: 50rem;
 }
 
 .event-text {

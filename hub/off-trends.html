@@ -321,7 +321,7 @@
                 <div class="col-lg-4 col-md-5 text-md-end text-start">
                     <div class="d-inline-flex flex-wrap gap-2">
                         <button class="btn btn-outline-success btn-sm" id="btnExportSummary" onclick="TrendEngine.exportQuickSummary()"><i class="fa-solid fa-download me-1"></i>下載趨勢摘要</button>
-                        <button class="btn btn-outline-info btn-sm" id="btnSyncGoogleSheets" onclick="TrendEngine.refreshFromSheet()">
+                        <button class="btn btn-outline-info btn-sm" id="btnManualSync" onclick="TrendEngine.refreshFromSheet()">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                     </div>
@@ -493,42 +493,42 @@
 
             <div class="row g-3">
                 <div class="col-lg-4 col-md-6">
-                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch-1')">
+                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch1')">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-lightbulb text-warning me-1"></i>【為什麼現在做大健康？】</span>
                             <button class="btn btn-sm btn-outline-light copy-pill">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-1">
+                        <p class="text-muted small mb-0" id="pitch1">
                             「巴菲特說創業要找『厚雪長坡』。台灣保健食品產值每年突破 1,700 億並以近 7% 穩定成長，2025 年正式邁入超高齡社會，每 5 人就有 1 位長輩。大健康不是一時的流行，而是未來 30 年不可逆轉的龐大剛需紅利賽道！」
                         </p>
                     </div>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
-                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch-2')">
+                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch2')">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-crown text-primary me-1"></i>【為什麼首選葡眾主力？】</span>
                             <button class="btn btn-sm btn-outline-light copy-pill">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-2">
+                        <p class="text-muted small mb-0" id="pitch2">
                             「市調數據證實，全台消費者買最多的保健品，第 1 名是益生菌（佔 43.6%），第 2 名是樟芝靈芝護肝調節（佔 32.1%）。葡眾的康爾喜、樟芝益與 995 正好是這兩大冠軍品類的天花板，做大家天天都在吃的產品，回購率才是真正的被動收入！」
                         </p>
                     </div>
                 </div>
 
                 <div class="col-lg-4 col-md-12">
-                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch-3')">
+                    <div class="pitch-card" onclick="TrendEngine.copyPitch('pitch3')">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-white"><i class="fa-solid fa-users-rays text-success me-1"></i>【全齡調理與抗通膨】</span>
                             <button class="btn btn-sm btn-outline-light copy-pill">
                                 <i class="fa-regular fa-copy me-1"></i>複製話術
                             </button>
                         </div>
-                        <p class="text-muted small mb-0" id="pitch-3">
+                        <p class="text-muted small mb-0" id="pitch3">
                             「從孕婦嬰幼兒補好菌、上班族熬夜護肝抗疲勞，到銀髮長輩維持關節與體力，葡眾產品涵蓋 0 到 100 歲全生命週期。在通膨時代，景氣再差大家也不會省健康預算，這就是為什麼團隊夥伴能建立長長久久的傳承事業體！」
                         </p>
                     </div>
@@ -550,7 +550,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="trendDataTable" class="table table-hover align-middle">
+                <table id="tableTrend" class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>調查年份</th>
@@ -687,11 +687,9 @@
                 const scaleData = displayData.map(d => d.market_scale_billion);
                 const elderlyData = displayData.map(d => d.elderly_ratio);
 
-                if (marketChartInstance) {
-                    marketChartInstance.destroy();
-                }
+                if (typeof AppChart === 'undefined') return;
 
-                marketChartInstance = new Chart(ctx, {
+                marketChartInstance = AppChart.render('marketScaleChart', {
                     type: 'bar',
                     data: {
                         labels: labels,
@@ -730,30 +728,31 @@
                         plugins: {
                             legend: {
                                 labels: {
-                                    color: '#faf5ff',
-                                    font: { size: 11 }
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 }
                                 }
                             },
                             tooltip: {
                                 backgroundColor: 'rgba(21, 10, 33, 0.95)',
                                 titleColor: '#ffffff',
-                                bodyColor: '#faf5ff',
+                                bodyColor: AppChart.tokens.text,
                                 borderColor: '#a855f7',
                                 borderWidth: 1
                             }
                         },
                         scales: {
                             x: {
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
-                                ticks: { color: '#9e8eb3' }
+                                grid: { color: AppChart.tokens.grid },
+                                ticks: { color: AppChart.tokens.text, font: { size: 12 } }
                             },
                             y: {
                                 type: 'linear',
                                 display: true,
                                 position: 'left',
-                                grid: { color: 'rgba(59, 29, 96, 0.4)' },
+                                grid: { color: AppChart.tokens.grid },
                                 ticks: {
-                                    color: '#9e8eb3',
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 },
                                     callback: val => val + ' 億'
                                 }
                             },
@@ -766,6 +765,7 @@
                                 max: 26,
                                 ticks: {
                                     color: '#38bdf8',
+                                    font: { size: 12 },
                                     callback: val => val + '%'
                                 }
                             }
@@ -776,53 +776,21 @@
 
             // 渲染品類佔比環狀圖 (Doughnut)
             function renderCategoryChart() {
-                const ctx = document.getElementById('categoryShareChart').getContext('2d');
-                if (categoryChartInstance) {
-                    categoryChartInstance.destroy();
-                }
-
-                categoryChartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: [
-                            '腸胃消化益生菌 (43.6%)',
-                            '護肝調節樟芝菇蕈 (32.1%)',
-                            '視力清晰葉黃素 (12.4%)',
-                            '靈活關節行動力 (7.5%)',
-                            '其他維他命與礦物質 (4.4%)'
-                        ],
-                        datasets: [{
-                            data: [43.6, 32.1, 12.4, 7.5, 4.4],
-                            backgroundColor: [
-                                '#a855f7', // 魅影紫 (益生菌)
-                                '#ec4899', // 玫瑰粉 (樟芝菇蕈)
-                                '#38bdf8', // 晴空藍 (葉黃素)
-                                '#fbbf24', // 太陽金 (關節行動力)
-                                '#64748b'  // 次級灰 (其他)
-                            ],
-                            borderColor: '#0d0714',
-                            borderWidth: 3
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: { color: '#faf5ff', padding: 12, font: { size: 10.5 } }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return ` ${context.label}：${context.raw}% 市佔率`;
-                                    }
-                                }
-                            }
-                        },
-                        cutout: '66%'
-                    }
-                });
+                if (typeof AppChart === 'undefined') return;
+                categoryChartInstance = AppChart.render('categoryShareChart', AppChart.createDoughnut({
+                    labels: [
+                        '腸胃消化益生菌 (43.6%)',
+                        '護肝調節樟芝菇蕈 (32.1%)',
+                        '視力清晰葉黃素 (12.4%)',
+                        '靈活關節行動力 (7.5%)',
+                        '其他維他命與礦物質 (4.4%)'
+                    ],
+                    data: [43.6, 32.1, 12.4, 7.5, 4.4],
+                    colors: ['#a855f7', '#ec4899', '#38bdf8', '#fbbf24', '#64748b'],
+                    cutout: '66%',
+                    unit: '%',
+                    decimals: 1
+                }));
             }
 
             // 初始化 DataTable.js
@@ -852,8 +820,10 @@
                     dataTableInstance.destroy();
                 }
 
-                dataTableInstance = $('#trendDataTable').DataTable({
-                    responsive: true,
+                dataTableInstance = $('#tableTrend').DataTable({
+                    scrollX: true,
+                    autoWidth: true,
+                    responsive: false,
                     pageLength: 8,
                     lengthChange: false,
                     searching: true,

@@ -421,7 +421,7 @@
         </div>
 
         <div class="table-responsive">
-            <table id="dsnDataTable" class="table table-custom w-100">
+            <table id="tableDsn" class="table table-custom table-fixed-layout w-100" style="min-width: 1120px;">
                 <thead>
                     <tr>
                         <th style="width: 80px;">全球名次</th>
@@ -514,11 +514,11 @@
 
             // 初始化 Chart.js 天梯圖
             function initChart() {
-                const ctx = document.getElementById('dsnTrendChart').getContext('2d');
+                if (typeof AppChart === 'undefined') return;
                 const years = proPartnerHistory.map(item => item.year + '年');
                 const ranks = proPartnerHistory.map(item => item.rank);
 
-                trendChartInstance = new Chart(ctx, {
+                trendChartInstance = AppChart.render('dsnTrendChart', {
                     type: 'line',
                     data: {
                         labels: years,
@@ -543,14 +543,14 @@
                         plugins: {
                             legend: {
                                 labels: {
-                                    color: '#faf5ff',
-                                    font: { family: 'inherit', size: 12 }
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 }
                                 }
                             },
                             tooltip: {
                                 backgroundColor: '#1c0d2e',
                                 titleColor: '#fde047',
-                                bodyColor: '#faf5ff',
+                                bodyColor: AppChart.tokens.text,
                                 borderColor: '#a855f7',
                                 borderWidth: 1,
                                 padding: 12,
@@ -567,16 +567,17 @@
                         },
                         scales: {
                             x: {
-                                grid: { color: 'rgba(168, 85, 247, 0.1)' },
-                                ticks: { color: '#9e8eb3' }
+                                grid: { color: AppChart.tokens.grid },
+                                ticks: { color: AppChart.tokens.text, font: { size: 12 } }
                             },
                             y: {
                                 reverse: true, // 排名數值小代表在前
                                 min: 35,
                                 max: 55,
-                                grid: { color: 'rgba(168, 85, 247, 0.1)' },
+                                grid: { color: AppChart.tokens.grid },
                                 ticks: {
-                                    color: '#9e8eb3',
+                                    color: AppChart.tokens.text,
+                                    font: { size: 12 },
                                     stepSize: 5,
                                     callback: function(value) {
                                         return '第 ' + value + ' 名';
@@ -619,8 +620,8 @@
 
             // 初始化 DataTable
             function initDataTable(dataset) {
-                if ($.fn.DataTable.isDataTable('#dsnDataTable')) {
-                    $('#dsnDataTable').DataTable().destroy();
+                if ($.fn.DataTable.isDataTable('#tableDsn')) {
+                    $('#tableDsn').DataTable().destroy();
                 }
 
                 const tbody = $('#dsnTableBody');
@@ -649,8 +650,8 @@
                                 <div class="fw-bold text-white">$${item.revenueUSD} M</div>
                                 <div class="small text-muted">約 NT$ ${item.revenueTWD} 億</div>
                             </td>
-                            <td><span class="badge" style="background: rgba(168, 85, 247, 0.15); border: 1px solid var(--uvaco-border); color: #c084fc;">${item.category}</span></td>
-                            <td><small class="text-muted">${item.market}</small></td>
+                            <td><div class="cell-wrap"><span class="badge" style="background: rgba(168, 85, 247, 0.15); border: 1px solid var(--uvaco-border); color: #c084fc;">${item.category}</span></div></td>
+                            <td><div class="cell-wrap"><small class="text-muted">${item.market}</small></div></td>
                             <td class="text-center">
                                 <button class="btn btn-sm btn-outline-info rounded-pill px-2 py-1" onclick="DSNIntelligence.viewCompare('${item.company}', ${item.revenueUSD})">
                                     <i class="fa-solid fa-crosshairs me-1"></i>對照分析
@@ -661,8 +662,19 @@
                     tbody.append(row);
                 });
 
-                dataTableInstance = $('#dsnDataTable').DataTable({
-                    responsive: true,
+                dataTableInstance = $('#tableDsn').DataTable({
+                    scrollX: true,
+                    autoWidth: false,
+                    responsive: false,
+                    columns: [
+                        { width: '90px' },
+                        { width: '190px' },
+                        { width: '140px' },
+                        { width: '150px' },
+                        { width: '210px' },
+                        { width: '220px' },
+                        { width: '120px', orderable: false }
+                    ],
                     pageLength: 10,
                     lengthChange: false,
                     language: {

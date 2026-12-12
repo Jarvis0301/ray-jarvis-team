@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-bed text-primary me-1"></i>住宿筆數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-hotels">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalHotels">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-moon text-info me-1"></i>入住總夜數</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-total-nights">0 晚</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudTotalNights">0 晚</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已預付</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-paid-hotels">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudPaidHotels">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-clock text-warning me-1"></i>現場結算</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-unpaid-hotels">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudUnpaidHotels">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-money-bill-wave text-yellow me-1"></i>總費用 (MYR)</span>
-                                    <span class="text-yellow fs-6 fw-bold" id="hud-cost-myr">RM 0</span>
+                                    <span class="text-yellow fs-6 fw-bold" id="hudCostMyr">RM 0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-coins text-cyan me-1"></i>總費用 (TWD)</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-cost-twd">NT$ 0</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudCostTwd">NT$ 0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -131,18 +131,18 @@
                     </div>
 
                     <div class="col-12 col-md-8 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="飯店名稱 / 訂房單號 / 地址 / 備註...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="飯店名稱 / 訂房單號 / 地址 / 備註...">
                     </div>
 
                     <div class="col-12 col-md-4 col-xl-2 d-flex align-items-end justify-content-xl-end">
                         <div class="btn-group btn-group-sm w-100">
-                            <button type="button" class="btn btn-outline-secondary active" id="view-grid-btn" title="卡片視圖">
+                            <button type="button" class="btn btn-outline-secondary active" id="btnViewGrid" title="卡片視圖">
                                 <i class="fa-solid fa-grip me-1"></i>卡片
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" id="view-table-btn" title="表格視圖">
+                            <button type="button" class="btn btn-outline-secondary" id="btnViewTable" title="表格視圖">
                                 <i class="fa-solid fa-table-list me-1"></i>表格
                             </button>
                         </div>
@@ -153,16 +153,16 @@
             <!-- ==========================================================================
                  3. 資料視圖區：卡片網格 / DataTables 表格
                  ========================================================================== -->
-            <section id="hotels-grid-container" class="row g-3 mb-4"></section>
+            <section id="hotelsGridContainer" class="row g-3 mb-4"></section>
 
-            <section id="hotels-table-container" class="glass-panel p-3 d-none mb-4">
+            <section id="hotelsTableContainer" class="glass-panel p-3 d-none mb-4">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="mb-0 text-white fw-bold">
                         <i class="fa-solid fa-table-cells text-secondary me-1"></i>旅店住宿總表
                     </h5>
                 </div>
                 <div class="table-responsive">
-                    <table id="hotels-datatable" class="table table-dark-custom w-100">
+                    <table id="tableHotels" class="table table-dark-custom w-100">
                         <thead>
                             <tr>
                                 <th>旅店名稱 / 出差任務</th>
@@ -184,18 +184,18 @@
         <!-- ==========================================================================
              4. 新增 / 編輯旅店住宿 Modal (嚴格對應表 804 共 28 欄)
              ========================================================================== -->
-        <div class="modal fade" id="hotelModal" tabindex="-1" aria-labelledby="hotelModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalHotel" tabindex="-1" aria-labelledby="modalHotelModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="hotelModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalHotelModalLabel">
                             <i class="fa-solid fa-hotel text-primary me-1"></i>旅店住宿資料
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="hotelForm" novalidate>
+                        <form id="formHotel" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -317,7 +317,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveHotel" onclick="saveHotelItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存住宿

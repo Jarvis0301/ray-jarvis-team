@@ -247,7 +247,7 @@
 
                 <div class="col-12 col-lg-7">
                     <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
-                        <button class="btn btn-outline-info border-secondary-subtle px-3" id="btnSyncGoogleSheet">
+                        <button class="btn btn-outline-info border-secondary-subtle px-3" id="btnManualSync">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <div class="btn-group" role="group">
@@ -277,13 +277,13 @@
                 <div class="col-12 col-md-7 col-xl-8">
                     <div class="d-flex flex-wrap gap-2 align-items-center" id="categoryFilterContainer">
                         <span class="text-secondary small me-1"><i class="fa-solid fa-filter me-1"></i>分類：</span>
-                        <button class="btn-filter-pill active" data-cat="ALL">全部分類 (<span id="count-ALL">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="JOIN">事業加盟 (<span id="count-JOIN">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="SYS">制度說明 (<span id="count-SYS">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="RETURN">退換貨規章 (<span id="count-RETURN">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="HEALTH">養護通識 (<span id="count-HEALTH">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="ORDER">訂購配送 (<span id="count-ORDER">0</span>)</button>
-                        <button class="btn-filter-pill" data-cat="TAX">稅務合格 (<span id="count-TAX">0</span>)</button>
+                        <button class="btn-filter-pill active" data-cat="ALL">全部分類 (<span id="countALL">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="JOIN">事業加盟 (<span id="countJOIN">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="SYS">制度說明 (<span id="countSYS">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="RETURN">退換貨規章 (<span id="countRETURN">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="HEALTH">養護通識 (<span id="countHEALTH">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="ORDER">訂購配送 (<span id="countORDER">0</span>)</button>
+                        <button class="btn-filter-pill" data-cat="TAX">稅務合格 (<span id="countTAX">0</span>)</button>
                     </div>
                 </div>
             </div>
@@ -301,7 +301,7 @@
 
         <div id="viewModeTable" class="glass-panel p-3 d-none">
             <div class="table-responsive">
-                <table id="faqDataTable" class="table table-dark-custom">
+                <table id="tableFaq" class="table table-dark-custom table-fixed-layout" style="min-width: 1120px;">
                     <thead>
                         <tr>
                             <th width="8%">問答ID</th>
@@ -325,7 +325,7 @@
         <i class="fa-solid fa-circle-check me-1"></i>話術已成功複製至剪貼簿！
     </div>
 
-    <div class="modal fade" id="faqEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalFaqEdit" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content glass-panel text-light border-0" style="background: rgba(18, 10, 42, 0.96);">
                 <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
@@ -335,7 +335,7 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
-                    <form id="faqForm">
+                    <form id="formFaq">
                         <input type="hidden" id="formFaqId">
                         
                         <div class="row g-3">
@@ -625,11 +625,11 @@
              * 渲染視圖 B：DataTables 資料矩陣
              */
             function renderTableView() {
-                if ($.fn.DataTable.isDataTable('#faqDataTable')) {
+                if ($.fn.DataTable.isDataTable('#tableFaq')) {
                     dataTableInstance.destroy();
                 }
 
-                const tableBody = $('#faqDataTable tbody');
+                const tableBody = $('#tableFaq tbody');
                 tableBody.empty();
 
                 faqData.forEach(item => {
@@ -646,24 +646,26 @@
                                     <i class="fa-solid ${meta.icon} me-1"></i>${meta.text}
                                 </span>
                             </td>
-                            <td class="fw-medium text-white">${item.question}</td>
-                            <td><span class="text-secondary small text-truncate d-inline-block" style="max-width: 280px;">${item.answer}</span></td>
+                            <td class="fw-medium text-white"><div class="cell-wrap">${item.question}</div></td>
+                            <td><div class="text-secondary small cell-wrap">${item.answer}</div></td>
                             <td class="text-center">${statusBadge}</td>
                             <td class="text-center text-info font-monospace">${item.view_count}</td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-outline-primary me-1 btn-edit-faq" data-id="${item.faq_id}">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger btn-delete-faq" data-id="${item.faq_id}">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
+                            <td class="text-end">
+                                <div class="d-flex align-items-center justify-content-end gap-1">
+                                    <button class="btn btn-sm btn-outline-primary py-1 px-2 btn-edit-faq" data-id="${item.faq_id}" title="編輯">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-faq" data-id="${item.faq_id}" title="刪除">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
                     tableBody.append(rowHtml);
                 });
 
-                dataTableInstance = $('#faqDataTable').DataTable({
+                dataTableInstance = $('#tableFaq').DataTable({
                     language: {
                         search: "_INPUT_",
                         searchPlaceholder: "在矩陣中即時搜尋...",
@@ -673,7 +675,18 @@
                     },
                     pageLength: 10,
                     order: [[0, "desc"]],
-                    responsive: true
+                    scrollX: true,
+                    autoWidth: false,
+                    responsive: false,
+                    columns: [
+                        { width: '110px' },
+                        { width: '120px' },
+                        { width: '250px' },
+                        { width: '320px' },
+                        { width: '95px' },
+                        { width: '95px' },
+                        { width: '115px', orderable: false }
+                    ]
                 });
             }
 
@@ -762,11 +775,11 @@
                 // 新增 Modal 開啟
                 $('#btnOpenAddModal').on('click', function () {
                     $('#modalTitle').html('<i class="fa-solid fa-plus text-purple me-1"></i>新增通用問答 (res_general_faqs)');
-                    $('#faqForm')[0].reset();
+                    $('#formFaq')[0].reset();
                     $('#formFaqId').val('');
                     $('#formIsActive').prop('checked', true);
                     $('#formIsPinned').prop('checked', false);
-                    new bootstrap.Modal(document.getElementById('faqEditModal')).show();
+                    new bootstrap.Modal(document.getElementById('modalFaqEdit')).show();
                 });
 
                 // 編輯 Modal 開啟
@@ -785,7 +798,7 @@
                     $('#formIsPinned').prop('checked', target.is_pinned);
                     $('#formIsActive').prop('checked', target.is_active);
 
-                    new bootstrap.Modal(document.getElementById('faqEditModal')).show();
+                    new bootstrap.Modal(document.getElementById('modalFaqEdit')).show();
                 });
 
                 // 儲存表單 (新增 / 編輯)
@@ -829,7 +842,7 @@
                         faqData.unshift(newFaq);
                     }
 
-                    bootstrap.Modal.getInstance(document.getElementById('faqEditModal')).hide();
+                    bootstrap.Modal.getInstance(document.getElementById('modalFaqEdit')).hide();
                     updateCategoryCounts();
                     renderCardView();
                     if (!$('#viewModeTable').hasClass('d-none')) {
@@ -849,7 +862,7 @@
                 });
 
                 // Google 試算表 GViz 模擬讀取按鈕
-                $('#btnSyncGoogleSheet').on('click', function () {
+                $('#btnManualSync').on('click', function () {
                     const btn = $(this);
                     const originalHtml = btn.html();
                     btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>正在解耦讀取...');

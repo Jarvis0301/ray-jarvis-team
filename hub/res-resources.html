@@ -291,10 +291,10 @@
                         <div class="text-end d-none d-sm-block">
                             <span class="text-muted d-block small">當前模擬登入職級</span>
                             <div class="dropdown">
-                                <button class="btn btn-purple-outline btn-sm dropdown-toggle" type="button" id="currentRankBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button class="btn btn-purple-outline btn-sm dropdown-toggle" type="button" id="btnCurrentRank" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="fa-solid fa-user-shield me-1"></i>總監 (DIR)
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-purple" aria-labelledby="currentRankBtn">
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-purple" aria-labelledby="btnCurrentRank">
                                     <li><a class="dropdown-item" href="javascript:void(0)" onclick="switchUserRank('MEM', '會員 (MEM)')"><i class="fa-solid fa-user me-1"></i>會員 (MEM)</a></li>
                                     <li><a class="dropdown-item" href="javascript:void(0)" onclick="switchUserRank('MGR', '經理 (MGR)')"><i class="fa-solid fa-user-tie me-1"></i>經理 (MGR)</a></li>
                                     <li><a class="dropdown-item" href="javascript:void(0)" onclick="switchUserRank('DIR', '總監 (DIR)')"><i class="fa-solid fa-user-gear me-1"></i>總監 (DIR)</a></li>
@@ -418,7 +418,7 @@
 
         <div id="tableContainer" class="glass-panel p-3 d-none">
             <div class="table-responsive">
-                <table id="resourceDataTable" class="table table-dark-custom">
+                <table id="tableResource" class="table table-dark-custom table-fixed-layout" style="min-width: 1080px;">
                     <thead>
                         <tr>
                             <th>資源代碼</th>
@@ -440,11 +440,11 @@
 
     </div>
 
-    <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal fade" id="modalPreview" tabindex="-1" aria-labelledby="modalPreviewModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content modal-content-dark">
                 <div class="modal-header border-bottom border-purple">
-                    <h5 class="modal-title glow-title" id="previewModalLabel">
+                    <h5 class="modal-title glow-title" id="modalPreviewModalLabel">
                         <i class="fa-solid fa-file-circle-check me-1"></i>教材資源詳情
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -476,23 +476,23 @@
                 </div>
                 <div class="modal-footer border-top border-purple">
                     <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
-                    <a id="modalDownloadBtn" href="#" target="_blank" class="btn btn-outline-success"><i class="fa-solid fa-download me-1"></i>下載</a>
+                    <a id="btnModalDownload" href="#" target="_blank" class="btn btn-outline-success"><i class="fa-solid fa-download me-1"></i>下載</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal fade" id="modalUpload" tabindex="-1" aria-labelledby="modalUploadModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content modal-content-dark">
                 <div class="modal-header border-bottom border-purple">
-                    <h5 class="modal-title glow-title" id="uploadModalLabel">
+                    <h5 class="modal-title glow-title" id="modalUploadModalLabel">
                         <i class="fa-solid fa-cloud-arrow-up me-1"></i>上架團隊雲端素材
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form id="uploadResourceForm">
+                    <form id="formUploadResource">
                         <div class="mb-3">
                             <label class="form-label small">教材名稱 / 標題 (res_title) <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm custom-search-input" id="formTitle" placeholder="例如：2026 新版葡眾招商說明簡報" required>
@@ -703,7 +703,7 @@
          */
         function switchUserRank(rankCode, rankName) {
             currentUserRank = rankCode;
-            $("#currentRankBtn").html(`<i class="fa-solid fa-user-shield me-1"></i>${rankName}`);
+            $("#btnCurrentRank").html(`<i class="fa-solid fa-user-shield me-1"></i>${rankName}`);
             renderDashboard();
         }
 
@@ -809,7 +809,7 @@
                 const rowHtml = `
                     <tr>
                         <td><span class="badge bg-dark border border-purple">${item.res_id}</span></td>
-                        <td class="fw-bold text-white">${item.res_title}</td>
+                        <td class="fw-bold text-white"><div class="cell-wrap">${item.res_title}</div></td>
                         <td><span class="badge bg-purple bg-opacity-25 text-purple border border-purple">${item.res_cat}</span></td>
                         <td><span class="badge ${formatClass}">${item.res_format}</span></td>
                         <td>${item.res_size_mb} MB</td>
@@ -825,44 +825,53 @@
                             </span>
                         </td>
                         <td class="text-end">
-                            <button class="btn btn-purple-outline btn-sm me-1" onclick="openPreviewModal('${item.res_id}')">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
-                            <button class="btn btn-purple-primary btn-sm" ${!hasAccess ? 'disabled' : ''} onclick="downloadResource('${item.res_id}')">
-                                <i class="fa-solid fa-download"></i>
-                            </button>
+                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                <button class="btn btn-purple-outline btn-sm py-1 px-2" onclick="openPreviewModal('${item.res_id}')" title="預覽">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="btn btn-purple-primary btn-sm py-1 px-2" ${!hasAccess ? 'disabled' : ''} onclick="downloadResource('${item.res_id}')" title="下載">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
                 tbody.append(rowHtml);
             });
 
+            const resDtConfig = {
+                language: {
+                    search: "表格內快速過濾：",
+                    lengthMenu: "每頁顯示 _MENU_ 筆",
+                    info: "顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆教材",
+                    paginate: { first: "第一頁", last: "最後一頁", next: "下一頁", previous: "上一頁" }
+                },
+                pageLength: 10,
+                ordering: true,
+                scrollX: true,
+                autoWidth: false,
+                responsive: false,
+                columns: [
+                    { width: '110px' },
+                    { width: '260px' },
+                    { width: '110px' },
+                    { width: '90px' },
+                    { width: '85px' },
+                    { width: '100px' },
+                    { width: '95px' },
+                    { width: '95px' },
+                    { width: '120px', orderable: false }
+                ]
+            };
+
             if (!dataTableInstance) {
-                dataTableInstance = $('#resourceDataTable').DataTable({
-                    language: {
-                        search: "表格內快速過濾：",
-                        lengthMenu: "每頁顯示 _MENU_ 筆",
-                        info: "顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆教材",
-                        paginate: { first: "第一頁", last: "最後一頁", next: "下一頁", previous: "上一頁" }
-                    },
-                    pageLength: 10,
-                    ordering: true,
-                    responsive: true,
+                dataTableInstance = $('#tableResource').DataTable({
+                    ...resDtConfig,
                     dom: '<"d-flex justify-content-between align-items-center mb-3"lf>rt<"d-flex justify-content-between align-items-center mt-3"ip>'
                 });
             } else {
                 dataTableInstance.destroy();
-                dataTableInstance = $('#resourceDataTable').DataTable({
-                    language: {
-                        search: "表格內快速過濾：",
-                        lengthMenu: "每頁顯示 _MENU_ 筆",
-                        info: "顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆教材",
-                        paginate: { first: "第一頁", last: "最後一頁", next: "下一頁", previous: "上一頁" }
-                    },
-                    pageLength: 10,
-                    ordering: true,
-                    responsive: true
-                });
+                dataTableInstance = $('#tableResource').DataTable(resDtConfig);
             }
         }
 
@@ -957,13 +966,13 @@
 
             if (hasAccess) {
                 $("#modalRankAlert").addClass("d-none");
-                $("#modalDownloadBtn").removeClass("disabled").attr("href", item.res_drive_url);
+                $("#btnModalDownload").removeClass("disabled").attr("href", item.res_drive_url);
             } else {
                 $("#modalRankAlert").removeClass("d-none");
-                $("#modalDownloadBtn").addClass("disabled").attr("href", "#");
+                $("#btnModalDownload").addClass("disabled").attr("href", "#");
             }
 
-            const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+            const modal = new bootstrap.Modal(document.getElementById('modalPreview'));
             modal.show();
         }
 
@@ -988,7 +997,7 @@
          * 開啟上架教材 Modal
          */
         function openUploadModal() {
-            const modal = new bootstrap.Modal(document.getElementById('uploadModal'));
+            const modal = new bootstrap.Modal(document.getElementById('modalUpload'));
             modal.show();
         }
 
@@ -1023,8 +1032,8 @@
             };
 
             resourceDataset.unshift(newResource);
-            bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
-            $("#uploadResourceForm")[0].reset();
+            bootstrap.Modal.getInstance(document.getElementById('modalUpload')).hide();
+            $("#formUploadResource")[0].reset();
 
             renderDashboard();
             alert("教材已成功同步至中台雲端資源庫！");

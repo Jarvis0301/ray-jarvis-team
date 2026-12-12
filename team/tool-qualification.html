@@ -271,7 +271,7 @@
                         </span>
                         <input type="text" id="inputPartnerSearch" class="form-control form-control-sm bg-dark text-white border-secondary border-opacity-25" placeholder="輸入夥伴姓名 / 編號..." value="林志榮 (Ray)">
                     </div>
-                    <button class="btn btn-outline-info" id="btnSyncGviz">
+                    <button class="btn btn-outline-info" id="btnManualSync">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
@@ -655,7 +655,7 @@ Ray 哥好！剛幫您盤點本月戰情數據，您的個人 160 SV 早已完�
             });
 
             // 7. GViz / PapaParse 解耦同步示範
-            $('#btnSyncGviz').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const $btn = $(this);
                 const origHtml = $btn.html();
                 $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');

@@ -8,9 +8,9 @@ window.addEventListener('AppReady', () => {
     let currentYear = 'ALL';
     let currentKeyword = '';
 
-    const timelineWrapper = document.getElementById('timeline-wrapper');
+    const timelineWrapper = document.getElementById('timelineWrapper');
     const yearFilterSelect = document.getElementById('yearFilterSelect');
-    const searchInput = document.getElementById('timeline-search');
+    const searchInput = document.getElementById('timelineSearch');
     const regionRadios = document.querySelectorAll('input[name="region"]');
 
     function escapeHtml(str) {

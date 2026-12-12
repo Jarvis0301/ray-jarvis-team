@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -62,37 +62,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-calendar-check text-primary me-1"></i>行程總數</span>
-                                    <span class="text-primary fs-6 fw-bold" id="hud-total-schedules">0</span>
+                                    <span class="text-primary fs-6 fw-bold" id="hudTotalSchedules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-regular fa-clock text-info me-1"></i>未開始／進行中</span>
-                                    <span class="text-info fs-6 fw-bold" id="hud-pending-schedules">0</span>
+                                    <span class="text-info fs-6 fw-bold" id="hudPendingSchedules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已完成</span>
-                                    <span class="text-success fs-6 fw-bold" id="hud-done-schedules">0</span>
+                                    <span class="text-success fs-6 fw-bold" id="hudDoneSchedules">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-handshake text-warning me-1"></i>關聯夥伴</span>
-                                    <span class="text-warning fs-6 fw-bold" id="hud-partner-count">0</span>
+                                    <span class="text-warning fs-6 fw-bold" id="hudPartnerCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-user-tie text-cyan me-1"></i>關聯客戶</span>
-                                    <span class="text-cyan fs-6 fw-bold" id="hud-customer-count">0</span>
+                                    <span class="text-cyan fs-6 fw-bold" id="hudCustomerCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-taxi text-yellow me-1"></i>預估車資合計</span>
-                                    <span class="text-yellow fs-6 fw-bold" id="hud-est-fare">RM 0</span>
+                                    <span class="text-yellow fs-6 fw-bold" id="hudEstFare">RM 0</span>
                                 </div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                 </div>
 
                 <!-- 篩選控制列 -->
-                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filter-controls-dock">
+                <div class="row align-items-center g-3 mt-2 border-top border-primary" id="filterControlsDock">
                     <div class="col-12 col-md-4 col-xl-3">
                         <label class="form-label fw-bold mb-1" for="filterTrip">
                             <i class="fa-solid fa-earth-asia text-primary me-1"></i>所屬出差任務
@@ -142,18 +142,18 @@
                     </div>
 
                     <div class="col-12 col-md-8 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="quick-search">
+                        <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quick-search" class="form-control form-control-sm" placeholder="主旨 / 地點 / 對象 / 議程...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="主旨 / 地點 / 對象 / 議程...">
                     </div>
 
                     <div class="col-12 col-md-4 col-xl-2 d-flex align-items-end justify-content-xl-end">
                         <div class="btn-group btn-group-sm w-100">
-                            <button type="button" class="btn btn-outline-secondary active" id="view-timeline-btn" title="時間軸視圖">
+                            <button type="button" class="btn btn-outline-secondary active" id="btnViewTimeline" title="時間軸視圖">
                                 <i class="fa-solid fa-timeline me-1"></i>時間軸
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" id="view-table-btn" title="表格視圖">
+                            <button type="button" class="btn btn-outline-secondary" id="btnViewTable" title="表格視圖">
                                 <i class="fa-solid fa-table-list me-1"></i>表格
                             </button>
                         </div>
@@ -164,21 +164,21 @@
             <!-- ==========================================================================
                  3. 日期快速切換軌道 (Date Scrubber)
                  ========================================================================== -->
-            <section class="glass-panel p-2 mb-3" id="date-scrubber-panel">
-                <div class="date-scrubber" id="date-scrubber"></div>
+            <section class="glass-panel p-2 mb-3" id="dateScrubberPanel">
+                <div class="dateScrubber" id="dateScrubber"></div>
             </section>
 
             <!-- ==========================================================================
                  4. 視圖區：時間軸 / DataTables 表格
                  ========================================================================== -->
-            <section id="itinerary-timeline-container" class="mb-4"></section>
+            <section id="itineraryTimelineContainer" class="mb-4"></section>
 
-            <section id="itinerary-table-container" class="glass-panel p-3 d-none mb-4">
+            <section id="itineraryTableContainer" class="glass-panel p-3 d-none mb-4">
                 <h5 class="mb-3 text-white fw-bold">
                     <i class="fa-solid fa-table-cells text-secondary me-1"></i>行程排程總表
                 </h5>
                 <div class="table-responsive">
-                    <table id="itinerary-datatable" class="table table-dark-custom w-100">
+                    <table id="tableItinerary" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1120px;">
                         <thead>
                             <tr>
                                 <th>日期 / 時段</th>
@@ -200,18 +200,18 @@
         <!-- ==========================================================================
              5. 新增 / 編輯行程排程 Modal (嚴格對應表 805 共 21 欄)
              ========================================================================== -->
-        <div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalSchedule" tabindex="-1" aria-labelledby="modalScheduleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="scheduleModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalScheduleModalLabel">
                             <i class="fa-solid fa-calendar-day text-primary me-1"></i>行程排程設定
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
 
                     <div class="modal-body p-3 p-md-4">
-                        <form id="scheduleForm" novalidate>
+                        <form id="formSchedule" novalidate>
                             <input type="hidden" id="formMode" value="add">
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
@@ -323,7 +323,7 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveSchedule" onclick="saveScheduleItem()">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存行程

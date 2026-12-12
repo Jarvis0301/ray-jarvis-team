@@ -196,10 +196,10 @@ class AppDialog {
                         </div>
                         <div class="modal-body" id="globalAppModalBody"></div>
                         <div class="modal-footer border-secondary" id="globalAppModalFooter">
-                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" id="globalAppModalCancelBtn" data-bs-dismiss="modal">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" id="btnGlobalAppModalCancel" data-bs-dismiss="modal">
                                 <i class="fa-solid fa-xmark"></i> <span id="globalAppModalCancelText">${defaultCancel}</span>
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="globalAppModalConfirmBtn">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnGlobalAppModalConfirm">
                                 <i class="fa-solid fa-check"></i> <span id="globalAppModalConfirmText">${defaultConfirm}</span>
                             </button>
                         </div>
@@ -236,8 +236,8 @@ class AppDialog {
             document.getElementById('globalAppModalIcon').className = `${iconClass} me-2`;
             document.getElementById('globalAppModalBody').innerHTML = message;
 
-            const cancelBtn = document.getElementById('globalAppModalCancelBtn');
-            const confirmBtn = document.getElementById('globalAppModalConfirmBtn');
+            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
+            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
 
             cancelBtn.style.display = 'none';
             confirmBtn.className = `btn ${btnClass} btn-sm rounded-pill px-4`;
@@ -288,8 +288,8 @@ class AppDialog {
             document.getElementById('globalAppModalIcon').className = `${iconClass} me-2`;
             document.getElementById('globalAppModalBody').innerHTML = message;
 
-            const cancelBtn = document.getElementById('globalAppModalCancelBtn');
-            const confirmBtn = document.getElementById('globalAppModalConfirmBtn');
+            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
+            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
 
             cancelBtn.style.display = 'inline-block';
             cancelBtn.innerHTML = `<i class="fa-solid fa-xmark"></i> ${cancelText}`;

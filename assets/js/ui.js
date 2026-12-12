@@ -107,12 +107,12 @@ class UI {
      */
     static initResponsiveFilterDock(options = {}) {
         const {
-            dockSelector = '#filter-controls-dock',
-            collapseSelector = '#filter-advanced-collapse',
+            dockSelector = '#filterControlsDock',
+            collapseSelector = '#filterAdvancedCollapse',
             toggleBtnSelector = '#btnToggleAdvancedFilters',
-            badgeSelector = '#advancedFilterCountBadge',
+            badgeSelector = '#badgeAdvancedFilterCount',
             chipsSelector = '#activeFilterChips',
-            keywordSelector = '#filter-keyword',
+            keywordSelector = '#filterKeyword',
             clearKeywordSelector = '#btnClearKeyword',
             resetBtnSelector = '#btnResetFilters'
         } = options;
@@ -131,7 +131,7 @@ class UI {
         const $clearKw = $(clearKeywordSelector);
         const $resetBtn = $(resetBtnSelector).length
             ? $(resetBtnSelector)
-            : $dock.find('#btnResetFilters, #btnResetMasterFilters, #btn-reset-filters').first();
+            : $dock.find('#btnResetFilters, #btnResetFilters, #btnResetFilters').first();
 
         const escapeHtml = (str) => String(str)
             .replace(/&/g, '&amp;')
@@ -343,10 +343,10 @@ class UI {
         };
 
         const dimensions = [
-            { id: 'chart-lang-listening', field: 'listening_level' },
-            { id: 'chart-lang-speaking', field: 'speaking_level' },
-            { id: 'chart-lang-reading', field: 'reading_level' },
-            { id: 'chart-lang-writing', field: 'writing_level' }
+            { id: 'chartLangListening', field: 'listening_level' },
+            { id: 'chartLangSpeaking', field: 'speaking_level' },
+            { id: 'chartLangReading', field: 'reading_level' },
+            { id: 'chartLangWriting', field: 'writing_level' }
         ];
 
         dimensions.forEach(dim => {
@@ -416,7 +416,7 @@ if (typeof window !== 'undefined') {
 
     const autoInitFilterDock = () => {
         if (typeof $ === 'undefined') return;
-        const $dock = $('#filter-controls-dock');
+        const $dock = $('#filterControlsDock');
         if ($dock.length && !$dock.data('respDockInit')) {
             UI.initResponsiveFilterDock();
         }

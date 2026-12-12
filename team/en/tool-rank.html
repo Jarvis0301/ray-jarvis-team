@@ -41,7 +41,7 @@
                         <button type="button" class="filter-pill-btn btn-preset" id="btnPresetDiamond">
                             <i class="fa-solid fa-crown me-1"></i> Blue Diamond
                         </button>
-                        <button type="button" class="filter-pill-btn btn-preset text-danger border-danger border-opacity-50" id="btnClearParams" title="Clear all simulation parameters">
+                        <button type="button" class="btn btn-outline-secondary filter-pill-btn" id="btnClearParams" title="Clear all simulation parameters">
                             <i class="fa-solid fa-rotate-left me-1"></i> Reset
                         </button>
                     </div>
@@ -132,7 +132,7 @@
                             <span><i class="fa-solid fa-sliders text-primary me-1"></i> Personal & Organizational Parameters</span>
                         </div>
                         
-                        <form id="simulatorForm">
+                        <form id="formSimulator">
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-sm-6">
                                     <label for="inputPersonalSv" class="form-label">
@@ -325,7 +325,7 @@
                             <span><i class="fa-solid fa-book-bookmark text-primary me-1"></i> UVACO Official Rank Advancement Matrix & Standards</span>
                         </div>
                         <div class="table-responsive">
-                            <table id="tableRankDictionary" class="table table-dark-custom">
+                            <table id="tableRankDictionary" class="table table-dark-custom table-fixed-layout" style="min-width: 980px;">
                                 <thead>
                                     <tr>
                                         <th>Rank Title</th>

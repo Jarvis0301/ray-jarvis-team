@@ -9,9 +9,9 @@ window.addEventListener('AppReady', () => {
     let currentSubCat = 'ALL';
     let currentKeyword = '';
 
-    const awardsGrid = document.getElementById('awards-grid');
+    const awardsGrid = document.getElementById('awardsGrid');
     const yearSelect = document.getElementById('awardYearSelect');
-    const searchInput = document.getElementById('award-search');
+    const searchInput = document.getElementById('awardSearch');
     const regionRadios = document.querySelectorAll('input[name="region"]');
     const subCatRadios = document.querySelectorAll('input[name="subCategory"]');
 

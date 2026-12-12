@@ -42,8 +42,8 @@ let appState = {
     }
 };
 
-let dtAdjustmentsInstance = null;
-let dtTransfersInstance = null;
+let dataTableAdjustments = null;
+let dataTableTransfers = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -784,7 +784,7 @@ function populateSelectOptions() {
         partners: appState.partners,
         persons: appState.persons,
         placeholder: '-- 請選擇經手夥伴 --',
-        dropdownParent: '#adjustModal'
+        dropdownParent: '#modalAdjust'
     });
 
     UISelectOptions.warehouse.populate({
@@ -793,7 +793,7 @@ function populateSelectOptions() {
         placeholder: '-- 請選擇調出/發生倉儲 --',
         displayMode: 1,
         searchable: true,
-        dropdownParent: '#adjustModal',
+        dropdownParent: '#modalAdjust',
         filterFn: nonOfficialWarehouseFilter
     });
 
@@ -803,14 +803,14 @@ function populateSelectOptions() {
         placeholder: '-- 單倉異動無須填寫 --',
         displayMode: 1,
         searchable: true,
-        dropdownParent: '#adjustModal'
+        dropdownParent: '#modalAdjust'
     });
 
     UISelectOptions.product.populate({
         target: '#fieldProductId',
         products: appState.products,
         placeholder: '-- 請選擇產品品項 --',
-        dropdownParent: '#adjustModal'
+        dropdownParent: '#modalAdjust'
     });
 
     UISelectOptions.customer.populate({
@@ -818,7 +818,7 @@ function populateSelectOptions() {
         customers: appState.customers,
         persons: appState.persons,
         placeholder: '-- 非試用發放無須選擇 --',
-        dropdownParent: '#adjustModal'
+        dropdownParent: '#modalAdjust'
     });
 }
 
@@ -926,12 +926,12 @@ function renderAdjustmentsTable() {
         };
     });
 
-    if (dtAdjustmentsInstance) {
-        dtAdjustmentsInstance.clear();
-        dtAdjustmentsInstance.rows.add(formatted);
-        dtAdjustmentsInstance.draw();
+    if (dataTableAdjustments) {
+        dataTableAdjustments.clear();
+        dataTableAdjustments.rows.add(formatted);
+        dataTableAdjustments.draw();
     } else {
-        dtAdjustmentsInstance = $('#tableAdjustments').DataTable({
+        dataTableAdjustments = $('#tableAdjustments').DataTable({
             data: formatted,
             order: [[7, 'desc']],
             columns: [
@@ -996,12 +996,12 @@ function renderTransfersTable() {
         };
     });
 
-    if (dtTransfersInstance) {
-        dtTransfersInstance.clear();
-        dtTransfersInstance.rows.add(formatted);
-        dtTransfersInstance.draw();
+    if (dataTableTransfers) {
+        dataTableTransfers.clear();
+        dataTableTransfers.rows.add(formatted);
+        dataTableTransfers.draw();
     } else {
-        dtTransfersInstance = $('#tableTransfers').DataTable({
+        dataTableTransfers = $('#tableTransfers').DataTable({
             data: formatted,
             order: [[0, 'desc']],
             columns: [
@@ -1370,7 +1370,7 @@ function bindUIEvents() {
     $('#fieldFromWarehouseId').on('change', function () {
         const whId = $(this).val();
         const currentProd = $('#fieldProductId').val();
-        populateAdjustProductSelectWithStock('#fieldProductId', whId, currentProd, '#adjustModal');
+        populateAdjustProductSelectWithStock('#fieldProductId', whId, currentProd, '#modalAdjust');
         updateAdjustStockFeedback();
     });
 
@@ -1405,11 +1405,11 @@ function bindUIEvents() {
 
     $('#adjustViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
-        if (targetId === '#container-audit-view') {
-            if (dtAdjustmentsInstance) setTimeout(() => dtAdjustmentsInstance.columns.adjust().draw(false), 100);
-        } else if (targetId === '#container-transfer-view') {
-            if (dtTransfersInstance) setTimeout(() => dtTransfersInstance.columns.adjust().draw(false), 100);
-        } else if (targetId === '#container-charts-view') {
+        if (targetId === '#containerAuditView') {
+            if (dataTableAdjustments) setTimeout(() => dataTableAdjustments.columns.adjust().draw(false), 100);
+        } else if (targetId === '#containerTransferView') {
+            if (dataTableTransfers) setTimeout(() => dataTableTransfers.columns.adjust().draw(false), 100);
+        } else if (targetId === '#containerChartsView') {
             renderCharts();
         }
     });
@@ -1420,7 +1420,7 @@ function bindUIEvents() {
         renderMetrics();
         renderAdjustmentsTable();
         renderTransfersTable();
-        if ($('#container-charts-view').hasClass('active')) {
+        if ($('#containerChartsView').hasClass('active')) {
             renderCharts();
         }
     });
@@ -1436,7 +1436,7 @@ function bindUIEvents() {
             renderMetrics();
             renderAdjustmentsTable();
             renderTransfersTable();
-            if ($('#container-charts-view').hasClass('active')) {
+            if ($('#containerChartsView').hasClass('active')) {
                 renderCharts();
             }
         })
@@ -1971,9 +1971,9 @@ function updateQuantitySignUI(adjType) {
 }
 
 function openAddAdjustmentModal() {
-    $('#adjustModalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>發起盤點調撥單據');
+    $('#modalAdjustModalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>發起盤點調撥單據');
     $('#formMode').val('add');
-    $('#adjustForm')[0].reset();
+    $('#formAdjust')[0].reset();
 
     const nextSeq = String(appState.adjustments.length + 1).padStart(4, '0');
     const todayIso = AppDate.now('input');
@@ -1997,14 +1997,14 @@ function openAddAdjustmentModal() {
     }
 
     handleModalAdjTypeChange();
-    new bootstrap.Modal(document.getElementById('adjustModal')).show();
+    new bootstrap.Modal(document.getElementById('modalAdjust')).show();
 }
 
 function openEditAdjustmentModal(id) {
     const adj = appState.adjustments.find(a => a.id === id);
     if (!adj) return;
 
-    $('#adjustModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯盤點調撥單據');
+    $('#modalAdjustModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯盤點調撥單據');
     $('#formMode').val('edit');
 
     $('#fieldId').val(adj.id);
@@ -2016,7 +2016,7 @@ function openEditAdjustmentModal(id) {
     $('#fieldFromWarehouseId').val(adj.from_warehouse_id).trigger('change.select2');
     $('#fieldToWarehouseId').val(adj.to_warehouse_id);
 
-    populateAdjustProductSelectWithStock('#fieldProductId', adj.from_warehouse_id, adj.product_id, '#adjustModal');
+    populateAdjustProductSelectWithStock('#fieldProductId', adj.from_warehouse_id, adj.product_id, '#modalAdjust');
     $('#fieldOfficialProductCode').val(adj.official_product_code);
     $('#fieldProductNameSnaps').val(adj.product_name_snaps);
     $('#fieldStockId').val(adj.stock_id);
@@ -2036,7 +2036,7 @@ function openEditAdjustmentModal(id) {
     $('#fieldReasonDesc').val(adj.reason_desc);
 
     calculateModalTotals();
-    new bootstrap.Modal(document.getElementById('adjustModal')).show();
+    new bootstrap.Modal(document.getElementById('modalAdjust')).show();
 }
 
 async function saveAdjustmentRecord() {
@@ -2151,7 +2151,7 @@ async function saveAdjustmentRecord() {
         // 3. 實質同步寫入庫存主檔 (表 302)
         await syncAdjustmentToStocks(updatedObj, false);
 
-        bootstrap.Modal.getInstance(document.getElementById('adjustModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalAdjust')).hide();
         refreshAllViews();
         AppToast.success(`單據【${id}】（${adjType}）已儲存，庫存主檔已同步更新！`);
     } catch (err) {

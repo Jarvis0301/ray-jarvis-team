@@ -195,12 +195,12 @@
                 <div class="d-inline-flex flex-wrap gap-2 align-items-center">
                     <div class="input-group input-group-sm" style="width: 170px;">
                         <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-calendar-days"></i></span>
-                        <input type="month" id="filter-period-month" class="form-control form-control-sm bg-dark border-secondary text-white" value="2026-08">
+                        <input type="month" id="filterPeriodMonth" class="form-control form-control-sm bg-dark border-secondary text-white" value="2026-08">
                     </div>
-                    <button class="btn btn-sm btn-outline-info" id="btn-sync-sheets">
+                    <button class="btn btn-sm btn-outline-info" id="btnManualSync">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
-                    <button class="btn btn-sm text-white" style="background: linear-gradient(135deg, var(--primary-purple), var(--neon-accent));" data-bs-toggle="modal" data-bs-target="#modal-new-loan">
+                    <button class="btn btn-sm text-white" style="background: linear-gradient(135deg, var(--primary-purple), var(--neon-accent));" data-bs-toggle="modal" data-bs-target="#modalNewLoan">
                         <i class="fa-solid fa-plus me-1"></i>新增借點派發
                     </button>
                 </div>
@@ -215,7 +215,7 @@
                         <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-25">未平帳</span>
                     </div>
                     <div class="d-flex align-items-baseline">
-                        <h3 class="fw-bold mb-0 text-white" id="hud-total-lent-sv">18,450</h3>
+                        <h3 class="fw-bold mb-0 text-white" id="hudTotalLentSv">18,450</h3>
                         <span class="ms-2 text-muted small">SV</span>
                     </div>
                     <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
@@ -232,7 +232,7 @@
                         <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-25">NT$ 14 / SV</span>
                     </div>
                     <div class="d-flex align-items-baseline">
-                        <h3 class="fw-bold mb-0 text-info" id="hud-total-cost-twd">NT$ 258,300</h3>
+                        <h3 class="fw-bold mb-0 text-info" id="hudTotalCostTwd">NT$ 258,300</h3>
                     </div>
                     <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
                         <span>Ray 代墊：NT$ 180,000</span>
@@ -248,7 +248,7 @@
                         <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25">-20% 回饋折抵</span>
                     </div>
                     <div class="d-flex align-items-baseline">
-                        <h3 class="fw-bold mb-0" style="color: var(--neon-accent);" id="hud-net-receivable-twd">NT$ 206,640</h3>
+                        <h3 class="fw-bold mb-0" style="color: var(--neon-accent);" id="hudNetReceivableTwd">NT$ 206,640</h3>
                     </div>
                     <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
                         <span>回饋金折抵：NT$ 51,660</span>
@@ -286,7 +286,7 @@
                     </div>
                     <p class="text-muted small">模擬下線衝刺 160 或 12,000 SV 門檻時，出借點數與次月 20 日發薪應扣金額：</p>
 
-                    <form id="loan-sim-form" class="mt-3">
+                    <form id="formLoanSim" class="mt-3">
                         <div class="mb-3">
                             <label class="form-label text-muted small"><i class="fa-solid fa-tag me-1"></i>借點用途預設模板</label>
                             <div class="d-flex flex-wrap gap-2">
@@ -299,11 +299,11 @@
                         <div class="row g-2 mb-2">
                             <div class="col-12 col-md-6">
                                 <label class="form-label text-muted small"><i class="fa-solid fa-layer-group me-1"></i>預計出借點數 (SV)</label>
-                                <input type="number" id="sim-input-sv" class="form-control form-control-sm sim-input-box" value="2000" step="10">
+                                <input type="number" id="simInputSv" class="form-control form-control-sm sim-input-box" value="2000" step="10">
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label text-muted small"><i class="fa-solid fa-dollar-sign me-1"></i>SV 換算台幣單價比率</label>
-                                <input type="number" id="sim-input-ratio" class="form-control form-control-sm sim-input-box" value="14.00" step="0.1">
+                                <input type="number" id="simInputRatio" class="form-control form-control-sm sim-input-box" value="14.00" step="0.1">
                             </div>
                         </div>
 
@@ -311,21 +311,21 @@
                             <div class="row g-2 text-center">
                                 <div class="col-4 border-end border-secondary border-opacity-25">
                                     <div class="text-muted" style="font-size: 0.75rem;">出資成本 (TWD)</div>
-                                    <div class="fw-bold text-white mt-1" id="sim-out-cost">NT$ 28,000</div>
+                                    <div class="fw-bold text-white mt-1" id="simOutCost">NT$ 28,000</div>
                                 </div>
                                 <div class="col-4 border-end border-secondary border-opacity-25">
                                     <div class="text-muted" style="font-size: 0.75rem;">預估 20% 回饋</div>
-                                    <div class="fw-bold text-success mt-1" id="sim-out-rebate">- NT$ 5,600</div>
+                                    <div class="fw-bold text-success mt-1" id="simOutRebate">- NT$ 5,600</div>
                                 </div>
                                 <div class="col-4">
                                     <div class="text-muted" style="font-size: 0.75rem;">次月 20 日實扣</div>
-                                    <div class="fw-bold text-neon mt-1" style="color: var(--neon-accent);" id="sim-out-net">NT$ 22,400</div>
+                                    <div class="fw-bold text-neon mt-1" style="color: var(--neon-accent);" id="simOutNet">NT$ 22,400</div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="d-grid">
-                            <button type="button" class="btn btn-outline-light btn-sm py-2" id="btn-apply-sim-to-modal">
+                            <button type="button" class="btn btn-outline-light btn-sm py-2" id="btnApplySimToModal">
                                 <i class="fa-solid fa-file-import me-1"></i>將此試算帶入正式借點工單
                             </button>
                         </div>
@@ -359,7 +359,7 @@
                                         <span><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>20日扣款高額警示</span>
                                         <span class="text-muted" style="font-size: 0.75rem;">依待還款排序</span>
                                     </div>
-                                    <div class="d-flex flex-column gap-2" id="radar-alert-list">
+                                    <div class="d-flex flex-column gap-2" id="radarAlertList">
                                         <div class="d-flex align-items-center justify-content-between p-2 rounded" style="background: rgba(29, 23, 54, 0.6);">
                                             <div class="d-flex align-items-center">
                                                 <div class="pulse-dot text-danger me-2"></div>
@@ -390,7 +390,7 @@
                                     </div>
                                 </div>
                                 <div class="mt-2 text-end">
-                                    <a href="#table-container" class="text-neon text-decoration-none small" style="color: var(--neon-accent); font-size: 0.75rem;">
+                                    <a href="#tableContainer" class="text-neon text-decoration-none small" style="color: var(--neon-accent); font-size: 0.75rem;">
                                         <i class="fa-solid fa-arrow-down me-1"></i>查看完整對帳流水
                                     </a>
                                 </div>
@@ -401,7 +401,7 @@
             </div>
         </div>
 
-        <div class="glass-panel p-4 mb-5" id="table-container">
+        <div class="glass-panel p-4 mb-5" id="tableContainer">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
                 <div>
                     <h5 class="mb-0 fw-bold text-white d-flex align-items-center">
@@ -416,14 +416,14 @@
                     <button class="chip-btn active" data-filter-status="ALL"><i class="fa-solid fa-list-check me-1"></i>全部記錄</button>
                     <button class="chip-btn" data-filter-status="OPEN"><i class="fa-solid fa-clock me-1"></i>待還款 (OPEN)</button>
                     <button class="chip-btn" data-filter-status="SETTLED"><i class="fa-solid fa-circle-check me-1"></i>已結清 (SETTLED)</button>
-                    <button class="btn btn-sm btn-outline-danger" id="btn-batch-reconcile">
+                    <button class="btn btn-sm btn-outline-danger" id="btnBatchReconcile">
                         <i class="fa-solid fa-bolt-lightning me-1"></i>執行發薪日批次自動沖銷
                     </button>
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table id="loansTable" class="table table-hover align-middle w-100">
+                <table id="tableLoans" class="table table-hover align-middle w-100">
                     <thead>
                         <tr>
                             <th>單號 / 發生日</th>
@@ -439,7 +439,7 @@
                             <th>操作</th>
                         </tr>
                     </thead>
-                    <tbody id="loans-tbody">
+                    <tbody id="loansTbody">
                         </tbody>
                 </table>
             </div>
@@ -447,7 +447,7 @@
 
     </div>
 
-    <div class="modal fade" id="modal-new-loan" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalNewLoan" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content" style="background: var(--bg-surface-elevated); border: 1px solid var(--border-highlight); color: var(--text-main);">
                 <div class="modal-header border-secondary border-opacity-25">
@@ -457,22 +457,22 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form id="form-create-loan">
+                    <form id="formCreateLoan">
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-user-tie me-1"></i>出借人 (Lender) <span class="text-danger">*</span></label>
-                                <select class="form-select form-select-sm sim-input-box" id="modal-lender" required>
+                                <select class="form-select form-select-sm sim-input-box" id="modalLender" required>
                                     <option value="Ray" selected>翁榮祥 (Ray)</option>
                                     <option value="Jarvis">林承志 (Jarvis)</option>
                                 </select>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-user me-1"></i>借點夥伴 (Borrower) <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control form-control-sm sim-input-box" id="modal-borrower" placeholder="輸入夥伴姓名或經銷商號" required>
+                                <input type="text" class="form-control form-control-sm sim-input-box" id="modalBorrower" placeholder="輸入夥伴姓名或經銷商號" required>
                             </div>
                             <div class="col-12 col-md-4">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-bullseye me-1"></i>借點用途 <span class="text-danger">*</span></label>
-                                <select class="form-select form-select-sm sim-input-box" id="modal-purpose" required>
+                                <select class="form-select form-select-sm sim-input-box" id="modalPurpose" required>
                                     <option value="PERSONAL_160">湊個人 160 SV</option>
                                     <option value="MANAGER_12000" selected>經理 12,000 SV 保級</option>
                                     <option value="PROMOTION">衝刺晉升職級</option>
@@ -480,38 +480,38 @@
                             </div>
                             <div class="col-12 col-md-4">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-coins me-1"></i>出借點數 (SV) <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control form-control-sm sim-input-box" id="modal-sv" value="2000" required>
+                                <input type="number" class="form-control form-control-sm sim-input-box" id="modalSv" value="2000" required>
                             </div>
                             <div class="col-12 col-md-4">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-receipt me-1"></i>官方訂單/掛點單號 <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control form-control-sm sim-input-box" id="modal-official-order" placeholder="選填，如 UV2026082001">
+                                <input type="text" class="form-control form-control-sm sim-input-box" id="modalOfficialOrder" placeholder="選填，如 UV2026082001">
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-calendar me-1"></i>借點發生日 <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control form-control-sm sim-input-box" id="modal-loan-date" value="2026-08-20" required>
+                                <input type="date" class="form-control form-control-sm sim-input-box" id="modalLoanDate" value="2026-08-20" required>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-calendar-check me-1"></i>約定發薪沖銷日 <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control form-control-sm sim-input-box" id="modal-due-date" value="2026-09-20" required>
+                                <input type="date" class="form-control form-control-sm sim-input-box" id="modalDueDate" value="2026-09-20" required>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch mt-2">
-                                    <input class="form-check-input" type="checkbox" id="modal-auto-reconcile" checked>
-                                    <label class="form-check-label small text-muted" for="modal-auto-reconcile">
+                                    <input class="form-check-input" type="checkbox" id="modalAutoReconcile" checked>
+                                    <label class="form-check-label small text-muted" for="modalAutoReconcile">
                                         <i class="fa-solid fa-shield-check me-1"></i>次月 20 日官方水單匯入時自動沖銷抵扣
                                     </label>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label small text-muted"><i class="fa-solid fa-note-sticky me-1"></i>備註事項</label>
-                                <textarea class="form-control form-control-sm sim-input-box" id="modal-notes" rows="2" placeholder="說明借點備忘..."></textarea>
+                                <textarea class="form-control form-control-sm sim-input-box" id="modalNotes" rows="2" placeholder="說明借點備忘..."></textarea>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
                     <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                    <button type="button" class="btn text-white" style="background: var(--primary-purple);" id="btn-submit-loan">
+                    <button type="button" class="btn text-white" style="background: var(--primary-purple);" id="btnSubmitLoan">
                         <i class="fa-solid fa-floppy-disk me-1"></i>儲存並發送通知
                     </button>
                 </div>
@@ -633,32 +633,32 @@
         // 1. 初始化即時試算工坊
         function initSimulator() {
             function recalc() {
-                const sv = parseFloat($('#sim-input-sv').val()) || 0;
-                const ratio = parseFloat($('#sim-input-ratio').val()) || 14;
+                const sv = parseFloat($('#simInputSv').val()) || 0;
+                const ratio = parseFloat($('#simInputRatio').val()) || 14;
                 const cost = sv * ratio;
                 const rebate = cost * 0.20;
                 const net = cost - rebate;
 
-                $('#sim-out-cost').text(`NT$ ${cost.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
-                $('#sim-out-rebate').text(`- NT$ ${rebate.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
-                $('#sim-out-net').text(`NT$ ${net.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
+                $('#simOutCost').text(`NT$ ${cost.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
+                $('#simOutRebate').text(`- NT$ ${rebate.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
+                $('#simOutNet').text(`NT$ ${net.toLocaleString('zh-TW', { minimumFractionDigits: 0 })}`);
             }
 
-            $('#sim-input-sv, #sim-input-ratio').on('input', recalc);
+            $('#simInputSv, #simInputRatio').on('input', recalc);
             
             $('[data-preset-sv]').on('click', function () {
                 $('[data-preset-sv]').removeClass('active');
                 $(this).addClass('active');
-                $('#sim-input-sv').val($(this).data('preset-sv'));
+                $('#simInputSv').val($(this).data('preset-sv'));
                 recalc();
             });
 
-            $('#btn-apply-sim-to-modal').on('click', function () {
-                const sv = $('#sim-input-sv').val();
+            $('#btnApplySimToModal').on('click', function () {
+                const sv = $('#simInputSv').val();
                 const activePreset = $('[data-preset-sv].active').data('purpose') || 'MANAGER_12000';
-                $('#modal-sv').val(sv);
-                $('#modal-purpose').val(activePreset);
-                const modal = new bootstrap.Modal(document.getElementById('modal-new-loan'));
+                $('#modalSv').val(sv);
+                $('#modalPurpose').val(activePreset);
+                const modal = new bootstrap.Modal(document.getElementById('modalNewLoan'));
                 modal.show();
             });
 
@@ -667,45 +667,23 @@
 
         // 2. 初始化用途結構圖表
         function initChart() {
-            const ctx = document.getElementById('loanPurposeChart').getContext('2d');
-            loanPurposeChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['經理保級 (12k)', '個人責任 (160)', '衝刺晉升'],
-                    datasets: [{
-                        data: [11500, 160, 8000],
-                        backgroundColor: [
-                            'rgba(168, 85, 247, 0.85)',
-                            'rgba(6, 182, 212, 0.85)',
-                            'rgba(245, 158, 11, 0.85)'
-                        ],
-                        borderColor: '#130f24',
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: '#9ca3af',
-                                boxWidth: 12,
-                                font: { size: 10 }
-                            }
-                        }
-                    },
-                    cutout: '70%'
-                }
-            });
+            if (typeof AppChart === 'undefined') return;
+            loanPurposeChartInstance = AppChart.render('loanPurposeChart', AppChart.createDoughnut({
+                labels: ['經理保級 (12k)', '個人責任 (160)', '衝刺晉升'],
+                data: [11500, 160, 8000],
+                colors: ['rgba(168, 85, 247, 0.85)', 'rgba(6, 182, 212, 0.85)', 'rgba(245, 158, 11, 0.85)'],
+                cutout: '70%',
+                unit: 'SV'
+            }));
         }
 
         // 3. 初始化 DataTable
         function initDataTable(dataset) {
-            dataTableInstance = $('#loansTable').DataTable({
+            dataTableInstance = $('#tableLoans').DataTable({
                 data: dataset,
-                responsive: true,
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 order: [[0, 'desc']],
                 language: {
                     search: "_INPUT_",
@@ -826,7 +804,7 @@
             });
 
             // 單筆沖銷處理
-            $('#loansTable').on('click', '.btn-action-settle', function () {
+            $('#tableLoans').on('click', '.btn-action-settle', function () {
                 const loanId = $(this).data('id');
                 if (confirm(`確認對工單 ${loanId} 執行發薪日獎金沖銷抵扣？`)) {
                     const rowData = mockLoansData.find(item => item.loan_id === loanId);
@@ -839,7 +817,7 @@
             });
 
             // 批次沖銷
-            $('#btn-batch-reconcile').on('click', function () {
+            $('#btnBatchReconcile').on('click', function () {
                 if (confirm('是否對所有待還款 (OPEN) 且已到期之借點工單執行發薪日自動對沖？')) {
                     mockLoansData.forEach(item => {
                         if (item.loan_status === 'OPEN') item.loan_status = 'SETTLED';
@@ -850,9 +828,9 @@
             });
 
             // 新增借點提交
-            $('#btn-submit-loan').on('click', function () {
-                const borrower = $('#modal-borrower').val().trim();
-                const sv = parseFloat($('#modal-sv').val()) || 0;
+            $('#btnSubmitLoan').on('click', function () {
+                const borrower = $('#modalBorrower').val().trim();
+                const sv = parseFloat($('#modalSv').val()) || 0;
                 if (!borrower || sv <= 0) {
                     alert('請完整填寫借點人姓名與有效出借 SV！');
                     return;
@@ -865,31 +843,31 @@
 
                 const newRecord = {
                     loan_id: newId,
-                    loan_date: $('#modal-loan-date').val(),
+                    loan_date: $('#modalLoanDate').val(),
                     borrower_name: borrower,
-                    lender_name: $('#modal-lender').find('option:selected').text(),
-                    purpose_type: $('#modal-purpose').val(),
+                    lender_name: $('#modalLender').find('option:selected').text(),
+                    purpose_type: $('#modalPurpose').val(),
                     loaned_sv: sv,
                     cost_twd: cost,
                     rebate_twd: rebate,
                     net_twd: net,
-                    due_date: $('#modal-due-date').val(),
+                    due_date: $('#modalDueDate').val(),
                     loan_status: "OPEN",
-                    official_order_no: $('#modal-official-order').val() || "UV-MANUAL"
+                    official_order_no: $('#modalOfficialOrder').val() || "UV-MANUAL"
                 };
 
                 mockLoansData.unshift(newRecord);
                 dataTableInstance.clear().rows.add(mockLoansData).draw();
                 
-                const modalEl = document.getElementById('modal-new-loan');
+                const modalEl = document.getElementById('modalNewLoan');
                 const modal = bootstrap.Modal.getInstance(modalEl);
                 modal.hide();
-                $('#form-create-loan')[0].reset();
+                $('#formCreateLoan')[0].reset();
                 alert(`轉點工單 ${newId} 已建立，已預約於 ${newRecord.due_date} 發薪日自動沖銷！`);
             });
 
             // 試算表 Google GViz / PapaParse 解耦同步示範
-            $('#btn-sync-sheets').on('click', function () {
+            $('#btnManualSync').on('click', function () {
                 const btn = $(this);
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>串接解析中...');
                 

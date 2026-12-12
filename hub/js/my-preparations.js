@@ -26,7 +26,7 @@ let appState = {
     searchKeyword: ''
 };
 
-let prepDataTableInstance = null;
+let dataTablePrep = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -65,7 +65,7 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
@@ -234,12 +234,12 @@ function renderHudStats(list) {
     const overdue = list.filter(p => isOverdue(p)).length;
     const rate = total > 0 ? Math.round((done / total) * 100) : 0;
 
-    $('#hud-total-preps').text(total);
-    $('#hud-done-preps').text(done);
-    $('#hud-pending-preps').text(pending);
-    $('#hud-completion-rate').text(`${rate}%`);
-    $('#hud-confirmed-preps').text(confirmed);
-    $('#hud-overdue-preps').text(overdue);
+    $('#hudTotalPreps').text(total);
+    $('#hudDonePreps').text(done);
+    $('#hudPendingPreps').text(pending);
+    $('#hudCompletionRate').text(`${rate}%`);
+    $('#hudConfirmedPreps').text(confirmed);
+    $('#hudOverduePreps').text(overdue);
 }
 
 function renderDataTable(list) {
@@ -258,7 +258,7 @@ function renderDataTable(list) {
             trip: `<span class="small text-secondary">${tripDisplay}</span>`,
             category: `<span class="badge badge-primary-subtle">${p.category || '其他'}</span>`,
             item: `
-                <div>
+                <div class="cell-wrap">
                     <div class="fw-bold ${isDone ? 'prep-item-done text-secondary' : 'text-white'}">${p.item_name}</div>
                     ${p.memo ? `<div class="small text-secondary">${p.memo}</div>` : ''}
                     <div class="text-key small font-monospace">${p.prep_id}</div>
@@ -276,31 +276,32 @@ function renderDataTable(list) {
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <button class="btn btn-sm btn-outline-primary" onclick="openEditPrepModal('${p.prep_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deletePrepItem('${p.prep_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deletePrepItem('${p.prep_id}')"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
     });
 
-    if (prepDataTableInstance) {
-        prepDataTableInstance.clear();
-        prepDataTableInstance.rows.add(formatted);
-        prepDataTableInstance.draw();
+    if (dataTablePrep) {
+        dataTablePrep.clear();
+        dataTablePrep.rows.add(formatted);
+        dataTablePrep.draw();
     } else {
-        prepDataTableInstance = $('#prep-datatable').DataTable({
+        dataTablePrep = $('#tablePrep').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[5, 'asc']],
             pageLength: 20,
             columns: [
-                { data: 'done', className: 'text-center', orderable: false },
-                { data: 'trip' },
-                { data: 'category', className: 'text-center' },
-                { data: 'item' },
-                { data: 'owner', className: 'text-center' },
-                { data: 'due_date', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'ref_no' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'done', className: 'text-center', width: '70px', orderable: false },
+                { data: 'trip', width: '130px' },
+                { data: 'category', className: 'text-center', width: '100px' },
+                { data: 'item', width: '260px' },
+                { data: 'owner', className: 'text-center', width: '100px' },
+                { data: 'due_date', className: 'text-center', width: '115px' },
+                { data: 'status', className: 'text-center', width: '100px' },
+                { data: 'ref_no', width: '110px' },
+                { data: 'actions', className: 'text-center', width: '100px', orderable: false }
             ]
         });
     }
@@ -354,9 +355,9 @@ async function togglePrepConfirmed(prepId, checked) {
 }
 
 function openAddPrepModal() {
-    $('#prepModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行前準備項目');
+    $('#modalPrepModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增行前準備項目');
     $('#formMode').val('add');
-    $('#prepForm')[0].reset();
+    $('#formPrep')[0].reset();
     $('#fieldPrepId').val('');
 
     if (appState.tripFilter !== 'ALL') {
@@ -370,14 +371,14 @@ function openAddPrepModal() {
     $('#fieldIsConfirmed').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('prepModal')).show();
+    new bootstrap.Modal(document.getElementById('modalPrep')).show();
 }
 
 function openEditPrepModal(prepId) {
     const p = appState.preparations.find(item => item.prep_id === prepId);
     if (!p) return;
 
-    $('#prepModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行前準備項目');
+    $('#modalPrepModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行前準備項目');
     $('#formMode').val('edit');
     $('#fieldPrepId').val(p.prep_id);
     $('#fieldTripId').val(p.trip_id);
@@ -392,7 +393,7 @@ function openEditPrepModal(prepId) {
     $('#fieldCreatedBy').val(p.created_by);
     $('#fieldCreatedAt').val(p.created_at);
 
-    new bootstrap.Modal(document.getElementById('prepModal')).show();
+    new bootstrap.Modal(document.getElementById('modalPrep')).show();
 }
 
 async function savePrepItem() {
@@ -454,7 +455,7 @@ async function savePrepItem() {
             AppToast.success('已更新行前準備項目');
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('prepModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalPrep')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存行前準備失敗:', err);

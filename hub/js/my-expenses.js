@@ -27,7 +27,7 @@ let appState = {
     searchKeyword: ''
 };
 
-let expensesDataTableInstance = null;
+let dataTableExpenses = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -71,7 +71,7 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quick-search').on('input', function () {
+    $('#quickSearch').on('input', function () {
         appState.searchKeyword = $(this).val().trim().toLowerCase();
         refreshView();
     });
@@ -258,12 +258,12 @@ function renderHudStats(list) {
     const jarvisTwd = list.reduce((sum, e) => sum + (e.split_jarvis_twd || 0), 0);
     const reconciledCount = list.filter(e => e.is_reconciled === 'Y').length;
 
-    $('#hud-total-count').text(list.length);
-    $('#hud-total-twd').text(formatCurrency(totalTwd, 'TWD'));
-    $('#hud-total-myr').text(formatCurrency(totalMyr, 'MYR'));
-    $('#hud-ray-twd').text(formatCurrency(rayTwd, 'TWD'));
-    $('#hud-jarvis-twd').text(formatCurrency(jarvisTwd, 'TWD'));
-    $('#hud-reconciled-count').text(reconciledCount);
+    $('#hudTotalCount').text(list.length);
+    $('#hudTotalTwd').text(formatCurrency(totalTwd, 'TWD'));
+    $('#hudTotalMyr').text(formatCurrency(totalMyr, 'MYR'));
+    $('#hudRayTwd').text(formatCurrency(rayTwd, 'TWD'));
+    $('#hudJarvisTwd').text(formatCurrency(jarvisTwd, 'TWD'));
+    $('#hudReconciledCount').text(reconciledCount);
 }
 
 function renderDataTable(list) {
@@ -275,7 +275,7 @@ function renderDataTable(list) {
             </div>
         `,
         item: `
-            <div>
+            <div class="cell-wrap">
                 <span class="badge badge-primary-subtle me-1">${e.category}</span>
                 <strong class="text-white">${e.description}</strong>
                 ${e.memo ? `<div class="small text-secondary">${e.memo}</div>` : ''}
@@ -303,29 +303,30 @@ function renderDataTable(list) {
         actions: `
             <div class="d-flex gap-1 justify-content-center">
                 <button class="btn btn-sm btn-outline-primary" onclick="openEditExpenseModal('${e.expense_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem('${e.expense_id}')"><i class="fa-solid fa-trash-alt"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem('${e.expense_id}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
 
-    if (expensesDataTableInstance) {
-        expensesDataTableInstance.clear();
-        expensesDataTableInstance.rows.add(formatted);
-        expensesDataTableInstance.draw();
+    if (dataTableExpenses) {
+        dataTableExpenses.clear();
+        dataTableExpenses.rows.add(formatted);
+        dataTableExpenses.draw();
     } else {
-        expensesDataTableInstance = $('#expenses-datatable').DataTable({
+        dataTableExpenses = $('#tableExpenses').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[0, 'desc']],
             pageLength: 20,
             columns: [
-                { data: 'date' },
-                { data: 'item' },
-                { data: 'orig', className: 'text-end' },
-                { data: 'twd', className: 'text-end' },
-                { data: 'payer', className: 'text-center' },
-                { data: 'split' },
-                { data: 'reconciled', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'date', width: '130px' },
+                { data: 'item', width: '240px' },
+                { data: 'orig', className: 'text-end', width: '110px' },
+                { data: 'twd', className: 'text-end', width: '110px' },
+                { data: 'payer', className: 'text-center', width: '115px' },
+                { data: 'split', width: '140px' },
+                { data: 'reconciled', className: 'text-center', width: '95px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
         });
     }
@@ -387,9 +388,9 @@ async function toggleReconciled(expenseId) {
 }
 
 function openAddExpenseModal() {
-    $('#expenseModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增差旅費用');
+    $('#modalExpenseModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增差旅費用');
     $('#formMode').val('add');
-    $('#expenseForm')[0].reset();
+    $('#formExpense')[0].reset();
     $('#fieldExpenseId').val('');
     if (appState.tripFilter !== 'ALL') $('#fieldTripId').val(appState.tripFilter);
     else if (appState.trips.length > 0) $('#fieldTripId').val(appState.trips[0].trip_id);
@@ -402,14 +403,14 @@ function openAddExpenseModal() {
     $('#fieldIsReconciled').prop('checked', false);
     $('#fieldCreatedBy').val('');
     $('#fieldCreatedAt').val('');
-    new bootstrap.Modal(document.getElementById('expenseModal')).show();
+    new bootstrap.Modal(document.getElementById('modalExpense')).show();
 }
 
 function openEditExpenseModal(expenseId) {
     const e = appState.expenses.find(item => item.expense_id === expenseId);
     if (!e) return;
 
-    $('#expenseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯差旅費用');
+    $('#modalExpenseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯差旅費用');
     $('#formMode').val('edit');
     $('#fieldExpenseId').val(e.expense_id);
     $('#fieldTripId').val(e.trip_id);
@@ -434,7 +435,7 @@ function openEditExpenseModal(expenseId) {
     $('#fieldCreatedBy').val(e.created_by);
     $('#fieldCreatedAt').val(e.created_at);
 
-    new bootstrap.Modal(document.getElementById('expenseModal')).show();
+    new bootstrap.Modal(document.getElementById('modalExpense')).show();
 }
 
 async function saveExpenseItem() {
@@ -498,7 +499,7 @@ async function saveExpenseItem() {
             if (idx !== -1) appState.expenses[idx] = updatedObj;
             AppToast.success('已更新差旅費用');
         }
-        bootstrap.Modal.getInstance(document.getElementById('expenseModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalExpense')).hide();
         refreshView();
     } catch (err) {
         console.error('儲存差旅費用失敗:', err);

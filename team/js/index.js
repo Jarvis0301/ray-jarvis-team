@@ -397,7 +397,7 @@ function loadPage(pageUrl) {
     const targetSrc = getResolvedPageUrl(basePageUrl);
 
     // 3. 渲染 iFrame 容器
-    const $container =$('#page-content-container');
+    const $container =$('#pageContentContainer');
     $container.html(`
         <iframe id="portal-subpage-frame" 
                 class="seamless-iframe" 
@@ -420,7 +420,7 @@ function loadPage(pageUrl) {
             const noticeTitle = isEn ? 'Under Construction, Stay Tuned!' : '本頁面建置中，敬請期待！';
             const btnBackText = isEn ? 'Back to Home' : '返回首頁';
 
-            $('#page-content-container').html(`
+            $('#pageContentContainer').html(`
                 <div class="card card-modal bg-dark border-blue text-light p-4 shadow-lg">
                     <div class="card-body text-center">
                         <i class="fa-solid fa-hammer text-blue display-4 mb-3"></i>
@@ -560,7 +560,7 @@ function initIframeResizeListener() {
 // 6. 側邊欄互動與 RWD 裝置響應控制器
 // ==========================================================================
 function initSidebarToggle() {
-    $('#sidebarToggle').on('click', function () {
+    $('#btnSidebarToggle').on('click', function () {
         if ($(window).width() >= 992) {
             $('#portalSidebar').toggleClass('collapsed');
             $('#portalWrapper').toggleClass('sidebar-collapsed');
@@ -571,7 +571,7 @@ function initSidebarToggle() {
 
     $(document).on('click', function (e) {
         if ($(window).width() < 992) {
-            if (!$(e.target).closest('#portalSidebar, #sidebarToggle').length) {
+            if (!$(e.target).closest('#portalSidebar, #btnSidebarToggle').length) {
                 $('#portalSidebar').removeClass('mobile-open');
             }
         }
@@ -666,25 +666,25 @@ function initDesktopSitemapObserver() {
 // 8. 輔助功能模組 (回到頂端、登出確認、三軌版本切換)
 // ==========================================================================
 function initBackToTop() {
-    const $backToTopBtn = $('#backToTopBtn');
+    const $btnBackToTop = $('#btnBackToTop');
 
     $(window).on('scroll', function () {
         if ($(this).scrollTop() > 300) {
-            $backToTopBtn.addClass('show');
+            $btnBackToTop.addClass('show');
         } else {
-            $backToTopBtn.removeClass('show');
+            $btnBackToTop.removeClass('show');
         }
     });
 
-    $backToTopBtn.on('click', function (e) {
+    $btnBackToTop.on('click', function (e) {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
 
 function initLogoutModal() {
-    $('#confirmLogoutBtn').on('click', function () {
-        $('#logoutConfirmModal').modal('hide');
+    $('#btnConfirmLogout').on('click', function () {
+        $('#modalLogoutConfirm').modal('hide');
 
         if (typeof window.uvacoLogout === 'function') {
             window.uvacoLogout();
@@ -696,7 +696,7 @@ function initLogoutModal() {
 
 function versionSwitch() {
     const currentPath = window.location.pathname;
-    const $mainBtn =$('#versionDropdownBtn');
+    const $mainBtn =$('#btnVersionDropdown');
     const $versionBtns =$('.open-version-btn');
 
     // 1. 環境語系判定 (優先讀取 <html> 標籤 lang 屬性或全域變數 currentLang)
@@ -732,9 +732,9 @@ function versionSwitch() {
 
     // 動態開關核心版入口
     if (hasHubAccess) {
-        $('#hubButton').show();
+        $('#btnHubVersion').show();
     } else {
-        $('#hubButton').hide();
+        $('#btnHubVersion').hide();
     }
 
     // 3. 更新下拉選單按鈕的雙語文字 (兼顧含 span 與純文字之結構防呆)
@@ -747,9 +747,9 @@ function versionSwitch() {
         }
     };
 
-    updateBtnText($('#publicButton'), i18nTrack.public);
-    updateBtnText($('#teamButton'), i18nTrack.team);
-    updateBtnText($('#hubButton'), i18nTrack.hub);
+    updateBtnText($('#btnPublicVersion'), i18nTrack.public);
+    updateBtnText($('#btnTeamVersion'), i18nTrack.team);
+    updateBtnText($('#btnHubVersion'), i18nTrack.hub);
 
     // 4. 比對與識別當前所在的系統軌道
     let matchedBtn = null;
@@ -763,7 +763,7 @@ function versionSwitch() {
 
     // 預設防禦回退：若未成功匹配路徑，預設對齊團隊版
     if (!matchedBtn && $versionBtns.length > 0) {
-        matchedBtn = document.getElementById('teamButton') || $versionBtns[0];
+        matchedBtn = document.getElementById('btnTeamVersion') || $versionBtns[0];
     }
 
     // 5. 渲染高亮狀態、色彩 Token 與「當前 / Current」徽章
@@ -809,7 +809,7 @@ function showErrorNotice(msg) {
             icon: 'fa-solid fa-circle-exclamation text-danger'
         });
     } else {
-        alert(msg);
+        console.error(msg);
     }
 }
 
@@ -856,9 +856,9 @@ function updatePortalShellI18n() {
     $('#disclaimerLinkText').text(t.disclaimer);
 
     // 4. 版本切換下拉選單各按鈕文字
-    $('#publicButton .version-btn-text').text(t.versionPublic);
-    $('#teamButton .version-btn-text').text(t.versionTeam);
-    $('#hubButton .version-btn-text').text(t.versionHub);
+    $('#btnPublicVersion .version-btn-text').text(t.versionPublic);
+    $('#btnTeamVersion .version-btn-text').text(t.versionTeam);
+    $('#btnHubVersion .version-btn-text').text(t.versionHub);
 
     // 5. 重新校準當前版本按鈕外觀與徽章
     refreshVersionDropdownLabel();
@@ -870,7 +870,7 @@ function updatePortalShellI18n() {
 function refreshVersionDropdownLabel() {
     const t = I18N_SHELL[currentLang] || I18N_SHELL['zh-TW'];
     const currentPath = window.location.pathname;
-    const mainBtn = document.getElementById('versionDropdownBtn');
+    const mainBtn = document.getElementById('btnVersionDropdown');
     const versionBtns = document.querySelectorAll('.open-version-btn');
 
     let matchedBtn = null;

@@ -45,7 +45,7 @@ let appState = {
     }
 };
 
-let outboundDataTableInstance = null;
+let dataTableOutbound = null;
 let isInitialized = false;
 
 let currentDetailOrderId = null; // 當前正在檢視/編輯明細的銷貨單號
@@ -565,7 +565,7 @@ function populateFormOptions() {
             target,
             warehouses: appState.warehouses,
             placeholder: '-- 請選擇自營倉儲據點 --',
-            dropdownParent: '#outboundModal',
+            dropdownParent: '#modalOutbound',
             displayMode: 1,
             searchable: true,
             filterFn: nonOfficialFilter
@@ -577,7 +577,7 @@ function populateFormOptions() {
             target,
             partners: appState.partners,
             persons: appState.persons,
-            dropdownParent: '#outboundModal'
+            dropdownParent: '#modalOutbound'
         });
     });
 
@@ -585,7 +585,7 @@ function populateFormOptions() {
         target: '#fieldRecipientCustomerId',
         customers: appState.customers,
         persons: appState.persons,
-        dropdownParent: '#outboundModal'
+        dropdownParent: '#modalOutbound'
     });
 }
 
@@ -828,12 +828,12 @@ function renderDataTable() {
     const currentList = getFilteredData();
     const formattedRows = currentList.map(item => formatTableRow(item));
 
-    if (outboundDataTableInstance) {
-        outboundDataTableInstance.clear();
-        outboundDataTableInstance.rows.add(formattedRows);
-        outboundDataTableInstance.draw();
+    if (dataTableOutbound) {
+        dataTableOutbound.clear();
+        dataTableOutbound.rows.add(formattedRows);
+        dataTableOutbound.draw();
     } else {
-        outboundDataTableInstance = $('#outboundDataTable').DataTable({
+        dataTableOutbound = $('#tableOutbound').DataTable({
             data: formattedRows,
             order: [[3, 'desc']],
             columns: [
@@ -1008,11 +1008,11 @@ function bindUIEvents() {
 
     $('#outboundViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
-        if (targetId === '#container-orders-view') {
-            if (outboundDataTableInstance) {
-                setTimeout(() => outboundDataTableInstance.columns.adjust().draw(false), 100);
+        if (targetId === '#containerOrdersView') {
+            if (dataTableOutbound) {
+                setTimeout(() => dataTableOutbound.columns.adjust().draw(false), 100);
             }
-        } else if (targetId === '#container-charts-view') {
+        } else if (targetId === '#containerChartsView') {
             renderCharts();
         }
     });
@@ -1033,7 +1033,7 @@ function applyFilters() {
     renderCounters();
     renderKpis();
     renderDataTable();
-    if ($('#container-charts-view').hasClass('active')) {
+    if ($('#containerChartsView').hasClass('active')) {
         renderCharts();
     }
 }
@@ -1063,27 +1063,10 @@ function autoFillPartnerInfo() {
     $('#fieldRecipientName').val(name);
 }
 
-function calculateFinancials() {
-    const rawProd = parseFloat($('#fieldRawProductAmount').val()) || 0;
-    const rawShip = parseFloat($('#fieldRawShippingFee').val()) || 0;
-    const rawCost = parseFloat($('#fieldRawTotalCostAmount').val()) || 0;
-    const curr = $('#fieldCurrencyCode').val() || 'TWD';
-
-    const totalSales = AppCalc.add(rawProd, rawShip);
-    // 實質毛利僅計算商品實收扣除進貨成本，代收運費獨立核算
-    const totalProfit = AppCalc.sub(rawProd, rawCost);
-
-    $('#fieldRawTotalSalesAmount').val(totalSales);
-    $('#fieldTotalSalesAmount').val(formatCurrency(totalSales, curr));
-
-    $('#fieldRawTotalProfitAmount').val(totalProfit);
-    $('#fieldTotalProfitAmount').val(formatCurrency(totalProfit, curr));
-}
-
 function openAddOutboundModal() {
-    $('#outboundModalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>開立銷貨出庫單據');
+    $('#modalOutboundModalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>開立銷貨出庫單據');
     $('#formMode').val('add');
-    $('#outboundForm')[0].reset();
+    $('#formOutbound')[0].reset();
 
     const nextSeq = String(appState.outbounds.length + 1).padStart(4, '0');
     const newId = `OUT-${AppDate.toClean8()}-${nextSeq}`;
@@ -1122,14 +1105,14 @@ function openAddOutboundModal() {
     $('#fieldPaymentMethod').val('現金');
     $('#fieldPaymentPlatform').val('現金');
 
-    new bootstrap.Modal(document.getElementById('outboundModal')).show();
+    new bootstrap.Modal(document.getElementById('modalOutbound')).show();
 }
 
 function openEditOutboundModal(id) {
     const item = appState.outbounds.find(d => d.id === id);
     if (!item) return;
 
-    $('#outboundModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯銷貨出庫單');
+    $('#modalOutboundModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯銷貨出庫單');
     $('#formMode').val('edit');
 
     $('#fieldId').val(item.id);
@@ -1223,7 +1206,7 @@ function openEditOutboundModal(id) {
     $('#fieldPaymentPlatform').val(item.payment_platform);
     $('#fieldRemarks').val(item.remarks || '');
 
-    new bootstrap.Modal(document.getElementById('outboundModal')).show();
+    new bootstrap.Modal(document.getElementById('modalOutbound')).show();
 }
 
 function openDetailModal(orderId) {
@@ -1257,7 +1240,7 @@ function openDetailModal(orderId) {
     deletedOutboundItemIds = [];
 
     renderOutboundItemsTableFromStaging(isLocked);
-    new bootstrap.Modal(document.getElementById('outboundDetailModal')).show();
+    new bootstrap.Modal(document.getElementById('modalOutboundDetail')).show();
 }
 
 function renderOutboundItemsTableFromStaging(isLocked) {
@@ -1314,11 +1297,11 @@ function renderOutboundItemsTableFromStaging(isLocked) {
                     </td>
                     <td class="text-key-monospace">${it.stock_id || '-'}</td>
                     <td class="text-end">
-                        <div class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-primary" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${it.id}')">
+                        <div class="d-flex align-items-center justify-content-end gap-1">
+                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${it.id}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button class="btn btn-outline-danger" ${opBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${opBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${it.id}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -1402,7 +1385,7 @@ function populateInlineProductOptions() {
             $select.select2('destroy');
         }
         $select.select2({
-            dropdownParent: $('#outboundDetailModal'),
+            dropdownParent: $('#modalOutboundDetail'),
             width: '100%',
             placeholder: '-- 請選擇品項或費用項 --'
         });
@@ -1551,7 +1534,7 @@ function toggleInlineItemForm() {
 function openInlineAddForm() {
     $('#inlineFormTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>新增單筆明細');
     $('#inlineItemId').val('');
-    $('#inlineItemForm')[0].reset();
+    $('#formInlineItem')[0].reset();
 
     $('#inlinePackModeBox').prop('checked', true);
     $('#inlineProductSelect').val('').trigger('change.select2');
@@ -1855,7 +1838,7 @@ async function saveAllOutboundItems() {
         // 4. 重算母單財務並回寫雲端（全 35 欄位）
         await autoRecalculateParentOutbound(currentDetailOrderId);
 
-        bootstrap.Modal.getInstance(document.getElementById('outboundDetailModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalOutboundDetail')).hide();
         refreshAllViews();
         AppToast.success(`銷貨單【${currentDetailOrderId}】全體明細已成功批次同步至雲端！`);
     } catch (err) {
@@ -2241,7 +2224,7 @@ async function saveOutboundOrder() {
             if (idx !== -1) appState.outbounds[idx] = updatedObj;
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('outboundModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalOutbound')).hide();
         refreshAllViews();
         AppToast.success(`銷貨單據【${orderId}】儲存成功，庫存與預扣已完成同步！`);
     } catch (err) {

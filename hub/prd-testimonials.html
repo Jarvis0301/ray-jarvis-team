@@ -37,17 +37,17 @@
                 <div class="col-12 col-md-5 col-xl-5 text-md-end">
                     <div class="row align-items-center g-2">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill w-100" id="btn-open-compliance-modal">
-                                <i class="fa-solid fa-scale-balanced me-1"></i>法規詞庫 (<span id="txt-banned-count">0</span>)
+                            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill w-100" id="btnOpenComplianceModal">
+                                <i class="fa-solid fa-scale-balanced me-1"></i>法規詞庫 (<span id="txtBannedCount">0</span>)
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-create-testimonial">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal">
                                 <i class="fa-solid fa-plus me-1"></i>新增見證
                             </button>
                         </div>
@@ -61,37 +61,37 @@
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-comments text-info me-1"></i>總見證數</span>
-                            <span class="fw-bold text-light fs-6 tabular-nums" id="kpi-total-count">0</span>
+                            <span class="fw-bold text-light fs-6 tabular-nums" id="kpiTotalCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已核准</span>
-                            <span class="fw-bold text-success fs-6 tabular-nums" id="kpi-approved-count">0</span>
+                            <span class="fw-bold text-success fs-6 tabular-nums" id="kpiApprovedCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-clock text-warning me-1"></i>待審核</span>
-                            <span class="fw-bold text-warning fs-6 tabular-nums" id="kpi-pending-count">0</span>
+                            <span class="fw-bold text-warning fs-6 tabular-nums" id="kpiPendingCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>違規駁回</span>
-                            <span class="fw-bold text-danger fs-6 tabular-nums" id="kpi-rejected-count">0</span>
+                            <span class="fw-bold text-danger fs-6 tabular-nums" id="kpiRejectedCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-shield-halved text-primary me-1"></i>真實核對</span>
-                            <span class="fw-bold text-primary fs-6 tabular-nums" id="kpi-verified-count">0</span>
+                            <span class="fw-bold text-primary fs-6 tabular-nums" id="kpiVerifiedCount">0</span>
                         </div>
                     </div>
                     <div class="col">
                         <div class="stat-chip">
                             <span class="text-secondary"><i class="fa-solid fa-images text-accent me-1"></i>附圖案例</span>
-                            <span class="fw-bold text-accent fs-6 tabular-nums" id="kpi-with-images-count">0</span>
+                            <span class="fw-bold text-accent fs-6 tabular-nums" id="kpiWithImagesCount">0</span>
                         </div>
                     </div>
                 </div>
@@ -100,14 +100,14 @@
                 <div class="border-top border-primary pt-3">
                     <div class="row g-2 align-items-end">
                         <div class="col-6 col-md-4 col-xl-2">
-                            <label for="filter-product" class="form-label small text-muted mb-1"><i class="fa-solid fa-box me-1"></i>關聯產品</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-product">
+                            <label for="filterProduct" class="form-label small text-muted mb-1"><i class="fa-solid fa-box me-1"></i>關聯產品</label>
+                            <select class="form-select form-select-sm form-filter-control" id="filterProduct">
                                 <option value="ALL">全部關聯產品</option>
                             </select>
                         </div>
                         <div class="col-6 col-md-4 col-xl-2">
-                            <label for="filter-status" class="form-label small text-muted mb-1"><i class="fa-solid fa-scale-balanced me-1"></i>審核狀態</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-status">
+                            <label for="filterStatus" class="form-label small text-muted mb-1"><i class="fa-solid fa-scale-balanced me-1"></i>審核狀態</label>
+                            <select class="form-select form-select-sm form-filter-control" id="filterStatus">
                                 <option value="ALL">全部審核狀態</option>
                                 <option value="APPROVED">已核准 (APPROVED)</option>
                                 <option value="PENDING">待審核 (PENDING)</option>
@@ -115,16 +115,16 @@
                             </select>
                         </div>
                         <div class="col-6 col-md-4 col-xl-2">
-                            <label for="filter-verified" class="form-label small text-muted mb-1"><i class="fa-solid fa-user-check me-1"></i>真實核對</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-verified">
+                            <label for="filterVerified" class="form-label small text-muted mb-1"><i class="fa-solid fa-user-check me-1"></i>真實核對</label>
+                            <select class="form-select form-select-sm form-filter-control" id="filterVerified">
                                 <option value="ALL">全部核對狀態</option>
                                 <option value="Y">已核對真實性 (Y)</option>
                                 <option value="N">尚未核對 (N)</option>
                             </select>
                         </div>
                         <div class="col-6 col-md-4 col-xl-2">
-                            <label for="filter-rating" class="form-label small text-muted mb-1"><i class="fa-solid fa-star me-1"></i>滿意評等</label>
-                            <select class="form-select form-select-sm form-filter-control" id="filter-rating">
+                            <label for="filterRating" class="form-label small text-muted mb-1"><i class="fa-solid fa-star me-1"></i>滿意評等</label>
+                            <select class="form-select form-select-sm form-filter-control" id="filterRating">
                                 <option value="ALL">全部星等</option>
                                 <option value="5">5 星極度推薦</option>
                                 <option value="4">4 星以上</option>
@@ -132,11 +132,11 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-5 col-xl-2">
-                            <label for="txt-search-keyword" class="form-label small text-muted mb-1"><i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字</label>
-                            <input type="text" class="form-control form-control-sm form-filter-control" id="txt-search-keyword" placeholder="搜尋標題、見證人、心得...">
+                            <label for="txtSearchKeyword" class="form-label small text-muted mb-1"><i class="fa-solid fa-magnifying-glass me-1"></i>關鍵字</label>
+                            <input type="text" class="form-control form-control-sm form-filter-control" id="txtSearchKeyword" placeholder="搜尋標題、見證人、心得...">
                         </div>
                         <div class="col-12 col-md-3 col-xl-2 d-flex align-items-end">
-                            <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btn-reset-filters" title="重設所有篩選條件">
+                            <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnResetFilters" title="重設所有篩選條件">
                                 <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                             </button>
                         </div>
@@ -148,12 +148,12 @@
             <nav aria-label="見證管理頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="testimonialTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards" type="button" role="tab">
+                        <button class="nav-link active" id="tabCardsLink" data-bs-toggle="tab" data-bs-target="#paneCards" type="button" role="tab">
                             <i class="fa-solid fa-grip me-1"></i>見證卡片
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-list-link" data-bs-toggle="tab" data-bs-target="#tab-list" type="button" role="tab">
+                        <button class="nav-link" id="tabListLink" data-bs-toggle="tab" data-bs-target="#paneList" type="button" role="tab">
                             <i class="fa-solid fa-table-list me-1"></i>見證列表
                         </button>
                     </li>
@@ -164,31 +164,31 @@
             <section class="tab-content" id="testimonialTabsContent">
 
                 <!-- Tab 1: 見證卡片 -->
-                <section class="tab-pane fade show active" id="tab-cards" role="tabpanel" aria-labelledby="tab-cards-link">
-                    <div class="row g-3" id="testimonial-cards-container"></div>
+                <section class="tab-pane fade show active" id="paneCards" role="tabpanel" aria-labelledby="tabCardsLink">
+                    <div class="row g-3" id="testimonialCardsContainer"></div>
                 </section>
 
                 <!-- Tab 2: 見證列表 (DataTables) -->
-                <section class="tab-pane fade" id="tab-list" role="tabpanel" aria-labelledby="tab-list-link">
+                <section class="tab-pane fade" id="paneList" role="tabpanel" aria-labelledby="tabListLink">
                     <article class="glass-panel p-3 mb-3">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="fw-bold mb-0 text-light">
                                 <i class="fa-solid fa-table-list text-primary me-1"></i>見證主檔與關聯審查清單
                             </h6>
                             <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-success" id="btn-batch-approve">
+                                <button type="button" class="btn btn-outline-success" id="btnBatchApprove">
                                     <i class="fa-solid fa-check-double me-1"></i>批次核准
                                 </button>
-                                <button type="button" class="btn btn-outline-primary" id="btn-batch-verify">
+                                <button type="button" class="btn btn-outline-primary" id="btnBatchVerify">
                                     <i class="fa-solid fa-shield-halved me-1"></i>批次標記核對
                                 </button>
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-dark-custom" id="table-testimonials">
+                            <table class="table table-dark-custom table-fixed-layout" id="tableTestimonials" style="min-width: 1180px;">
                                 <thead>
                                     <tr>
-                                        <th style="width: 36px;"><input type="checkbox" class="form-check-input" id="chk-select-all" aria-label="全選"></th>
+                                        <th style="width: 36px;"><input type="checkbox" class="form-check-input" id="chkSelectAll" aria-label="全選"></th>
                                         <th>見證編號</th>
                                         <th>見證者資訊</th>
                                         <th>見證標題</th>
@@ -219,39 +219,39 @@
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
-                    <form id="form-testimonial-edit">
+                    <form id="formTestimonialEdit">
                         <div class="modal-body">
-                            <input type="hidden" id="edit-mode" value="CREATE">
+                            <input type="hidden" id="editMode" value="CREATE">
 
                             <div class="row g-2 mb-3">
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">見證編號 (PK)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="edit-id" required>
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="editId" required>
                                 </div>
                                 <div class="col-md-8">
                                     <label class="form-label text-muted small">見證心得標題 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="edit-title" required placeholder="例：食用 995 搭配康爾喜兩週，精神體力明顯提升">
+                                    <input type="text" class="form-control form-control-sm" id="editTitle" required placeholder="例：食用 995 搭配康爾喜兩週，精神體力明顯提升">
                                 </div>
                             </div>
 
                             <div class="row g-2 mb-3">
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">見證人姓名 / 暱稱 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="edit-author-name" required placeholder="例：台北 林小姐">
+                                    <input type="text" class="form-control form-control-sm" id="editAuthorName" required placeholder="例：台北 林小姐">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">見證人身份標籤</label>
-                                    <input type="text" class="form-control form-control-sm" id="edit-author-identity" placeholder="例：全職媽媽 / 35歲">
+                                    <input type="text" class="form-control form-control-sm" id="editAuthorIdentity" placeholder="例：全職媽媽 / 35歲">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">見證人頭像網址 (選填)</label>
-                                    <input type="url" class="form-control form-control-sm" id="edit-author-avatar" placeholder="https://... 或 Google Drive 連結">
+                                    <input type="url" class="form-control form-control-sm" id="editAuthorAvatar" placeholder="https://... 或 Google Drive 連結">
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label text-muted small">關聯產品 (N:M 複選，寫入《見證關連》)</label>
-                                <div class="product-checkbox-pool p-2 d-flex flex-wrap gap-2" id="edit-product-checkboxes">
+                                <div class="product-checkbox-pool p-2 d-flex flex-wrap gap-2" id="editProductCheckboxes">
                                     <span class="text-muted small">正在載入產品清單...</span>
                                 </div>
                             </div>
@@ -259,7 +259,7 @@
                             <div class="row g-2 mb-3 align-items-center">
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">滿意度評等 (1～5 星)</label>
-                                    <select class="form-select form-select-sm" id="edit-rating">
+                                    <select class="form-select form-select-sm" id="editRating">
                                         <option value="5">★★★★★ (5 星 - 極度推薦)</option>
                                         <option value="4">★★★★☆ (4 星 - 滿意良好)</option>
                                         <option value="3">★★★☆☆ (3 星 - 普通體感)</option>
@@ -269,7 +269,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label text-muted small">審核狀態</label>
-                                    <select class="form-select form-select-sm" id="edit-status">
+                                    <select class="form-select form-select-sm" id="editStatus">
                                         <option value="APPROVED">已核准 (APPROVED)</option>
                                         <option value="PENDING">待審核 (PENDING)</option>
                                         <option value="REJECTED">駁回／需修改 (REJECTED)</option>
@@ -277,8 +277,8 @@
                                 </div>
                                 <div class="col-md-4 pt-md-4">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="edit-is-verified">
-                                        <label class="form-check-label text-light small" for="edit-is-verified">經過團隊真實食用核對 (Y)</label>
+                                        <input class="form-check-input" type="checkbox" id="editIsVerified">
+                                        <label class="form-check-label text-light small" for="editIsVerified">經過團隊真實食用核對 (Y)</label>
                                     </div>
                                 </div>
                             </div>
@@ -286,31 +286,31 @@
                             <div class="mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <label class="form-label text-muted small mb-0">見證分享心得 (連動《合規詞庫》即時監控) <span class="text-danger">*</span></label>
-                                    <span class="badge" id="badge-compliance-status">即時掃描中...</span>
+                                    <span class="badge" id="badgeComplianceStatus">即時掃描中...</span>
                                 </div>
-                                <textarea class="form-control form-control-sm" id="edit-content-text" rows="4" required placeholder="請輸入客戶真實食用體感與心路歷程..."></textarea>
+                                <textarea class="form-control form-control-sm" id="editContentText" rows="4" required placeholder="請輸入客戶真實食用體感與心路歷程..."></textarea>
 
-                                <div class="glass-panel p-2 mt-2 d-none border border-danger border-opacity-50" id="box-compliance-alerts">
+                                <div class="glass-panel p-2 mt-2 d-none border border-danger border-opacity-50" id="boxComplianceAlerts">
                                     <div class="text-danger small fw-bold mb-1">
                                         <i class="fa-solid fa-triangle-exclamation me-1"></i>偵測到潛在法規敏感字詞（點擊綠色按鈕可一鍵替換）：
                                     </div>
-                                    <div id="container-detected-words" class="mb-1"></div>
+                                    <div id="containerDetectedWords" class="mb-1"></div>
                                 </div>
                             </div>
 
                             <div class="mb-2">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <label class="form-label text-muted small mb-0">見證圖片集 (1:N 寫入《見證圖片》，支援 Before / After 或實拍)</label>
-                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" id="btn-add-image-row">
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" id="btnAddImageRow">
                                         <i class="fa-solid fa-plus me-1"></i>新增圖片
                                     </button>
                                 </div>
-                                <div id="edit-images-list" class="d-flex flex-column gap-2"></div>
+                                <div id="editImagesList" class="d-flex flex-column gap-2"></div>
                             </div>
                         </div>
-                        <div class="modal-footer border-top border-secondary border-opacity-25">
+                        <div class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-end gap-2">
                             <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btn-save-testimonial">
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btnSaveTestimonial">
                                 <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </div>
@@ -344,7 +344,7 @@
                                         <th>法規依據</th>
                                     </tr>
                                 </thead>
-                                <tbody id="compliance-dict-tbody"></tbody>
+                                <tbody id="complianceDictTbody"></tbody>
                             </table>
                         </div>
                     </div>
@@ -363,11 +363,11 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="text-muted small">已自動帶入產品組合與法規免責聲明，可一鍵複製轉發：</p>
-                        <textarea class="form-control form-control-sm" id="txt-share-payload" rows="9" readonly></textarea>
+                        <p class="text-muted small">已自動帶入產品組合與法規免責聲明，可複製轉發：</p>
+                        <textarea class="form-control form-control-sm" id="txtSharePayload" rows="9" readonly></textarea>
                     </div>
-                    <div class="modal-footer border-top border-secondary border-opacity-25">
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill w-100" id="btn-copy-share-text">
+                    <div class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-end gap-2">
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill w-100" id="btnCopyShareText">
                             <i class="fa-solid fa-copy me-1"></i>複製合格話術至剪貼簿
                         </button>
                     </div>

@@ -125,8 +125,8 @@ let appState = {
     selectedRankId: ''
 };
 
-let historyDataTable = null;
-let singlePartnerDataTable = null;
+let dataTableRankHistory = null;
+let dataTablePartnerSingleHistory = null;
 
 // ==========================================================================
 // 系統生命週期
@@ -424,7 +424,7 @@ function populateRankSelects() {
         searchable: false,
         creatable: false,
         grouped: false,
-        dropdownParent: '#rankHistoryModal'
+        dropdownParent: '#modalRankHistory'
     });
 
     // 2. 新晉升職級選單
@@ -437,7 +437,7 @@ function populateRankSelects() {
         searchable: false,
         creatable: false,
         grouped: false,
-        dropdownParent: '#rankHistoryModal'
+        dropdownParent: '#modalRankHistory'
     });
 
     // 當新晉升職級變更時，立即自動計算原職級
@@ -484,21 +484,6 @@ function onPartnerSelected(partnerId) {
 
     renderPartnerRankChart(ptnHistory, delegation);
     renderPartnerSingleTable(ptnHistory, delegation);
-}
-
-// 年月字串（YYYYMM、YYYY-MM、YYYY/MM 或 YYYY）轉為標準 Timestamp 數值
-function parseYmToTimestamp(ymStr) {
-    if (!ymStr) return 0;
-    const clean = String(ymStr).trim().replace(/[-/]/g, '');
-    let year = 2026, month = 1;
-    if (clean.length === 4) {
-        year = parseInt(clean, 10);
-        month = 1;
-    } else if (clean.length >= 6) {
-        year = parseInt(clean.substring(0, 4), 10);
-        month = parseInt(clean.substring(4, 6), 10);
-    }
-    return new Date(year, month - 1, 1).getTime();
 }
 
 function renderPartnerRankChart(ptnHistory, delegation = null) {
@@ -750,8 +735,10 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
             actionBtns = `<span class="badge badge-info" title="本歷程同步自 ${primaryDisplayName}"><i class="fa-solid fa-arrows-rotate me-1"></i>共同經營同步</span>`;
         } else {
             actionBtns = `
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-alt"></i></button>
+                <div class="d-flex align-items-center justify-content-end gap-1">
+                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
             `;
         }
 
@@ -768,27 +755,28 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
             manager_legs: h.active_manager_legs_count !== null ? `<span class="tabular-nums">${h.active_manager_legs_count} 條</span>` : '-',
             pearl_legs: h.active_pearl_legs_count !== null ? `<span class="tabular-nums">${h.active_pearl_legs_count} 條</span>` : '-',
             recognition: h.company_recognition_date || '-',
-            notes: `${noteSyncTag}<span class="text-truncate d-inline-block" style="max-width: 140px;" title="${h.notes || ''}">${h.notes || '-'}</span>`,
+            notes: `<div class="cell-wrap">${noteSyncTag}<span>${h.notes || '-'}</span></div>`,
             actions: actionBtns
         };
     });
 
-    if (singlePartnerDataTable) {
-        singlePartnerDataTable.clear().rows.add(formatted).draw();
+    if (dataTablePartnerSingleHistory) {
+        dataTablePartnerSingleHistory.clear().rows.add(formatted).draw();
     } else {
-        singlePartnerDataTable = $('#partnerSingleHistoryTable').DataTable({
+        dataTablePartnerSingleHistory = $('#tablePartnerSingleHistory').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'previous', className: 'text-center' },
-                { data: 'new_rank', className: 'text-center' },
-                { data: 'effective_month' },
-                { data: 'consecutive', className: 'text-end' },
-                { data: 'cum_sv', className: 'text-end' },
-                { data: 'manager_legs', className: 'text-end' },
-                { data: 'pearl_legs', className: 'text-end' },
-                { data: 'recognition' },
-                { data: 'notes' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'previous', className: 'text-center', width: '110px' },
+                { data: 'new_rank', className: 'text-center', width: '110px' },
+                { data: 'effective_month', width: '100px' },
+                { data: 'consecutive', className: 'text-end', width: '95px' },
+                { data: 'cum_sv', className: 'text-end', width: '125px' },
+                { data: 'manager_legs', className: 'text-end', width: '95px' },
+                { data: 'pearl_legs', className: 'text-end', width: '95px' },
+                { data: 'recognition', width: '110px' },
+                { data: 'notes', width: '230px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ],
             searching: false,
             info: false,
@@ -807,8 +795,10 @@ function renderHistoryTable() {
         const newRank = appState.ranks.find(r => r.rank_id === h.new_rank_id);
 
         const actionBtns = `
-            <button class="btn btn-sm btn-outline-primary" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-alt"></i></button>
+            <div class="d-flex align-items-center justify-content-end gap-1">
+                <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
         `;
 
         return {
@@ -821,28 +811,29 @@ function renderHistoryTable() {
             manager_legs: h.active_manager_legs_count !== null ? `<span class="tabular-nums">${h.active_manager_legs_count} 條</span>` : '-',
             pearl_legs: h.active_pearl_legs_count !== null ? `<span class="tabular-nums">${h.active_pearl_legs_count} 條</span>` : '-',
             recognition: h.company_recognition_date || '-',
-            notes: `<span class="text-truncate d-inline-block" style="max-width: 160px;" title="${h.notes || ''}">${h.notes || '-'}</span>`,
+            notes: `<div class="cell-wrap"><span>${h.notes || '-'}</span></div>`,
             actions: actionBtns
         };
     });
 
-    if (historyDataTable) {
-        historyDataTable.clear().rows.add(formatted).draw();
+    if (dataTableRankHistory) {
+        dataTableRankHistory.clear().rows.add(formatted).draw();
     } else {
-        historyDataTable = $('#rankHistoryTable').DataTable({
+        dataTableRankHistory = $('#tableRankHistory').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'partner_name' },
-                { data: 'previous', className: 'text-center' },
-                { data: 'new_rank', className: 'text-center' },
-                { data: 'effective_month' },
-                { data: 'consecutive', className: 'text-end' },
-                { data: 'cum_sv', className: 'text-end' },
-                { data: 'manager_legs', className: 'text-end' },
-                { data: 'pearl_legs', className: 'text-end' },
-                { data: 'recognition' },
-                { data: 'notes' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'partner_name', width: '120px' },
+                { data: 'previous', className: 'text-center', width: '110px' },
+                { data: 'new_rank', className: 'text-center', width: '110px' },
+                { data: 'effective_month', width: '100px' },
+                { data: 'consecutive', className: 'text-end', width: '95px' },
+                { data: 'cum_sv', className: 'text-end', width: '125px' },
+                { data: 'manager_legs', className: 'text-end', width: '95px' },
+                { data: 'pearl_legs', className: 'text-end', width: '95px' },
+                { data: 'recognition', width: '110px' },
+                { data: 'notes', width: '230px' },
+                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
         });
     }
@@ -866,7 +857,7 @@ function initPartnerSelect2() {
         placeholder: '請選擇或搜尋夥伴...',
         selectedValue: $partnerSelect.val() || '',
         searchable: true,
-        dropdownParent: '#rankHistoryModal'
+        dropdownParent: '#modalRankHistory'
     });
 
     // 當新增狀態下更換夥伴時，動態重算其專屬晉升流水號
@@ -920,7 +911,7 @@ function openAddRankModal() {
     }
     
     $('#fieldPartnerId').val('').trigger('change');
-    new bootstrap.Modal(document.getElementById('rankHistoryModal')).show();
+    new bootstrap.Modal(document.getElementById('modalRankHistory')).show();
 }
 
 function openEditHistoryModal(historyId) {
@@ -962,7 +953,7 @@ function openEditHistoryModal(historyId) {
     $('#fieldPearlLegsSnapshot').val(item.active_pearl_legs_count !== null ? item.active_pearl_legs_count : '');
     $('#fieldNotes').val(item.notes || '');
 
-    new bootstrap.Modal(document.getElementById('rankHistoryModal')).show();
+    new bootstrap.Modal(document.getElementById('modalRankHistory')).show();
 }
 
 // ==========================================================================
@@ -1204,7 +1195,7 @@ async function saveRankHistoryItem() {
 
         // 11. 重繪視圖與關閉彈窗
         refreshView();
-        bootstrap.Modal.getInstance(document.getElementById('rankHistoryModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalRankHistory'))?.hide();
         AppToast.success(`晉升紀錄【${historyId}】已成功儲存，夥伴職級與配偶狀態已同步更新！`);
     } catch (err) {
         console.error('[org-ranks] 儲存晉升紀錄失敗:', err);

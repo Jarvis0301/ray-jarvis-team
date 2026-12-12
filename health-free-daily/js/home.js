@@ -14,7 +14,7 @@ const SPREADSHEET_ID = '1YOUR_GOOGLE_SHEET_ID_HERE';
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function() {
     // 1. 初始化 DataTable.js 最新動態表格
-    $('#eventsTable').DataTable({
+    $('#tableEvents').DataTable({
         "language": {
             "url": "https://cdn.datatables.net/plug-ins/1.13.7/i18n/zh-TW.json"
         },
@@ -26,45 +26,18 @@ window.addEventListener('AppReady', function() {
     });
 
     // 2. 初始化 Chart.js 健康防護矩陣雷達圖
-    const ctx = document.getElementById('healthRadarChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'radar',
-        data: {
+    if (typeof AppChart !== 'undefined') {
+        AppChart.render('healthRadarChart', AppChart.createRadar({
             labels: ['消化道保健', '全能免疫防護', '精力與體質調節', '晶亮守護', '循環順暢', '骨骼與關鍵'],
             datasets: [{
                 label: '產品配方覆蓋率 (%)',
                 data: [98, 95, 90, 88, 85, 92],
-                backgroundColor: 'rgba(16, 185, 129, 0.25)',
-                borderColor: '#10b981',
-                borderWidth: 2,
-                pointBackgroundColor: '#34d399',
-                pointBorderColor: '#ffffff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                r: {
-                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                    pointLabels: {
-                        color: '#f8fafc',
-                        font: { size: 12 }
-                    },
-                    ticks: {
-                        display: false,
-                        max: 100
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    labels: { color: '#f8fafc' }
-                }
-            }
-        }
-    });
+                color: '#10b981'
+            }],
+            maxVal: 100,
+            unit: '%'
+        }));
+    }
 
     // 3. PapaParse / Google 試算表資料解耦介面預留 (以 gviz/CSV 格式異步抓取動態)
     function fetchGoogleSheetNews(sheetId) {

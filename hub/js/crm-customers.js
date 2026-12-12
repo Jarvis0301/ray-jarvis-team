@@ -51,8 +51,8 @@ let personContactsList = [];
 let personLanguagesList = [];
 let orgRelationsList = [];
 
-let customerDataTable = null;
-let conversionsDataTable = null;
+let dataTableCustomer = null;
+let dataTableConversions = null;
 let activeViewingCustomerId = null;
 
 // ============================================================================
@@ -67,8 +67,8 @@ window.addEventListener('AppReady', async function () {
     populateNationalityDropdown('中華民國');
     populateEthnicityDropdown('華人');
     bindEvents();
-    initDynamicTableDragAndDrop('#form-contacts-dynamic-list', '.dynamic-contact-row');
-    initDynamicTableDragAndDrop('#form-languages-dynamic-list', '.dynamic-lang-row');
+    initDynamicTableDragAndDrop('#formContactsDynamicList', '.dynamic-contact-row');
+    initDynamicTableDragAndDrop('#formLanguagesDynamicList', '.dynamic-lang-row');
 
     // 讀取遠端雲端試算表資料
     await fetchGoogleSheetsData();
@@ -79,33 +79,33 @@ function bindEvents() {
     const filterDock = UI.initResponsiveFilterDock();
     let keywordTimer = null;
     $('.form-filter-control').on('change', function () {
-        if (this.id === 'filter-keyword') return;
+        if (this.id === 'filterKeyword') return;
         refreshView();
     });
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         clearTimeout(keywordTimer);
         keywordTimer = setTimeout(() => refreshView(), 180);
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-customer-type').val('ALL');
-        $('#filter-pipeline-stage').val('ALL');
-        $('#filter-status').val('ALL');
-        $('#filter-source-channel').val('ALL');
-        $('#filter-assigned-partner').val('ALL').trigger('change.select2');
-        $('#filter-gender').val('ALL');
-        $('#filter-nationality').val('ALL').trigger('change.select2');
-        $('#filter-current-residence').val('ALL').trigger('change.select2');
-        $('#filter-identity-type').val('ALL');
-        $('#filter-usage-identity').val('ALL');
-        $('#filter-health-status').val('ALL');
-        $('#filter-financial-status').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterCustomerType').val('ALL');
+        $('#filterPipelineStage').val('ALL');
+        $('#filterStatus').val('ALL');
+        $('#filterSourceChannel').val('ALL');
+        $('#filterAssignedPartner').val('ALL').trigger('change.select2');
+        $('#filterGender').val('ALL');
+        $('#filterNationality').val('ALL').trigger('change.select2');
+        $('#filterCurrentResidence').val('ALL').trigger('change.select2');
+        $('#filterIdentityType').val('ALL');
+        $('#filterUsageIdentity').val('ALL');
+        $('#filterHealthStatus').val('ALL');
+        $('#filterFinancialStatus').val('ALL');
+        $('#filterKeyword').val('');
         filterDock.refresh();
         refreshView();
     });
 
-    $('#filter-assigned-partner, #filter-nationality, #filter-current-residence')
+    $('#filterAssignedPartner, #filterNationality, #filterCurrentResidence')
         .off('select2:clear')
         .on('select2:clear', function () {
             const $this =$(this);
@@ -116,46 +116,46 @@ function bindEvents() {
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#container-table-view' && customerDataTable) {
-            customerDataTable.columns.adjust().draw();
-        } else if (target === '#container-conversions-view' && conversionsDataTable) {
-            conversionsDataTable.columns.adjust().draw();
-        } else if (target === '#container-charts-view') {
+        if (target === '#containerTableView' && dataTableCustomer) {
+            dataTableCustomer.columns.adjust().draw();
+        } else if (target === '#containerConversionsView' && dataTableConversions) {
+            dataTableConversions.columns.adjust().draw();
+        } else if (target === '#containerChartsView') {
             renderChartsView();
         }
     });
 
     // 表單性別與預設頭像連動
-    $('#form-gender').on('change', function () {
+    $('#formGender').on('change', function () {
         const selectedGender = $(this).val();
-        const currentUrl = $('#form-avatar-url').val().trim();
+        const currentUrl = $('#formAvatarUrl').val().trim();
         if (!currentUrl || Object.values(DEFAULT_AVATARS).includes(currentUrl)) {
             const newAvatar = getDefaultAvatar(selectedGender);
-            $('#form-preview-avatar').attr('src', newAvatar);
+            $('#formPreviewAvatar').attr('src', newAvatar);
         }
     });
 
-    $('#form-avatar-url').on('input', function () {
+    $('#formAvatarUrl').on('input', function () {
         const url = $(this).val().trim();
-        const gender = $('#form-gender').val() || '男';
-        $('#form-preview-avatar').attr('src', url || getDefaultAvatar(gender));
+        const gender = $('#formGender').val() || '男';
+        $('#formPreviewAvatar').attr('src', url || getDefaultAvatar(gender));
     });
 
     // 存歿狀態連動身故日期
-    $('#form-life-status').on('change', function () {
+    $('#formLifeStatus').on('change', function () {
         if ($(this).val() === '身故') {
-            $('#deceased-date-container').slideDown(200);
+            $('#deceasedDateContainer').slideDown(200);
         } else {
-            $('#deceased-date-container').slideUp(200);
-            $('#form-deceased-date').val('');
+            $('#deceasedDateContainer').slideUp(200);
+            $('#formDeceasedDate').val('');
         }
     });
 
     // 客戶表單送出監聽
-    $('#customerForm').on('submit', submitCustomerForm);
+    $('#formCustomer').on('submit', submitCustomerForm);
 
-    $('#btn-view-to-edit').on('click', function () {
-        bootstrap.Modal.getInstance(document.getElementById('customerViewModal'))?.hide();
+    $('#btnViewToEdit').on('click', function () {
+        bootstrap.Modal.getInstance(document.getElementById('modalCustomerView'))?.hide();
         if (activeViewingCustomerId) {
             setTimeout(() => openCustomerModalForEdit(activeViewingCustomerId), 250);
         }
@@ -294,59 +294,59 @@ function populateRegionDropdowns() {
     });
 
     UISelectOptions.core.render({
-        target: '#filter-current-residence',
+        target: '#filterCurrentResidence',
         data: regionOptions,
         valueKey: 'id',
         textKey: 'name',
         groupKey: 'group',
         grouped: true,
         placeholder: '全部地區',
-        selectedValue: $('#filter-current-residence').val() || 'ALL',
+        selectedValue: $('#filterCurrentResidence').val() || 'ALL',
         searchable: true,
         allowClear: true
     });
 
     // 2. 表單：現居地與家鄉
     UISelectOptions.geo.populateRegionsDropdown({
-        target: '#form-current-residence',
+        target: '#formCurrentResidence',
         placeholder: '請選擇或輸入居住地...',
         customRegions: customRegions,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 
     UISelectOptions.geo.populateRegionsDropdown({
-        target: '#form-hometown',
+        target: '#formHometown',
         placeholder: '請選擇或輸入家鄉...',
         customRegions: customRegions,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
 function populateNationalityDropdown(selectedValue = '中華民國') {
     const defaultNationalities = ['中華民國', '馬來西亞', '新加坡', '中國', '日本', '其他'];
     UISelectOptions.core.render({
-        target: '#form-nationality',
+        target: '#formNationality',
         data: defaultNationalities,
         placeholder: '請選擇或輸入國籍...',
         selectedValue: selectedValue,
         searchable: true,
         creatable: true,
         grouped: false,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
 function populateEthnicityDropdown(selectedValue = '華人') {
     const defaultEthnicities = ['華人', '馬來人', '印度人', '原住民', '其他'];
     UISelectOptions.core.render({
-        target: '#form-ethnicity',
+        target: '#formEthnicity',
         data: defaultEthnicities,
         placeholder: '請選擇或輸入種族...',
         selectedValue: selectedValue,
         searchable: true,
         creatable: true,
         grouped: false,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
@@ -384,12 +384,12 @@ function populateNationalityFilter() {
     ];
 
     UISelectOptions.core.render({
-        target: '#filter-nationality',
+        target: '#filterNationality',
         data: natOptions,
         valueKey: 'id',
         textKey: 'name',
         placeholder: '全部國籍',
-        selectedValue: $('#filter-nationality').val() || 'ALL',
+        selectedValue: $('#filterNationality').val() || 'ALL',
         searchable: true,
         allowClear: true
     });
@@ -405,47 +405,47 @@ function populateDynamicSelects() {
     ];
 
     UISelectOptions.core.render({
-        target: '#filter-assigned-partner',
+        target: '#filterAssignedPartner',
         data: partnerOptions,
         valueKey: 'id',
         textKey: 'name',
         placeholder: '全體夥伴',
-        selectedValue: $('#filter-assigned-partner').val() || 'ALL',
+        selectedValue: $('#filterAssignedPartner').val() || 'ALL',
         searchable: true,
         allowClear: true
     });
 
     // 表單負責夥伴
     UISelectOptions.partner.populate({
-        target: '#form-assigned-partner-id',
+        target: '#formAssignedPartnerId',
         partners: partnerMasterList,
         persons: personMasterList,
         displayMode: 2, // 模式 2：姓名 (member no) [partner id]
         placeholder: '(無)',
         searchable: true,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 
     // 結轉夥伴引薦人
     UISelectOptions.partner.populate({
-        target: '#convert-sponsor-id',
+        target: '#convertSponsorId',
         partners: partnerMasterList,
         persons: personMasterList,
         displayMode: 2, // 模式 2：姓名 (member no) [partner id]
         placeholder: '(無)',
         searchable: true,
-        dropdownParent: '#customerConvertModal'
+        dropdownParent: '#modalCustomerConvert'
     });
 
     // 轉介推薦人（改用 UISelectOptions 客戶選單）
     UISelectOptions.customer.populate({
-        target: '#form-source-referrer-id',
+        target: '#formSourceReferrerId',
         customers: customersList,
         persons: personMasterList,
         displayMode: 2, // 模式 2：姓名 (member no) [partner id]
         placeholder: '(無)',
         searchable: true,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
@@ -684,19 +684,19 @@ function formatEmpty(val, placeholder = '-') {
 // 7. 複合篩選與畫面重繪 (Filters & Rendering)
 // ============================================================================
 function getFilteredCustomers() {
-    const fResidence = $('#filter-current-residence').val();
-    const fType = $('#filter-customer-type').val();
-    const fIdentity = $('#filter-identity-type').val();
-    const fUsage = $('#filter-usage-identity').val();
-    const fHealth = $('#filter-health-status').val();
-    const fFinancial = $('#filter-financial-status').val();
-    const fStage = $('#filter-pipeline-stage').val();
-    const fChannel = $('#filter-source-channel').val();
-    const fStatus = $('#filter-status').val();
-    const fPartner = $('#filter-assigned-partner').val();
-    const fGender = $('#filter-gender').val();
-    const fNationality = $('#filter-nationality').val();
-    const keyword = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const fResidence = $('#filterCurrentResidence').val();
+    const fType = $('#filterCustomerType').val();
+    const fIdentity = $('#filterIdentityType').val();
+    const fUsage = $('#filterUsageIdentity').val();
+    const fHealth = $('#filterHealthStatus').val();
+    const fFinancial = $('#filterFinancialStatus').val();
+    const fStage = $('#filterPipelineStage').val();
+    const fChannel = $('#filterSourceChannel').val();
+    const fStatus = $('#filterStatus').val();
+    const fPartner = $('#filterAssignedPartner').val();
+    const fGender = $('#filterGender').val();
+    const fNationality = $('#filterNationality').val();
+    const keyword = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return customersList.filter(c => {
         const person = getPersonMaster(c.person_id);
@@ -751,7 +751,7 @@ function refreshView() {
     reloadConversionsDataTable(conversionsList);
     
     // 若當前在統計圖表頁籤，即時重繪圖表
-    if ($('#container-charts-view').hasClass('active')) {
+    if ($('#containerChartsView').hasClass('active')) {
         renderChartsView(filtered);
     }
 }
@@ -764,17 +764,17 @@ function updateHudCounters() {
     const seed = customersList.filter(c => c.customer_type === '事業種子').length;
     const converted = customersList.filter(c => c.customer_type === '已轉夥伴').length;
 
-    $('#hud-total-customers').text(total.toLocaleString());
-    $('#hud-potential-customers').text(potential.toLocaleString()); // ★ 新增
-    $('#hud-retail-customers').text(retail.toLocaleString());
-    $('#hud-vip-customers').text(vip.toLocaleString());
-    $('#hud-seed-customers').text(seed.toLocaleString());
-    $('#hud-converted-customers').text(converted.toLocaleString());
+    $('#hudTotalCustomers').text(total.toLocaleString());
+    $('#hudPotentialCustomers').text(potential.toLocaleString()); // ★ 新增
+    $('#hudRetailCustomers').text(retail.toLocaleString());
+    $('#hudVipCustomers').text(vip.toLocaleString());
+    $('#hudSeedCustomers').text(seed.toLocaleString());
+    $('#hudConvertedCustomers').text(converted.toLocaleString());
 }
 
 function renderCardsView(dataList) {
     $('#customerCardsCount').text((dataList ? dataList.length : 0).toLocaleString());
-    const $container = $('#customer-cards-grid').empty();
+    const $container = $('#customerCardsGrid').empty();
     if (!dataList || dataList.length === 0) {
         $container.html('<div class="col-12 text-center text-muted py-5"><i class="fa-solid fa-user-slash fa-2x mb-2"></i><br>目前條件下無符合之客戶記錄</div>');
         return;
@@ -909,10 +909,10 @@ function formatCustomerTableRow(c) {
 function reloadCustomerDataTable(dataList) {
     const formatted = dataList.map(c => formatCustomerTableRow(c));
 
-    if (customerDataTable) {
-        customerDataTable.clear().rows.add(formatted).draw();
+    if (dataTableCustomer) {
+        dataTableCustomer.clear().rows.add(formatted).draw();
     } else {
-        customerDataTable = $('#customer-datatable').DataTable({
+        dataTableCustomer = $('#tableCustomer').DataTable({
             data: formatted,
             columns: [
                 { data: 'customer_info' },
@@ -950,29 +950,30 @@ function formatConversionTableRow(cv) {
         sponsor: `<span class="text-info fw-bold">${sponsorNameOnly}</span>`,
         spend: `<span class="text-price-total">NT$ ${spend.toLocaleString()}</span>`,
         sv: `<span class="text-sv-total">${sv.toLocaleString()} SV</span>`,
-        notes: `<span class="small">${cv.conversion_notes || '-'}</span>`
+        notes: `<div class="small cell-wrap">${cv.conversion_notes || '-'}</div>`
     };
 }
 
 function reloadConversionsDataTable(conversionsList) {
     const formatted = conversionsList.map(cv => formatConversionTableRow(cv));
 
-    if (conversionsDataTable) {
-        conversionsDataTable.clear().rows.add(formatted).draw();
+    if (dataTableConversions) {
+        dataTableConversions.clear().rows.add(formatted).draw();
     } else {
-        conversionsDataTable = $('#conversions-datatable').DataTable({
+        dataTableConversions = $('#tableConversions').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'customer_name' },
-                { data: 'customer_id' },
-                { data: 'partner_id' },
-                { data: 'conversion_type', className: 'text-center' },
-                { data: 'conversion_date', className: 'text-center' },
-                { data: 'contract_no' },
-                { data: 'sponsor' },
-                { data: 'spend', className: 'text-end text-price-total' },
-                { data: 'sv', className: 'text-end text-sv-total' },
-                { data: 'notes' }
+                { data: 'customer_name', width: '120px' },
+                { data: 'customer_id', width: '110px' },
+                { data: 'partner_id', width: '110px' },
+                { data: 'conversion_type', className: 'text-center', width: '100px' },
+                { data: 'conversion_date', className: 'text-center', width: '110px' },
+                { data: 'contract_no', width: '125px' },
+                { data: 'sponsor', width: '110px' },
+                { data: 'spend', className: 'text-end text-price-total', width: '115px' },
+                { data: 'sv', className: 'text-end text-sv-total', width: '100px' },
+                { data: 'notes', width: '220px' }
             ]
         });
     }
@@ -982,7 +983,7 @@ function reloadConversionsDataTable(conversionsList) {
 // 8. 動態子表控制器 (Dynamic Tables: 通訊與語言)
 // ============================================================================
 function addContactTableRow(contact = {}) {
-    const $container = $('#form-contacts-dynamic-list');
+    const $container = $('#formContactsDynamicList');
     const categories = ['ID', '顯示名稱', '連結'];
     const currentPlatform = contact.platform_name || 'LINE';
     const categoryOptions = categories.map(c => `<option value="${c}" ${c === (contact.category || 'ID') ? 'selected' : ''}>${c}</option>`).join('');
@@ -1043,12 +1044,12 @@ function addContactTableRow(contact = {}) {
         searchable: true,
         creatable: true,
         grouped: false,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
 function addLanguageTableRow(lang = {}) {
-    const $container = $('#form-languages-dynamic-list');
+    const $container = $('#formLanguagesDynamicList');
     const currentLang = lang.language_name || '中文';
     const levels = ['精通', '流利', '普通', '略懂', '不會'];
     const buildLevelOptions = (selectedVal) => levels.map(lv => `<option value="${lv}" ${lv === (selectedVal || '普通') ? 'selected' : ''}>${lv}</option>`).join('');
@@ -1110,7 +1111,7 @@ function addLanguageTableRow(lang = {}) {
         searchable: true,
         creatable: true,
         grouped: false,
-        dropdownParent: '#customerDetailModal'
+        dropdownParent: '#modalCustomerDetail'
     });
 }
 
@@ -1122,109 +1123,109 @@ function openCustomerModalForCreate() {
     populateNationalityDropdown('中華民國');
     populateEthnicityDropdown('華人');
 
-    $('#customerModalTitle').html('<i class="fa-solid fa-user-plus text-primary me-1"></i>新增客戶');
-    $('#form-submit-btn').show();
-    $('#form-mode').val('CREATE');
-    $('#customerForm')[0].reset();
+    $('#modalCustomerModalTitle').html('<i class="fa-solid fa-user-plus text-primary me-1"></i>新增客戶');
+    $('#btnFormSubmit').show();
+    $('#formMode').val('CREATE');
+    $('#formCustomer')[0].reset();
 
     const autoCustomerId = generateNextCustomerId();
     const autoPersonId = generateNextPersonId();
 
-    $('#form-customer-id').val(autoCustomerId).prop('readonly', true);
-    $('#form-person-id').val(autoPersonId).prop('readonly', true);
+    $('#formCustomerId').val(autoCustomerId).prop('readonly', true);
+    $('#formPersonId').val(autoPersonId).prop('readonly', true);
 
-    $('#form-identity-type').val('客戶');
-    $('#form-usage-identity').val('消費者');
-    $('#form-gender').val('男');
-    $('#form-avatar-url').val('');
-    $('#form-preview-avatar').attr('src', getDefaultAvatar('男'));
+    $('#formIdentityType').val('客戶');
+    $('#formUsageIdentity').val('消費者');
+    $('#formGender').val('男');
+    $('#formAvatarUrl').val('');
+    $('#formPreviewAvatar').attr('src', getDefaultAvatar('男'));
 
-    setSelect2TagVal('#form-nationality', '中華民國');
-    setSelect2TagVal('#form-ethnicity', '華人');
-    setSelect2TagVal('#form-current-residence', '');
-    setSelect2TagVal('#form-hometown', '');
+    setSelect2TagVal('#formNationality', '中華民國');
+    setSelect2TagVal('#formEthnicity', '華人');
+    setSelect2TagVal('#formCurrentResidence', '');
+    setSelect2TagVal('#formHometown', '');
 
-    $('#form-marital-status').val('');
-    $('#form-life-status').val('存活').trigger('change');
-    $('#form-deceased-date').val('');
+    $('#formMaritalStatus').val('');
+    $('#formLifeStatus').val('存活').trigger('change');
+    $('#formDeceasedDate').val('');
 
-    $('#form-customer-type').val('潛在對象');
-    $('#form-pipeline-stage').val('新線索');
-    $('#form-source-channel').val('線上陌開');
-    $('#form-source-referrer-id').val('').trigger('change');
-    $('#form-status').val('活躍跟進');
-    $('#form-assigned-partner-id').val('').trigger('change');
+    $('#formCustomerType').val('潛在對象');
+    $('#formPipelineStage').val('新線索');
+    $('#formSourceChannel').val('線上陌開');
+    $('#formSourceReferrerId').val('').trigger('change');
+    $('#formStatus').val('活躍跟進');
+    $('#formAssignedPartnerId').val('').trigger('change');
 
-    $('#form-customer-tags').val('');
-    $('#form-notes').val('');
-    $('#form-customer-notes').val('');
+    $('#formCustomerTags').val('');
+    $('#formNotes').val('');
+    $('#formCustomerNotes').val('');
 
-    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    $('#form-contacts-dynamic-list').empty();
-    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    $('#form-languages-dynamic-list').empty();
+    $('#formContactsDynamicList').find('select.select2-hidden-accessible').select2('destroy');
+    $('#formContactsDynamicList').empty();
+    $('#formLanguagesDynamicList').find('select.select2-hidden-accessible').select2('destroy');
+    $('#formLanguagesDynamicList').empty();
 
     $('#customerEditTabs button:first').tab('show');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('customerDetailModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCustomerDetail')).show();
 }
 
 function populateCustomerPersonFields(person) {
-    $('#form-person-id').val(person.person_id || '').prop('readonly', true);
+    $('#formPersonId').val(person.person_id || '').prop('readonly', true);
 
-    $('#form-name-zh').val(person.name_zh || '');
-    $('#form-name-en').val(person.name_en || '');
-    $('#form-preferred-name').val(person.preferred_name || '');
-    $('#form-display-name').val(person.display_name || '');
-    $('#form-identity-type').val(person.identity_type || '客戶');
-    $('#form-usage-identity').val(person.usage_identity || '消費者');
-    $('#form-gender').val(person.gender || '男');
+    $('#formNameZh').val(person.name_zh || '');
+    $('#formNameEn').val(person.name_en || '');
+    $('#formPreferredName').val(person.preferred_name || '');
+    $('#formDisplayName').val(person.display_name || '');
+    $('#formIdentityType').val(person.identity_type || '客戶');
+    $('#formUsageIdentity').val(person.usage_identity || '消費者');
+    $('#formGender').val(person.gender || '男');
 
-    $('#form-birthday').val(AppDate.toDisplay(person.birthday, ''));
+    $('#formBirthday').val(AppDate.toDisplay(person.birthday, ''));
 
     let natVal = person.nationality || '中華民國';
     if (natVal === '台灣' || natVal === 'TW') natVal = '中華民國';
     populateNationalityDropdown(natVal);
     populateEthnicityDropdown(person.ethnicity || '華人');
 
-    setSelect2TagVal('#form-nationality', natVal);
-    setSelect2TagVal('#form-ethnicity', person.ethnicity || '華人');
-    setSelect2TagVal('#form-current-residence', person.current_residence || '');
-    setSelect2TagVal('#form-hometown', person.hometown || '');
+    setSelect2TagVal('#formNationality', natVal);
+    setSelect2TagVal('#formEthnicity', person.ethnicity || '華人');
+    setSelect2TagVal('#formCurrentResidence', person.current_residence || '');
+    setSelect2TagVal('#formHometown', person.hometown || '');
 
-    $('#form-marital-status').val(person.marital_status || '');
-    $('#form-life-status').val(person.life_status || '存活').trigger('change');
-    $('#form-deceased-date').val(AppDate.toDisplay(person.deceased_date, ''));
+    $('#formMaritalStatus').val(person.marital_status || '');
+    $('#formLifeStatus').val(person.life_status || '存活').trigger('change');
+    $('#formDeceasedDate').val(AppDate.toDisplay(person.deceased_date, ''));
 
-    $('#form-health-status').val(person.health_status || '良好');
-    $('#form-financial-status').val(person.financial_status || '穩定');
-    $('#form-contact-address').val(person.contact_address || '');
-    $('#form-met-date').val(AppDate.toInput(person.met_date));
-    $('#form-met-reason').val(person.met_reason || '');
+    $('#formHealthStatus').val(person.health_status || '良好');
+    $('#formFinancialStatus').val(person.financial_status || '穩定');
+    $('#formContactAddress').val(person.contact_address || '');
+    $('#formMetDate').val(AppDate.toInput(person.met_date));
+    $('#formMetReason').val(person.met_reason || '');
 
     const gender = person.gender || '男';
     const avatar = person.avatar_url || '';
-    $('#form-avatar-url').val(avatar);
-    $('#form-preview-avatar').attr('src', avatar || getDefaultAvatar(gender));
+    $('#formAvatarUrl').val(avatar);
+    $('#formPreviewAvatar').attr('src', avatar || getDefaultAvatar(gender));
 
-    $('#form-phone').val(person.phone || '');
-    $('#form-email').val(person.email || '');
-    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    $('#form-contacts-dynamic-list').empty();
+    $('#formPhone').val(person.phone || '');
+    $('#formEmail').val(person.email || '');
+    $('#formContactsDynamicList').find('select.select2-hidden-accessible').select2('destroy');
+    $('#formContactsDynamicList').empty();
     personContactsList.filter(c => c.person_id === person.person_id).forEach(c => addContactTableRow(c));
 
-    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    $('#form-languages-dynamic-list').empty();
+    $('#formLanguagesDynamicList').find('select.select2-hidden-accessible').select2('destroy');
+    $('#formLanguagesDynamicList').empty();
     personLanguagesList.filter(l => l.person_id === person.person_id).forEach(l => addLanguageTableRow(l));
 
-    $('#form-highest-education').val(person.highest_education || '');
-    $('#form-graduated-school').val(person.graduated_school || '');
-    $('#form-graduation-status').val(person.graduation_status || '');
-    $('#form-occupation-background').val(person.occupation_background || '');
-    $('#form-career-education-notes').val(person.career_education_notes || '');
-    $('#form-health-notes').val(person.health_notes || '');
-    $('#form-financial-notes').val(person.financial_notes || '');
-    $('#form-consumption-notes').val(person.consumption_notes || '');
-    $('#form-notes').val(person.notes || '');
+    $('#formHighestEducation').val(person.highest_education || '');
+    $('#formGraduatedSchool').val(person.graduated_school || '');
+    $('#formGraduationStatus').val(person.graduation_status || '');
+    $('#formOccupationBackground').val(person.occupation_background || '');
+    $('#formCareerEducationNotes').val(person.career_education_notes || '');
+    $('#formHealthNotes').val(person.health_notes || '');
+    $('#formFinancialNotes').val(person.financial_notes || '');
+    $('#formConsumptionNotes').val(person.consumption_notes || '');
+    $('#formNotes').val(person.notes || '');
 }
 
 function openCustomerModalForCreateFromPerson(personId) {
@@ -1244,7 +1245,7 @@ function openCustomerModalForCreateFromPerson(personId) {
     openCustomerModalForCreate();
     populateCustomerPersonFields(person);
     const dispName = EntityResolver.person(person.person_id, personMasterList, 1);
-    $('#customerModalTitle').html(`<i class="fa-solid fa-user-plus text-success me-1"></i>補建客戶檔案 - ${dispName}`);
+    $('#modalCustomerModalTitle').html(`<i class="fa-solid fa-user-plus text-success me-1"></i>補建客戶檔案 - ${dispName}`);
 }
 
 function openCustomerModalForEdit(customerId) {
@@ -1257,28 +1258,28 @@ function openCustomerModalForEdit(customerId) {
     populateDynamicSelects();
 
     const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
-    $('#customerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
-    $('#form-submit-btn').show();
-    $('#form-mode').val('UPDATE');
+    $('#modalCustomerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
+    $('#btnFormSubmit').show();
+    $('#formMode').val('UPDATE');
 
     populateCustomerPersonFields(person);
-    $('#form-customer-id').val(customer.customer_id).prop('readonly', true);
-    $('#form-person-id').val(person.person_id || customer.person_id).prop('readonly', true);
+    $('#formCustomerId').val(customer.customer_id).prop('readonly', true);
+    $('#formPersonId').val(person.person_id || customer.person_id).prop('readonly', true);
 
     // 客戶主檔
-    $('#form-customer-type').val(customer.customer_type || '潛在對象');
-    $('#form-pipeline-stage').val(customer.pipeline_stage || '新線索');
-    $('#form-source-channel').val(customer.source_channel || '線上陌開');
-    $('#form-source-referrer-id').val(customer.source_referrer_id || '').trigger('change');
-    $('#form-assigned-partner-id').val(customer.assigned_partner_id || '').trigger('change');
-    $('#form-status').val(customer.status || '活躍跟進');
-    $('#form-first-order-date').val(AppDate.toInput(customer.first_order_date));
-    $('#form-last-contact-date').val(AppDate.toInput(customer.last_contact_date));
-    $('#form-customer-tags').val(customer.customer_tags || '');
-    $('#form-customer-notes').val(customer.notes || '');
+    $('#formCustomerType').val(customer.customer_type || '潛在對象');
+    $('#formPipelineStage').val(customer.pipeline_stage || '新線索');
+    $('#formSourceChannel').val(customer.source_channel || '線上陌開');
+    $('#formSourceReferrerId').val(customer.source_referrer_id || '').trigger('change');
+    $('#formAssignedPartnerId').val(customer.assigned_partner_id || '').trigger('change');
+    $('#formStatus').val(customer.status || '活躍跟進');
+    $('#formFirstOrderDate').val(AppDate.toInput(customer.first_order_date));
+    $('#formLastContactDate').val(AppDate.toInput(customer.last_contact_date));
+    $('#formCustomerTags').val(customer.customer_tags || '');
+    $('#formCustomerNotes').val(customer.notes || '');
 
     $('#customerEditTabs button:first').tab('show');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('customerDetailModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCustomerDetail')).show();
 }
 
 function openCustomerModalForView(customerId) {
@@ -1289,63 +1290,63 @@ function openCustomerModalForView(customerId) {
     const avatarUrl = person.avatar_url || getDefaultAvatar(gender);
 
     activeViewingCustomerId = customerId;
-    $('#view-header-cust-id').text(`[${customer.customer_id} / ${person.person_id || '無個人ID'}]`);
+    $('#viewHeaderCustId').text(`[${customer.customer_id} / ${person.person_id || '無個人ID'}]`);
     
     // 預設頭貼與名稱
-    $('#view-avatar').attr('src', avatarUrl);
-    $('#view-name').text(EntityResolver.customer(customer, customersList, personMasterList, 1) || '（未具名客戶）');
-    $('#view-name-zh').html(formatEmpty(person.name_zh));
-    $('#view-name-en').html(formatEmpty(person.name_en));
-    $('#view-name-pref').html(formatEmpty(person.preferred_name));
-    $('#view-name-display').html(formatEmpty(person.display_name));
+    $('#viewAvatar').attr('src', avatarUrl);
+    $('#viewName').text(EntityResolver.customer(customer, customersList, personMasterList, 1) || '（未具名客戶）');
+    $('#viewNameZh').html(formatEmpty(person.name_zh));
+    $('#viewNameEn').html(formatEmpty(person.name_en));
+    $('#viewNamePref').html(formatEmpty(person.preferred_name));
+    $('#viewNameDisplay').html(formatEmpty(person.display_name));
 
-    $('#view-badge-type').html(UIBadges.customer.type(customer.customer_type));
-    $('#view-badge-stage').html(UIBadges.customer.pipelineStage(customer.pipeline_stage));
-    $('#view-badge-status').html(UIBadges.customer.status(customer.status));
+    $('#viewBadgeType').html(UIBadges.customer.type(customer.customer_type));
+    $('#viewBadgeStage').html(UIBadges.customer.pipelineStage(customer.pipeline_stage));
+    $('#viewBadgeStatus').html(UIBadges.customer.status(customer.status));
 
     // 左欄：個人主檔 (比照 org-partners)
-    $('#view-person-id').text(person.person_id || customer.person_id);
-    $('#view-identity-usage').html(`${formatEmpty(person.identity_type, '客戶')} / ${formatEmpty(person.usage_identity, '消費者')}`);
+    $('#viewPersonId').text(person.person_id || customer.person_id);
+    $('#viewIdentityUsage').html(`${formatEmpty(person.identity_type, '客戶')} / ${formatEmpty(person.usage_identity, '消費者')}`);
     
     const birthdayDisplay = AppDate.toDisplay(person.birthday, '');
     const age = AppDate.calculateAge(person.birthday, person.deceased_date);
     const ageStr = (age !== null) ? ` (${age} 歲)` : '';
     const bDayText = birthdayDisplay ? `${birthdayDisplay}${ageStr}` : '未填生日';
-    $('#view-gender-birthday-age').html(`${formatEmpty(gender)} ‧ ${formatEmpty(bDayText)}`);
-    $('#view-marital-status').html(formatEmpty(person.marital_status));
+    $('#viewGenderBirthdayAge').html(`${formatEmpty(gender)} ‧ ${formatEmpty(bDayText)}`);
+    $('#viewMaritalStatus').html(formatEmpty(person.marital_status));
     
     if (person.life_status === '身故') {
         const dDate = person.deceased_date ? ` (${AppDate.toDisplay(person.deceased_date)})` : '';
-        $('#view-life-status').html(`<span class="badge badge-danger"><i class="fa-solid fa-ribbon me-1"></i>身故</span>${dDate}`);
+        $('#viewLifeStatus').html(`<span class="badge badge-danger"><i class="fa-solid fa-ribbon me-1"></i>身故</span>${dDate}`);
     } else {
-        $('#view-life-status').html('<span class="badge badge-success-subtle"><i class="fa-solid fa-heart me-1"></i>存活</span>');
+        $('#viewLifeStatus').html('<span class="badge badge-success-subtle"><i class="fa-solid fa-heart me-1"></i>存活</span>');
     }
 
-    $('#view-nationality-ethnicity').html(`${formatEmpty(person.nationality, '中華民國')} ‧ ${formatEmpty(person.ethnicity, '華人')}`);
+    $('#viewNationalityEthnicity').html(`${formatEmpty(person.nationality, '中華民國')} ‧ ${formatEmpty(person.ethnicity, '華人')}`);
     const hometownText = person.hometown ? `${person.hometown} → ` : '';
-    $('#view-residence-full').html(formatEmpty(`${hometownText}${person.current_residence || ''}`, '未設定'));
-    $('#view-contact-address').html(formatEmpty(person.contact_address));
-    $('#view-met-date').html(formatEmpty(AppDate.toDisplay(person.met_date, '')));
-    $('#view-met-reason').html(formatEmpty(person.met_reason));
-    $('#view-health-status').html(UIBadges.person.healthStatus(person.health_status));
-    $('#view-financial-status').html(UIBadges.person.financialStatus(person.financial_status));
+    $('#viewResidenceFull').html(formatEmpty(`${hometownText}${person.current_residence || ''}`, '未設定'));
+    $('#viewContactAddress').html(formatEmpty(person.contact_address));
+    $('#viewMetDate').html(formatEmpty(AppDate.toDisplay(person.met_date, '')));
+    $('#viewMetReason').html(formatEmpty(person.met_reason));
+    $('#viewHealthStatus').html(UIBadges.person.healthStatus(person.health_status));
+    $('#viewFinancialStatus').html(UIBadges.person.financialStatus(person.financial_status));
 
     // 右欄：客戶資訊 (替換葡眾組織)
-    $('#view-customer-id').text(customer.customer_id);
-    $('#view-info-customer-type').html(UIBadges.customer.type(customer.customer_type));
-    $('#view-info-pipeline-stage').html(UIBadges.customer.pipelineStage(customer.pipeline_stage));
-    $('#view-info-status').html(UIBadges.customer.status(customer.status));
-    $('#view-source-channel').text(customer.source_channel || '-');
-    $('#view-referrer-id').text(EntityResolver.customer(customer.source_referrer_id, customersList, personMasterList, 2));
-    $('#view-assigned-partner').text(EntityResolver.partner(customer.assigned_partner_id, partnerMasterList, personMasterList, 2));
-    $('#view-first-order').text(AppDate.toDisplay(customer.first_order_date, '-'));
-    $('#view-last-contact').text(AppDate.toDisplay(customer.last_contact_date, '-'));
+    $('#viewCustomerId').text(customer.customer_id);
+    $('#viewInfoCustomerType').html(UIBadges.customer.type(customer.customer_type));
+    $('#viewInfoPipelineStage').html(UIBadges.customer.pipelineStage(customer.pipeline_stage));
+    $('#viewInfoStatus').html(UIBadges.customer.status(customer.status));
+    $('#viewSourceChannel').text(customer.source_channel || '-');
+    $('#viewReferrerId').text(EntityResolver.customer(customer.source_referrer_id, customersList, personMasterList, 2));
+    $('#viewAssignedPartner').text(EntityResolver.partner(customer.assigned_partner_id, partnerMasterList, personMasterList, 2));
+    $('#viewFirstOrder').text(AppDate.toDisplay(customer.first_order_date, '-'));
+    $('#viewLastContact').text(AppDate.toDisplay(customer.last_contact_date, '-'));
 
     // 通訊與社群管道 (比照 org-partners)
-    $('#view-phone').html(person.phone ? `<a href="tel:${person.phone}" class="text-info text-decoration-none">${person.phone}</a>` : '<span class="text-muted">未填寫</span>');
-    $('#view-email').html(person.email ? `<a href="mailto:${person.email}" class="text-info text-decoration-none">${person.email}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewPhone').html(person.phone ? `<a href="tel:${person.phone}" class="text-info text-decoration-none">${person.phone}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewEmail').html(person.email ? `<a href="mailto:${person.email}" class="text-info text-decoration-none">${person.email}</a>` : '<span class="text-muted">未填寫</span>');
 
-    const $contactsWrap = $('#view-contacts-list-wrap').empty();
+    const $contactsWrap = $('#viewContactsListWrap').empty();
     const contacts = personContactsList.filter(c => c.person_id === person.person_id);
     if (contacts.length > 0) {
         contacts.forEach(c => {
@@ -1370,15 +1371,15 @@ function openCustomerModalForView(customerId) {
 
     // 語言溝通列表 (比照 org-partners)
     const langs = personLanguagesList.filter(l => l.person_id === person.person_id);
-    UI.renderLanguageList('#view-languages-list-wrap', langs, '暫無語言評級紀錄');
+    UI.renderLanguageList('#viewLanguagesListWrap', langs, '暫無語言評級紀錄');
 
     // 學經歷背景 (比照 org-partners)
     const educationHtml = `${formatEmpty(person.graduated_school, '未填寫')} / ${formatEmpty(person.highest_education, '未填寫')} / ${UIBadges.person.graduationStatus(person.graduation_status)}`;
-    $('#view-education').html(educationHtml);
-    $('#view-occupation').html(formatEmpty(person.occupation_background, '未填寫'));
+    $('#viewEducation').html(educationHtml);
+    $('#viewOccupation').html(formatEmpty(person.occupation_background, '未填寫'));
 
     // 客群標籤 (替換專長標籤)
-    const $tags = $('#view-tags-container').empty();
+    const $tags = $('#viewTagsContainer').empty();
     if (customer.customer_tags && customer.customer_tags.trim()) {
         customer.customer_tags.split(',').forEach(t => $tags.append(`<span class="badge badge-primary-subtle mx-1">${t.trim()}</span>`));
     } else {
@@ -1386,20 +1387,20 @@ function openCustomerModalForView(customerId) {
     }
 
     // 備忘區塊 (比照 org-partners，替換客戶備註)
-    $('#view-career-education-notes').html(formatEmpty(person.career_education_notes, '暫無學經歷備註。'));
-    $('#view-health-notes').html(formatEmpty(person.health_notes, '暫無健康備註。'));
-    $('#view-financial-notes').html(formatEmpty(person.financial_notes, '暫無財務備註。'));
-    $('#view-consumption-notes').html(formatEmpty(person.consumption_notes, '暫無消費備註。'));
-    $('#view-notes').html(formatEmpty(person.notes, '暫無個人備註。'));
-    $('#view-customer-notes').html(formatEmpty(customer.notes, '暫無客戶備註。'));
+    $('#viewCareerEducationNotes').html(formatEmpty(person.career_education_notes, '暫無學經歷備註。'));
+    $('#viewHealthNotes').html(formatEmpty(person.health_notes, '暫無健康備註。'));
+    $('#viewFinancialNotes').html(formatEmpty(person.financial_notes, '暫無財務備註。'));
+    $('#viewConsumptionNotes').html(formatEmpty(person.consumption_notes, '暫無消費備註。'));
+    $('#viewNotes').html(formatEmpty(person.notes, '暫無個人備註。'));
+    $('#viewCustomerNotes').html(formatEmpty(customer.notes, '暫無客戶備註。'));
 
     if (customer.customer_type === '已轉夥伴') {
-        $('#btn-trigger-convert').prop('disabled', true).html('<i class="fa-solid fa-check me-1"></i>此客戶已轉化為直銷夥伴');
+        $('#btnTriggerConvert').prop('disabled', true).html('<i class="fa-solid fa-check me-1"></i>此客戶已轉化為直銷夥伴');
     } else {
-        $('#btn-trigger-convert').prop('disabled', false).html('<i class="fa-solid fa-handshake me-1"></i>簽約轉為夥伴');
+        $('#btnTriggerConvert').prop('disabled', false).html('<i class="fa-solid fa-handshake me-1"></i>簽約轉為夥伴');
     }
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('customerViewModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCustomerView')).show();
 }
 
 // ============================================================================
@@ -1414,66 +1415,66 @@ async function submitCustomerForm(e) {
     e.preventDefault();
 
     // 1. 檢核姓名
-    const nameZh = getFormTrimVal('#form-name-zh');
-    const nameEn = getFormTrimVal('#form-name-en');
-    const preferredName = getFormTrimVal('#form-preferred-name');
+    const nameZh = getFormTrimVal('#formNameZh');
+    const nameEn = getFormTrimVal('#formNameEn');
+    const preferredName = getFormTrimVal('#formPreferredName');
 
     if (!nameZh && !nameEn && !preferredName) {
         AppToast.warning('「中文姓名」、「英文姓名」、「常用稱呼」請至少填寫一項！');
-        $('#tab-btn-person').tab('show');
-        $('#form-name-zh').focus();
+        $('#tabPerson').tab('show');
+        $('#formNameZh').focus();
         return;
     }
 
     // 2. 檢核客戶主檔
-    const custType = getFormTrimVal('#form-customer-type');
-    const stage = getFormTrimVal('#form-pipeline-stage');
-    const status = getFormTrimVal('#form-status');
+    const custType = getFormTrimVal('#formCustomerType');
+    const stage = getFormTrimVal('#formPipelineStage');
+    const status = getFormTrimVal('#formStatus');
 
     if (!custType) {
         AppToast.warning('請選擇「客戶分類」！');
-        $('#tab-btn-crm').tab('show');
+        $('#tabCrm').tab('show');
         return;
     }
     if (!stage) {
         AppToast.warning('請選擇「轉化階段」！');
-        $('#tab-btn-crm').tab('show');
+        $('#tabCrm').tab('show');
         return;
     }
     if (!status) {
         AppToast.warning('請選擇「運作狀態」！');
-        $('#tab-btn-crm').tab('show');
+        $('#tabCrm').tab('show');
         return;
     }
 
-    const birthdayRaw = getFormTrimVal('#form-birthday');
+    const birthdayRaw = getFormTrimVal('#formBirthday');
     if (birthdayRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(birthdayRaw)) {
         AppToast.warning('「生日」格式需為西元年 (如 1988) 或年月日 (如 1988/06/15)！');
-        $('#tab-btn-person').tab('show');
-        $('#form-birthday').focus();
+        $('#tabPerson').tab('show');
+        $('#formBirthday').focus();
         return;
     }
 
-    const deceasedDateRaw = getFormTrimVal('#form-deceased-date');
-    if (getFormTrimVal('#form-life-status') === '身故' && deceasedDateRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(deceasedDateRaw)) {
+    const deceasedDateRaw = getFormTrimVal('#formDeceasedDate');
+    if (getFormTrimVal('#formLifeStatus') === '身故' && deceasedDateRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(deceasedDateRaw)) {
         AppToast.warning('「身故日期」格式需為西元年 (如 2020) 或年月日 (如 2020/05/20)！');
-        $('#tab-btn-person').tab('show');
-        $('#form-deceased-date').focus();
+        $('#tabPerson').tab('show');
+        $('#formDeceasedDate').focus();
         return;
     }
 
-    const mode = $('#form-mode').val();
-    let personId = getFormTrimVal('#form-person-id');
-    let customerId = getFormTrimVal('#form-customer-id');
+    const mode = $('#formMode').val();
+    let personId = getFormTrimVal('#formPersonId');
+    let customerId = getFormTrimVal('#formCustomerId');
 
     if (mode === 'CREATE') {
         if (!personId || personMasterList.some(p => p.person_id === personId)) {
             personId = generateNextPersonId();
-            $('#form-person-id').val(personId);
+            $('#formPersonId').val(personId);
         }
         if (!customerId || customersList.some(c => c.customer_id === customerId)) {
             customerId = generateNextCustomerId();
-            $('#form-customer-id').val(customerId);
+            $('#formCustomerId').val(customerId);
         }
     }
 
@@ -1493,35 +1494,35 @@ async function submitCustomerForm(e) {
         nameZh,
         nameEn,
         preferredName,
-        getFormTrimVal('#form-display-name'),
-        getFormTrimVal('#form-identity-type', '客戶'),
-        getFormTrimVal('#form-usage-identity', '消費者'),
-        getFormTrimVal('#form-gender', '未填'),
-        AppDate.toSheet(getFormTrimVal('#form-birthday')),
-        AppDate.toSheet(getFormTrimVal('#form-deceased-date')),
-        getFormTrimVal('#form-life-status', '存活'),
-        getFormTrimVal('#form-marital-status', ''),
-        getFormTrimVal('#form-nationality', '中華民國'),
-        getFormTrimVal('#form-ethnicity', '華人'),
-        getFormTrimVal('#form-hometown'),
-        getFormTrimVal('#form-current-residence'),
-        getFormTrimVal('#form-phone'),
-        getFormTrimVal('#form-email'),
-        getFormTrimVal('#form-contact-address'),
-        AppDate.toSheet(getFormTrimVal('#form-met-date')),
-        getFormTrimVal('#form-met-reason'),
-        getFormTrimVal('#form-highest-education'),
-        getFormTrimVal('#form-graduated-school'),
-        getFormTrimVal('#form-graduation-status'),
-        getFormTrimVal('#form-occupation-background'),
-        getFormTrimVal('#form-health-status', '良好'),
-        getFormTrimVal('#form-financial-status', '穩定'),
-        getFormTrimVal('#form-avatar-url'),
-        getFormTrimVal('#form-career-education-notes'),
-        getFormTrimVal('#form-health-notes'),
-        getFormTrimVal('#form-financial-notes'),
-        getFormTrimVal('#form-consumption-notes'),
-        getFormTrimVal('#form-notes'),
+        getFormTrimVal('#formDisplayName'),
+        getFormTrimVal('#formIdentityType', '客戶'),
+        getFormTrimVal('#formUsageIdentity', '消費者'),
+        getFormTrimVal('#formGender', '未填'),
+        AppDate.toSheet(getFormTrimVal('#formBirthday')),
+        AppDate.toSheet(getFormTrimVal('#formDeceasedDate')),
+        getFormTrimVal('#formLifeStatus', '存活'),
+        getFormTrimVal('#formMaritalStatus', ''),
+        getFormTrimVal('#formNationality', '中華民國'),
+        getFormTrimVal('#formEthnicity', '華人'),
+        getFormTrimVal('#formHometown'),
+        getFormTrimVal('#formCurrentResidence'),
+        getFormTrimVal('#formPhone'),
+        getFormTrimVal('#formEmail'),
+        getFormTrimVal('#formContactAddress'),
+        AppDate.toSheet(getFormTrimVal('#formMetDate')),
+        getFormTrimVal('#formMetReason'),
+        getFormTrimVal('#formHighestEducation'),
+        getFormTrimVal('#formGraduatedSchool'),
+        getFormTrimVal('#formGraduationStatus'),
+        getFormTrimVal('#formOccupationBackground'),
+        getFormTrimVal('#formHealthStatus', '良好'),
+        getFormTrimVal('#formFinancialStatus', '穩定'),
+        getFormTrimVal('#formAvatarUrl'),
+        getFormTrimVal('#formCareerEducationNotes'),
+        getFormTrimVal('#formHealthNotes'),
+        getFormTrimVal('#formFinancialNotes'),
+        getFormTrimVal('#formConsumptionNotes'),
+        getFormTrimVal('#formNotes'),
         personCreatedBy,
         personCreatedAt,
         currentUser,
@@ -1534,14 +1535,14 @@ async function submitCustomerForm(e) {
         personId,
         custType,
         stage,
-        getFormTrimVal('#form-source-channel'),
-        getFormTrimVal('#form-source-referrer-id'),
-        getFormTrimVal('#form-assigned-partner-id'),
+        getFormTrimVal('#formSourceChannel'),
+        getFormTrimVal('#formSourceReferrerId'),
+        getFormTrimVal('#formAssignedPartnerId'),
         status,
-        AppDate.toSheet(getFormTrimVal('#form-first-order-date')),
-        AppDate.toSheet(getFormTrimVal('#form-last-contact-date')),
-        getFormTrimVal('#form-customer-tags'),
-        getFormTrimVal('#form-customer-notes'),
+        AppDate.toSheet(getFormTrimVal('#formFirstOrderDate')),
+        AppDate.toSheet(getFormTrimVal('#formLastContactDate')),
+        getFormTrimVal('#formCustomerTags'),
+        getFormTrimVal('#formCustomerNotes'),
         customerCreatedBy,
         customerCreatedAt,
         currentUser,
@@ -1551,7 +1552,7 @@ async function submitCustomerForm(e) {
     // 3. 收集動態通訊資料
     const contactRows = [];
     const newContactsObjects = [];
-    $('#form-contacts-dynamic-list .dynamic-contact-row').each(function (idx) {
+    $('#formContactsDynamicList .dynamic-contact-row').each(function (idx) {
         const val = $(this).find('.contact-input-value').val().trim();
         if (val) {
             const seq = String(idx + 1).padStart(2, '0');
@@ -1575,7 +1576,7 @@ async function submitCustomerForm(e) {
     // 4. 收集動態語言資料
     const languageRows = [];
     const newLanguagesObjects = [];
-    $('#form-languages-dynamic-list .dynamic-lang-row').each(function (idx) {
+    $('#formLanguagesDynamicList .dynamic-lang-row').each(function (idx) {
         const langName = $(this).find('.lang-input-name').val();
         if (langName) {
             const seq = String(idx + 1).padStart(2, '0');
@@ -1598,7 +1599,7 @@ async function submitCustomerForm(e) {
         }
     });
 
-    const $btn =$('#form-submit-btn').prop('disabled', true);
+    const $btn =$('#btnFormSubmit').prop('disabled', true);
     const silentOpt = { silent: true };
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-up text-primary me-1"></i>正在同步自然人主檔與客戶資料庫...', '資料寫入中');
 
@@ -1642,7 +1643,7 @@ async function submitCustomerForm(e) {
         personLanguagesList = personLanguagesList.filter(l => l.person_id !== personId).concat(newLanguagesObjects);
 
         AppLoading.hide();
-        bootstrap.Modal.getInstance(document.getElementById('customerDetailModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalCustomerDetail'))?.hide();
         populateDynamicSelects();
         refreshView();
         const disp = EntityResolver.person(patchedPerson, personMasterList, 1) || customerId;
@@ -1700,42 +1701,42 @@ function openConvertModalFromView() {
     const customer = customersList.find(c => c.customer_id === activeViewingCustomerId);
     if (!customer) return;
 
-    bootstrap.Modal.getInstance(document.getElementById('customerViewModal'))?.hide();
+    bootstrap.Modal.getInstance(document.getElementById('modalCustomerView'))?.hide();
 
     // 1. 基本轉化資料
-    $('#convert-id').val(`CNV-${customer.customer_id}-001`);
-    $('#convert-customer-id').val(customer.customer_id);
-    $('#convert-partner-id').val(generateNextPartnerId());
-    $('#convert-type').val('零售客轉經銷');
-    $('#convert-date').val(AppDate.now('input'));
-    $('#convert-contract-no').val('');
-    $('#convert-spend').val('0');
-    $('#convert-sv').val('0');
-    $('#convert-notes').val(`由客戶【${customer.customer_id}】正式簽約結轉，啟動事業輔導。`);
+    $('#convertId').val(`CNV-${customer.customer_id}-001`);
+    $('#convertCustomerId').val(customer.customer_id);
+    $('#convertPartnerId').val(generateNextPartnerId());
+    $('#convertType').val('零售客轉經銷');
+    $('#convertDate').val(AppDate.now('input'));
+    $('#convertContractNo').val('');
+    $('#convertSpend').val('0');
+    $('#convertSv').val('0');
+    $('#convertNotes').val(`由客戶【${customer.customer_id}】正式簽約結轉，啟動事業輔導。`);
 
     // 2. 夥伴組織排線資料初始化
-    $('#convert-member-no').val('');
-    $('#convert-country-code').val('TW');
-    $('#convert-leader-title').val('');
-    $('#convert-current-rank').val('會員');
-    $('#convert-highest-rank').val('會員');
-    $('#convert-account-holder-type').val('個人經營者');
-    $('#convert-operation-mode').val('個人經營');
-    $('#convert-node-nature').val('常態夥伴');
-    $('#convert-upline-link-type').val('直屬已知');
-    $('#convert-gap-count-container').hide();
-    $('#convert-gap-count').val('');
-    $('#convert-activity-level').val('');
-    $('#convert-operator-status').val('活躍');
-    $('#convert-work-status').val('');
-    $('#convert-member-status').val('有效且領獎金');
-    $('#convert-joining-motive').val('');
-    $('#convert-renewal-due-date').val('');
-    $('#convert-team-skills').val('');
-    $('#convert-team-notes').val('');
+    $('#convertMemberNo').val('');
+    $('#convertCountryCode').val('TW');
+    $('#convertLeaderTitle').val('');
+    $('#convertCurrentRank').val('會員');
+    $('#convertHighestRank').val('會員');
+    $('#convertAccountHolderType').val('個人經營者');
+    $('#convertOperationMode').val('個人經營');
+    $('#convertNodeNature').val('常態夥伴');
+    $('#convertUplineLinkType').val('直屬已知');
+    $('#convertGapCountContainer').hide();
+    $('#convertGapCount').val('');
+    $('#convertActivityLevel').val('');
+    $('#convertOperatorStatus').val('活躍');
+    $('#convertWorkStatus').val('');
+    $('#convertMemberStatus').val('有效且領獎金');
+    $('#convertJoiningMotive').val('');
+    $('#convertRenewalDueDate').val('');
+    $('#convertTeamSkills').val('');
+    $('#convertTeamNotes').val('');
 
     // 3. 組織排線 Select2 下拉選單渲染
-    const partnerSelects = ['#convert-sponsor-id', '#convert-placement-id', '#convert-known-mentor-id', '#convert-spouse-partner-id'];
+    const partnerSelects = ['#convertSponsorId', '#convertPlacementId', '#convertKnownMentorId', '#convertSpousePartnerId'];
     partnerSelects.forEach(selId => {
         UISelectOptions.partner.populate({
             target: selId,
@@ -1744,85 +1745,85 @@ function openConvertModalFromView() {
             displayMode: 2, // 模式 2：姓名 (member no) [partner id]
             placeholder: '(無)',
             searchable: true,
-            dropdownParent: '#customerConvertModal'
+            dropdownParent: '#modalCustomerConvert'
         });
     });
 
     // 預設引薦人帶入客戶原本的負責夥伴
     if (customer.assigned_partner_id) {
-        $('#convert-sponsor-id').val(customer.assigned_partner_id).trigger('change');
-        $('#convert-known-mentor-id').val(customer.assigned_partner_id).trigger('change');
+        $('#convertSponsorId').val(customer.assigned_partner_id).trigger('change');
+        $('#convertKnownMentorId').val(customer.assigned_partner_id).trigger('change');
     }
 
     // 上線模式連動間隔人數
-    $('#convert-upline-link-type').off('change.convertUpline').on('change.convertUpline', function () {
+    $('#convertUplineLinkType').off('change.convertUpline').on('change.convertUpline', function () {
         if ($(this).val() === '已知人數斷層') {
-            $('#convert-gap-count-container').slideDown(200);
-            if (!$('#convert-gap-count').val()) $('#convert-gap-count').val(1);
+            $('#convertGapCountContainer').slideDown(200);
+            if (!$('#convertGapCount').val()) $('#convertGapCount').val(1);
         } else {
-            $('#convert-gap-count-container').slideUp(200);
-            $('#convert-gap-count').val('');
+            $('#convertGapCountContainer').slideUp(200);
+            $('#convertGapCount').val('');
         }
     });
 
     // 自動計算直轄與關係
     const updateConvertCalc = () => {
-        const pId = $('#convert-partner-id').val();
-        const plcId = $('#convert-placement-id').val();
-        const spsId = $('#convert-sponsor-id').val();
-        const nature = $('#convert-node-nature').val();
+        const pId = $('#convertPartnerId').val();
+        const plcId = $('#convertPlacementId').val();
+        const spsId = $('#convertSponsorId').val();
+        const nature = $('#convertNodeNature').val();
         const calc = calculateRelationAndTeamStatus(pId, plcId, spsId, nature);
-        $('#convert-relation-type').val(calc.relationType);
-        $('#convert-is-our-team').val(calc.isOurTeam);
+        $('#convertRelationType').val(calc.relationType);
+        $('#convertIsOurTeam').val(calc.isOurTeam);
     };
 
-    $('#convert-placement-id, #convert-sponsor-id, #convert-node-nature').off('change.convertCalc').on('change.convertCalc', updateConvertCalc);
+    $('#convertPlacementId, #convertSponsorId, #convertNodeNature').off('change.convertCalc').on('change.convertCalc', updateConvertCalc);
     updateConvertCalc();
 
     setTimeout(() => {
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('customerConvertModal')).show();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCustomerConvert')).show();
     }, 250);
 }
 
 async function saveCustomerConversion() {
     // 1. AppToast 欄位檢核
-    const custId = $('#convert-customer-id').val();
-    const newPartnerId = $('#convert-partner-id').val().trim();
-    const convDate = $('#convert-date').val();
-    const sponsorId = $('#convert-sponsor-id').val();
-    const countryCode = $('#convert-country-code').val();
-    const activityLevel = $('#convert-activity-level').val();
-    const uplineLinkType = $('#convert-upline-link-type').val();
-    const gapCount = parseInt($('#convert-gap-count').val() || '0', 10);
+    const custId = $('#convertCustomerId').val();
+    const newPartnerId = $('#convertPartnerId').val().trim();
+    const convDate = $('#convertDate').val();
+    const sponsorId = $('#convertSponsorId').val();
+    const countryCode = $('#convertCountryCode').val();
+    const activityLevel = $('#convertActivityLevel').val();
+    const uplineLinkType = $('#convertUplineLinkType').val();
+    const gapCount = parseInt($('#convertGapCount').val() || '0', 10);
 
     if (!newPartnerId) {
         AppToast.warning('轉化夥伴代碼不得為空！');
-        $('#convert-partner-id').focus();
+        $('#convertPartnerId').focus();
         return;
     }
     if (!convDate) {
         AppToast.warning('請選擇「正式簽約/入會日」！');
-        $('#convert-date').focus();
+        $('#convertDate').focus();
         return;
     }
     if (!sponsorId) {
         AppToast.warning('請選擇「實質引薦人」！');
-        $('#convert-sponsor-id').focus();
+        $('#convertSponsorId').focus();
         return;
     }
     if (!countryCode) {
         AppToast.warning('請選擇「所屬國家市場」！');
-        $('#convert-country-code').focus();
+        $('#convertCountryCode').focus();
         return;
     }
     if (!activityLevel) {
         AppToast.warning('請選擇「團隊參與度」！');
-        $('#convert-activity-level').focus();
+        $('#convertActivityLevel').focus();
         return;
     }
     if (uplineLinkType === '已知人數斷層' && (!gapCount || gapCount < 1)) {
         AppToast.warning('上線模式為已知人數斷層，請填寫間隔人數（至少 1 人）！');
-        $('#convert-gap-count').focus();
+        $('#convertGapCount').focus();
         return;
     }
 
@@ -1833,7 +1834,7 @@ async function saveCustomerConversion() {
     }
     const person = getPersonMaster(customer.person_id);
 
-    const $btn =$('#btn-submit-convert').prop('disabled', true);
+    const $btn =$('#btnSubmitConvert').prop('disabled', true);
     AppLoading.show('<i class="fa-solid fa-award text-success me-1"></i>正在平行同步寫入轉化歷程、夥伴主檔與組織關係...', '結轉中...');
 
     try {
@@ -1843,16 +1844,16 @@ async function saveCustomerConversion() {
 
         // 1. 封裝表 502「轉化歷程」資料列 (10 欄位)
         const conversionRecord = {
-            conversion_id: $('#convert-id').val(),
+            conversion_id: $('#convertId').val(),
             customer_id: custId,
             converted_partner_id: newPartnerId,
-            conversion_type: $('#convert-type').val(),
+            conversion_type: $('#convertType').val(),
             conversion_date: AppDate.toSheet(convDate),
-            contract_no: $('#convert-contract-no').val().trim() || '',
+            contract_no: $('#convertContractNo').val().trim() || '',
             sponsor_partner_id: sponsorId,
-            historical_spend_total: parseFloat($('#convert-spend').val()) || 0,
-            historical_sv_total: parseInt($('#convert-sv').val(), 10) || 0,
-            conversion_notes: $('#convert-notes').val().trim() || ''
+            historical_spend_total: parseFloat($('#convertSpend').val()) || 0,
+            historical_sv_total: parseInt($('#convertSv').val(), 10) || 0,
+            conversion_notes: $('#convertNotes').val().trim() || ''
         };
 
         const convRowArray = [
@@ -1926,25 +1927,25 @@ async function saveCustomerConversion() {
             nowStr
         ];
 
-        const plcId = $('#convert-placement-id').val();
+        const plcId = $('#convertPlacementId').val();
         const spsId = sponsorId;
-        const nodeNat = $('#convert-node-nature').val();
+        const nodeNat = $('#convertNodeNature').val();
         const calcRel = calculateRelationAndTeamStatus(newPartnerId, plcId, spsId, nodeNat);
 
         // 4. 封裝表 202「夥伴主檔」新增資料列 (39 欄位，含團隊備註，職級鎖定會員)
         const partnerRowArray = [
             newPartnerId,
             customer.person_id,
-            $('#convert-member-no').val().trim(),
-            $('#convert-leader-title').val().trim(),
-            $('#convert-account-holder-type').val(),
+            $('#convertMemberNo').val().trim(),
+            $('#convertLeaderTitle').val().trim(),
+            $('#convertAccountHolderType').val(),
             newPartnerId, // official_account_partner_id
-            $('#convert-operation-mode').val(),
-            $('#convert-spouse-partner-id').val(),
-            $('#convert-node-nature').val(),
+            $('#convertOperationMode').val(),
+            $('#convertSpousePartnerId').val(),
+            $('#convertNodeNature').val(),
             sponsorId,
-            $('#convert-placement-id').val(),
-            $('#convert-known-mentor-id').val(),
+            $('#convertPlacementId').val(),
+            $('#convertKnownMentorId').val(),
             uplineLinkType,
             'RANK_01', // current_rank_id 鎖定會員
             'RANK_01', // highest_rank_id 鎖定會員
@@ -1954,17 +1955,17 @@ async function saveCustomerConversion() {
             calcRel.isOurTeam,      // 改為使用即時計算值
             calcRel.relationType,   // 改為使用即時計算值
             activityLevel,
-            $('#convert-member-status').val(),
-            $('#convert-operator-status').val(),
-            $('#convert-work-status').val(),
+            $('#convertMemberStatus').val(),
+            $('#convertOperatorStatus').val(),
+            $('#convertWorkStatus').val(),
             '',     // status_change_reason
             '',     // successor_partner_id
             '',     // surrendered_to_upline_id
-            $('#convert-joining-motive').val(),
-            $('#convert-team-skills').val().trim(),
-            $('#convert-team-notes').val().trim(), // 夥伴主檔：團隊備註 (索引 29)
+            $('#convertJoiningMotive').val(),
+            $('#convertTeamSkills').val().trim(),
+            $('#convertTeamNotes').val().trim(), // 夥伴主檔：團隊備註 (索引 29)
             AppDate.toSheet(convDate),
-            AppDate.toSheet($('#convert-renewal-due-date').val()),
+            AppDate.toSheet($('#convertRenewalDueDate').val()),
             '',
             '',     // exit_date
             person.avatar_url || '',
@@ -1974,8 +1975,8 @@ async function saveCustomerConversion() {
             nowStr
         ];
 
-        const ancestorId = $('#convert-placement-id').val() || sponsorId;
-        const relationLine = $('#convert-relation-line').val() || '安置排線';
+        const ancestorId = $('#convertPlacementId').val() || sponsorId;
+        const relationLine = $('#convertRelationLine').val() || '安置排線';
 
         // 5. 平行寫入五張資料表
         await Promise.all([
@@ -1996,19 +1997,19 @@ async function saveCustomerConversion() {
         partnerMasterList.unshift({
             partner_id: newPartnerId,
             person_id: customer.person_id,
-            member_no: $('#convert-member-no').val().trim(),
-            leader_title: $('#convert-leader-title').val().trim(),
-            account_holder_type: $('#convert-account-holder-type').val(),
+            member_no: $('#convertMemberNo').val().trim(),
+            leader_title: $('#convertLeaderTitle').val().trim(),
+            account_holder_type: $('#convertAccountHolderType').val(),
             official_account_partner_id: newPartnerId,
-            operation_mode: $('#convert-operation-mode').val(),
-            spouse_partner_id: $('#convert-spouse-partner-id').val(),
+            operation_mode: $('#convertOperationMode').val(),
+            spouse_partner_id: $('#convertSpousePartnerId').val(),
             node_nature: nodeNat,
             sponsor_id: sponsorId,
             placement_id: plcId
         });
 
         AppLoading.hide();
-        bootstrap.Modal.getInstance(document.getElementById('customerConvertModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalCustomerConvert')).hide();
         refreshView();
         const dispCustName = EntityResolver.customer(customer, customersList, personMasterList, 1);
         AppToast.success(`客戶【${dispCustName}】已順利簽約並成功建立夥伴主檔【${newPartnerId}】與組織血緣關係！`);
@@ -2025,7 +2026,7 @@ async function saveCustomerConversion() {
 // 12. 戰情統計與分析圖表 (語言能力 + 個人畫像 12 圖 + 客戶戰術 14 圖)
 // ============================================================================
 function populateLanguageFilterDropdown() {
-    const $langSelect =$('#select-lang-filter');
+    const $langSelect =$('#selectLangFilter');
     const currentSelected = $langSelect.val() || '中文';
     const defaultLanguages = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
     const allLanguagesSet = new Set(defaultLanguages);
@@ -2038,7 +2039,7 @@ function populateLanguageFilterDropdown() {
     }
 
     UISelectOptions.core.render({
-        target: '#select-lang-filter',
+        target: '#selectLangFilter',
         data: Array.from(allLanguagesSet),
         placeholder: '請選擇分析語言...',
         selectedValue: allLanguagesSet.has(currentSelected) ? currentSelected : '中文',
@@ -2047,7 +2048,7 @@ function populateLanguageFilterDropdown() {
         grouped: false
     });
 
-    $('#select-lang-filter').off('change.langAnalysis').on('change.langAnalysis', function () {
+    $('#selectLangFilter').off('change.langAnalysis').on('change.langAnalysis', function () {
         changeLanguageAnalysis($(this).val());
     });
 }
@@ -2111,7 +2112,7 @@ function renderChartsView(filteredDataset = null) {
     };
 
     // 區塊 A：跨國語言能力
-    const currentSelectedLang = $('#select-lang-filter').val() || '中文';
+    const currentSelectedLang = $('#selectLangFilter').val() || '中文';
     renderLanguageSectionCharts(currentSelectedLang, dataset);
 
     // ========================================================================
@@ -2119,7 +2120,7 @@ function renderChartsView(filteredDataset = null) {
     // ========================================================================
     // 1. 人脈身份
     const idTypeCounts = createCountMap('identity_type', ['客戶', '潛在客戶', '夥伴', '團隊成員', '潛在團隊成員']);
-    AppChart.render('chart-identity-type-split', AppChart.createDoughnut({
+    AppChart.render('chartIdentityTypeSplit', AppChart.createDoughnut({
         labels: Object.keys(idTypeCounts),
         data: Object.values(idTypeCounts),
         colors: ['#10b981', '#64748b', '#8b5cf6', '#3b82f6', '#06b6d4'],
@@ -2128,7 +2129,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 2. 使用身份
     const usageCounts = createCountMap('usage_identity', ['消費者', '經營者']);
-    AppChart.render('chart-usage-identity-split', AppChart.createDoughnut({
+    AppChart.render('chartUsageIdentitySplit', AppChart.createDoughnut({
         labels: Object.keys(usageCounts),
         data: Object.values(usageCounts),
         colors: ['#38bdf8', '#a855f7'],
@@ -2153,7 +2154,7 @@ function renderChartsView(filteredDataset = null) {
             else ageCounts['80歲以上']++;
         }
     });
-    AppChart.render('chart-age-distribution', AppChart.createDoughnut({
+    AppChart.render('chartAgeDistribution', AppChart.createDoughnut({
         labels: ageCategories,
         data: ageCategories.map(c => ageCounts[c]),
         unit: '人'
@@ -2161,7 +2162,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 4. 生理性別
     const genderCounts = createCountMap('gender', ['男', '女', '其他', '未填']);
-    AppChart.render('chart-gender-split', AppChart.createDoughnut({
+    AppChart.render('chartGenderSplit', AppChart.createDoughnut({
         labels: Object.keys(genderCounts),
         data: Object.values(genderCounts),
         colors: ['#38bdf8', '#f472b6', '#a78bfa', '#64748b'],
@@ -2175,7 +2176,7 @@ function renderChartsView(filteredDataset = null) {
         if (n === '台灣' || n === 'TW') n = '中華民國';
         return n;
     });
-    AppChart.render('chart-nationality-split', AppChart.createDoughnut({
+    AppChart.render('chartNationalitySplit', AppChart.createDoughnut({
         labels: natSummary.labels,
         data: natSummary.data,
         colors: natSummary.colors,
@@ -2184,7 +2185,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 6. 種族
     const ethSummary = createExactCountMap(dataset, c => (getPersonMaster(c.person_id).ethnicity || '').trim());
-    AppChart.render('chart-ethnicity-split', AppChart.createDoughnut({
+    AppChart.render('chartEthnicitySplit', AppChart.createDoughnut({
         labels: ethSummary.labels,
         data: ethSummary.data,
         colors: ethSummary.colors,
@@ -2193,7 +2194,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 7. 家鄉城市
     const homeSummary = createExactCountMap(dataset, c => (getPersonMaster(c.person_id).hometown || '').trim());
-    AppChart.render('chart-hometown-split', AppChart.createDoughnut({
+    AppChart.render('chartHometownSplit', AppChart.createDoughnut({
         labels: homeSummary.labels,
         data: homeSummary.data,
         colors: homeSummary.colors,
@@ -2202,7 +2203,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 8. 現居地
     const resSummary = createExactCountMap(dataset, c => (getPersonMaster(c.person_id).current_residence || '').trim());
-    AppChart.render('chart-residence-split', AppChart.createDoughnut({
+    AppChart.render('chartResidenceSplit', AppChart.createDoughnut({
         labels: resSummary.labels,
         data: resSummary.data,
         colors: resSummary.colors,
@@ -2216,7 +2217,7 @@ function renderChartsView(filteredDataset = null) {
         const y = (person.met_date && person.met_date.length >= 4) ? AppDate.toYear(person.met_date) + '年' : '未記錄';
         metYearCounts[y] = (metYearCounts[y] || 0) + 1;
     });
-    AppChart.render('chart-met-year-split', AppChart.createDoughnut({
+    AppChart.render('chartMetYearSplit', AppChart.createDoughnut({
         labels: Object.keys(metYearCounts),
         data: Object.values(metYearCounts),
         unit: '人'
@@ -2224,7 +2225,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 10. 最高學歷
     const eduCounts = createCountMap('highest_education', ['博士', '碩士', '學士', '副學士', '高中職', '國中', '國小']);
-    AppChart.render('chart-education-distribution', AppChart.createDoughnut({
+    AppChart.render('chartEducationDistribution', AppChart.createDoughnut({
         labels: Object.keys(eduCounts),
         data: Object.values(eduCounts),
         colors: ['#8b5cf6', '#0284c7', '#38bdf8', '#34d399', '#fbbf24', '#f97316', '#64748b'],
@@ -2234,7 +2235,7 @@ function renderChartsView(filteredDataset = null) {
     // 11. 健康狀況
     const healthCategories = ['良好', '亞健康', '慢性體質', '調養中', '罹患疾病', '待了解'];
     const healthCounts = createCountMap('health_status', healthCategories);
-    AppChart.render('chart-health-status-split', AppChart.createDoughnut({
+    AppChart.render('chartHealthStatusSplit', AppChart.createDoughnut({
         labels: healthCategories,
         data: healthCategories.map(c => healthCounts[c] || 0),
         colors: ['#10b981', '#fbbf24', '#f97316', '#38bdf8', '#ef4444', '#64748b'],
@@ -2243,7 +2244,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 12. 財務狀況
     const finCounts = createCountMap('financial_status', ['寬裕', '穩定', '吃緊', '高負債', '尋找副業']);
-    AppChart.render('chart-financial-status-split', AppChart.createDoughnut({
+    AppChart.render('chartFinancialStatusSplit', AppChart.createDoughnut({
         labels: Object.keys(finCounts),
         data: Object.values(finCounts),
         colors: ['#10b981', '#38bdf8', '#fbbf24', '#ef4444', '#c084fc'],
@@ -2255,7 +2256,7 @@ function renderChartsView(filteredDataset = null) {
     // ========================================================================
     // 1. 客戶身分
     const typeCounts = createCountMap('customer_type', ['潛在對象', '一般零售', 'VIP顧客', '事業種子', '已轉夥伴']);
-    AppChart.render('chart-customer-type-split', AppChart.createDoughnut({
+    AppChart.render('chartCustomerTypeSplit', AppChart.createDoughnut({
         labels: Object.keys(typeCounts),
         data: Object.values(typeCounts),
         colors: ['#64748b', '#38bdf8', '#fbbf24', '#f43f5e', '#10b981'],
@@ -2265,7 +2266,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 2. 轉化漏斗階段
     const stageCounts = createCountMap('pipeline_stage', ['新線索', '需求確認', '試用體驗', '異議排除', '規律自用', '培育暫緩']);
-    AppChart.render('chart-pipeline-stage-split', AppChart.createDoughnut({
+    AppChart.render('chartPipelineStageSplit', AppChart.createDoughnut({
         labels: Object.keys(stageCounts),
         data: Object.values(stageCounts),
         colors: ['#38bdf8', '#818cf8', '#c084fc', '#f59e0b', '#10b981', '#64748b'],
@@ -2274,7 +2275,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 3. 名單運作狀態
     const statusCounts = createCountMap('status', ['活躍跟進', '沉睡列管', '爭議凍結', '封存歸檔']);
-    AppChart.render('chart-customer-status-split', AppChart.createDoughnut({
+    AppChart.render('chartCustomerStatusSplit', AppChart.createDoughnut({
         labels: Object.keys(statusCounts),
         data: Object.values(statusCounts),
         colors: ['#10b981', '#fbbf24', '#f43f5e', '#64748b'],
@@ -2283,7 +2284,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 4. 引流來源渠道
     const channelCounts = createCountMap('source_channel', ['線上陌開', '線下陌開', '社群矩陣', '健康問卷', '親朋好友', '轉介紹', '茶會活動', '其他']);
-    AppChart.render('chart-source-channel-split', AppChart.createDoughnut({
+    AppChart.render('chartSourceChannelSplit', AppChart.createDoughnut({
         labels: Object.keys(channelCounts),
         data: Object.values(channelCounts),
         unit: '人'
@@ -2295,7 +2296,7 @@ function renderChartsView(filteredDataset = null) {
         const t = cv.conversion_type || '零售客轉經銷';
         convTypeCounts[t] = (convTypeCounts[t] || 0) + 1;
     });
-    AppChart.render('chart-conversion-type-split', AppChart.createDoughnut({
+    AppChart.render('chartConversionTypeSplit', AppChart.createDoughnut({
         labels: Object.keys(convTypeCounts),
         data: Object.values(convTypeCounts),
         colors: ['#10b981', '#38bdf8', '#f59e0b', '#8b5cf6'],
@@ -2313,7 +2314,7 @@ function renderChartsView(filteredDataset = null) {
         else if (s <= 100000) spendTiers['5萬~10萬']++;
         else spendTiers['10萬以上']++;
     });
-    AppChart.render('chart-conversion-spend-tier', AppChart.createDoughnut({
+    AppChart.render('chartConversionSpendTier', AppChart.createDoughnut({
         labels: Object.keys(spendTiers),
         data: Object.values(spendTiers),
         unit: '人'
@@ -2329,7 +2330,7 @@ function renderChartsView(filteredDataset = null) {
         else if (v <= 10000) svTiers['5,001~10,000']++;
         else svTiers['10,000 SV以上']++;
     });
-    AppChart.render('chart-conversion-sv-tier', AppChart.createDoughnut({
+    AppChart.render('chartConversionSvTier', AppChart.createDoughnut({
         labels: Object.keys(svTiers),
         data: Object.values(svTiers),
         unit: '人'
@@ -2344,7 +2345,7 @@ function renderChartsView(filteredDataset = null) {
         }
     });
     const sortedPartners = Object.entries(partnerCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    AppChart.render('chart-assigned-partner-top10', AppChart.createBar({
+    AppChart.render('chartAssignedPartnerTop10', AppChart.createBar({
         labels: sortedPartners.map(x => x[0]),
         data: sortedPartners.map(x => x[1]),
         datasetLabel: '負責客戶數',
@@ -2362,7 +2363,7 @@ function renderChartsView(filteredDataset = null) {
         }
     });
     const sortedReferrers = Object.entries(referrerCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    AppChart.render('chart-referrer-top10', AppChart.createBar({
+    AppChart.render('chartReferrerTop10', AppChart.createBar({
         labels: sortedReferrers.map(x => x[0]),
         data: sortedReferrers.map(x => x[1]),
         datasetLabel: '轉介人數',
@@ -2380,7 +2381,7 @@ function renderChartsView(filteredDataset = null) {
         }
     });
     const sortedSponsors = Object.entries(convSponsorCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    AppChart.render('chart-conversion-sponsor-top10', AppChart.createBar({
+    AppChart.render('chartConversionSponsorTop10', AppChart.createBar({
         labels: sortedSponsors.map(x => x[0]),
         data: sortedSponsors.map(x => x[1]),
         datasetLabel: '轉化夥伴數',
@@ -2398,7 +2399,7 @@ function renderChartsView(filteredDataset = null) {
         }
     });
     const convYears = Object.keys(convYearCounts).length ? Object.keys(convYearCounts).sort() : ['2024', '2025', '2026'];
-    AppChart.render('chart-conversion-year-line', AppChart.createLine({
+    AppChart.render('chartConversionYearLine', AppChart.createLine({
         labels: convYears,
         data: convYears.map(k => convYearCounts[k] || 0),
         datasetLabel: '轉化人數',
@@ -2418,7 +2419,7 @@ function renderChartsView(filteredDataset = null) {
         }
     });
     const orderYears = Object.keys(orderYearCounts).length ? Object.keys(orderYearCounts).sort() : ['2024', '2025', '2026'];
-    AppChart.render('chart-first-order-year-line', AppChart.createLine({
+    AppChart.render('chartFirstOrderYearLine', AppChart.createLine({
         labels: orderYears,
         data: orderYears.map(k => orderYearCounts[k] || 0),
         datasetLabel: '首單成交人數',
@@ -2439,7 +2440,7 @@ function renderChartsView(filteredDataset = null) {
             if (m >= 1 && m <= 12) firstOrderMonthCounts[`${m}月`]++;
         }
     });
-    AppChart.render('chart-first-order-month-bar', AppChart.createBar({
+    AppChart.render('chartFirstOrderMonthBar', AppChart.createBar({
         labels: Object.keys(firstOrderMonthCounts),
         data: Object.values(firstOrderMonthCounts),
         datasetLabel: '首單人數',
@@ -2458,7 +2459,7 @@ function renderChartsView(filteredDataset = null) {
             if (m >= 1 && m <= 12) contactMonthCounts[`${m}月`]++;
         }
     });
-    AppChart.render('chart-last-contact-month-bar', AppChart.createBar({
+    AppChart.render('chartLastContactMonthBar', AppChart.createBar({
         labels: Object.keys(contactMonthCounts),
         data: Object.values(contactMonthCounts),
         datasetLabel: '關懷次數',

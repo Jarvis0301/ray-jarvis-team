@@ -35,7 +35,7 @@
 
                 <div class="col-12 col-md-5 text-md-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <button class="btn btn-outline-warning btn-sm rounded-pill px-3" id="btnOpenNewRuleModal">
@@ -122,7 +122,7 @@
 
                     <div id="assessmentTableContainer" class="glass-panel p-3 d-none">
                         <div class="table-responsive">
-                            <table id="assessmentsTable" class="table table-dark-custom w-100 align-middle">
+                            <table id="tableAssessments" class="table table-dark-custom table-fixed-layout w-100 align-middle" style="min-width: 1210px;">
                                 <thead>
                                     <tr>
                                         <th>測評編號</th>
@@ -146,7 +146,7 @@
                 <div class="tab-pane fade" id="tabRules" role="tabpanel">
                     <div class="glass-panel p-3">
                         <div class="table-responsive">
-                            <table id="rulesTable" class="table table-dark-custom w-100 align-middle">
+                            <table id="tableRules" class="table table-dark-custom table-fixed-layout w-100 align-middle" style="min-width: 1120px;">
                                 <thead>
                                     <tr>
                                         <th>優先序</th>
@@ -168,14 +168,14 @@
         </main>
 
         <!-- 新增 / 編輯問卷測評 Modal -->
-        <div class="modal fade" id="assessmentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalAssessment" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="assessmentModalTitle">登錄健康問卷測評</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalAssessmentModalTitle">登錄健康問卷測評</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="assessmentForm">
+                    <form id="formAssessment">
                         <div class="modal-body p-4">
                             <input type="hidden" id="formAssessmentMode" value="CREATE">
                             <div class="row g-3">
@@ -249,14 +249,14 @@
         </div>
 
         <!-- 新增 / 編輯問卷規則 Modal -->
-        <div class="modal fade" id="ruleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalRule" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="ruleModalTitle">新增問卷推薦規則</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalRuleModalTitle">新增問卷推薦規則</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="ruleForm">
+                    <form id="formRule">
                         <div class="modal-body p-4">
                             <input type="hidden" id="formRuleMode" value="CREATE">
                             <div class="row g-3">

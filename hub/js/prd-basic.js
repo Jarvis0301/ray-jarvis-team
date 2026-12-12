@@ -66,10 +66,10 @@ let appState = {
     types: []              // prd_types (產品型態)
 };
 
-let masterDataTableInstance = null;
+let dataTableMasterProducts = null;
 let isInitialized = false;
 let currentFxRate = APP_CONFIG.FIN?.EXCHANGE_RATE?.MYR_TWD || 8.00;           // 基準結算匯率狀態變數 (預設 1 MYR = 8.00 TWD)
-let matrixTableInstance = null;
+let dataTableCrossBorderMatrix = null;
 let filterDockController = null;
 
 // ==========================================================================
@@ -297,7 +297,7 @@ function bindUIEvents() {
     });
 
     // 重設所有篩選條件
-    $('#btnResetMasterFilters').on('click', () => {
+    $('#btnResetFilters').on('click', () => {
         resetMasterFilters();
     });
 
@@ -369,15 +369,15 @@ function bindUIEvents() {
 
     // 頁籤切換時重新校正圖表或 DataTable 欄寬
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
-        if (e.target.id === 'tab-analytics-link') {
+        if (e.target.id === 'tabAnalyticsLink') {
             renderAnalyticsCharts();
-        } else if (e.target.id === 'tab-crossborder-link') {
-            if (matrixTableInstance) {
-                matrixTableInstance.columns.adjust().draw(false);
+        } else if (e.target.id === 'tabCrossborderLink') {
+            if (dataTableCrossBorderMatrix) {
+                dataTableCrossBorderMatrix.columns.adjust().draw(false);
             }
-        } else if (e.target.id === 'tab-list-link') {
-            if (masterDataTableInstance) {
-                masterDataTableInstance.columns.adjust().draw(false);
+        } else if (e.target.id === 'tabListLink') {
+            if (dataTableMasterProducts) {
+                dataTableMasterProducts.columns.adjust().draw(false);
             }
         }
     });
@@ -727,7 +727,7 @@ function renderMasterCards(products) {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${p.product_code}')" title="刪除產品">
-                                <i class="fa-solid fa-trash-alt"></i>
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </footer>
@@ -745,12 +745,12 @@ function renderMasterTable() {
 
     const formatted = filtered.map(p => formatMasterTableRow(p));
 
-    if (masterDataTableInstance) {
-        masterDataTableInstance.clear();
-        masterDataTableInstance.rows.add(formatted);
-        masterDataTableInstance.draw();
+    if (dataTableMasterProducts) {
+        dataTableMasterProducts.clear();
+        dataTableMasterProducts.rows.add(formatted);
+        dataTableMasterProducts.draw();
     } else {
-        masterDataTableInstance = $('#tableMasterProducts').DataTable({
+        dataTableMasterProducts = $('#tableMasterProducts').DataTable({
             data: formatted,
             order: [[1, 'asc']],
             drawCallback: function () {
@@ -841,7 +841,7 @@ function formatMasterTableRow(p) {
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${p.product_code}')" title="刪除產品">
-                    <i class="fa-solid fa-trash-alt"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
         `
@@ -853,12 +853,12 @@ function applyMasterFilters() {
     const filtered = getFilteredMasterProducts();
     renderMasterCards(filtered);
 
-    if (masterDataTableInstance) {
+    if (dataTableMasterProducts) {
         const formatted = filtered.map(p => formatMasterTableRow(p));
-        masterDataTableInstance.clear().rows.add(formatted).draw();
+        dataTableMasterProducts.clear().rows.add(formatted).draw();
     }
 
-    if ($('#tab-analytics').hasClass('active')) {
+    if ($('#paneAnalytics').hasClass('active')) {
         renderAnalyticsCharts();
     }
 }
@@ -959,9 +959,9 @@ function openDetailModal(productCode) {
     $('#viewPrdIngredients').html(item.ingredients ? item.ingredients.replace(/\n/g, '<br>') : '<span class="text-muted">請參閱產品外包裝標示</span>');
 
     if (item.official_site_url && item.official_site_url.startsWith('http')) {
-        $('#viewPrdOfficialBtn').attr('href', item.official_site_url).removeClass('d-none');
+        $('#btnViewPrdOfficial').attr('href', item.official_site_url).removeClass('d-none');
     } else {
-        $('#viewPrdOfficialBtn').attr('href', '#').addClass('d-none');
+        $('#btnViewPrdOfficial').attr('href', '#').addClass('d-none');
     }
 
     // 綁定「編輯」按鈕
@@ -1006,7 +1006,7 @@ function renderTaxonomyTables() {
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('category', '${c.category_code}')" title="刪除主系列">
-                        <i class="fa-solid fa-trash-alt"></i>
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </td>
             </tr>
@@ -1032,7 +1032,7 @@ function renderTaxonomyTables() {
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('subcategory', '${s.subcategory_code}')" title="刪除次系列">
-                        <i class="fa-solid fa-trash-alt"></i>
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </td>
             </tr>
@@ -1058,7 +1058,7 @@ function renderTaxonomyTables() {
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('type', '${t.type_code}')" title="刪除型態">
-                        <i class="fa-solid fa-trash-alt"></i>
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </td>
             </tr>
@@ -1317,7 +1317,7 @@ function formatCrossBorderMatrixRow(code, twProducts, myProducts) {
 }
 
 function renderCrossBorderMatrix() {
-    if (!$('#crossBorderMatrixTable').length) return;
+    if (!$('#tableCrossBorderMatrix').length) return;
 
     const twProducts = appState.products.filter(p => p.region_code === 'TW');
     const myProducts = appState.products.filter(p => p.region_code === 'MY');
@@ -1325,10 +1325,10 @@ function renderCrossBorderMatrix() {
 
     const formatted = baseCodes.map(code => formatCrossBorderMatrixRow(code, twProducts, myProducts));
 
-    if (matrixTableInstance) {
-        matrixTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableCrossBorderMatrix) {
+        dataTableCrossBorderMatrix.clear().rows.add(formatted).draw();
     } else {
-        matrixTableInstance = $('#crossBorderMatrixTable').DataTable({
+        dataTableCrossBorderMatrix = $('#tableCrossBorderMatrix').DataTable({
             data: formatted,
             columns: [
                 { data: 'base_code', className: 'text-center' },
@@ -1626,7 +1626,7 @@ function renderAnalyticsCharts() {
 // 12. Modal 產品主檔與規格彈窗維護
 // ==========================================================================
 function openAddProductModal() {
-    $('#productModalHeading').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增產品資料與規格詳情');
+    $('#modalProductModalHeading').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增產品資料與規格詳情');
     const form = document.getElementById('formFullProduct');
     form.reset();
     $(form).data('mode', 'add').data('code', '');
@@ -1665,7 +1665,7 @@ function openEditModal(productCode) {
     const item = appState.products.find(p => p.product_code === String(productCode));
     if (!item) return;
 
-    $('#productModalHeading').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯產品：${item.name} (${item.product_code})`);
+    $('#modalProductModalHeading').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯產品：${item.name} (${item.product_code})`);
     const form = document.getElementById('formFullProduct');
     form.reset();
     $(form).data('mode', 'edit').data('code', item.product_code);
@@ -1761,7 +1761,7 @@ async function saveProductItem() {
 
     const warnMasterField = (msg, inputElem) => {
         AppToast.warning(msg);
-        $('#tab-btn-prd-master').tab('show');
+        $('#tabPrdMaster').tab('show');
         if (inputElem) inputElem.focus();
     };
 

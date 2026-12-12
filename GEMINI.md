@@ -11,6 +11,7 @@
 
 ### 2. 語言與設計基準文件
 - **語言規範**：除非有指定，否則全站文案、註解與回覆皆以**繁體中文（台灣商業繁體 `zh-TW`）**為主，嚴禁中國大陸軟體工程與互聯網黑話。
+- **英文版同步套用與翻譯標準**：在進行統一設計或套用全站規範時，除非屬於文字語系問題，否則一律將相同設計與規則同步套用在英文版（`en/`）上；若為文字語系問題，則自動將中文呈現文字翻譯為自然、貼合情境的英文，並統一英文版標準（含按鈕、標題、提示、DataTables 語系、表單標籤與空狀態等）。
 - **基準規範文件**：開發與設計本網站專案時，須嚴格依據 `D:\資料庫\生活\工作\葡眾\網站\設計資料\` 內的以下文件作為最高準則（除非有需要提出討論或修正）：
   - `設計規範.docx`
   - `資料庫架構.xlsx`
@@ -22,12 +23,21 @@
 - **共用 CSS / JS 優先**：以 `assets/js/common.js` 與 `assets/css/scss/common.scss` 所定義的共用 CSS、JS 為設計準則（除非特別指定）。若單一頁面有客製化 CSS（包含 `badge`）或 JS 需求，可先撰寫，並主動提出討論是否需要抽取成共用元件標準。
 - **共用核心元件與按需選用**：優先共用 `AppDialog`、`AppToast`、`AppLoading`、`AppChart`、`AppDate`、`EntityResolver`、`UIBadges` 等 CSS 與 JS；但部分工具元件須依實際業務情況使用（例如 `AppCalc` 僅用在需要高精度運算的情境）。
 - **Badge 樣式共用**：除非特別指定，否則全站 `badge` 樣式均使用共用 CSS（並優先搭配 `UIBadges`）。
+- **元件 ID 統一命名規範（`camelCase` + `<元件名><Name>`）**：
+  - 全站 HTML 元件 ID 一律採用 **`camelCase`**，並使用 **`<元件名><Name>`** 前綴格式（禁用 `kebab-case`、`snake_case` 及 `*Modal`、`*Form`、`*-tab`、`*DataTable` 等後綴式寫法；第三方套件強制規定之 ID 如 Google 登入 `g_id_onload` 除外）。
+  - 常見元件前綴：`table<Name>`（表格）、`btn<Action><Target>`（按鈕）、`tab<Name>`（頁籤）、`modal<Name>`（彈窗）、`form<Name>`（表單）、`filter<Name>`（篩選欄）、`chart<Name>`（圖表）、`badge<Name>`（徽章）、`container<Name>`（容器）、`pane<Name>`（分頁內容區）、`input<Name>` / `select<Name>` / `view<Name>` 等。
+- **JS 變數與 DataTable 實例命名規範**：
+  - **JS 變數**：全站 JS 變數一律採用 **`camelCase`**（唯全域常數可維持 `SCREAMING_SNAKE_CASE`），禁用小寫 `snake_case`（如 `copywriting_id`、`contact_phone`）。
+  - **DataTable 實例變數**：統一採用 **`dataTable<Name>`**，且 `<Name>` 須與對應表格 `#table<Name>` 的 `<Name>` 完全一致（例如 `#tablePersons` 對應 `dataTablePersons`、`#tableRankDictionary` 對應 `dataTableRankDictionary`）；禁用 `dataTableInstance`、`*Dt`、`dTi`、`*DataTableInstance` 等混雜命名。
+- **CSS / SCSS 變數**：維持現狀（全站 CSS 自訂屬性 `--*` 採 `kebab-case`）。
 - **DataTables 與表格設計共用規範**：
+  - HTML 表格 `id` 統一採用 **`table` + 大駝峰命名（`#table<PascalCase>`）**，例如 `#tablePersons`、`#tableRankDictionary`、`#tableCustomer`（禁用 `*-datatable`、`*DataTable`、`tbl*` 等混雜格式）。
   - HTML 表格一律套用 `.table.table-dark-custom`（子表格搭配 `table-sm`），嚴守 `_tables.scss` 規範（`thead th` 與 `tbody td` 左右 `padding` 一致、強制 `white-space: nowrap`、圖片固定尺寸）。
   - `.dataTable` 均套用共用 CSS 樣式（除非特別指定）。
   - `.DataTable({})` 的設定（包含繁體中文語系、`pageLength: 10`、`scrollX: true`、`autoWidth: true`、`responsive: false`、`deferRender: true` 等已於 `assets/js/common.js` 定義之全域預設值），除非確實有特殊需求（如 `order` 預設排序或 `columns` 定義），否則皆直接沿用共用 JS 設定。
   - 表格繪製一律採用「**物件資料直接載入（`data` + `columns`）**」模式；重新整理資料時呼叫 `instance.clear().rows.add(formatted).draw()`，並在頁籤（Tab）切換顯示表格時呼叫 `instance.columns.adjust().draw(false)` 防錯位。
-- **小 Icon 操作按鈕設計規範**（比照 `hub/org-persons.html`、`hub/psi-outbound.html`）：
+  - 若表格含有長文字欄位（如摘要、備註、說明、話術、標題、地址等），統一採用「**固定欄寬＋內層換行標準**」：`<table>` 加上 `.table-fixed-layout`（`table-layout: fixed`）並於頁面 CSS 設定 `min-width`，DataTables 設定 `autoWidth: false` 與各欄 `columns[].width`，長文字欄位內層包入 `<div class="cell-wrap">...</div>`；若表格位於預設隱藏分頁（`tab-pane`），須延遲至分頁顯示時才初始化 DataTable（並於 `shown.bs.tab` 透過 `requestAnimationFrame` 執行 `columns.adjust().draw(false)`）。
+- **小 Icon 操作按鈕設計規範**（比照 `hub/psn-persons.html`、`hub/psi-outbound.html`）：
   - 表格最右側操作欄或卡片操作區統一包在 `<div class="d-flex align-items-center justify-content-end gap-1">` 中，且該欄 DataTables 設定 `orderable: false`。
   - 統一使用 `btn btn-sm btn-outline-*`（可搭配 `py-1 px-2`；子明細刪除列如需要可用 `py-0 px-2`），**僅放圖示、不加 `me-1` 與文字**，並必須加上清楚的 `title` 屬性說明。
   - **語意配色與圖示對應**：
@@ -35,15 +45,15 @@
     - 編輯：`btn-outline-secondary` 或 `btn-outline-primary` + `fa-solid fa-pen-to-square` / `fa-solid fa-pen`
     - 刪除／移除：`btn-outline-danger` + `fa-solid fa-trash-can`（破壞性動作前須搭配 `AppDialog` 二次確認）
     - 已結案／鎖定狀態之按鈕須加上 `disabled` 與說明性 `title`。
-- **彈出視窗與按鈕樣式一致**：全站彈出視窗（Modal）與按鈕（`btn-sm rounded-pill` 等）的樣式規則須維持一致，實作時比照現有已完成頁面（如 `hub/org-persons.html`、`hub/psi-outbound.html`、`hub/prd-basic.html`）。
+- **彈出視窗與按鈕樣式一致**：全站彈出視窗（Modal）與按鈕（`btn-sm rounded-pill` 等）的樣式規則須維持一致，實作時比照現有已完成頁面（如 `hub/psn-persons.html`、`hub/psi-outbound.html`、`hub/prd-basic.html`）。
 
 ---
 
 ## 權限與功能邊界
 
-- **團隊版（`team/`）沒有新增／編輯／刪除資料的權限**：團隊版頁面僅供檢視與日常工具輔助，**不可**加入「新增」按鈕（如 `#btn-open-create-modal`）、新增／編輯 Modal 或 `SheetAdapter.createRow` 等寫入試算表功能；資料異動統一由核心版（`hub/`）負責。
+- **團隊版（`team/`）沒有新增／編輯／刪除資料的權限**：團隊版頁面僅供檢視與日常工具輔助，**不可**加入「新增」按鈕（如 `#btnOpenCreateModal`）、新增／編輯 Modal 或 `SheetAdapter.createRow` 等寫入試算表功能；資料異動統一由核心版（`hub/`）負責。
 
-## 頁面頂部標題與右上角操作按鈕標準（比照「人員管理」`hub/org-persons.html`）
+## 頁面頂部標題與右上角操作按鈕標準（比照「人員管理」`hub/psn-persons.html`）
 
 各頁面頂部 `<header class="row align-items-center g-3 mb-3">` 須採用以下標準排版：
 
@@ -64,12 +74,12 @@
     <div class="col-12 col-md-3 col-xl-3 text-md-end">
         <div class="row align-items-center g-3">
             <div class="col">
-                <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync">
+                <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
             </div>
             <div class="col">
-                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal">
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal">
                     <i class="fa-solid fa-plus me-1"></i>新增
                 </button>
             </div>
@@ -78,16 +88,16 @@
 </header>
 ```
 
-## 篩選區標準規範（篩選條件較多時統一比照「人員管理」`hub/org-persons.html`）
+## 篩選區標準規範（篩選條件較多時統一比照「人員管理」`hub/psn-persons.html`）
 
-當頁面篩選條件較多時，篩選導航塢（`#filter-controls-dock`）須統一採用「人員管理」（`hub/org-persons.html` + `assets/js/ui.js`）的響應式篩選樣式作為標準：
+當頁面篩選條件較多時，篩選導航塢（`#filterControlsDock`）須統一採用「人員管理」（`hub/psn-persons.html` + `assets/js/ui.js`）的響應式篩選樣式作為標準：
 
-- **進階篩選折疊容器**：`<div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">`
+- **進階篩選折疊容器**：`<div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">`
   - 內部欄位格線：`<div class="row align-items-center g-3">`
   - 一般篩選條件欄位：`col-6 col-md-4 col-lg-3 col-xl-2`（手機 1 行 2 個、平板 1 行 3～4 個、電腦 1 行 6 個），下拉選單加上 `form-select form-select-sm form-filter-control`
 - **關鍵字搜尋、進階篩選按鈕與重設篩選**：置於 `<div class="order-1 order-lg-2">`
   - **關鍵字搜尋欄**：`col-12 col-md-9`（平板與電腦版固定佔 `3/4`），使用 `.filter-keyword-wrap` 包裹輸入框（`.form-control.form-control-sm.form-filter-control`）與一鍵清除按鈕（`#btnClearKeyword.btn-clear-keyword.d-none`）
-  - **行動端進階篩選開關**：`col-6 col-md-12 d-lg-none`（`#btnToggleAdvancedFilters`），內含已套用數量徽章 `#advancedFilterCountBadge` 與 `.toggle-chevron`
+  - **行動端進階篩選開關**：`col-6 col-md-12 d-lg-none`（`#btnToggleAdvancedFilters`），內含已套用數量徽章 `#badgeAdvancedFilterCount` 與 `.toggle-chevron`
   - **重設篩選按鈕**：`col-6 col-md-3 d-flex align-items-end`（平板與電腦版固定佔 `1/4`），使用 `btn btn-sm btn-outline-secondary w-100`
 - **已套用條件膠囊（Badges / Chips）**：`<div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>`
   - 顯示目前正在套用的篩選條件與關鍵字，點擊單一膠囊即可取消該條件並觸發重新篩選
@@ -96,12 +106,12 @@
 ### 參考範例
 
 ```html
-<div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+<div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
         <div class="row align-items-center g-3">
             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                 <label class="form-label">篩選條件</label>
-                <select class="form-select form-select-sm form-filter-control" id="filter-example">
+                <select class="form-select form-select-sm form-filter-control" id="filterExample">
                     <option value="ALL">全部</option>
                 </select>
             </div>
@@ -113,17 +123,17 @@
             <div class="col-12 col-md-9 order-1">
                 <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
                 <div class="filter-keyword-wrap">
-                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
+                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                     <i class="fa-solid fa-sliders"></i>
                     <span>進階篩選</span>
-                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                 </button>
             </div>
@@ -140,13 +150,13 @@
 ```
 
 
-## 頁面頂部「同步資料庫」與「新增」按鈕標準排版（對齊 `hub/org-persons.html`）
+## 頁面頂部「同步資料庫」與「新增」按鈕標準排版（對齊 `hub/psn-persons.html`）
 
 各資料頁面的 `<header>` 右上角操作區須統一採用以下結構：
 
 - **標題欄**：`col-12 col-md-9 col-xl-9`，使用 `<h4 class="fw-bold text-light mb-0">`
 - **按鈕欄**：`col-12 col-md-3 col-xl-3 text-md-end`，內部使用 `<div class="row align-items-center justify-content-end g-3">`
-  - **同步資料庫**：`btn btn-outline-info btn-sm rounded-pill w-100`，固定 `id="btn-manual-sync"`、`onclick="manualSyncSheetsData(this)"`，文字統一為「同步資料庫」（英文版為 `Sync Database`）
+  - **同步資料庫**：`btn btn-outline-info btn-sm rounded-pill w-100`，固定 `id="btnManualSync"`、`onclick="manualSyncSheetsData(this)"`，文字統一為「同步資料庫」（英文版為 `Sync Database`）
   - **新增按鈕**（管理／可寫入頁面）：`btn btn-secondary btn-sm rounded-pill w-100`，與「同步資料庫」各自包在 `<div class="col">` 中並排；若為唯讀頁面僅需「同步資料庫」時，包在 `<div class="col-12 col-sm-6">` 中並靠右對齊（`justify-content-end`）
 
 ### 參考範例
@@ -162,12 +172,12 @@
     <div class="col-12 col-md-3 col-xl-3 text-md-end">
         <div class="row align-items-center g-3">
             <div class="col">
-                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
             </div>
             <div class="col">
-                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openPersonModalForCreate()">
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openPersonModalForCreate()">
                     <i class="fa-solid fa-user-plus me-1"></i>新增人員
                 </button>
             </div>
@@ -178,7 +188,7 @@
 
 ---
 
-## 彈出視窗底部按鈕標準排版（Modal Footer，對齊 `hub/org-persons.html`、`hub/crm-customers.html`）
+## 彈出視窗底部按鈕標準排版（Modal Footer，對齊 `hub/psn-persons.html`、`hub/crm-customers.html`）
 
 當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用可自動換行且右側群組永遠靠右的 Flex 結構，避免手機／平板換行後右側按鈕誤貼左側：
 
@@ -236,18 +246,20 @@
 
 ---
 
-## 全站按鈕文字、顏色與 Icon 統一規範
+## 全站按鈕文字、顏色、Icon 與 ID 統一規範
 
 全站按鈕須遵守台灣商業繁體（`zh-TW`）用語習慣，**禁用中國大陸軟體工程與互聯網黑話**（如「窗口」、「刷新」、「保存」、「數據」、「渠道」、「在線」），並維持簡潔一致的動詞結構（以 2 字動詞或「動詞＋對象」為主，移除「一鍵」、「立即」、「即刻」、「正式」、「嘗試」、「此筆」等冗詞；中文與英文格式縮寫間保留半形空格，如 `下載 CSV`、`下載 PNG`）。
 
 - **語意化色系優先**：一律使用系統標準語意 `btn-*` Class，避免於個別頁面自創一次性顏色 Class（如 `btn-neon-ghost`、`btn-cyber-*`、`btn-tactical`、`btn-purple*`、`btn-studio-outline`）。
+- **ID 命名規範（`camelCase`）**：全站按鈕 ID 一律採用 `btn<Action><Target>` 的 **camelCase** 格式（例如 `#btnManualSync`、`#btnOpenCreateModal`、`#btnResetFilters`、`#btnExportSummary`、`#btnSaveRule`），禁用 `kebab-case`（如 `#btn-manual-sync`）或 `...Btn` 後綴（如 `#confirmLogoutBtn`）。
 - **圖示規範（FontAwesome 6）**：帶文字按鈕之圖示統一加 `me-1`；禁用 FA5 舊命名（如 `fa-trash-alt`）；表格最右側操作欄與卡片純圖示按鈕**不放文字與 `me-1`**，僅設定 `title` 屬性。
+- **英文版（`en/`）對應標準**：顏色、Icon 與 ID 規範與中文版完全一致；英文版標準文字分別為 `Sync Database`、`Reset Filters`、`Reset`、`Clear`、`Close`、`Cancel`、`Save`、`Edit`、`Delete`、`View Details`、`Cards`、`Download <Format>`（如 `Download PDF`、`Download Receipt HTML`）、`Copy Invitation`。
 
 ### 全站標準按鈕對照總表（文字 × 顏色 × Icon）
 
 | 動作類別 | 標準按鈕文字 | 標準顏色 Class | 標準 Icon Class | 禁止／須取代之寫法 | 適用情境說明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **資料同步** | `同步資料庫` | `btn-outline-info` | `fa-solid fa-arrows-rotate` | 文字：`同步試算表`、`試算表同步`、`刷新試算表數據`等<br>Icon：`fa-rotate`<br>顏色：`btn-neon-ghost`、`btn-purple` 等 | 頁面頂部 `#btn-manual-sync` 主同步按鈕 |
+| **資料同步** | `同步資料庫` | `btn-outline-info` | `fa-solid fa-arrows-rotate` | 文字：`同步試算表`、`試算表同步`、`刷新試算表數據`等<br>Icon：`fa-rotate`<br>顏色：`btn-neon-ghost`、`btn-purple` 等 | 頁面頂部 `#btnManualSync` 主同步按鈕 |
 | **局部重整** | `重新整理` | `btn-outline-info` | `fa-solid fa-arrows-rotate` | 文字：`刷新戰情快取`、`重新載入` | 非同步試算表、僅重整畫面快取或圖表時 |
 | **新增項目** | `新增` / `新增<對象>` | `btn-secondary` | `fa-solid fa-plus` | 文字：`建立...`、`立即建立...` | 頁面頂部主新增鈕或區塊新增鈕（特定實體可如 `fa-user-plus`） |
 | **表單儲存** | `儲存` | `btn-secondary` | `fa-solid fa-floppy-disk` | 文字：`儲存紀錄`、`儲存至雲端試算表`等<br>Icon：`fa-cloud-arrow-up` | Modal 表單僅有一個主送出鈕時 |
@@ -263,3 +275,11 @@
 | **下載（含原匯出／列印）** | `下載` / `下載 <格式>` | `btn-outline-success` | 依檔案類型異動：<br>CSV：`fa-solid fa-file-csv`<br>PDF／列印：`fa-solid fa-file-pdf`<br>JSON：`fa-solid fa-file-code`<br>圖片：`fa-solid fa-file-image`<br>一般／未指定：`fa-solid fa-download` | 文字：`匯出...`、`列印 / 另存 PDF`、`即刻下載`、`下載PNG`<br>Icon：`fa-cloud-arrow-down`、`fa-print`、`fa-arrow-right` | 格式統一大寫不加點，如 `下載 CSV`、`下載 PDF`、`下載 PNG` |
 | **複製** | `複製` / `複製<對象>` | `btn-outline-secondary` | `fa-solid fa-copy` | 文字：`一鍵複製`、`一鍵複製文案`、`複製話術文字` | 移除「一鍵」；如 `複製話術`、`複製文案` |
 | **社群分享** | `分享至 <平台>` | `btn-outline-success`（LINE） | `fa-brands fa-line`（LINE） | 文字：`LINE 分享`、`複製並開啟 LINE` | 格式統一為 `分享至 LINE` 等 |
+
+---
+
+## 統計圖表統一規範（`AppChart`）
+
+- **統一透過 `AppChart` 渲染（禁止裸寫 `new Chart(...)`）**：全站所有頁面（包含 `hub/`、`team/`、`team/en/`、`health-free-daily/`、`health-free-daily/en/`）之 Chart.js 圖表一律使用 [assets/js/chart.js](assets/js/chart.js) 提供的 `AppChart`（優先使用 `AppChart.createDoughnut`、`AppChart.createBar`、`AppChart.createLine`、`AppChart.createRadar`、`AppChart.createBarLineMixed`、`AppChart.createMultiLine` 等工廠方法搭配 `AppChart.render(...)`；遇特殊多軸／客製圖表亦須經 `AppChart.render(canvas, config)` 納管實例並引用 `AppChart.tokens`），**嚴禁**在業務頁面或 JS 中直接呼叫 `new Chart(...)`。
+- **占比圖表一律採用甜甜圈圖（Doughnut）**：全站比例／結構分布圖表統一採用 `AppChart.createDoughnut(...)`（預設 `cutout: '65%'`、支援 `centerKpi` 真圓心置中顯示總量或核心指標），不使用實心圓餅圖（`pie`）。
+- **「未填」、「未知」等缺漏分類一律使用灰色（Muted）**：統計圖表中凡屬 `未填`、`未填寫`、`未知`、`未設定`、`未分類`、`不詳`、`無資料`、`暫無資料`、`個資未知`、`中間未知` 或英文版 `Unfilled`、`Unknown`、`Unset`、`Unspecified`、`N/A`、`None` 等缺漏／不明項目，**一律以灰色（`AppChart.tokens.muted`，即 `#64748b`）** 呈現，不得分配調色盤彩色色塊；`AppChart` 已於底層自動攔截對應標籤並套用灰色。

@@ -7,7 +7,7 @@ window.addEventListener('AppReady', () => {
         const mgrTwd = cfgFixedBonus.MANAGER?.TWD ? `NT$ ${cfgFixedBonus.MANAGER.TWD.toLocaleString()}` : '5%';
 
         // 尋找 Master 列並更新其權益亮點說明文字
-        $('#rankAdvancementTable tbody tr').each(function () {
+        $('#tableRankAdvancement tbody tr').each(function () {
             const rankText = $(this).find('td:first').text().trim();
             if (rankText === 'Master' || (rankText.includes('Master') && !rankText.includes('Silver') && !rankText.includes('Gold') && !rankText.includes('Pearl') && !rankText.includes('Emerald') && !rankText.includes('Diamond'))) {
                 $(this).find('td:last').html(`
@@ -18,7 +18,7 @@ window.addEventListener('AppReady', () => {
     }
 
     // 2. Initialize DataTable.js (Declared column alignment classes)
-    $('#rankAdvancementTable').DataTable({
+    $('#tableRankAdvancement').DataTable({
         info: false,
         paging: false,
         ordering: false,

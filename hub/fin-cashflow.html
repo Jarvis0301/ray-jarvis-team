@@ -556,7 +556,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="transactionsDataTable" class="table table-custom w-100 align-middle">
+                <table id="tableTransactions" class="table table-custom table-fixed-layout w-100 align-middle" style="min-width: 1470px;">
                     <thead>
                         <tr>
                             <th>單號 (Trans No)</th>
@@ -730,7 +730,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h6 class="modal-title fw-bold text-light" id="previewReceiptTitle">
+                    <h6 class="modal-title fw-bold text-light" id="modalPreviewReceiptTitle">
                         <i class="fa-solid fa-file-invoice text-primary me-1"></i>憑證檢驗
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1005,86 +1005,38 @@
         }
 
         function initCharts(stats) {
+            if (typeof AppChart === "undefined") return;
             // 1. 科目佔比環形圖
-            const ctxCat = document.getElementById("chartCategoryDoughnut").getContext("2d");
-            if (categoryChartInstance) categoryChartInstance.destroy();
-
-            categoryChartInstance = new Chart(ctxCat, {
-                type: "doughnut",
-                data: {
-                    labels: ["會場租金", "宣傳印刷", "雲端伺服器", "差旅補貼", "活動茶水", "其他"],
-                    datasets: [{
-                        data: [
-                            stats.categoryTotals.VENUE_RENTAL,
-                            stats.categoryTotals.MARKETING_PRINT,
-                            stats.categoryTotals.CLOUD_HOSTING,
-                            stats.categoryTotals.TRAVEL_SUBSIDY,
-                            stats.categoryTotals.EVENT_COST,
-                            stats.categoryTotals.OTHER
-                        ],
-                        backgroundColor: [
-                            "rgba(139, 92, 246, 0.8)",
-                            "rgba(236, 72, 153, 0.8)",
-                            "rgba(6, 182, 212, 0.8)",
-                            "rgba(245, 158, 11, 0.8)",
-                            "rgba(16, 185, 129, 0.8)",
-                            "rgba(148, 163, 184, 0.6)"
-                        ],
-                        borderWidth: 2,
-                        borderColor: "#120926"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: "bottom", labels: { color: "#c4b5fd", font: { size: 12 } } },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => ` ${ctx.label}: NT$ ${ctx.raw.toLocaleString()}`
-                            }
-                        }
-                    }
-                }
-            });
+            categoryChartInstance = AppChart.render("chartCategoryDoughnut", AppChart.createDoughnut({
+                labels: ["會場租金", "宣傳印刷", "雲端伺服器", "差旅補貼", "活動茶水", "其他"],
+                data: [
+                    stats.categoryTotals.VENUE_RENTAL,
+                    stats.categoryTotals.MARKETING_PRINT,
+                    stats.categoryTotals.CLOUD_HOSTING,
+                    stats.categoryTotals.TRAVEL_SUBSIDY,
+                    stats.categoryTotals.EVENT_COST,
+                    stats.categoryTotals.OTHER
+                ],
+                colors: [
+                    "rgba(139, 92, 246, 0.8)",
+                    "rgba(236, 72, 153, 0.8)",
+                    "rgba(6, 182, 212, 0.8)",
+                    "rgba(245, 158, 11, 0.8)",
+                    "rgba(16, 185, 129, 0.8)",
+                    "rgba(148, 163, 184, 0.6)"
+                ],
+                unit: "NT$"
+            }));
 
             // 2. 支付途徑條形圖
-            const ctxPay = document.getElementById("chartPaymentSplitBar").getContext("2d");
-            if (paymentChartInstance) paymentChartInstance.destroy();
-
-            paymentChartInstance = new Chart(ctxPay, {
-                type: "bar",
-                data: {
-                    labels: ["Ray 代墊", "Jarvis 代墊", "公款池直付"],
-                    datasets: [{
-                        label: "金額 (NT$)",
-                        data: [stats.rayAdvances, stats.jarvisAdvances, stats.operatingFundPaid],
-                        backgroundColor: [
-                            "rgba(139, 92, 246, 0.85)",
-                            "rgba(236, 72, 153, 0.85)",
-                            "rgba(6, 182, 212, 0.85)"
-                        ],
-                        borderRadius: 6,
-                        borderWidth: 1,
-                        borderColor: "rgba(255,255,255,0.2)"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: {
-                            grid: { color: "rgba(139, 92, 246, 0.12)" },
-                            ticks: { color: "#9e8eb3", font: { family: "JetBrains Mono", size: 10 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: "#c4b5fd", font: { size: 12 } }
-                        }
-                    }
-                }
-            });
+            paymentChartInstance = AppChart.render("chartPaymentSplitBar", AppChart.createBar({
+                labels: ["Ray 代墊", "Jarvis 代墊", "公款池直付"],
+                data: [stats.rayAdvances, stats.jarvisAdvances, stats.operatingFundPaid],
+                datasetLabel: "金額",
+                colors: ["rgba(139, 92, 246, 0.85)", "rgba(236, 72, 153, 0.85)", "rgba(6, 182, 212, 0.85)"],
+                unit: "NT$",
+                yStepInteger: false
+            }));
         }
 
         /**
@@ -1093,8 +1045,27 @@
          * =========================================================================
          */
         function initDataTable() {
-            dataTableInstance = $("#transactionsDataTable").DataTable({
-                responsive: true,
+            dataTableInstance = $("#tableTransactions").DataTable({
+                data: [],
+                autoWidth: false,
+                columns: [
+                    { data: 'trans_no', width: '125px' },
+                    { data: 'trans_date', width: '105px' },
+                    { data: 'trans_type', width: '90px' },
+                    { data: 'category', width: '100px' },
+                    { data: 'description', width: '240px' },
+                    { data: 'payer_name', width: '110px' },
+                    { data: 'amount', width: '110px' },
+                    { data: 'exchange_rate', width: '80px' },
+                    { data: 'amount_twd', width: '115px' },
+                    { data: 'is_operating_fund', width: '100px' },
+                    { data: 'receipt', width: '100px' },
+                    { data: 'status', width: '95px' },
+                    { data: 'actions', width: '100px', orderable: false }
+                ],
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 pageLength: 10,
                 order: [[1, "desc"]],
                 language: {
@@ -1114,9 +1085,8 @@
 
         function reloadDataTable() {
             if (!dataTableInstance) return;
-            dataTableInstance.clear();
 
-            transactionsDatabase.forEach(item => {
+            const rowsData = transactionsDatabase.map(item => {
                 const categoryBadge = getCategoryBadge(item.category);
                 const statusBadge = item.status === "RECONCILED"
                     ? '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>已核銷</span>'
@@ -1133,30 +1103,30 @@
                     : '<span class="text-muted small">無憑證</span>';
 
                 const actionBtns = `
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-neon-ghost py-0.5 px-2" onclick="editTransaction(${item.trans_id})" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button class="btn btn-neon-ghost py-0.5 px-2 text-danger" onclick="deleteTransaction(${item.trans_id})" title="作廢"><i class="fa-solid fa-trash"></i></button>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="editTransaction(${item.trans_id})" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deleteTransaction(${item.trans_id})" title="作廢"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `;
 
-                dataTableInstance.row.add([
-                    `<span class="mono-num fw-bold text-light">${item.trans_no}</span>`,
-                    `<span class="mono-num text-muted small">${item.trans_date}</span>`,
-                    `<span class="badge ${item.trans_type === 'EXPENSE' ? 'bg-danger bg-opacity-20 text-danger' : 'bg-success bg-opacity-20 text-success'}">${item.trans_type}</span>`,
-                    categoryBadge,
-                    `<div class="text-truncate" style="max-width: 220px;" title="${item.description}">${item.description}</div><small class="text-muted">${item.payee_name}</small>`,
-                    `<strong class="${item.payer_partner_id === 'RAY' ? 'text-secondary' : item.payer_partner_id === 'JARVIS' ? 'text-accent' : 'text-info'}">${item.payer_name}</strong>`,
-                    `<span class="mono-num">${item.currency} ${item.amount.toLocaleString()}</span>`,
-                    `<span class="mono-num text-muted small">${item.exchange_rate}</span>`,
-                    `<strong class="mono-num text-success">NT$ ${item.amount_twd.toLocaleString()}</strong>`,
-                    isFundBadge,
-                    receiptBtn,
-                    statusBadge,
-                    actionBtns
-                ]);
+                return {
+                    trans_no: `<span class="mono-num fw-bold text-light">${item.trans_no}</span>`,
+                    trans_date: `<span class="mono-num text-muted small">${item.trans_date}</span>`,
+                    trans_type: `<span class="badge ${item.trans_type === 'EXPENSE' ? 'bg-danger bg-opacity-20 text-danger' : 'bg-success bg-opacity-20 text-success'}">${item.trans_type}</span>`,
+                    category: categoryBadge,
+                    description: `<div class="cell-wrap">${item.description}</div><small class="text-muted">${item.payee_name}</small>`,
+                    payer_name: `<strong class="${item.payer_partner_id === 'RAY' ? 'text-secondary' : item.payer_partner_id === 'JARVIS' ? 'text-accent' : 'text-info'}">${item.payer_name}</strong>`,
+                    amount: `<span class="mono-num">${item.currency} ${item.amount.toLocaleString()}</span>`,
+                    exchange_rate: `<span class="mono-num text-muted small">${item.exchange_rate}</span>`,
+                    amount_twd: `<strong class="mono-num text-success">NT$ ${item.amount_twd.toLocaleString()}</strong>`,
+                    is_operating_fund: isFundBadge,
+                    receipt: receiptBtn,
+                    status: statusBadge,
+                    actions: actionBtns
+                };
             });
 
-            dataTableInstance.draw();
+            dataTableInstance.clear().rows.add(rowsData).draw();
             renderVoucherCards();
         }
 

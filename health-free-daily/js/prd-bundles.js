@@ -208,7 +208,7 @@ function renderBundles() {
 function openPublicBundleDetail(bundleId) {
     const b = appState.bundles.find(x => x.bundle_id === bundleId);
     if (!b) return;
-    $('#publicModalTitle').text(b.name_zh);
+    $('#modalPublicModalTitle').text(b.name_zh);
     const itemsRows = b.items.map(it => `
         <tr>
             <td class="fw-bold text-light">${it.product_name}</td>
@@ -218,7 +218,7 @@ function openPublicBundleDetail(bundleId) {
         </tr>
     `).join('');
 
-    $('#publicModalBody').html(`
+    $('#modalPublicModalBody').html(`
         <p class="text-muted">${b.summary || ''}</p>
         <div class="table-responsive mb-3">
             <table class="table table-sm table-bordered align-middle">
@@ -230,7 +230,7 @@ function openPublicBundleDetail(bundleId) {
             <i class="fa-solid fa-lightbulb me-1"></i>保健食品非藥品，建議維持 30～90 天規律補充並搭配每日足夠飲水。
         </div>
     `);
-    new bootstrap.Modal(document.getElementById('publicBundleModal')).show();
+    new bootstrap.Modal(document.getElementById('modalPublicBundle')).show();
 }
 
 function bindEvents() {

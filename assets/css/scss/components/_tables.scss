@@ -72,6 +72,18 @@
     }
 }
 
+/* 固定欄寬表格模式（搭配 DataTables autoWidth: false + columns[].width，防止長文字撐開整張表） */
+table.table-fixed-layout {
+    table-layout: fixed !important;
+    width: 100% !important;
+
+    .cell-wrap {
+        width: 100%;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+}
+
 /* DataTables */
 .dataTables_wrapper {
     width: 100%;

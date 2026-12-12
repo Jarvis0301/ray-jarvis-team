@@ -13,7 +13,7 @@ const DORMANT_STATE = {
     activeTier: 'ALL',
     activePartner: null,
     scriptMode: 'BONUS',
-    dataTable: null
+    dataTableDormant: null
 };
 
 // --------------------------------------------------------------------------
@@ -25,7 +25,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 function bindDormantEvents() {
-    $('#btn-manual-sync').on('click', async function () {
+    $('#btnManualSync').on('click', async function () {
         const $icon = $(this).find('i');
         $icon.addClass('fa-spin');
         await loadDormantData();
@@ -357,12 +357,12 @@ function applyTierFilter() {
 }
 
 function renderDormantTable(list) {
-    if (DORMANT_STATE.dataTable) {
-        DORMANT_STATE.dataTable.destroy();
-        DORMANT_STATE.dataTable = null;
+    if (DORMANT_STATE.dataTableDormant) {
+        DORMANT_STATE.dataTableDormant.destroy();
+        DORMANT_STATE.dataTableDormant = null;
     }
 
-    const $tbody = $('#dormantTable tbody');
+    const $tbody = $('#tableDormant tbody');
     $tbody.empty();
 
     list.forEach(item => {
@@ -397,8 +397,10 @@ function renderDormantTable(list) {
         `);
     });
 
-    DORMANT_STATE.dataTable = $('#dormantTable').DataTable({
-        responsive: true,
+    DORMANT_STATE.dataTableDormant = $('#tableDormant').DataTable({
+        scrollX: true,
+        autoWidth: true,
+        responsive: false,
         pageLength: 10,
         order: [[2, 'desc']],
         language: {

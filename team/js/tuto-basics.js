@@ -15,41 +15,20 @@ const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function() {
     // 1. 初始化 DataTable.js (暗黑主題配對)
-    const materialsTable = $('#materialsTable').DataTable();
+    let dataTableMaterials = $('#tableMaterials').DataTable();
 
     // 2. 初始化 Chart.js (學習進度圓弧圖)
-    const ctx = document.getElementById('learningProgressChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
+    if (typeof AppChart !== 'undefined') {
+        const progressCfg = AppChart.createDoughnut({
             labels: ['已通關階段', '未解鎖階段'],
-            datasets: [{
-                data: [75, 25],
-                backgroundColor: [
-                    '#38bdf8',
-                    '#334155'
-                ],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return ' ' + context.label + ': ' + context.raw + '%';
-                        }
-                    }
-                }
-            },
-            cutout: '75%'
-        }
-    });
+            data: [75, 25],
+            colors: ['#38bdf8', '#334155'],
+            cutout: '75%',
+            unit: '%'
+        });
+        progressCfg.options.plugins.legend.display = false;
+        AppChart.render('learningProgressChart', progressCfg);
+    }
 
     // 3. PapaParse / gviz 動態數據抓取與欄位解耦架構實作
     function loadGoogleSheetData() {
@@ -59,11 +38,8 @@ window.addEventListener('AppReady', function() {
             skipEmptyLines: true,
             complete: function(results) {
                 if (results.data && results.data.length > 0) {
-                    // 清空 DataTable
-                    materialsTable.clear();
-
                     // 欄位解耦對映映射 Adapter (不依賴固定的欄位標題文字)
-                    results.data.forEach(function(row) {
+                    const rowsData = results.data.map(function(row) {
                         const keys = Object.keys(row);
                         const title = row[keys[0]] || '未命名教材';
                         const category = row[keys[1]] || '通用';
@@ -72,17 +48,28 @@ window.addEventListener('AppReady', function() {
                         const usage = row[keys[4]] || '自學研讀';
                         const downloadUrl = row[keys[5]] || '#';
 
-                        materialsTable.row.add([
-                            `<span class="fw-bold text-white"><i class="fa-regular fa-file text-info me-1"></i>${title}</span>`,
-                            `<span class="badge badge-primary">${category}</span>`,
-                            format,
-                            stage,
-                            usage,
-                            `<a href="${downloadUrl}" class="btn btn-outline-success btn-sm" target="_blank"><i class="fa-solid fa-download me-1"></i>下載</a>`
-                        ]);
+                        return {
+                            title: `<span class="fw-bold text-white"><i class="fa-regular fa-file text-info me-1"></i>${title}</span>`,
+                            category: `<span class="badge badge-primary">${category}</span>`,
+                            format: format,
+                            stage: stage,
+                            usage: usage,
+                            action: `<a href="${downloadUrl}" class="btn btn-outline-success btn-sm" target="_blank"><i class="fa-solid fa-download me-1"></i>下載</a>`
+                        };
                     });
 
-                    materialsTable.draw();
+                    dataTableMaterials = $('#tableMaterials').DataTable({
+                        destroy: true,
+                        data: rowsData,
+                        columns: [
+                            { data: 'title' },
+                            { data: 'category' },
+                            { data: 'format' },
+                            { data: 'stage' },
+                            { data: 'usage' },
+                            { data: 'action', orderable: false }
+                        ]
+                    });
                 }
             },
             error: function(err) {
@@ -92,7 +79,7 @@ window.addEventListener('AppReady', function() {
     }
 
     // 按鈕觸發同步
-    $('#btnReloadSheet').on('click', function() {
+    $('#btnManualSync').on('click', function() {
         loadGoogleSheetData();
     });
 });

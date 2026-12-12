@@ -186,7 +186,7 @@
                 <div class="card-m3 p-4 h-100">
                     <h5 class="fw-bold mb-4"><i class="fa-solid fa-list-check text-primary me-1"></i>熱銷產品數據表</h5>
                     <div class="table-responsive">
-                        <table id="productTable" class="table table-hover align-middle w-100">
+                        <table id="tableProduct" class="table table-hover align-middle w-100">
                             <thead>
                                 <tr>
                                     <th>產品名稱</th>
@@ -227,7 +227,7 @@
                 { name: "衛傑生技營養品", pv: "2,600", status: "充足" }
             ];
 
-            $('#productTable').DataTable({
+            $('#tableProduct').DataTable({
                 data: mockProductData,
                 columns: [
                     { data: 'name' },

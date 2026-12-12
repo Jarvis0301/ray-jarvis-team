@@ -24,7 +24,7 @@
         <!-- 主內容核心容器 -->
         <main class="container-fluid p-3 p-md-4">
 
-            <!-- 1. 頂部頁面標題與操作區（對齊 org-persons.html 標準） -->
+            <!-- 1. 頂部頁面標題與操作區（對齊 psn-persons.html 標準） -->
             <header class="row align-items-center g-3 mb-3">
                 <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
@@ -35,12 +35,12 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btn-open-create-modal" onclick="openCopyModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openCopyModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i>新增文案
                             </button>
                         </div>
@@ -57,37 +57,37 @@
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-file-lines text-primary me-1"></i>總文案數</span>
-                                    <span class="fw-bold text-primary fs-6 tabular-nums" id="hud-total-count">0</span>
+                                    <span class="fw-bold text-primary fs-6 tabular-nums" id="hudTotalCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>啟用中</span>
-                                    <span class="fw-bold text-success fs-6 tabular-nums" id="hud-active-count">0</span>
+                                    <span class="fw-bold text-success fs-6 tabular-nums" id="hudActiveCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-ban text-secondary me-1"></i>已停用</span>
-                                    <span class="fw-bold text-secondary fs-6 tabular-nums" id="hud-inactive-count">0</span>
+                                    <span class="fw-bold text-secondary fs-6 tabular-nums" id="hudInactiveCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-cubes text-info me-1"></i>涵蓋產品</span>
-                                    <span class="fw-bold text-info fs-6 tabular-nums" id="hud-product-count">0</span>
+                                    <span class="fw-bold text-info fs-6 tabular-nums" id="hudProductCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-users text-warning me-1"></i>受眾標籤</span>
-                                    <span class="fw-bold text-warning fs-6 tabular-nums" id="hud-audience-count">0</span>
+                                    <span class="fw-bold text-warning fs-6 tabular-nums" id="hudAudienceCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
                                     <span class="text-secondary"><i class="fa-solid fa-shield-halved text-danger me-1"></i>含敏感詞</span>
-                                    <span class="fw-bold text-danger fs-6 tabular-nums" id="hud-risk-count">0</span>
+                                    <span class="fw-bold text-danger fs-6 tabular-nums" id="hudRiskCount">0</span>
                                 </div>
                             </div>
                         </div>
@@ -95,18 +95,18 @@
                 </div>
 
                 <!-- 響應式多維度篩選導航塢 -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-product-id" class="form-label"><i class="fa-solid fa-box-open me-1"></i>關聯產品</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-product-id">
+                                <label for="filterProductId" class="form-label"><i class="fa-solid fa-box-open me-1"></i>關聯產品</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterProductId">
                                     <option value="ALL">全部產品</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-copy-type" class="form-label"><i class="fa-solid fa-bullhorn me-1"></i>文案類型</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-copy-type">
+                                <label for="filterCopyType" class="form-label"><i class="fa-solid fa-bullhorn me-1"></i>文案類型</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterCopyType">
                                     <option value="ALL">全部類型</option>
                                     <option value="貼文">貼文</option>
                                     <option value="15秒短語">15秒短語</option>
@@ -114,22 +114,22 @@
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-target-audience" class="form-label"><i class="fa-solid fa-users me-1"></i>目標受眾</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-target-audience">
+                                <label for="filterTargetAudience" class="form-label"><i class="fa-solid fa-users me-1"></i>目標受眾</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterTargetAudience">
                                     <option value="ALL">全部受眾</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-is-active" class="form-label"><i class="fa-solid fa-toggle-on me-1"></i>啟用狀態</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-is-active">
+                                <label for="filterIsActive" class="form-label"><i class="fa-solid fa-toggle-on me-1"></i>啟用狀態</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterIsActive">
                                     <option value="ALL">全部狀態</option>
                                     <option value="Y">啟用中</option>
                                     <option value="N">已停用</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <label for="filter-compliance" class="form-label"><i class="fa-solid fa-scale-balanced me-1"></i>法遵安檢</label>
-                                <select class="form-select form-select-sm form-filter-control" id="filter-compliance">
+                                <label for="filterCompliance" class="form-label"><i class="fa-solid fa-scale-balanced me-1"></i>法遵安檢</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterCompliance">
                                     <option value="ALL">全部結果</option>
                                     <option value="PASS">合規通過</option>
                                     <option value="RISK">含敏感詞彙</option>
@@ -141,19 +141,19 @@
                     <div class="order-1 order-lg-2">
                         <div class="row align-items-end g-2 g-lg-3">
                             <div class="col-12 col-md-9 order-1">
-                                <label for="filter-keyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
+                                <label for="filterKeyword" class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
-                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filter-keyword" placeholder="輸入文案編號、標題、內文、產品名稱或受眾標籤搜尋...">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入文案編號、標題、內文、產品名稱或受眾標籤搜尋...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
@@ -174,17 +174,17 @@
                 <nav aria-label="行銷文案檢視模式" class="mb-3">
                     <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards-view" type="button" role="tab">
+                            <button class="nav-link active" id="tabCardsLink" data-bs-toggle="tab" data-bs-target="#paneCardsView" type="button" role="tab">
                                 <i class="fa-solid fa-wand-magic-sparkles me-1"></i>實戰文案庫
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-table-link" data-bs-toggle="tab" data-bs-target="#tab-table-view" type="button" role="tab">
+                            <button class="nav-link" id="tabTableLink" data-bs-toggle="tab" data-bs-target="#paneTableView" type="button" role="tab">
                                 <i class="fa-solid fa-table-list me-1"></i>清單管理
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-stats-link" data-bs-toggle="tab" data-bs-target="#tab-stats-view" type="button" role="tab">
+                            <button class="nav-link" id="tabStatsLink" data-bs-toggle="tab" data-bs-target="#paneStatsView" type="button" role="tab">
                                 <i class="fa-solid fa-chart-pie me-1"></i>統計分析
                             </button>
                         </li>
@@ -195,7 +195,7 @@
                 <div class="tab-content" id="viewModeTabsContent">
 
                     <!-- Tab 1: 實戰文案庫（引流參數注入 + 卡片牆 + LINE 實境預覽） -->
-                    <div class="tab-pane fade show active" id="tab-cards-view" role="tabpanel" aria-labelledby="tab-cards-link">
+                    <div class="tab-pane fade show active" id="paneCardsView" role="tabpanel" aria-labelledby="tabCardsLink">
                         <!-- 專屬引流參數注入列 -->
                         <div class="glass-panel p-3 mb-3">
                             <div class="row g-2 align-items-center">
@@ -294,10 +294,10 @@
                     </div>
 
                     <!-- Tab 2: 清單管理 DataTable -->
-                    <div class="tab-pane fade" id="tab-table-view" role="tabpanel" aria-labelledby="tab-table-link">
+                    <div class="tab-pane fade" id="paneTableView" role="tabpanel" aria-labelledby="tabTableLink">
                         <article class="glass-panel p-3">
                             <div class="table-responsive w-100">
-                                <table id="copy-datatable" class="table table-dark-custom">
+                                <table id="tableCopy" class="table table-dark-custom table-fixed-layout" style="min-width: 1240px;">
                                     <thead>
                                         <tr>
                                             <th>排序</th>
@@ -311,14 +311,14 @@
                                             <th>操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="copy-table-body"></tbody>
+                                    <tbody id="copyTableBody"></tbody>
                                 </table>
                             </div>
                         </article>
                     </div>
 
                     <!-- Tab 3: 統計分析 -->
-                    <div class="tab-pane fade" id="tab-stats-view" role="tabpanel" aria-labelledby="tab-stats-link">
+                    <div class="tab-pane fade" id="paneStatsView" role="tabpanel" aria-labelledby="tabStatsLink">
                         <div class="row g-3">
                             <div class="col-12 col-lg-5">
                                 <div class="glass-panel p-3 h-100">
@@ -326,7 +326,7 @@
                                         <i class="fa-solid fa-chart-pie text-primary me-1"></i>文案類型分佈
                                     </h6>
                                     <div class="chart-box-280">
-                                        <canvas id="chart-type-dist"></canvas>
+                                        <canvas id="chartTypeDist"></canvas>
                                     </div>
                                 </div>
                             </div>
@@ -336,7 +336,7 @@
                                         <i class="fa-solid fa-cubes text-info me-1"></i>各產品文案覆蓋統計（Top 10）
                                     </h6>
                                     <div class="chart-box-280">
-                                        <canvas id="chart-product-dist"></canvas>
+                                        <canvas id="chartProductDist"></canvas>
                                     </div>
                                 </div>
                             </div>
@@ -348,44 +348,44 @@
         </main>
 
         <!-- Modal 1: 新增 / 編輯行銷文案 -->
-        <div class="modal fade" id="copyFormModal" tabindex="-1" aria-labelledby="copyFormModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalCopyForm" tabindex="-1" aria-labelledby="modalCopyFormModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="copyFormModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalCopyFormModalLabel">
                             <i class="fa-solid fa-file-pen text-primary me-1"></i>新增行銷文案
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
-                    <form id="copyForm">
+                    <form id="formCopy">
                         <div class="modal-body">
-                            <input type="hidden" id="form-mode" value="add">
+                            <input type="hidden" id="formMode" value="add">
                             <div class="row g-3">
                                 <div class="col-12 col-md-4">
-                                    <label for="form-copy-id" class="form-label">文案編號 (PK)</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-copy-id" readonly placeholder="系統自動產生">
+                                    <label for="formCopyId" class="form-label">文案編號 (PK)</label>
+                                    <input type="text" class="form-control form-control-sm" id="formCopyId" readonly placeholder="系統自動產生">
                                 </div>
                                 <div class="col-12 col-md-8">
-                                    <label for="form-product-id" class="form-label">關聯產品 <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="form-product-id" required>
+                                    <label for="formProductId" class="form-label">關聯產品 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="formProductId" required>
                                         <option value="">請選擇關聯產品...</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="form-title" class="form-label">文案標題 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="form-title" maxlength="200" required placeholder="例如：熬夜加班救星！擺脫疲勞保養法">
+                                    <label for="formTitle" class="form-label">文案標題 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="formTitle" maxlength="200" required placeholder="例如：熬夜加班救星！擺脫疲勞保養法">
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-copy-type" class="form-label">文案類型</label>
-                                    <select class="form-select form-select-sm" id="form-copy-type">
+                                    <label for="formCopyType" class="form-label">文案類型</label>
+                                    <select class="form-select form-select-sm" id="formCopyType">
                                         <option value="貼文">貼文</option>
                                         <option value="15秒短語">15秒短語</option>
                                         <option value="痛點剖析">痛點剖析</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label for="form-target-audience" class="form-label">目標受眾標籤</label>
-                                    <input type="text" class="form-control form-control-sm" id="form-target-audience" list="audienceSuggestions" maxlength="100" placeholder="例如：外食上班族、熟齡銀髮、產後媽咪">
+                                    <label for="formTargetAudience" class="form-label">目標受眾標籤</label>
+                                    <input type="text" class="form-control form-control-sm" id="formTargetAudience" list="audienceSuggestions" maxlength="100" placeholder="例如：外食上班族、熟齡銀髮、產後媽咪">
                                     <datalist id="audienceSuggestions">
                                         <option value="外食上班族"></option>
                                         <option value="熟齡銀髮"></option>
@@ -396,7 +396,7 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                                        <label for="form-content" class="form-label mb-0">
+                                        <label for="formContent" class="form-label mb-0">
                                             文案內文 <span class="text-danger">*</span>
                                         </label>
                                         <div class="d-flex flex-wrap gap-1">
@@ -405,46 +405,46 @@
                                             <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill btn-insert-token" data-token="{RECOMMEND_LINK}">+ 推廣連結</button>
                                         </div>
                                     </div>
-                                    <textarea class="form-control form-control-sm" id="form-content" rows="6" required placeholder="請輸入行銷文案內文（支援社群帶貨 Emoji 與動態參數置換）..."></textarea>
+                                    <textarea class="form-control form-control-sm" id="formContent" rows="6" required placeholder="請輸入行銷文案內文（支援社群帶貨 Emoji 與動態參數置換）..."></textarea>
                                     <div class="d-flex flex-wrap justify-content-between align-items-center mt-1 gap-2">
                                         <span class="form-text text-muted small mb-0">
-                                            字數：<strong id="form-char-count" class="text-info">0</strong> 字
+                                            字數：<strong id="formCharCount" class="text-info">0</strong> 字
                                         </span>
-                                        <span class="small mb-0" id="form-compliance-status">
+                                        <span class="small mb-0" id="formComplianceStatus">
                                             <span class="text-success"><i class="fa-solid fa-shield-check me-1"></i>法遵安檢：未偵測到敏感詞彙</span>
                                         </span>
                                     </div>
-                                    <div class="alert alert-warning py-2 px-3 mt-2 mb-0 small d-none" id="form-compliance-alert"></div>
+                                    <div class="alert alert-warning py-2 px-3 mt-2 mb-0 small d-none" id="formComplianceAlert"></div>
                                 </div>
                                 <div class="col-12 col-md-8">
-                                    <label for="form-image-url" class="form-label">情境配圖網址</label>
-                                    <input type="url" class="form-control form-control-sm" id="form-image-url" maxlength="500" placeholder="https://example.com/promo.jpg">
+                                    <label for="formImageUrl" class="form-label">情境配圖網址</label>
+                                    <input type="url" class="form-control form-control-sm" id="formImageUrl" maxlength="500" placeholder="https://example.com/promo.jpg">
                                 </div>
                                 <div class="col-6 col-md-2">
-                                    <label for="form-sort-order" class="form-label">排序權重</label>
-                                    <input type="number" class="form-control form-control-sm" id="form-sort-order" value="0" min="0" step="1">
+                                    <label for="formSortOrder" class="form-label">排序權重</label>
+                                    <input type="number" class="form-control form-control-sm" id="formSortOrder" value="0" min="0" step="1">
                                 </div>
                                 <div class="col-6 col-md-2">
-                                    <label for="form-is-active" class="form-label">啟用狀態</label>
-                                    <select class="form-select form-select-sm" id="form-is-active">
+                                    <label for="formIsActive" class="form-label">啟用狀態</label>
+                                    <select class="form-select form-select-sm" id="formIsActive">
                                         <option value="Y">啟用 (Y)</option>
                                         <option value="N">停用 (N)</option>
                                     </select>
                                 </div>
-                                <div class="col-12 d-none" id="form-image-preview-wrap">
+                                <div class="col-12 d-none" id="formImagePreviewWrap">
                                     <label class="form-label">配圖預覽</label>
                                     <div class="p-2 rounded border border-secondary border-opacity-25 text-center bg-dark bg-opacity-25">
-                                        <img id="form-image-preview" src="" alt="配圖預覽" class="form-img-preview">
+                                        <img id="formImagePreview" src="" alt="配圖預覽" class="form-img-preview">
                                     </div>
                                 </div>
-                                <div class="col-12 d-none" id="form-audit-meta-wrap">
-                                    <div class="text-muted small border-top border-secondary border-opacity-25 pt-2" id="form-audit-meta"></div>
+                                <div class="col-12 d-none" id="formAuditMetaWrap">
+                                    <div class="text-muted small border-top border-secondary border-opacity-25 pt-2" id="formAuditMeta"></div>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
+                        <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
                             <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btn-save-copy">
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btnSaveCopy">
                                 <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </div>
@@ -454,26 +454,30 @@
         </div>
 
         <!-- Modal 2: 檢視行銷文案詳情 -->
-        <div class="modal fade" id="copyDetailModal" tabindex="-1" aria-labelledby="copyDetailModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalCopyDetail" tabindex="-1" aria-labelledby="modalCopyDetailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="copyDetailModalLabel">
+                        <h5 class="modal-title fw-bold" id="modalCopyDetailModalLabel">
                             <i class="fa-solid fa-eye text-info me-1"></i>行銷文案詳情
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
-                    <div class="modal-body" id="copyDetailBody">
+                    <div class="modal-body" id="modalCopyDetailBody">
                         <!-- 由 JS 動態渲染 -->
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
-                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-detail-copy">
-                            <i class="fa-regular fa-copy me-1"></i>複製
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-detail-edit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
-                        </button>
+                    <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnDetailCopy">
+                                <i class="fa-regular fa-copy me-1"></i>複製
+                            </button>
+                        </div>
+                        <div class="d-flex gap-2 ms-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEdit">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

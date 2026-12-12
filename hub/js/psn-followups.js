@@ -41,7 +41,7 @@ let followLogsList = [];
 let personMasterList = [];
 let partnerMasterList = [];
 
-let dataTableInstance = null;
+let dataTableFollowups = null;
 let filterDockController = null;
 let presetPersonId = '';
 let isInitialized = false;
@@ -65,52 +65,52 @@ window.addEventListener('AppReady', async function () {
 
 function bindEvents() {
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     let keywordTimer = null;
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         clearTimeout(keywordTimer);
         keywordTimer = setTimeout(() => renderAllViews(), 200);
     });
 
-    $('#filter-market, #filter-stage, #filter-contact-mode, #filter-topic-type, #filter-owner-partner, #filter-schedule-status')
+    $('#filterMarket, #filterStage, #filterContactMode, #filterTopicType, #filterOwnerPartner, #filterScheduleStatus')
         .on('change', function () {
             renderAllViews();
         });
 
     $('#btnResetFilters').on('click', function () {
         presetPersonId = '';
-        $('#filter-market').val('ALL');
-        $('#filter-stage').val('ALL');
-        $('#filter-contact-mode').val('ALL');
-        $('#filter-topic-type').val('ALL');
-        $('#filter-owner-partner').val('ALL');
-        $('#filter-schedule-status').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterMarket').val('ALL');
+        $('#filterStage').val('ALL');
+        $('#filterContactMode').val('ALL');
+        $('#filterTopicType').val('ALL');
+        $('#filterOwnerPartner').val('ALL');
+        $('#filterScheduleStatus').val('ALL');
+        $('#filterKeyword').val('');
         $('#btnClearKeyword').addClass('d-none');
         if (filterDockController) filterDockController.refresh();
         renderAllViews();
     });
 
     // 跟進日期變動時，僅在新增模式下同步更新流水號前綴
-    $('#form-follow-date').on('change', function () {
-        if ($('#form-mode').val() === 'CREATE') {
-            $('#form-log-id').val(generateNextFollowLogId($(this).val()));
+    $('#formFollowDate').on('change', function () {
+        if ($('#formMode').val() === 'CREATE') {
+            $('#formLogId').val(generateNextFollowLogId($(this).val()));
         }
     });
 
     // 選擇對象時，自動依其國籍/現居地與身份推斷預設市場與階段（僅在新增模式）
-    $('#form-person-id').on('change', function () {
-        if ($('#form-mode').val() !== 'CREATE') return;
+    $('#formPersonId').on('change', function () {
+        if ($('#formMode').val() !== 'CREATE') return;
         const pid = $(this).val();
         const person = personMasterList.find(p => p.person_id === pid);
         if (!person) return;
 
         if (person.nationality === '馬來西亞' || (person.current_residence || '').includes('馬來西亞')) {
-            $('#form-market-code').val('MY');
+            $('#formMarketCode').val('MY');
         } else {
-            $('#form-market-code').val('TW');
+            $('#formMarketCode').val('TW');
         }
 
         const stageMap = {
@@ -122,16 +122,16 @@ function bindEvents() {
             '親友家屬': '觀察對象'
         };
         if (stageMap[person.identity_type]) {
-            $('#form-stage-snapshot').val(stageMap[person.identity_type]);
+            $('#formStageSnapshot').val(stageMap[person.identity_type]);
         }
     });
 
     // 視圖 Tab 切換時重繪 DataTable 與圖表
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#container-table-view' && dataTableInstance) {
-            dataTableInstance.columns.adjust().draw(false);
-        } else if (target === '#container-charts-view') {
+        if (target === '#containerTableView' && dataTableFollowups) {
+            dataTableFollowups.columns.adjust().draw(false);
+        } else if (target === '#containerChartsView') {
             renderChartsView();
         }
     });
@@ -213,7 +213,7 @@ function populateFilterDropdowns() {
     followLogsList.forEach(item => {
         if (item.stage_snapshot) stageSet.add(item.stage_snapshot);
     });
-    const $stageFilter = $('#filter-stage');
+    const $stageFilter = $('#filterStage');
     const prevStage = $stageFilter.val() || 'ALL';
     $stageFilter.empty().append('<option value="ALL">全部階段</option>');
     Array.from(stageSet).forEach(s => {
@@ -228,7 +228,7 @@ function populateFilterDropdowns() {
     followLogsList.forEach(item => {
         if (item.topic_type) topicSet.add(item.topic_type);
     });
-    const $topicFilter = $('#filter-topic-type');
+    const $topicFilter = $('#filterTopicType');
     const prevTopic = $topicFilter.val() || 'ALL';
     $topicFilter.empty().append('<option value="ALL">全部主題</option>');
     Array.from(topicSet).forEach(t => {
@@ -239,7 +239,7 @@ function populateFilterDropdowns() {
     }
 
     // 負責夥伴篩選
-    const $ownerFilter = $('#filter-owner-partner');
+    const $ownerFilter = $('#filterOwnerPartner');
     const prevOwner = $ownerFilter.val() || 'ALL';
     $ownerFilter.empty().append('<option value="ALL">全部夥伴</option>');
     const ownerIds = Array.from(new Set(followLogsList.map(x => x.owner_partner_id).filter(Boolean)));
@@ -255,20 +255,20 @@ function populateFilterDropdowns() {
 function populateModalSelects() {
     if (window.UISelectOptions) {
         UISelectOptions.person.populate({
-            target: '#form-person-id',
+            target: '#formPersonId',
             persons: personMasterList,
             displayMode: 2,
             placeholder: '-- 請選擇跟進對象 --',
-            dropdownParent: '#followupEditModal',
+            dropdownParent: '#modalFollowupEdit',
             searchable: true
         });
         UISelectOptions.partner.populate({
-            target: '#form-owner-partner-id',
+            target: '#formOwnerPartnerId',
             partners: partnerMasterList,
             persons: personMasterList,
             displayMode: 2,
             placeholder: '-- 請選擇負責夥伴 --',
-            dropdownParent: '#followupEditModal',
+            dropdownParent: '#modalFollowupEdit',
             searchable: true
         });
     }
@@ -377,13 +377,13 @@ function getScheduleBadge(nextDate) {
 // 5. 篩選與 HUD 計算
 // ============================================================================
 function getFilteredFollowLogs() {
-    const market = $('#filter-market').val() || 'ALL';
-    const stage = $('#filter-stage').val() || 'ALL';
-    const mode = $('#filter-contact-mode').val() || 'ALL';
-    const topic = $('#filter-topic-type').val() || 'ALL';
-    const owner = $('#filter-owner-partner').val() || 'ALL';
-    const sched = $('#filter-schedule-status').val() || 'ALL';
-    const kw = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const market = $('#filterMarket').val() || 'ALL';
+    const stage = $('#filterStage').val() || 'ALL';
+    const mode = $('#filterContactMode').val() || 'ALL';
+    const topic = $('#filterTopicType').val() || 'ALL';
+    const owner = $('#filterOwnerPartner').val() || 'ALL';
+    const sched = $('#filterScheduleStatus').val() || 'ALL';
+    const kw = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return followLogsList
         .filter(item => {
@@ -441,12 +441,12 @@ function updateHudStats() {
         else twCount++;
     });
 
-    $('#hud-total-logs').text(followLogsList.length.toLocaleString());
-    $('#hud-month-logs').text(monthCount.toLocaleString());
-    $('#hud-upcoming-logs').text(upcomingCount.toLocaleString());
-    $('#hud-overdue-logs').text(overdueCount.toLocaleString());
-    $('#hud-tw-logs').text(twCount.toLocaleString());
-    $('#hud-my-logs').text(myCount.toLocaleString());
+    $('#hudTotalLogs').text(followLogsList.length.toLocaleString());
+    $('#hudMonthLogs').text(monthCount.toLocaleString());
+    $('#hudUpcomingLogs').text(upcomingCount.toLocaleString());
+    $('#hudOverdueLogs').text(overdueCount.toLocaleString());
+    $('#hudTwLogs').text(twCount.toLocaleString());
+    $('#hudMyLogs').text(myCount.toLocaleString());
 }
 
 // ============================================================================
@@ -468,7 +468,7 @@ function renderAllViews() {
 
     renderCardsView(list);
     renderDataTableView(list);
-    if ($('#container-charts-view').hasClass('active')) {
+    if ($('#containerChartsView').hasClass('active')) {
         renderChartsView(list);
     }
     if (filterDockController) filterDockController.refresh();
@@ -481,7 +481,7 @@ function clearPresetPersonFilter() {
 
 function renderCardsView(list) {
     $('#followupCardsCount').text(list.length.toLocaleString());
-    const $grid = $('#followup-cards-grid');
+    const $grid = $('#followupCardsGrid');
     $grid.empty();
 
     if (list.length === 0) {
@@ -547,7 +547,7 @@ function renderCardsView(list) {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-sm btn-outline-danger" title="刪除" onclick="deleteFollowupRecord('${escHtml(item.log_id)}')">
-                                <i class="fa-solid fa-trash-alt"></i>
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </div>
@@ -581,37 +581,38 @@ function renderDataTableView(list) {
             <div class="small text-secondary">${escHtml(item.channel_or_location || '-')}</div>
         `,
         summary: `
-            <div class="small text-light">${escHtml(item.summary || '-')}</div>
-            ${item.samples_given ? `<div class="small text-success mt-1"><i class="fa-solid fa-box-open me-1"></i>${escHtml(item.samples_given)}</div>` : ''}
+            <div class="small text-light cell-wrap">${escHtml(item.summary || '-')}</div>
+            ${item.samples_given ? `<div class="small text-success mt-1 cell-wrap"><i class="fa-solid fa-box-open me-1"></i>${escHtml(item.samples_given)}</div>` : ''}
         `,
         next_plan: `
             <div>${getScheduleBadge(item.next_follow_date)}</div>
-            <div class="small text-info mt-1">${escHtml(item.next_action_plan || '')}</div>
+            <div class="small text-info mt-1 cell-wrap">${escHtml(item.next_action_plan || '')}</div>
         `,
         owner: `<span class="small text-secondary">${escHtml(resolvePartnerDisplay(item.owner_partner_id))}</span>`,
         actions: `
             <div class="d-flex justify-content-end gap-1">
                 <button type="button" class="btn btn-sm btn-outline-info" onclick="openFollowupDetailModal('${escHtml(item.log_id)}')"><i class="fa-solid fa-eye"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="openFollowupModalForEdit('${escHtml(item.log_id)}')"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFollowupRecord('${escHtml(item.log_id)}')"><i class="fa-solid fa-trash-alt"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFollowupRecord('${escHtml(item.log_id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
 
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableFollowups) {
+        dataTableFollowups.clear().rows.add(formatted).draw();
     } else {
-        dataTableInstance = $('#followups-datatable').DataTable({
+        dataTableFollowups = $('#tableFollowups').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'date_id' },
-                { data: 'person' },
-                { data: 'market_stage' },
-                { data: 'channel_topic' },
-                { data: 'summary' },
-                { data: 'next_plan' },
-                { data: 'owner' },
-                { data: 'actions', className: 'text-end', orderable: false }
+                { data: 'date_id', width: '130px' },
+                { data: 'person', width: '125px' },
+                { data: 'market_stage', width: '125px' },
+                { data: 'channel_topic', width: '160px' },
+                { data: 'summary', width: '250px' },
+                { data: 'next_plan', width: '200px' },
+                { data: 'owner', width: '105px' },
+                { data: 'actions', className: 'text-end', width: '125px', orderable: false }
             ]
         });
     }
@@ -632,7 +633,7 @@ function renderChartsView(filteredDataset = null) {
     };
 
     const stageMap = buildCountMap('stage_snapshot', ['觀察對象', '潛在對象', '客戶', '夥伴', '夥伴_其他', '已拒絕', '無回應']);
-    AppChart.render('chart-stage-snapshot', AppChart.createDoughnut({
+    AppChart.render('chartStageSnapshot', AppChart.createDoughnut({
         labels: Object.keys(stageMap),
         data: Object.values(stageMap),
         colors: ['#64748b', '#38bdf8', '#10b981', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b'],
@@ -641,7 +642,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     const modeMap = buildCountMap('contact_mode', ['線上', '線下']);
-    AppChart.render('chart-contact-mode', AppChart.createDoughnut({
+    AppChart.render('chartContactMode', AppChart.createDoughnut({
         labels: Object.keys(modeMap),
         data: Object.values(modeMap),
         colors: ['#38bdf8', '#f59e0b'],
@@ -649,7 +650,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     const marketMap = buildCountMap('market_code', ['TW', 'MY']);
-    AppChart.render('chart-market-code', AppChart.createDoughnut({
+    AppChart.render('chartMarketCode', AppChart.createDoughnut({
         labels: Object.keys(marketMap),
         data: Object.values(marketMap),
         colors: ['#10b981', '#ec4899'],
@@ -657,7 +658,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     const topicMap = buildCountMap('topic_type');
-    AppChart.render('chart-topic-type', AppChart.createDoughnut({
+    AppChart.render('chartTopicType', AppChart.createDoughnut({
         labels: Object.keys(topicMap),
         data: Object.values(topicMap),
         colors: ['#8b5cf6', '#38bdf8', '#10b981', '#f59e0b', '#ec4899', '#6366f1', '#64748b'],
@@ -669,27 +670,27 @@ function renderChartsView(filteredDataset = null) {
 // 7. 新增 / 編輯 / 檢視 / 刪除 (CRUD)
 // ============================================================================
 function openFollowupModalForCreate(prefillPersonId = '') {
-    $('#form-mode').val('CREATE');
-    $('#followupEditModalLabel').html('<i class="fa-solid fa-comment-medical text-primary me-2"></i>新增跟進談話');
+    $('#formMode').val('CREATE');
+    $('#modalFollowupEditModalLabel').html('<i class="fa-solid fa-comment-medical text-primary me-2"></i>新增跟進談話');
 
     const todayIso = getTodayIso();
-    $('#form-follow-date').val(todayIso);
-    $('#form-log-id').val(generateNextFollowLogId(todayIso));
-    $('#form-market-code').val('TW');
-    $('#form-stage-snapshot').val('觀察對象');
-    $('#form-contact-mode').val('線上');
-    $('#form-channel-or-location').val('');
-    $('#form-topic-type').val('日常聊天');
-    $('#form-summary').val('');
-    $('#form-samples-given').val('');
-    $('#form-next-follow-date').val('');
-    $('#form-next-action-plan').val('');
+    $('#formFollowDate').val(todayIso);
+    $('#formLogId').val(generateNextFollowLogId(todayIso));
+    $('#formMarketCode').val('TW');
+    $('#formStageSnapshot').val('觀察對象');
+    $('#formContactMode').val('線上');
+    $('#formChannelOrLocation').val('');
+    $('#formTopicType').val('日常聊天');
+    $('#formSummary').val('');
+    $('#formSamplesGiven').val('');
+    $('#formNextFollowDate').val('');
+    $('#formNextActionPlan').val('');
 
     const targetPerson = prefillPersonId || presetPersonId || '';
-    $('#form-person-id').val(targetPerson).trigger('change');
-    $('#form-owner-partner-id').val('').trigger('change');
+    $('#formPersonId').val(targetPerson).trigger('change');
+    $('#formOwnerPartnerId').val('').trigger('change');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('followupEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFollowupEdit')).show();
 }
 
 function openFollowupModalForEdit(logId) {
@@ -699,25 +700,25 @@ function openFollowupModalForEdit(logId) {
         return;
     }
 
-    $('#form-mode').val('UPDATE');
-    $('#followupEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-2"></i>編輯跟進談話');
+    $('#formMode').val('UPDATE');
+    $('#modalFollowupEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-2"></i>編輯跟進談話');
 
-    $('#form-log-id').val(item.log_id);
-    $('#form-follow-date').val(normalizeIsoDate(item.follow_date));
-    $('#form-market-code').val(item.market_code || 'TW');
-    $('#form-stage-snapshot').val(item.stage_snapshot || '觀察對象');
-    $('#form-contact-mode').val(item.contact_mode || '線上');
-    $('#form-channel-or-location').val(item.channel_or_location || '');
-    $('#form-topic-type').val(item.topic_type || '日常聊天');
-    $('#form-summary').val(item.summary || '');
-    $('#form-samples-given').val(item.samples_given || '');
-    $('#form-next-follow-date').val(normalizeIsoDate(item.next_follow_date));
-    $('#form-next-action-plan').val(item.next_action_plan || '');
+    $('#formLogId').val(item.log_id);
+    $('#formFollowDate').val(normalizeIsoDate(item.follow_date));
+    $('#formMarketCode').val(item.market_code || 'TW');
+    $('#formStageSnapshot').val(item.stage_snapshot || '觀察對象');
+    $('#formContactMode').val(item.contact_mode || '線上');
+    $('#formChannelOrLocation').val(item.channel_or_location || '');
+    $('#formTopicType').val(item.topic_type || '日常聊天');
+    $('#formSummary').val(item.summary || '');
+    $('#formSamplesGiven').val(item.samples_given || '');
+    $('#formNextFollowDate').val(normalizeIsoDate(item.next_follow_date));
+    $('#formNextActionPlan').val(item.next_action_plan || '');
 
-    $('#form-person-id').val(item.person_id || '').trigger('change');
-    $('#form-owner-partner-id').val(item.owner_partner_id || '').trigger('change');
+    $('#formPersonId').val(item.person_id || '').trigger('change');
+    $('#formOwnerPartnerId').val(item.owner_partner_id || '').trigger('change');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('followupEditModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFollowupEdit')).show();
 }
 
 function openFollowupDetailModal(logId) {
@@ -727,38 +728,38 @@ function openFollowupDetailModal(logId) {
         return;
     }
 
-    $('#view-log-id').text(item.log_id);
-    $('#view-person-name').text(resolvePersonDisplay(item.person_id));
-    $('#view-person-meta').text(`人員編號：${item.person_id || '-'}`);
-    $('#view-badges').html(`
+    $('#viewLogId').text(item.log_id);
+    $('#viewPersonName').text(resolvePersonDisplay(item.person_id));
+    $('#viewPersonMeta').text(`人員編號：${item.person_id || '-'}`);
+    $('#viewBadges').html(`
         ${getMarketBadge(item.market_code)}
         ${getStageBadge(item.stage_snapshot)}
         ${getContactModeBadge(item.contact_mode)}
         <span class="badge badge-secondary-subtle">${escHtml(item.topic_type || '未分類')}</span>
     `);
-    $('#view-follow-date').text(AppDate.toDisplay(item.follow_date, '-'));
-    $('#view-channel').text(item.channel_or_location || '-');
-    $('#view-owner-partner').text(resolvePartnerDisplay(item.owner_partner_id));
-    $('#view-summary').text(item.summary || '（無）');
-    $('#view-samples').text(item.samples_given || '（無）');
-    $('#view-next-date').text(item.next_follow_date ? `預計日期：${AppDate.toDisplay(item.next_follow_date, '-')}` : '無指定下次跟進日');
-    $('#view-next-plan').text(item.next_action_plan || '（無待辦計畫）');
+    $('#viewFollowDate').text(AppDate.toDisplay(item.follow_date, '-'));
+    $('#viewChannel').text(item.channel_or_location || '-');
+    $('#viewOwnerPartner').text(resolvePartnerDisplay(item.owner_partner_id));
+    $('#viewSummary').text(item.summary || '（無）');
+    $('#viewSamples').text(item.samples_given || '（無）');
+    $('#viewNextDate').text(item.next_follow_date ? `預計日期：${AppDate.toDisplay(item.next_follow_date, '-')}` : '無指定下次跟進日');
+    $('#viewNextPlan').text(item.next_action_plan || '（無待辦計畫）');
 
-    $('#view-created-meta').text(`${item.created_by || '-'} @ ${item.created_at || '-'}`);
-    $('#view-modified-meta').text(`${item.modified_by || '-'} @ ${item.modified_at || '-'}`);
+    $('#viewCreatedMeta').text(`${item.created_by || '-'} @ ${item.created_at || '-'}`);
+    $('#viewModifiedMeta').text(`${item.modified_by || '-'} @ ${item.modified_at || '-'}`);
 
-    const detailModalEl = document.getElementById('followupDetailModal');
+    const detailModalEl = document.getElementById('modalFollowupDetail');
     const detailModal = bootstrap.Modal.getOrCreateInstance(detailModalEl);
 
-    $('#btn-detail-edit').off('click').on('click', function () {
+    $('#btnDetailEdit').off('click').on('click', function () {
         detailModal.hide();
         openFollowupModalForEdit(item.log_id);
     });
-    $('#btn-detail-followup-again').off('click').on('click', function () {
+    $('#btnDetailFollowupAgain').off('click').on('click', function () {
         detailModal.hide();
         openFollowupModalForCreate(item.person_id);
     });
-    $('#btn-detail-delete').off('click').on('click', function () {
+    $('#btnDetailDelete').off('click').on('click', function () {
         detailModal.hide();
         deleteFollowupRecord(item.log_id);
     });
@@ -767,11 +768,11 @@ function openFollowupDetailModal(logId) {
 }
 
 async function saveFollowupRecord() {
-    const mode = $('#form-mode').val();
-    const personId = ($('#form-person-id').val() || '').trim();
-    const followDateRaw = ($('#form-follow-date').val() || '').trim();
-    const ownerPartnerId = ($('#form-owner-partner-id').val() || '').trim();
-    const summary = ($('#form-summary').val() || '').trim();
+    const mode = $('#formMode').val();
+    const personId = ($('#formPersonId').val() || '').trim();
+    const followDateRaw = ($('#formFollowDate').val() || '').trim();
+    const ownerPartnerId = ($('#formOwnerPartnerId').val() || '').trim();
+    const summary = ($('#formSummary').val() || '').trim();
 
     if (!personId) {
         AppToast.warning('請選擇「跟進對象」！');
@@ -792,7 +793,7 @@ async function saveFollowupRecord() {
 
     const logId = mode === 'CREATE'
         ? (generateNextFollowLogId(followDateRaw))
-        : ($('#form-log-id').val() || '').trim();
+        : ($('#formLogId').val() || '').trim();
 
     const currentUser = getCurrentUser();
     const nowStr = AppDate.now('full');
@@ -804,16 +805,16 @@ async function saveFollowupRecord() {
     const record = {
         log_id: logId,
         person_id: personId,
-        market_code: $('#form-market-code').val() || 'TW',
-        stage_snapshot: $('#form-stage-snapshot').val() || '觀察對象',
+        market_code: $('#formMarketCode').val() || 'TW',
+        stage_snapshot: $('#formStageSnapshot').val() || '觀察對象',
         follow_date: AppDate.toSheet(followDateRaw),
-        contact_mode: $('#form-contact-mode').val() || '線上',
-        channel_or_location: $('#form-channel-or-location').val().trim(),
-        topic_type: $('#form-topic-type').val() || '日常聊天',
+        contact_mode: $('#formContactMode').val() || '線上',
+        channel_or_location: $('#formChannelOrLocation').val().trim(),
+        topic_type: $('#formTopicType').val() || '日常聊天',
         summary: summary,
-        samples_given: $('#form-samples-given').val().trim(),
-        next_follow_date: AppDate.toSheet($('#form-next-follow-date').val().trim()),
-        next_action_plan: $('#form-next-action-plan').val().trim(),
+        samples_given: $('#formSamplesGiven').val().trim(),
+        next_follow_date: AppDate.toSheet($('#formNextFollowDate').val().trim()),
+        next_action_plan: $('#formNextActionPlan').val().trim(),
         owner_partner_id: ownerPartnerId,
         created_by: createdBy,
         created_at: createdAt,
@@ -856,7 +857,7 @@ async function saveFollowupRecord() {
             else followLogsList.unshift(record);
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('followupEditModal'))?.hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalFollowupEdit'))?.hide();
         populateFilterDropdowns();
         renderAllViews();
         AppToast.success(`跟進談話【${logId}】已成功儲存！`);

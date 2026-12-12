@@ -19,7 +19,7 @@ const appState = {
     categories: []
 };
 
-let dataTableInstance = null;
+let dataTableFaq = null;
 let filterDockController = null;
 let isInitialized = false;
 
@@ -39,55 +39,55 @@ async function initApp() {
 
     bindUIEvents();
     filterDockController = window.UI && typeof UI.initResponsiveFilterDock === 'function'
-        ? UI.initResponsiveFilterDock({ keywordSelector: '#filter-keyword' })
+        ? UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' })
         : null;
 
     await fetchGoogleSheetsData();
 }
 
 function bindUIEvents() {
-    $('#btn-open-create-modal').on('click', openFaqModalForCreate);
+    $('#btnOpenCreateModal').on('click', openFaqModalForCreate);
     $('#btnSaveFaq').on('click', saveFaqRecord);
 
-    $('#filter-category').on('change', () => {
+    $('#filterCategory').on('change', () => {
         populateProductFilterOptions();
         applyFiltersAndRender();
         filterDockController?.refresh?.();
     });
 
-    $('#filter-product, #filter-active').on('change', () => {
+    $('#filterProduct, #filterActive').on('change', () => {
         applyFiltersAndRender();
         filterDockController?.refresh?.();
     });
 
-    $('#filter-keyword').on('input', () => {
+    $('#filterKeyword').on('input', () => {
         applyFiltersAndRender();
         filterDockController?.refresh?.();
     });
 
     $('#btnClearKeyword').on('click', () => {
-        $('#filter-keyword').val('');
+        $('#filterKeyword').val('');
         applyFiltersAndRender();
         filterDockController?.refresh?.();
     });
 
     $('#btnResetFilters').on('click', () => {
-        $('#filter-category').val('ALL');
+        $('#filterCategory').val('ALL');
         populateProductFilterOptions();
-        $('#filter-product').val('ALL');
-        $('#filter-active').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterProduct').val('ALL');
+        $('#filterActive').val('ALL');
+        $('#filterKeyword').val('');
         applyFiltersAndRender();
         filterDockController?.refresh?.();
     });
 
-    $('#preview-product-select').on('change', renderAccordionPreview);
+    $('#previewProductSelect').on('change', renderAccordionPreview);
 
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#tab-preview-view') {
+        if (target === '#panePreviewView') {
             renderAccordionPreview();
-        } else if (target === '#tab-chart-view') {
+        } else if (target === '#paneChartView') {
             renderCharts();
         }
     });
@@ -202,7 +202,7 @@ function getCategoryByCode(categoryCode) {
 }
 
 function populateFilterDropdowns() {
-    const $cat = $('#filter-category');
+    const $cat = $('#filterCategory');
     const prevCat = $cat.val() || 'ALL';
     $cat.empty().append('<option value="ALL">全部主系列</option>');
     appState.categories
@@ -215,7 +215,7 @@ function populateFilterDropdowns() {
 
     populateProductFilterOptions();
 
-    const $previewProd = $('#preview-product-select');
+    const $previewProd = $('#previewProductSelect');
     const prevPreview = $previewProd.val() || 'ALL';
     $previewProd.empty().append('<option value="ALL">全部產品問答</option>');
     appState.products.forEach(p => {
@@ -225,8 +225,8 @@ function populateFilterDropdowns() {
 }
 
 function populateProductFilterOptions() {
-    const selectedCat = $('#filter-category').val() || 'ALL';
-    const $prod = $('#filter-product');
+    const selectedCat = $('#filterCategory').val() || 'ALL';
+    const $prod = $('#filterProduct');
     const prevProd = $prod.val() || 'ALL';
 
     $prod.empty().append('<option value="ALL">全部產品</option>');
@@ -266,19 +266,19 @@ function updateHudStats() {
     const missingSkus = Math.max(0, totalSkus - coveredSkus);
     const coverageRate = totalSkus > 0 ? Math.round((coveredSkus / totalSkus) * 100) : 0;
 
-    $('#hud-total-faqs').text(total);
-    $('#hud-active-faqs').text(active);
-    $('#hud-inactive-faqs').text(inactive);
-    $('#hud-covered-skus').text(coveredSkus);
-    $('#hud-missing-skus').text(missingSkus);
-    $('#hud-coverage-rate').text(`${coverageRate}%`);
+    $('#hudTotalFaqs').text(total);
+    $('#hudActiveFaqs').text(active);
+    $('#hudInactiveFaqs').text(inactive);
+    $('#hudCoveredSkus').text(coveredSkus);
+    $('#hudMissingSkus').text(missingSkus);
+    $('#hudCoverageRate').text(`${coverageRate}%`);
 }
 
 function getFilteredFaqs() {
-    const cat = $('#filter-category').val() || 'ALL';
-    const prod = $('#filter-product').val() || 'ALL';
-    const active = $('#filter-active').val() || 'ALL';
-    const kw = ($('#filter-keyword').val() || '').trim().toLowerCase();
+    const cat = $('#filterCategory').val() || 'ALL';
+    const prod = $('#filterProduct').val() || 'ALL';
+    const active = $('#filterActive').val() || 'ALL';
+    const kw = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return appState.faqs.filter(item => {
         const product = getProductById(item.product_id);
@@ -304,10 +304,10 @@ function getFilteredFaqs() {
 function applyFiltersAndRender() {
     const filtered = getFilteredFaqs();
     renderDataTable(filtered);
-    if ($('#tab-preview-view').hasClass('active')) {
+    if ($('#panePreviewView').hasClass('active')) {
         renderAccordionPreview();
     }
-    if ($('#tab-chart-view').hasClass('active')) {
+    if ($('#paneChartView').hasClass('active')) {
         renderCharts();
     }
 }
@@ -332,7 +332,7 @@ function formatFaqTableRow(item) {
             </div>
         `,
         question: `<div class="faq-question-text">${escapeHtml(item.question)}</div>`,
-        answer: `<div class="text-secondary faq-answer-snippet" title="${escapeHtml(plainAnswer)}">${escapeHtml(plainAnswer)}</div>`,
+        answer: `<div class="text-secondary faq-answer-snippet cell-wrap" title="${escapeHtml(plainAnswer)}">${escapeHtml(plainAnswer)}</div>`,
         status: statusHtml,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
@@ -343,7 +343,7 @@ function formatFaqTableRow(item) {
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-sm btn-delete-faq" data-faq-id="${idEsc}" title="刪除問答">
-                    <i class="fa-solid fa-trash-alt"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
         `
@@ -353,20 +353,21 @@ function formatFaqTableRow(item) {
 function renderDataTable(data) {
     const formatted = data.map(item => formatFaqTableRow(item));
 
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableFaq) {
+        dataTableFaq.clear().rows.add(formatted).draw();
     } else {
-        dataTableInstance = $('#faqDataTable').DataTable({
+        dataTableFaq = $('#tableFaq').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[2, 'asc'], [1, 'asc']],
             columns: [
-                { data: 'faq_id' },
-                { data: 'sort_order', className: 'text-center' },
-                { data: 'product' },
-                { data: 'question' },
-                { data: 'answer' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-end', orderable: false }
+                { data: 'faq_id', width: '120px' },
+                { data: 'sort_order', className: 'text-center', width: '70px' },
+                { data: 'product', width: '140px' },
+                { data: 'question', width: '240px' },
+                { data: 'answer', width: '280px' },
+                { data: 'status', className: 'text-center', width: '90px' },
+                { data: 'actions', className: 'text-end', width: '130px', orderable: false }
             ]
         });
     }
@@ -376,7 +377,7 @@ function renderDataTable(data) {
 // 5. 顧客端折疊預覽與話術複製
 // ==========================================================================
 function renderAccordionPreview() {
-    const selectedProd = $('#preview-product-select').val() || 'ALL';
+    const selectedProd = $('#previewProductSelect').val() || 'ALL';
     const $accordion = $('#customerFaqAccordion');
     $accordion.empty();
 
@@ -495,7 +496,7 @@ function generateNextFaqId() {
 }
 
 function openFaqModalForCreate() {
-    $('#faqForm')[0].reset();
+    $('#formFaq')[0].reset();
     $('#formMode').val('create');
     $('#formCreatedBy').val('');
     $('#formCreatedAt').val('');
@@ -504,8 +505,8 @@ function openFaqModalForCreate() {
     $('#formIsActive').prop('checked', true);
     $('#formAuditInfoWrap').addClass('d-none');
 
-    $('#faqFormModalLabel').html('<i class="fa-solid fa-circle-plus text-primary me-1"></i>新增產品常見問答');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('faqFormModal')).show();
+    $('#modalFaqFormModalLabel').html('<i class="fa-solid fa-circle-plus text-primary me-1"></i>新增產品常見問答');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFaqForm')).show();
 }
 
 function openFaqModalForEdit(faqId) {
@@ -529,8 +530,8 @@ function openFaqModalForEdit(faqId) {
         $('#formAuditInfoWrap').addClass('d-none');
     }
 
-    $('#faqFormModalLabel').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品常見問答');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('faqFormModal')).show();
+    $('#modalFaqFormModalLabel').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品常見問答');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFaqForm')).show();
 }
 
 async function saveFaqRecord() {
@@ -593,7 +594,7 @@ async function saveFaqRecord() {
             AppToast.success(`問答【${faqId}】已新增！`);
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('faqFormModal')).hide();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFaqForm')).hide();
         updateHudStats();
         applyFiltersAndRender();
     } catch (err) {

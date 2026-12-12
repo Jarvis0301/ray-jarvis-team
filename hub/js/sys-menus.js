@@ -23,7 +23,7 @@ const appState = {
     collapsedGroups: new Set()
 };
 
-let menuDataTableInstance = null;
+let dataTableMenu = null;
 let filterDockController = { refresh: () => {} };
 let isInitialized = false;
 
@@ -150,35 +150,41 @@ function buildRowDataArray(node) {
 // ==========================================================================
 function bindUIEvents() {
     filterDockController = UI.initResponsiveFilterDock({
-        keywordSelector: '#filter-keyword'
+        keywordSelector: '#filterKeyword'
     });
 
     let keywordTimer = null;
     $('.form-filter-control').on('change', function () {
-        if (this.id === 'filter-keyword') return;
+        if (this.id === 'filterKeyword') return;
         refreshFilteredViews();
     });
 
-    $('#filter-keyword').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         clearTimeout(keywordTimer);
         keywordTimer = setTimeout(() => refreshFilteredViews(), 180);
     });
 
     $('#btnResetFilters').on('click', function () {
-        $('#filter-menu-level').val('ALL');
-        $('#filter-dev-status').val('ALL');
-        $('#filter-is-active').val('ALL');
-        $('#filter-is-visible').val('ALL');
-        $('#filter-env-mode').val('ALL');
-        $('#filter-required-role').val('ALL');
-        $('#filter-keyword').val('');
+        $('#filterMenuLevel').val('ALL');
+        $('#filterDevStatus').val('ALL');
+        $('#filterIsActive').val('ALL');
+        $('#filterIsVisible').val('ALL');
+        $('#filterEnvMode').val('ALL');
+        $('#filterRequiredRole').val('ALL');
+        $('#filterKeyword').val('');
         filterDockController.refresh();
         refreshFilteredViews();
     });
 
     $('#viewModeTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-        if ($(e.target).attr('data-bs-target') === '#container-table-view' && menuDataTableInstance) {
-            menuDataTableInstance.columns.adjust().draw(false);
+        if ($(e.target).attr('data-bs-target') === '#containerTableView') {
+            if (!dataTableMenu) {
+                renderMenuDataTable();
+            } else {
+                requestAnimationFrame(() => {
+                    dataTableMenu.columns.adjust().draw(false);
+                });
+            }
         }
     });
 
@@ -194,13 +200,13 @@ function bindUIEvents() {
 
 function getFilterCriteria() {
     return {
-        level: $('#filter-menu-level').val() || 'ALL',
-        devStatus: $('#filter-dev-status').val() || 'ALL',
-        isActive: $('#filter-is-active').val() || 'ALL',
-        isVisible: $('#filter-is-visible').val() || 'ALL',
-        envMode: $('#filter-env-mode').val() || 'ALL',
-        requiredRole: $('#filter-required-role').val() || 'ALL',
-        keyword: ($('#filter-keyword').val() || '').trim().toLowerCase()
+        level: $('#filterMenuLevel').val() || 'ALL',
+        devStatus: $('#filterDevStatus').val() || 'ALL',
+        isActive: $('#filterIsActive').val() || 'ALL',
+        isVisible: $('#filterIsVisible').val() || 'ALL',
+        envMode: $('#filterEnvMode').val() || 'ALL',
+        requiredRole: $('#filterRequiredRole').val() || 'ALL',
+        keyword: ($('#filterKeyword').val() || '').trim().toLowerCase()
     };
 }
 
@@ -479,7 +485,7 @@ function focusNodeFromTable(menuId) {
     }
     appState.selectedMenuId = menuId;
 
-    const topologyTab = bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-topology'));
+    const topologyTab = bootstrap.Tab.getOrCreateInstance(document.getElementById('tabTopology'));
     topologyTab.show();
 
     renderTreeTopology();
@@ -636,26 +642,31 @@ function renderMenuDataTable() {
     $('#tableCountBadge').text(filteredList.length);
     $('#tableFilteredCount').text(filteredList.length);
 
-    if (menuDataTableInstance) {
-        menuDataTableInstance.clear();
-        menuDataTableInstance.rows.add(formatted);
-        menuDataTableInstance.draw();
+    if (!dataTableMenu && !$('#containerTableView').hasClass('active')) {
+        return;
+    }
+
+    if (dataTableMenu) {
+        dataTableMenu.clear();
+        dataTableMenu.rows.add(formatted);
+        dataTableMenu.draw();
     } else {
-        menuDataTableInstance = $('#menuDataTable').DataTable({
+        dataTableMenu = $('#tableMenu').DataTable({
             data: formatted,
+            autoWidth: false,
             order: [[5, 'asc']],
             columns: [
-                { data: 'menu_id' },
-                { data: 'names' },
-                { data: 'track', className: 'text-center' },
-                { data: 'level', className: 'text-center' },
-                { data: 'parent' },
-                { data: 'sort', className: 'text-center' },
-                { data: 'url' },
-                { data: 'icon', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'active', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'menu_id', width: '95px' },
+                { data: 'names', width: '200px' },
+                { data: 'track', className: 'text-center', width: '95px' },
+                { data: 'level', className: 'text-center', width: '75px' },
+                { data: 'parent', width: '95px' },
+                { data: 'sort', className: 'text-center', width: '75px' },
+                { data: 'url', width: '170px' },
+                { data: 'icon', className: 'text-center', width: '75px' },
+                { data: 'status', className: 'text-center', width: '105px' },
+                { data: 'active', className: 'text-center', width: '100px' },
+                { data: 'actions', className: 'text-end', width: '135px', orderable: false }
             ]
         });
     }
@@ -664,21 +675,21 @@ function renderMenuDataTable() {
 function formatTableRow(m) {
     const idEsc = escapeHtml(m.menu_id);
     const actionButtons = `
-        <div class="btn-group btn-group-sm" role="group">
-            <button type="button" class="btn btn-outline-info" onclick="focusNodeFromTable('${idEsc}')" title="在拓樸中檢視"><i class="fa-solid fa-crosshairs"></i></button>
-            <button type="button" class="btn btn-outline-primary" onclick="openEditModal('${idEsc}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-            <button type="button" class="btn btn-outline-danger" onclick="deleteMenuItem('${idEsc}')" title="刪除"><i class="fa-solid fa-trash-alt"></i></button>
+        <div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="focusNodeFromTable('${idEsc}')" title="在拓樸中檢視"><i class="fa-solid fa-crosshairs"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${idEsc}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteMenuItem('${idEsc}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
         </div>
     `;
 
     return {
         menu_id: `<span class="fw-bold font-monospace">${idEsc}</span>`,
-        names: `<div>${escapeHtml(m.menu_name_zh)}</div><div class="text-muted small">${escapeHtml(m.menu_name_en || '')}</div>`,
+        names: `<div class="cell-wrap"><div>${escapeHtml(m.menu_name_zh)}</div><div class="text-muted small">${escapeHtml(m.menu_name_en || '')}</div></div>`,
         track: UIBadges.system.track(m.app_track),
         level: `<span class="badge badge-secondary-subtle">${m.menu_level}</span>`,
         parent: `<code class="text-info">${escapeHtml(m.parent_id || 'NULL')}</code>`,
         sort: m.sort_order,
-        url: `<span class="small font-monospace">${escapeHtml(m.route_url)}</span>`,
+        url: `<div class="cell-wrap"><span class="small font-monospace">${escapeHtml(m.route_url)}</span></div>`,
         icon: `<i class="${escapeHtml(m.fa_icon)}"></i>`,
         status: UIBadges.system.devStatus(m.dev_status),
         active: UIBadges.common.boolean(m.is_active === 'Y', '啟用', '停用'),
@@ -692,7 +703,7 @@ function formatTableRow(m) {
 function openAddMenuModal() {
     $('#modalTitle').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增選單節點');
     $('#formMode').val('add');
-    $('#menuForm')[0].reset();
+    $('#formMenu')[0].reset();
     $('#fieldMenuId').prop('readonly', false).val('');
     $('#fieldAppTrack').val(appState.currentPortal);
     populateParentSelect(appState.currentPortal);
@@ -705,7 +716,7 @@ function openAddMenuModal() {
     $('#fieldEnvMode').val('prod');
     $('#fieldRequiredRole').val('檢視');
     $('#iconPreview').html('<i class="fa-solid fa-bars"></i>');
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('menuModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMenu')).show();
 }
 
 function openAddChildModal() {
@@ -760,7 +771,7 @@ function openEditModal(menuId) {
     $('#fieldRequiredRole').val(node.required_role || '檢視');
     $('#iconPreview').html(`<i class="${escapeHtml(node.fa_icon || 'fa-solid fa-bars')}"></i>`);
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('menuModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMenu')).show();
 }
 
 async function saveMenuItem() {
@@ -848,7 +859,7 @@ async function saveMenuItem() {
             refreshView();
         }
 
-        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('menuModal'));
+        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('modalMenu'));
         if (modalInstance) modalInstance.hide();
 
         AppToast.success(`節點【${menuId}】雲端儲存成功！`);

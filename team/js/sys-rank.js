@@ -7,7 +7,7 @@ window.addEventListener('AppReady', () => {
         const mgrTwd = cfgFixedBonus.MANAGER?.TWD ? `NT$ ${cfgFixedBonus.MANAGER.TWD.toLocaleString()}` : '5%';
 
         // 尋找經理列並更新其權益亮點說明文字
-        $('#rankAdvancementTable tbody tr').each(function () {
+        $('#tableRankAdvancement tbody tr').each(function () {
             const rankText = $(this).find('td:first').text();
             if (rankText.includes('經理') && !rankText.includes('松柏') && !rankText.includes('長青') && !rankText.includes('珍珠') && !rankText.includes('翡翠') && !rankText.includes('藍鑽')) {
                 $(this).find('td:last').html(`
@@ -18,7 +18,7 @@ window.addEventListener('AppReady', () => {
     }
     
     // 2. 初始化 DataTable.js（宣告欄位對齊樣式）
-    $('#rankAdvancementTable').DataTable({
+    $('#tableRankAdvancement').DataTable({
         info: false,
         paging: false,
         ordering: false,

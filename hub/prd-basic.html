@@ -35,7 +35,7 @@
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center g-3">
                         <div class="col">
-                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btn-manual-sync" onclick="manualSyncSheetsData(this)">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
                         </div>
@@ -94,8 +94,8 @@
                 </div>
 
                 <!-- 全域多維度篩選導航塢（2 排 × 6 欄，連動「產品卡片」、「產品列表」與「統計分析」） -->
-                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filter-controls-dock">
-                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filter-advanced-collapse">
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                                 <label for="filterMasterRegion" class="form-label"><i class="fa-solid fa-globe me-1"></i>地區</label>
@@ -208,15 +208,15 @@
                                 </div>
                             </div>
                             <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filter-advanced-collapse" aria-expanded="false" aria-controls="filter-advanced-collapse">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
-                                    <span class="badge rounded-pill text-bg-info d-none" id="advancedFilterCountBadge">0</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
                             <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetMasterFilters">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
                             </div>
@@ -231,27 +231,27 @@
             <nav aria-label="產品資訊頁籤" class="mb-3">
                 <ul class="nav nav-tabs" id="productCrudTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="tab-cards-link" data-bs-toggle="tab" data-bs-target="#tab-cards" type="button" role="tab">
+                        <button class="nav-link active" id="tabCardsLink" data-bs-toggle="tab" data-bs-target="#paneCards" type="button" role="tab">
                             <i class="fa-solid fa-grip me-1"></i>產品卡片
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-list-link" data-bs-toggle="tab" data-bs-target="#tab-list" type="button" role="tab">
+                        <button class="nav-link" id="tabListLink" data-bs-toggle="tab" data-bs-target="#paneList" type="button" role="tab">
                             <i class="fa-solid fa-table-list me-1"></i>產品列表
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-taxonomy-link" data-bs-toggle="tab" data-bs-target="#tab-taxonomy" type="button" role="tab">
+                        <button class="nav-link" id="tabTaxonomyLink" data-bs-toggle="tab" data-bs-target="#paneTaxonomy" type="button" role="tab">
                             <i class="fa-solid fa-tags me-1"></i>系列型態
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-crossborder-link" data-bs-toggle="tab" data-bs-target="#tab-crossborder" type="button" role="tab">
+                        <button class="nav-link" id="tabCrossborderLink" data-bs-toggle="tab" data-bs-target="#paneCrossborder" type="button" role="tab">
                             <i class="fa-solid fa-earth-asia me-1"></i>跨國對照
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-analytics-link" data-bs-toggle="tab" data-bs-target="#tab-analytics" type="button" role="tab">
+                        <button class="nav-link" id="tabAnalyticsLink" data-bs-toggle="tab" data-bs-target="#paneAnalytics" type="button" role="tab">
                             <i class="fa-solid fa-chart-pie me-1"></i>統計分析
                         </button>
                     </li>
@@ -262,7 +262,7 @@
             <section class="tab-content" id="productCrudTabsContent">
 
                 <!-- Tab 1: 產品卡片 -->
-                <section class="tab-pane fade show active" id="tab-cards" role="tabpanel" aria-labelledby="tab-cards-link">
+                <section class="tab-pane fade show active" id="paneCards" role="tabpanel" aria-labelledby="tabCardsLink">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-muted small">顯示 <strong class="text-light tabular-nums" id="masterCardsCount">0</strong> 項符合條件的產品</span>
                     </div>
@@ -274,7 +274,7 @@
                 </section>
 
                 <!-- Tab 2: 產品列表 -->
-                <section class="tab-pane fade" id="tab-list" role="tabpanel" aria-labelledby="tab-list-link">
+                <section class="tab-pane fade" id="paneList" role="tabpanel" aria-labelledby="tabListLink">
                     <article class="glass-panel p-3 mb-3">
                         <div class="table-responsive">
                             <table id="tableMasterProducts" class="table table-dark-custom">
@@ -297,7 +297,7 @@
                 </section>
 
                 <!-- Tab 2: 系列與型態體系維護 -->
-                <section class="tab-pane fade" id="tab-taxonomy" role="tabpanel" aria-labelledby="tab-taxonomy-link">
+                <section class="tab-pane fade" id="paneTaxonomy" role="tabpanel" aria-labelledby="tabTaxonomyLink">
                     <div class="row g-3">
                         <section class="col-12 col-lg-4">
                             <article class="card h-100">
@@ -389,7 +389,7 @@
                 </section>
 
                 <!-- Tab 3: 跨國產品對照表 -->
-                <section class="tab-pane fade" id="tab-crossborder" role="tabpanel" aria-labelledby="tab-crossborder-link">
+                <section class="tab-pane fade" id="paneCrossborder" role="tabpanel" aria-labelledby="tabCrossborderLink">
                     <article class="glass-panel p-3">
                         <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-3 border-bottom border-secondary border-opacity-25 gap-2">
                             <div>
@@ -412,7 +412,7 @@
                         </header>
                         <div class="tab-content" id="matrixViewTabsContent">
                             <div class="table-responsive">
-                                <table id="crossBorderMatrixTable" class="table table-dark-custom">
+                                <table id="tableCrossBorderMatrix" class="table table-dark-custom">
                                     <thead>
                                         <tr>
                                             <th>產品編號</th>
@@ -433,7 +433,7 @@
                 </section>
 
                 <!-- Tab 4: 統計圖表 -->
-                <section class="tab-pane fade" id="tab-analytics" role="tabpanel" aria-labelledby="tab-analytics-link">
+                <section class="tab-pane fade" id="paneAnalytics" role="tabpanel" aria-labelledby="tabAnalyticsLink">
                     <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
                         <div class="fw-bold text-light">
                             <i class="fa-solid fa-chart-line text-primary me-1"></i>產品維度即時統計看板
@@ -643,7 +643,7 @@
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
                         <div class="w-100">
                             <div class="d-flex align-items-center justify-content-between mb-3">
-                                <h5 class="modal-title fw-bold text-light" id="productModalHeading">
+                                <h5 class="modal-title fw-bold text-light" id="modalProductModalHeading">
                                     <i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯產品資料與規格詳情
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -652,12 +652,12 @@
                             <!-- 頂部分頁膠囊列（比照 org-partner 模式） -->
                             <ul class="nav nav-pills nav-fill form-tabs-mobile-nav flex-nowrap" id="productEditTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link active text-nowrap" id="tab-btn-prd-master" data-bs-toggle="tab" data-bs-target="#tab-pane-prd-master" type="button" role="tab">
+                                    <button class="nav-link active text-nowrap" id="tabPrdMaster" data-bs-toggle="tab" data-bs-target="#panePanePrdMaster" type="button" role="tab">
                                         <i class="fa-solid fa-box me-1"></i>1. 產品主檔
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link text-nowrap" id="tab-btn-prd-details" data-bs-toggle="tab" data-bs-target="#tab-pane-prd-details" type="button" role="tab">
+                                    <button class="nav-link text-nowrap" id="tabPrdDetails" data-bs-toggle="tab" data-bs-target="#panePanePrdDetails" type="button" role="tab">
                                         <i class="fa-solid fa-file-lines me-1"></i>2. 產品詳細資料
                                     </button>
                                 </li>
@@ -668,7 +668,7 @@
                         <form id="formFullProduct" novalidate>
                             <div class="tab-content" id="productEditTabContent">
                                 <!-- 分頁 1：產品主檔 -->
-                                <div class="tab-pane fade show active" id="tab-pane-prd-master" role="tabpanel">
+                                <div class="tab-pane fade show active" id="panePanePrdMaster" role="tabpanel">
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-xl-3">
                                             <label class="form-label">營運地區 <span class="text-danger">*</span></label>
@@ -813,7 +813,7 @@
                                 </div>
 
                                 <!-- 分頁 2：產品詳細資料 -->
-                                <div class="tab-pane fade" id="tab-pane-prd-details" role="tabpanel">
+                                <div class="tab-pane fade" id="panePanePrdDetails" role="tabpanel">
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-xl-6">
                                             <label class="form-label">高解析大圖網址</label>
@@ -1043,7 +1043,7 @@
                     </div>
                     <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 p-3">
                         <div>
-                            <a id="viewPrdOfficialBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
+                            <a id="btnViewPrdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
                                 <i class="fa-solid fa-globe me-1"></i>前往官方網站
                             </a>
                         </div>

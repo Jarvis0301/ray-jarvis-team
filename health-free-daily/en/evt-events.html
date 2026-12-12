@@ -26,18 +26,18 @@
 		<section class="glass-panel mb-4">
 			<div class="search-box">
 				<i class="fa-solid fa-magnifying-glass"></i>
-				<input type="text" id="search-input" class="form-control" placeholder="Search event title, venue, address, or guest artist...">
+				<input type="text" id="searchInput" class="form-control" placeholder="Search event title, venue, address, or guest artist...">
 			</div>
 
 			<div class="filter-group-title mb-2">
 				<i class="fa-solid fa-layer-group me-1"></i>Event Type
 			</div>
-			<div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group mb-3" id="type-pills"></div>
+			<div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group mb-3" id="typePills"></div>
 
 			<div class="filter-group-title mb-2">
 				<i class="fa-solid fa-map-location-dot me-1"></i>Region
 			</div>
-			<div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group" id="region-pills"></div>
+			<div class="row row-cols-3 row-cols-md-auto g-2 filter-pill-group" id="regionPills"></div>
 		</section>
 
 		<div id="loadingSpinner" class="loading-spinner text-center col-12">
@@ -47,31 +47,31 @@
 			<div>Syncing event information...</div>
 		</div>
 
-		<div id="active-events-section" class="d-none">
+		<div id="activeEventsSection" class="d-none">
 			<div class="section-title mb-3">
-				<i class="fa-solid fa-calendar-stars text-emerald me-1"></i>Upcoming Public Events (<span id="active-count">0</span>)
+				<i class="fa-solid fa-calendar-stars text-emerald me-1"></i>Upcoming Public Events (<span id="activeCount">0</span>)
 			</div>
-			<div id="active-events-container"></div>
+			<div id="activeEventsContainer"></div>
 		</div>
 
-		<div id="no-events-found" class="d-none text-center my-3 text-muted">
+		<div id="noEventsFound" class="d-none text-center my-3 text-muted">
 			<i class="fa-regular fa-calendar-xmark me-1"></i>No matching events found. Try adjusting your search keywords or filters.
 		</div>
 
-		<div id="expired-events-section" class="d-none mt-4">
+		<div id="expiredEventsSection" class="d-none mt-4">
 			<div class="accordion custom-accordion" id="expiredAccordion">
 				<div class="accordion-item">
 					<h2 class="accordion-header" id="headingExpired">
 						<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
 							data-bs-target="#collapseExpired" aria-expanded="false" aria-controls="collapseExpired">
 							<i class="fa-solid fa-clock-rotate-left me-2"></i>Past Events &amp; Archive (<span
-								id="expired-count">0</span>)
+								id="expiredCount">0</span>)
 						</button>
 					</h2>
 					<div id="collapseExpired" class="accordion-collapse collapse" aria-labelledby="headingExpired"
 						data-bs-parent="#expiredAccordion">
 						<div class="accordion-body">
-							<div id="expired-events-container"></div>
+							<div id="expiredEventsContainer"></div>
 						</div>
 					</div>
 				</div>

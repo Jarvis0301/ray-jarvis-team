@@ -25,16 +25,6 @@ function getProductShortName(prdId, displayMode = 1) {
     return EntityResolver.product(prdId, appState.products, displayMode);
 }
 
-function getWarehouseTypeOrder(type) {
-    const orderMap = {
-        '自用常備倉': 1,
-        '海外商務倉': 2,
-        '官方營運中心': 3,
-        '物流在途倉': 4
-    };
-    return orderMap[type] || 99;
-}
-
 // ==========================================================================
 // 2. 系統狀態管理 (State Management)
 // ==========================================================================
@@ -55,8 +45,8 @@ let appState = {
     }
 };
 
-let alertsDataTableInstance = null;
-let thresholdsDataTableInstance = null;
+let dataTableAlerts = null;
+let dataTableThresholds = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -197,13 +187,13 @@ function bindUIEvents() {
         $('[data-alert-filter]').removeClass('active');
         $(this).addClass('active');
         appState.alertFilter = $(this).data('alert-filter');
-        $('#filter-alert-type').val(appState.alertFilter);
+        $('#filterAlertType').val(appState.alertFilter);
         appState.filters.alertType = appState.alertFilter;
         onFilterStateChanged();
     });
 
     // 6 個獨立篩選條件變更事件監聽
-    $('#filter-warehouse, #filter-product')
+    $('#filterWarehouse, #filterProduct')
         .off('select2:clear')
         .on('select2:clear', function () {
             const $this =$(this);
@@ -212,13 +202,13 @@ function bindUIEvents() {
             }, 0);
         });
 
-    $('#filter-warehouse, #filter-product, #filter-alert-type, #filter-alert-level, #filter-status, #filter-monitored').on('change', function() {
-        appState.filters.warehouse = $('#filter-warehouse').val() || 'ALL';
-        appState.filters.product = $('#filter-product').val() || 'ALL';
-        appState.filters.alertType = $('#filter-alert-type').val() || 'ALL';
-        appState.filters.severity = $('#filter-alert-level').val() || 'ALL';
-        appState.filters.status = $('#filter-status').val() || 'ALL';
-        appState.filters.monitored = $('#filter-monitored').val() || 'ALL';
+    $('#filterWarehouse, #filterProduct, #filterAlertType, #filterAlertLevel, #filterStatus, #filterMonitored').on('change', function() {
+        appState.filters.warehouse = $('#filterWarehouse').val() || 'ALL';
+        appState.filters.product = $('#filterProduct').val() || 'ALL';
+        appState.filters.alertType = $('#filterAlertType').val() || 'ALL';
+        appState.filters.severity = $('#filterAlertLevel').val() || 'ALL';
+        appState.filters.status = $('#filterStatus').val() || 'ALL';
+        appState.filters.monitored = $('#filterMonitored').val() || 'ALL';
 
         // 雙向連動膠囊按鈕狀態
         $('[data-alert-filter]').removeClass('active');$(`[data-alert-filter="${appState.filters.alertType}"]`).addClass('active');
@@ -227,7 +217,7 @@ function bindUIEvents() {
     });
 
     // 全選 Checkbox
-    $('#check-all-alerts').on('change', function() {
+    $('#checkAllAlerts').on('change', function() {
         $('.alert-item-check').prop('checked', this.checked);
     });
 }
@@ -246,7 +236,7 @@ function populateFilterSelectOptions() {
         }))
     ];
     UISelectOptions.core.render({
-        target: '#filter-warehouse',
+        target: '#filterWarehouse',
         data: whOptions,
         valueKey: 'id',
         textKey: 'name',
@@ -269,7 +259,7 @@ function populateFilterSelectOptions() {
         }))
     ];
     UISelectOptions.core.render({
-        target: '#filter-product',
+        target: '#filterProduct',
         data: prdOptions,
         valueKey: 'code',
         textKey: 'name',
@@ -334,20 +324,20 @@ function getFilteredThresholds() {
 function switchMainWorkspace(tab) {
     appState.currentWorkspace = tab;
 
-    $('#tab-btn-alerts, #tab-btn-thresholds, #tab-btn-charts').removeClass('active');
-    $('#workspace-alerts, #workspace-thresholds, #workspace-charts').addClass('d-none');
+    $('#tabAlerts, #tabThresholds, #tabCharts').removeClass('active');
+    $('#workspaceAlerts, #workspaceThresholds, #workspaceCharts').addClass('d-none');
 
     if (tab === 'ALERTS') {
-        $('#tab-btn-alerts').addClass('active');
-        $('#workspace-alerts').removeClass('d-none');
+        $('#tabAlerts').addClass('active');
+        $('#workspaceAlerts').removeClass('d-none');
         renderAlertsDataTable();
     } else if (tab === 'THRESHOLDS') {
-        $('#tab-btn-thresholds').addClass('active');
-        $('#workspace-thresholds').removeClass('d-none');
+        $('#tabThresholds').addClass('active');
+        $('#workspaceThresholds').removeClass('d-none');
         renderThresholdsDataTable();
     } else if (tab === 'CHARTS') {
-        $('#tab-btn-charts').addClass('active');
-        $('#workspace-charts').removeClass('d-none');
+        $('#tabCharts').addClass('active');
+        $('#workspaceCharts').removeClass('d-none');
         renderAlertCharts();
     }
 }
@@ -371,12 +361,12 @@ function renderHudMetrics() {
     const expired = alertsToCount.filter(a => a.alert_type === '已過期').length;
     const pending = alertsToCount.filter(a => a.status === '未處理').length;
 
-    $('#stat-stockout-count').text(stockout.toLocaleString());
-    $('#stat-expiry90-count').text(expiring90.toLocaleString());
-    $('#stat-expiry30-count').text(expiring30.toLocaleString());
-    $('#stat-expired-count').text(expired.toLocaleString());
-    $('#stat-pending-count').text(pending.toLocaleString());
-    $('#count-alerts-total').text(alertsToCount.length.toLocaleString());
+    $('#statStockoutCount').text(stockout.toLocaleString());
+    $('#statExpiry90Count').text(expiring90.toLocaleString());
+    $('#statExpiry30Count').text(expiring30.toLocaleString());
+    $('#statExpiredCount').text(expired.toLocaleString());
+    $('#statPendingCount').text(pending.toLocaleString());
+    $('#countAlertsTotal').text(alertsToCount.length.toLocaleString());
 
     if ($('#count-thresholds-total').length) {
         $('#count-thresholds-total').text(thresholdsToCount.length.toLocaleString());
@@ -390,10 +380,10 @@ function renderAlertsDataTable() {
     const filtered = getFilteredAlerts();
     const formatted = filtered.map(a => formatAlertRow(a));
 
-    if (alertsDataTableInstance) {
-        alertsDataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableAlerts) {
+        dataTableAlerts.clear().rows.add(formatted).draw();
     } else {
-        alertsDataTableInstance = $('#alertsDataTable').DataTable({
+        dataTableAlerts = $('#tableAlerts').DataTable({
             data: formatted,
             columns: [
                 { data: 'checkbox', className: 'text-center', orderable: false },
@@ -457,10 +447,10 @@ function renderThresholdsDataTable() {
     const filtered = getFilteredThresholds();
     const formatted = filtered.map(t => formatThresholdRow(t));
 
-    if (thresholdsDataTableInstance) {
-        thresholdsDataTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableThresholds) {
+        dataTableThresholds.clear().rows.add(formatted).draw();
     } else {
-        thresholdsDataTableInstance = $('#thresholdsDataTable').DataTable({
+        dataTableThresholds = $('#tableThresholds').DataTable({
             data: formatted,
             columns: [
                 { data: 'id' },
@@ -482,7 +472,7 @@ function formatThresholdRow(t) {
             <i class="fa-solid fa-pen"></i>
         </button>
         <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteThresholdItem('${t.id}')" title="刪除規則">
-            <i class="fa-solid fa-trash-alt"></i>
+            <i class="fa-solid fa-trash-can"></i>
         </button>
     `;
 
@@ -509,7 +499,7 @@ function populateThresholdSelectOptions() {
         displayMode: 2,
         placeholder: '-- 請選擇據點倉儲 --',
         selectedValue: $wh.val() || '',
-        dropdownParent: '#thresholdModal',
+        dropdownParent: '#modalThreshold',
         searchable: true,
         onChange: () => {
             if ($('#thresholdFormMode').val() === 'add') updateGeneratedThresholdId();
@@ -522,7 +512,7 @@ function populateThresholdSelectOptions() {
         displayMode: 2,
         placeholder: '-- 請選擇產品品項 --',
         selectedValue: $prd.val() || '',
-        dropdownParent: '#thresholdModal',
+        dropdownParent: '#modalThreshold',
         searchable: true,
         grouped: true,
         onChange: () => {
@@ -543,9 +533,9 @@ function updateGeneratedThresholdId() {
 }
 
 function openAddThresholdModal() {
-    $('#thresholdModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增安全門檻規則');
+    $('#modalThresholdModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增安全門檻規則');
     $('#thresholdFormMode').val('add');
-    $('#thresholdForm')[0].reset();
+    $('#formThreshold')[0].reset();
 
     $('#fieldThresholdId').val('');
     $('#fieldThresholdWarehouse').prop('disabled', false).val('').trigger('change');
@@ -557,14 +547,14 @@ function openAddThresholdModal() {
     $('#thresholdFieldCreatedAt').val('');
     $('#thresholdFieldCreatedBy').val('');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('thresholdModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalThreshold')).show();
 }
 
 function openEditThresholdModal(thresholdId) {
     const t = appState.thresholds.find(item => item.id === thresholdId);
     if (!t) return;
 
-    $('#thresholdModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯安全門檻規則');
+    $('#modalThresholdModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯安全門檻規則');
     $('#thresholdFormMode').val('edit');
 
     $('#fieldThresholdId').val(t.id);
@@ -577,7 +567,7 @@ function openEditThresholdModal(thresholdId) {
     $('#thresholdFieldCreatedAt').val(t.created_at);
     $('#thresholdFieldCreatedBy').val(t.created_by);
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('thresholdModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalThreshold')).show();
 }
 
 async function saveThresholdItem() {
@@ -655,7 +645,7 @@ async function saveThresholdItem() {
         }
 
         refreshView();
-        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('thresholdModal'));
+        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('modalThreshold'));
         if (modalInstance) modalInstance.hide();
 
         AppToast.success(`門檻規則【${id}】儲存成功！`);
@@ -698,7 +688,7 @@ function openResolveAlertModal(alertId) {
     $('#resolveStatusSelect').val(a.status || '已知悉');
     $('#resolveRemarksInput').val('');
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('resolveAlertModal')).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalResolveAlert')).show();
 }
 
 async function saveAlertResolution() {
@@ -735,7 +725,7 @@ async function saveAlertResolution() {
         alertItem.modified_at = nowStr;
 
         refreshView();
-        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('resolveAlertModal'));
+        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('modalResolveAlert'));
         if (modalInstance) modalInstance.hide();
 
         AppToast.success(`告警【${alertId}】處置狀態已更新為【${newStatus}】！`);

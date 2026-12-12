@@ -317,7 +317,7 @@
 
                 <!-- 頂部操作按鈕群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnManualSync" title="透過 PapaParse / GViz 抓取 Google 試算表">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-neon-ghost btn-sm px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapseBonusAnalytics">
@@ -583,7 +583,7 @@
             </div>
 
             <div class="table-responsive">
-                <table id="bonusDataTable" class="table table-custom w-100 align-middle">
+                <table id="tableBonus" class="table table-custom w-100 align-middle">
                     <thead>
                         <tr>
                             <th>水單單號 (Payout No)</th>
@@ -731,7 +731,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h6 class="modal-title fw-bold text-light" id="previewStatementTitle">
+                    <h6 class="modal-title fw-bold text-light" id="modalPreviewStatementTitle">
                         <i class="fa-solid fa-file-invoice text-primary me-1"></i>葡眾官方獎金撥款水單檢驗
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1036,79 +1036,28 @@
         }
 
         function initBonusCharts(stats) {
+            if (typeof AppChart === "undefined") return;
             // 1. 三大獎金佔比環形圖
-            const ctxBonus = document.getElementById("chartBonusComponentDoughnut").getContext("2d");
-            if (bonusComponentChartInstance) bonusComponentChartInstance.destroy();
-
-            bonusComponentChartInstance = new Chart(ctxBonus, {
-                type: "doughnut",
-                data: {
-                    labels: ["個人業績獎金", "組織差額獎金", "領導培育獎金"],
-                    datasets: [{
-                        data: [
-                            Math.round(stats.personalTwd),
-                            Math.round(stats.differentialTwd),
-                            Math.round(stats.leadershipTwd)
-                        ],
-                        backgroundColor: [
-                            "rgba(6, 182, 212, 0.85)",
-                            "rgba(139, 92, 246, 0.85)",
-                            "rgba(236, 72, 153, 0.85)"
-                        ],
-                        borderWidth: 2,
-                        borderColor: "#120926"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: "bottom", labels: { color: "#c4b5fd", font: { size: 12 } } },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => ` ${ctx.label}: NT$ ${ctx.raw.toLocaleString()}`
-                            }
-                        }
-                    }
-                }
-            });
+            bonusComponentChartInstance = AppChart.render("chartBonusComponentDoughnut", AppChart.createDoughnut({
+                labels: ["個人業績獎金", "組織差額獎金", "領導培育獎金"],
+                data: [
+                    Math.round(stats.personalTwd),
+                    Math.round(stats.differentialTwd),
+                    Math.round(stats.leadershipTwd)
+                ],
+                colors: ["rgba(6, 182, 212, 0.85)", "rgba(139, 92, 246, 0.85)", "rgba(236, 72, 153, 0.85)"],
+                unit: "NT$"
+            }));
 
             // 2. 雙國稅費扣繳條形圖
-            const ctxTax = document.getElementById("chartTaxDeductionBar").getContext("2d");
-            if (taxDeductionChartInstance) taxDeductionChartInstance.destroy();
-
-            taxDeductionChartInstance = new Chart(ctxTax, {
-                type: "bar",
-                data: {
-                    labels: ["🇹🇼 台灣所得稅+健保 (12.11%)", "🇲🇾 大馬 107D 扣繳 (2%)"],
-                    datasets: [{
-                        label: "法定扣繳折台幣額 (NT$)",
-                        data: [Math.round(stats.twDeductions), Math.round(stats.myDeductionsTwd)],
-                        backgroundColor: [
-                            "rgba(244, 63, 94, 0.85)",
-                            "rgba(245, 158, 11, 0.85)"
-                        ],
-                        borderRadius: 6,
-                        borderWidth: 1,
-                        borderColor: "rgba(255,255,255,0.2)"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: {
-                            grid: { color: "rgba(139, 92, 246, 0.12)" },
-                            ticks: { color: "#9e8eb3", font: { family: "JetBrains Mono", size: 10 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: "#c4b5fd", font: { size: 12 } }
-                        }
-                    }
-                }
-            });
+            taxDeductionChartInstance = AppChart.render("chartTaxDeductionBar", AppChart.createBar({
+                labels: ["🇹🇼 台灣所得稅+健保 (12.11%)", "🇲🇾 大馬 107D 扣繳 (2%)"],
+                data: [Math.round(stats.twDeductions), Math.round(stats.myDeductionsTwd)],
+                datasetLabel: "法定扣繳折台幣額",
+                colors: ["rgba(244, 63, 94, 0.85)", "rgba(245, 158, 11, 0.85)"],
+                unit: "NT$",
+                yStepInteger: false
+            }));
         }
 
         /**
@@ -1117,8 +1066,27 @@
          * =========================================================================
          */
         function initBonusDataTable() {
-            bonusDataTableInstance = $("#bonusDataTable").DataTable({
-                responsive: true,
+            bonusDataTableInstance = $("#tableBonus").DataTable({
+                data: [],
+                columns: [
+                    { data: 'payout_no' },
+                    { data: 'calc_month' },
+                    { data: 'payout_date' },
+                    { data: 'partner' },
+                    { data: 'gross_bonus' },
+                    { data: 'personal_bonus' },
+                    { data: 'differential_bonus' },
+                    { data: 'leadership_bonus' },
+                    { data: 'withholding_tax' },
+                    { data: 'nhi_supplementary_fee' },
+                    { data: 'net_payout_amount' },
+                    { data: 'net_payout_twd' },
+                    { data: 'status' },
+                    { data: 'actions', orderable: false }
+                ],
+                scrollX: true,
+                autoWidth: true,
+                responsive: false,
                 pageLength: 10,
                 order: [[2, "desc"]],
                 language: {
@@ -1138,9 +1106,8 @@
 
         function reloadBonusDataTable() {
             if (!bonusDataTableInstance) return;
-            bonusDataTableInstance.clear();
 
-            bonusDatabase.forEach(item => {
+            const rowsData = bonusDatabase.map(item => {
                 const partnerBadge = item.partner_id === "RAY"
                     ? '<strong class="text-secondary"><i class="fa-solid fa-crown text-warning me-1"></i>Ray 翁榮祥</strong>'
                     : '<strong class="text-accent"><i class="fa-solid fa-gem text-accent me-1"></i>Jarvis 林承志</strong>';
@@ -1156,31 +1123,31 @@
                     : '<span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i>待核</span>';
 
                 const actions = `
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-neon-ghost py-0.5 px-2" onclick="previewStatementSlip('${item.payout_no}')" title="檢驗水單"><i class="fa-solid fa-eye"></i></button>
-                        <button class="btn btn-neon-ghost py-0.5 px-2 text-danger" onclick="deletePayoutSlip(${item.payout_id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="previewStatementSlip('${item.payout_no}')" title="檢驗水單"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deletePayoutSlip(${item.payout_id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `;
 
-                bonusDataTableInstance.row.add([
-                    `<span class="mono-num fw-bold text-light">${item.payout_no}</span>`,
-                    `<span class="mono-num text-muted">${item.calc_month}</span>`,
-                    `<span class="mono-num text-muted small">${item.payout_date}</span>`,
-                    `<div>${partnerBadge} <div class="mt-0.5">${countryBadge}</div></div>`,
-                    `<strong class="mono-num text-primary">${item.currency} ${item.gross_bonus.toLocaleString()}</strong>`,
-                    `<span class="mono-num text-muted small">${item.personal_bonus.toLocaleString()}</span>`,
-                    `<span class="mono-num text-muted small">${item.differential_bonus.toLocaleString()}</span>`,
-                    `<span class="mono-num text-muted small">${item.leadership_bonus.toLocaleString()}</span>`,
-                    `<span class="mono-num text-danger small">-${item.withholding_tax.toLocaleString()}</span>`,
-                    `<span class="mono-num text-danger small">-${item.nhi_supplementary_fee.toLocaleString()}</span>`,
-                    `<strong class="mono-num text-light">${item.currency} ${item.net_payout_amount.toLocaleString()}</strong>`,
-                    `<strong class="mono-num text-success">NT$ ${item.net_payout_twd.toLocaleString()}</strong>`,
-                    statusBadge,
-                    actions
-                ]);
+                return {
+                    payout_no: `<span class="mono-num fw-bold text-light">${item.payout_no}</span>`,
+                    calc_month: `<span class="mono-num text-muted">${item.calc_month}</span>`,
+                    payout_date: `<span class="mono-num text-muted small">${item.payout_date}</span>`,
+                    partner: `<div>${partnerBadge} <div class="mt-0.5">${countryBadge}</div></div>`,
+                    gross_bonus: `<strong class="mono-num text-primary">${item.currency} ${item.gross_bonus.toLocaleString()}</strong>`,
+                    personal_bonus: `<span class="mono-num text-muted small">${item.personal_bonus.toLocaleString()}</span>`,
+                    differential_bonus: `<span class="mono-num text-muted small">${item.differential_bonus.toLocaleString()}</span>`,
+                    leadership_bonus: `<span class="mono-num text-muted small">${item.leadership_bonus.toLocaleString()}</span>`,
+                    withholding_tax: `<span class="mono-num text-danger small">-${item.withholding_tax.toLocaleString()}</span>`,
+                    nhi_supplementary_fee: `<span class="mono-num text-danger small">-${item.nhi_supplementary_fee.toLocaleString()}</span>`,
+                    net_payout_amount: `<strong class="mono-num text-light">${item.currency} ${item.net_payout_amount.toLocaleString()}</strong>`,
+                    net_payout_twd: `<strong class="mono-num text-success">NT$ ${item.net_payout_twd.toLocaleString()}</strong>`,
+                    status: statusBadge,
+                    actions: actions
+                };
             });
 
-            bonusDataTableInstance.draw();
+            bonusDataTableInstance.clear().rows.add(rowsData).draw();
         }
 
         /**
@@ -1327,7 +1294,7 @@
             });
 
             // 試算表 GViz / PapaParse 同步
-            $("#btnSyncGoogleSheets").on("click", function() {
+            $("#btnManualSync").on("click", function() {
                 const btn = $(this);
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步資料庫中...');
                 setTimeout(() => {

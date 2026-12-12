@@ -561,10 +561,10 @@ async function loadGlobalConfigs() {
 
 /**
  * 初始化目錄導覽浮動跟隨（同時支援 Portal 超長 iFrame 與獨立開啟頁面）
- * @param {string} tocSelector - 目錄容器選擇器，預設 '#toc-nav'
+ * @param {string} tocSelector - 目錄容器選擇器，預設 '#tocNav'
  * @param {Object} [options] - 設定選項
  */
-function initStickyToc(tocSelector = '#toc-nav', options = {}) {
+function initStickyToc(tocSelector = '#tocNav', options = {}) {
     const tocEl = document.querySelector(tocSelector);
     if (!tocEl || !tocEl.parentElement) return;
 

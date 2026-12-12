@@ -29,7 +29,7 @@ let appState = {
     sandbox: []
 };
 
-let dataTableInstance = null;
+let dataTableBundles = null;
 let isInitialized = false;
 
 window.addEventListener('AppReady', async () => {
@@ -185,7 +185,7 @@ function getFilteredBundles() {
 }
 
 function refreshView() {
-    $('#count-ALL').text(appState.bundles.length);
+    $('#countALL').text(appState.bundles.length);
     const list = getFilteredBundles();
     renderBundleCards(list);
     renderBundleTable(list);
@@ -280,8 +280,8 @@ function renderBundleCards(list) {
 }
 
 function renderBundleTable(list) {
-    if ($.fn.DataTable.isDataTable('#bundlesTable')) {
-        $('#bundlesTable').DataTable().destroy();
+    if ($.fn.DataTable.isDataTable('#tableBundles')) {
+        $('#tableBundles').DataTable().destroy();
     }
     const $tbody = $('#bundlesTableBody').empty();
     list.forEach(b => {
@@ -290,11 +290,13 @@ function renderBundleTable(list) {
             <tr>
                 <td><span class="font-monospace text-info">${b.bundle_code || b.bundle_id}</span></td>
                 <td>
-                    <div class="fw-bold text-light">${b.name_zh}</div>
-                    <div class="small text-muted">${b.summary || ''}</div>
+                    <div class="cell-wrap">
+                        <div class="fw-bold text-light">${b.name_zh}</div>
+                        <div class="small text-muted">${b.summary || ''}</div>
+                    </div>
                 </td>
                 <td>${renderDimensionBadges(b.target_health_tag)}</td>
-                <td class="small">${itemsSummary}</td>
+                <td class="small"><div class="cell-wrap">${itemsSummary}</div></td>
                 <td class="fw-bold text-warning">${formatCurrency(b.bundle_price, b.currency)}</td>
                 <td><span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span></td>
                 <td>${b.sort_order}</td>
@@ -307,16 +309,27 @@ function renderBundleTable(list) {
             </tr>
         `);
     });
-    dataTableInstance = $('#bundlesTable').DataTable({
+    dataTableBundles = $('#tableBundles').DataTable({
+        autoWidth: false,
         order: [[6, 'asc']],
-        columnDefs: [{ orderable: false, targets: [8] }]
+        columns: [
+            { width: '110px' },
+            { width: '210px' },
+            { width: '140px' },
+            { width: '240px' },
+            { width: '110px' },
+            { width: '100px' },
+            { width: '75px' },
+            { width: '85px' },
+            { width: '110px', orderable: false }
+        ]
     });
 }
 
 function viewBundleDetail(bundleId) {
     const b = appState.bundles.find(x => x.bundle_id === bundleId);
     if (!b) return;
-    $('#detailModalTitle').text(`${b.name_zh} (${b.bundle_code || b.bundle_id})`);
+    $('#modalDetailModalTitle').text(`${b.name_zh} (${b.bundle_code || b.bundle_id})`);
     const itemsHtml = b.items.length
         ? b.items.map(it => `
             <tr>
@@ -329,7 +342,7 @@ function viewBundleDetail(bundleId) {
         `).join('')
         : '<tr><td colspan="5" class="text-center text-muted">無明細資料</td></tr>';
 
-    $('#detailModalBody').html(`
+    $('#modalDetailModalBody').html(`
         <p class="text-muted">${b.summary || ''}</p>
         <div class="d-flex gap-3 mb-3">
             <div>售價：<strong class="text-warning">${formatCurrency(b.bundle_price, b.currency)}</strong></div>
@@ -342,7 +355,7 @@ function viewBundleDetail(bundleId) {
             </table>
         </div>
     `);
-    new bootstrap.Modal(document.getElementById('bundleDetailModal')).show();
+    new bootstrap.Modal(document.getElementById('modalBundleDetail')).show();
 }
 
 function generateNextBundleId() {
@@ -355,7 +368,7 @@ function openBundleModal(bundleId = null, prefillItems = null) {
     const b = isEdit ? appState.bundles.find(x => String(x.bundle_id) === String(bundleId)) : null;
 
     $('#formBundleMode').val(isEdit ? 'UPDATE' : 'CREATE');
-    $('#bundleFormModalTitle').text(isEdit ? `編輯產品組合 - ${b.name_zh}` : '新增產品組合');
+    $('#modalBundleFormModalTitle').text(isEdit ? `編輯產品組合 - ${b.name_zh}` : '新增產品組合');
     $('#formBundleId').val(isEdit ? b.bundle_id : generateNextBundleId());
     $('#formBundleCode').val(isEdit ? b.bundle_code : '');
     $('#formCategoryId').val(isEdit ? (b.category_id || 'ALL') : 'ALL');
@@ -386,7 +399,7 @@ function openBundleModal(bundleId = null, prefillItems = null) {
         $('#formTotalSv').val(totalS);
     }
 
-    new bootstrap.Modal(document.getElementById('bundleFormModal')).show();
+    new bootstrap.Modal(document.getElementById('modalBundleForm')).show();
 }
 
 function addBundleItemRow(item = {}) {
@@ -484,7 +497,7 @@ async function handleSaveBundle(e) {
             await SheetAdapter.createRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, row, GAS_DEPLOY_ID.PRD, { silent: true });
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('bundleFormModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('modalBundleForm')).hide();
         AppToast.success('產品組合已成功儲存至雲端試算表');
         await fetchGoogleSheetsData();
     } catch (err) {
@@ -621,7 +634,7 @@ function bindEvents() {
         $('#btnViewCards').removeClass('active');
         $('#bundleTableSection').removeClass('d-none');
         $('#bundleCardsSection').addClass('d-none');
-        if (dataTableInstance) dataTableInstance.columns.adjust();
+        if (dataTableBundles) dataTableBundles.columns.adjust();
     });
 
     $('#btnOpenNewBundleModal').on('click', () => openBundleModal());
@@ -629,7 +642,7 @@ function bindEvents() {
     $('#bundleItemsEditorList').on('click', '.btn-remove-item-row', function () {
         $(this).closest('.bundle-item-editor-row').remove();
     });
-    $('#bundleForm').on('submit', handleSaveBundle);
+    $('#formBundle').on('submit', handleSaveBundle);
 
     $('#sandboxProductFilter').on('input', renderSandboxPool);
     $('#btnResetSandbox').on('click', () => {

@@ -24,8 +24,8 @@ let appState = {
 
 // 跨境現貨對沖沙盒購物車 state: [{ product_code, qty }]
 let swapCart = [];
-let matrixTableInstance = null;
-let rawTableInstance = null;
+let dataTableCrossBorderMatrix = null;
+let dataTableRawProduct = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -530,14 +530,14 @@ function formatCrossBorderMatrixRow(code) {
 }
 
 function renderCrossBorderMatrix() {
-    if (!$('#crossBorderMatrixTable').length) return;
+    if (!$('#tableCrossBorderMatrix').length) return;
 
     const formatted = appState.baseCodes.map(code => formatCrossBorderMatrixRow(code));
 
-    if (matrixTableInstance) {
-        matrixTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableCrossBorderMatrix) {
+        dataTableCrossBorderMatrix.clear().rows.add(formatted).draw();
     } else {
-        matrixTableInstance = $('#crossBorderMatrixTable').DataTable({
+        dataTableCrossBorderMatrix = $('#tableCrossBorderMatrix').DataTable({
             data: formatted,
             columns: [
                 { data: 'base_code', className: 'text-center' },
@@ -589,14 +589,14 @@ function formatRawProductRow(prod) {
 }
 
 function renderRawProductTable() {
-    if (!$('#rawProductTable').length) return;
+    if (!$('#tableRawProduct').length) return;
 
     const formatted = appState.products.ALL.map(prod => formatRawProductRow(prod));
 
-    if (rawTableInstance) {
-        rawTableInstance.clear().rows.add(formatted).draw();
+    if (dataTableRawProduct) {
+        dataTableRawProduct.clear().rows.add(formatted).draw();
     } else {
-        rawTableInstance = $('#rawProductTable').DataTable({
+        dataTableRawProduct = $('#tableRawProduct').DataTable({
             data: formatted,
             columns: [
                 { data: 'product_code', className: 'text-center' },

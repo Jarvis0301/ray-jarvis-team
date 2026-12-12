@@ -184,14 +184,14 @@ function showMobileReceiptModal(orderData) {
                     <div class="modal-body p-3" id="mobileReceiptModalBody" style="max-height: 60vh; overflow-y: auto;">
                     </div>
                     <div class="modal-footer border-secondary flex-column flex-sm-row gap-2">
-                        <button type="button" class="btn btn-outline-info btn-sm w-100 w-sm-auto rounded-pill" id="btnDownloadReceiptHtml">
-                            <i class="fa-solid fa-file-arrow-down me-1"></i> Download Receipt (.html)
+                        <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnDownloadReceiptHtml">
+                            <i class="fa-solid fa-file-code me-1"></i>Download Receipt HTML
                         </button>
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnCopyReceiptText">
                             <i class="fa-solid fa-copy me-1"></i> Copy Text Summary
                         </button>
-                        <button type="button" class="btn btn-primary btn-sm w-100 w-sm-auto rounded-pill" id="btnTryMobilePrint">
-                            <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+                        <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnTryMobilePrint">
+                            <i class="fa-solid fa-file-pdf me-1"></i>Download PDF
                         </button>
                     </div>
                 </div>
@@ -407,11 +407,11 @@ function showMobileAnalyticsModal(reportData) {
                     <div class="modal-body p-3" id="mobileAnalyticsModalBody" style="max-height: 65vh; overflow-y: auto;">
                     </div>
                     <div class="modal-footer border-top flex-column flex-sm-row gap-2">
-                        <button type="button" class="btn btn-outline-primary btn-sm w-100 w-sm-auto rounded-pill" id="btnDownloadAnalyticsHtml">
-                            <i class="fa-solid fa-file-arrow-down me-1"></i> Download Report File (.html)
+                        <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnDownloadAnalyticsHtml">
+                            <i class="fa-solid fa-file-code me-1"></i>Download Report File HTML
                         </button>
-                        <button type="button" class="btn btn-primary btn-sm w-100 w-sm-auto rounded-pill" id="btnTryAnalyticsPrint">
-                            <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+                        <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnTryAnalyticsPrint">
+                            <i class="fa-solid fa-file-pdf me-1"></i>Download PDF
                         </button>
                     </div>
                 </div>
