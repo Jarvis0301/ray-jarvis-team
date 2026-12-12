@@ -78,7 +78,7 @@ window.addEventListener('AppReady', function() {
                             format,
                             stage,
                             usage,
-                            `<a href="${downloadUrl}" class="btn btn-blue btn-sm" target="_blank"><i class="fa-solid fa-download me-1"></i>下載</a>`
+                            `<a href="${downloadUrl}" class="btn btn-outline-success btn-sm" target="_blank"><i class="fa-solid fa-download me-1"></i>下載</a>`
                         ]);
                     });
 

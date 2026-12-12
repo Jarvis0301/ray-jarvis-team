@@ -652,6 +652,14 @@ async function fetchGoogleSheetsData() {
         populateTreeRootDropdown();
         renderAllViews();
         AppToast.success(`已成功同步 ${partnersList.length} 筆成員主檔`);
+
+        if (!window._handledCreateFromPersonParam) {
+            window._handledCreateFromPersonParam = true;
+            const createFromPersonId = new URLSearchParams(window.location.search).get('createFromPersonId');
+            if (createFromPersonId) {
+                openPartnerModalForCreateFromPerson(createFromPersonId);
+            }
+        }
     } catch (err) {
         console.warn("試算表讀取異常:", err);
         AppToast.error("讀取 Google 試算表失敗，已載入防禦快取");
@@ -1604,40 +1612,7 @@ function changeLanguageAnalysis(selectedLang) {
  * 區塊 A：跨國語言能力矩陣圖表（聽、說、讀、寫）
  */
 function renderLanguageSectionCharts(targetLang, dataset) {
-    const activePersonIds = new Set(dataset.map(p => p.person_id));
-    const langRecords = personLanguagesList.filter(l =>
-        l.language_name === targetLang && activePersonIds.has(l.person_id)
-    );
-
-    const levels = ['精通', '流利', '普通', '略懂', '不會'];
-    const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#64748b'];
-
-    const countProficiency = (levelKey) => {
-        const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0 };
-        langRecords.forEach(r => {
-            const val = r[levelKey] || '普通';
-            if (counts[val] !== undefined) counts[val]++;
-            else counts['普通']++;
-        });
-        return levels.map(l => counts[l]);
-    };
-
-    const dimensions = [
-        { id: 'chart-lang-listening', field: 'listening_level' },
-        { id: 'chart-lang-speaking', field: 'speaking_level' },
-        { id: 'chart-lang-reading', field: 'reading_level' },
-        { id: 'chart-lang-writing', field: 'writing_level' }
-    ];
-
-    dimensions.forEach(dim => {
-        AppChart.render(dim.id, AppChart.createDoughnut({
-            labels: levels,
-            data: countProficiency(dim.field),
-            colors: levelColors,
-            unit: '人',
-            cutout: '60%'
-        }));
-    });
+    UI.renderLanguageCharts(targetLang, dataset, personLanguagesList);
 }
 
 function calculatePartnerGenDepth(partnerId, allList, visited = new Set()) {
@@ -2290,27 +2265,10 @@ function openPartnerModalForCreate() {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('partnerDetailModal')).show();
 };
 
-function openPartnerModalForEdit(partnerId) {
-    const partner = partnersList.find(p => p.partner_id === partnerId);
-    if (!partner) return;
-    const person = getPersonMaster(partner.person_id);
-    populateSelect2Options();
-
-    $('#partnerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯檔案 - ${EntityResolver.partner(partner.partner_id, partnersList, personMasterList, 1)}`);
-    $('#form-submit-btn').show();
-    $('#form-mode').val('UPDATE');
-
+function populatePartnerPersonFields(person) {
     $('#form-person-id')
-        .val(person.person_id || partner.person_id)
+        .val(person.person_id || '')
         .prop('readonly', true);
-
-    $('#form-partner-id')
-        .val(partner.partner_id)
-        .prop('readonly', true);
-
-    $('#form-current-rank-id, #form-highest-rank-id')
-        .prop('disabled', true);
-    $('#badge-rank-lock-cur, #badge-rank-lock-high').show();
 
     $('#form-name-zh').val(person.name_zh || '');
     $('#form-name-en').val(person.name_en || '');
@@ -2339,10 +2297,76 @@ function openPartnerModalForEdit(partnerId) {
     $('#form-health-status').val(person.health_status || '良好');
     $('#form-financial-status').val(person.financial_status || '穩定');
     $('#form-contact-address').val(person.contact_address || '');
-
-    // 日精度 YYYY/MM/DD 欄位：透過 AppDate.toInput 補零轉為 YYYY-MM-DD 塞入表單
     $('#form-met-date').val(AppDate.toInput(person.met_date));
     $('#form-met-reason').val(person.met_reason || '');
+
+    const gender = person.gender || '男';
+    const avatar = person.avatar_url || '';
+    $('#form-avatar-url').val(avatar);
+    $('#form-preview-avatar').attr('src', avatar || getDefaultAvatar(gender));
+
+    $('#form-phone').val(person.phone || '');
+    $('#form-email').val(person.email || '');
+
+    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-contacts-dynamic-list').empty();
+    personContactsList.filter(c => c.person_id === person.person_id).forEach(c => addContactTableRow(c));
+
+    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-languages-dynamic-list').empty();
+    personLanguagesList.filter(l => l.person_id === person.person_id).forEach(l => addLanguageTableRow(l));
+
+    $('#form-highest-education').val(person.highest_education || '');
+    $('#form-graduated-school').val(person.graduated_school || '');
+    $('#form-graduation-status').val(person.graduation_status || '');
+    $('#form-occupation-background').val(person.occupation_background || '');
+    $('#form-career-education-notes').val(person.career_education_notes || '');
+    $('#form-health-notes').val(person.health_notes || '');
+    $('#form-financial-notes').val(person.financial_notes || '');
+    $('#form-consumption-notes').val(person.consumption_notes || '');
+    $('#form-notes').val(person.notes || '');
+}
+
+function openPartnerModalForCreateFromPerson(personId) {
+    const existing = partnersList.find(p => p.person_id === personId);
+    if (existing) {
+        AppToast.warning(`該人員【${personId}】已建立夥伴檔案，已為您開啟編輯視窗。`);
+        openPartnerModalForEdit(existing.partner_id);
+        return;
+    }
+    const person = personMasterList.find(p => p.person_id === personId);
+    if (!person) {
+        AppToast.warning(`找不到自然人主檔【${personId}】，請直接新增。`);
+        openPartnerModalForCreate();
+        return;
+    }
+
+    openPartnerModalForCreate();
+    populatePartnerPersonFields(person);
+    const dispName = EntityResolver.person(person.person_id, personMasterList, 1);
+    $('#partnerModalTitle').html(`<i class="fa-solid fa-user-plus text-info me-1"></i>補建組織成員檔案 - ${dispName}`);
+}
+
+function openPartnerModalForEdit(partnerId) {
+    const partner = partnersList.find(p => p.partner_id === partnerId);
+    if (!partner) return;
+    const person = getPersonMaster(partner.person_id);
+    populateSelect2Options();
+
+    $('#partnerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯檔案 - ${EntityResolver.partner(partner.partner_id, partnersList, personMasterList, 1)}`);
+    $('#form-submit-btn').show();
+    $('#form-mode').val('UPDATE');
+
+    populatePartnerPersonFields(person);
+    $('#form-person-id').val(person.person_id || partner.person_id).prop('readonly', true);
+
+    $('#form-partner-id')
+        .val(partner.partner_id)
+        .prop('readonly', true);
+
+    $('#form-current-rank-id, #form-highest-rank-id')
+        .prop('disabled', true);
+    $('#badge-rank-lock-cur, #badge-rank-lock-high').show();
 
     $('#form-member-no').val(partner.member_no || '');
     $('#form-country-code').val(partner.country_code || 'TW');
@@ -2381,30 +2405,8 @@ function openPartnerModalForEdit(partnerId) {
     $('#form-avatar-url').val(avatar);
     $('#form-preview-avatar').attr('src', avatar || getDefaultAvatar(gender));
 
-    $('#form-phone').val(person.phone || '');
-    $('#form-email').val(person.email || '');
-
-    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    const $contactTbody = $('#form-contacts-dynamic-list').empty();
-    const contacts = personContactsList.filter(c => c.person_id === person.person_id);
-    contacts.forEach(c => addContactTableRow(c));
-
-    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    const $langTbody = $('#form-languages-dynamic-list').empty();
-    const langs = personLanguagesList.filter(l => l.person_id === person.person_id);
-    langs.forEach(l => addLanguageTableRow(l));
-
-    $('#form-highest-education').val(person.highest_education || '');
-    $('#form-graduated-school').val(person.graduated_school || '');
-    $('#form-graduation-status').val(person.graduation_status || '');
-    $('#form-occupation-background').val(person.occupation_background || '');
     $('#form-team-skills').val(partner.team_skills || '');
-    $('#form-career-education-notes').val(person.career_education_notes || '');
-    $('#form-health-notes').val(person.health_notes || '');
-    $('#form-financial-notes').val(person.financial_notes || '');
-    $('#form-consumption-notes').val(person.consumption_notes || '');
     $('#form-team-notes').val(partner.team_notes || '');
-    $('#form-notes').val(person.notes || '');
 
     $('#partnerEditTabs button:first').tab('show');
     bootstrap.Modal.getOrCreateInstance(document.getElementById('partnerDetailModal')).show();
@@ -3028,11 +3030,15 @@ async function savePartnerRecord(e) {
 
         // 2. 雙向端點分流寫入主檔 (個人寫入 PSN，夥伴寫入 ORG)
         const writePromises = [];
-        if (mode === 'CREATE') {
+        const personExists = personMasterList.some(p => p.person_id === personId);
+        if (personExists) {
+            writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
+        } else {
             writePromises.push(SheetAdapter.createRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
+        }
+        if (mode === 'CREATE') {
             writePromises.push(SheetAdapter.createRow(SHEET_NAMES.PARTNERS, partnerId, partnerRowArray, GAS_DEPLOY_ID.ORG, silentOpt));
         } else {
-            writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
             writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PARTNERS, partnerId, partnerRowArray, GAS_DEPLOY_ID.ORG, silentOpt));
         }
 

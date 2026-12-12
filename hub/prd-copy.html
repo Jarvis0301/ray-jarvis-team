@@ -233,7 +233,7 @@
                                         共篩選出 <strong class="text-info tabular-nums" id="countCards">0</strong> 則行銷文案
                                     </span>
                                     <span class="text-muted small d-none d-sm-inline">
-                                        <i class="fa-regular fa-lightbulb text-warning me-1"></i>點選卡片「實境預覽」可於右側模擬社群顯示效果
+                                        <i class="fa-regular fa-lightbulb text-warning me-1"></i>點選卡片「預覽」可於右側模擬社群顯示效果
                                     </span>
                                 </div>
                                 <div class="row g-3" id="copyCardsContainer">
@@ -265,7 +265,7 @@
                                                     <img id="simulatorPreviewImg" src="" alt="文案配圖預覽" class="simulator-chat-img">
                                                 </div>
                                                 <div class="line-bubble" id="simulatorBubbleText">
-                                                    請點選左側任意文案的「<i class="fa-solid fa-eye me-1"></i>實境預覽」按鈕，此處將以專屬參數動態渲染社群展示效果。
+                                                    請點選左側任意文案的「<i class="fa-solid fa-eye me-1"></i>預覽」按鈕，此處將以專屬參數動態渲染社群展示效果。
                                                 </div>
                                             </div>
                                             <div class="p-2 bg-white d-flex align-items-center gap-2 border-top">
@@ -279,12 +279,12 @@
                                     <div class="row g-2 mt-3">
                                         <div class="col-6">
                                             <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnCopyPreviewText">
-                                                <i class="fa-regular fa-copy me-1"></i>複製預覽文案
+                                                <i class="fa-regular fa-copy me-1"></i>複製文案
                                             </button>
                                         </div>
                                         <div class="col-6">
                                             <button type="button" class="btn btn-outline-success btn-sm rounded-pill w-100" id="btnShareToLineDirect">
-                                                <i class="fa-brands fa-line me-1"></i>LINE 分享
+                                                <i class="fa-brands fa-line me-1"></i>分享至 LINE
                                             </button>
                                         </div>
                                     </div>
@@ -443,9 +443,9 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">取消</button>
-                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4" id="btn-save-copy">
-                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存至試算表
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4" id="btn-save-copy">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </div>
                     </form>
@@ -467,12 +467,12 @@
                         <!-- 由 JS 動態渲染 -->
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">關閉</button>
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                         <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-detail-copy">
-                            <i class="fa-regular fa-copy me-1"></i>一鍵複製
+                            <i class="fa-regular fa-copy me-1"></i>複製
                         </button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" id="btn-detail-edit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯文案
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-detail-edit">
+                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
                         </button>
                     </div>
                 </div>

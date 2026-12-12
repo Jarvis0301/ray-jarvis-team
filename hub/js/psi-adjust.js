@@ -876,7 +876,7 @@ function renderAdjustmentsTable() {
                 <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openAdjustmentDetailModal('${a.id}')">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-primary" title="編輯單據" onclick="openEditAdjustmentModal('${a.id}')">
+                <button class="btn btn-sm btn-outline-primary" title="編輯" onclick="openEditAdjustmentModal('${a.id}')">
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger" title="刪除單據" onclick="deleteAdjustmentRecord('${a.id}')">

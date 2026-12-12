@@ -176,6 +176,35 @@
 </header>
 ```
 
+---
+
+## 彈出視窗底部按鈕標準排版（Modal Footer，對齊 `hub/org-persons.html`、`hub/crm-customers.html`）
+
+當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用可自動換行且右側群組永遠靠右的 Flex 結構，避免手機／平板換行後右側按鈕誤貼左側：
+
+- **外層 `<footer class="modal-footer ...">`**: `d-flex flex-wrap justify-content-between gap-2 p-3`
+- **左側群組**（輔助／轉換／補建按鈕）：`d-flex flex-wrap gap-2`（窄螢幕時靠左排列並自然換行）
+- **右側群組**（關閉／取消／編輯／儲存）：`d-flex gap-2 ms-auto`（透過 `ms-auto` 確保無論是否換行，皆固定靠右對齊）
+
+### 參考範例
+
+```html
+<footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between gap-2 p-3">
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-handshake me-1"></i>左側轉換／輔助鈕
+        </button>
+    </div>
+    <div class="d-flex gap-2 ms-auto">
+        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+            <i class="fa-solid fa-xmark me-1"></i>關閉
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+        </button>
+    </div>
+</footer>
+```
 
 ---
 
@@ -203,3 +232,34 @@
 ### 4. 本地測試環境判斷與異動回報
 - **測試環境判斷**：統一僅以 `http://127.0.0.1:5500/` 判斷（`window.location.origin === 'http://127.0.0.1:5500' || window.location.href.startsWith('http://127.0.0.1:5500/')`）。
 - **異動回報**：每次修改完成後，簡要列出實際修改／新增的頁面清單，以及異動的試算表與欄位位置說明。
+
+
+---
+
+## 全站按鈕文字、顏色與 Icon 統一規範
+
+全站按鈕須遵守台灣商業繁體（`zh-TW`）用語習慣，**禁用中國大陸軟體工程與互聯網黑話**（如「窗口」、「刷新」、「保存」、「數據」、「渠道」、「在線」），並維持簡潔一致的動詞結構（以 2 字動詞或「動詞＋對象」為主，移除「一鍵」、「立即」、「即刻」、「正式」、「嘗試」、「此筆」等冗詞；中文與英文格式縮寫間保留半形空格，如 `下載 CSV`、`下載 PNG`）。
+
+- **語意化色系優先**：一律使用系統標準語意 `btn-*` Class，避免於個別頁面自創一次性顏色 Class（如 `btn-neon-ghost`、`btn-cyber-*`、`btn-tactical`、`btn-purple*`、`btn-studio-outline`）。
+- **圖示規範（FontAwesome 6）**：帶文字按鈕之圖示統一加 `me-1`；禁用 FA5 舊命名（如 `fa-trash-alt`）；表格最右側操作欄與卡片純圖示按鈕**不放文字與 `me-1`**，僅設定 `title` 屬性。
+
+### 全站標準按鈕對照總表（文字 × 顏色 × Icon）
+
+| 動作類別 | 標準按鈕文字 | 標準顏色 Class | 標準 Icon Class | 禁止／須取代之寫法 | 適用情境說明 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **資料同步** | `同步資料庫` | `btn-outline-info` | `fa-solid fa-arrows-rotate` | 文字：`同步試算表`、`試算表同步`、`刷新試算表數據`等<br>Icon：`fa-rotate`<br>顏色：`btn-neon-ghost`、`btn-purple` 等 | 頁面頂部 `#btn-manual-sync` 主同步按鈕 |
+| **局部重整** | `重新整理` | `btn-outline-info` | `fa-solid fa-arrows-rotate` | 文字：`刷新戰情快取`、`重新載入` | 非同步試算表、僅重整畫面快取或圖表時 |
+| **新增項目** | `新增` / `新增<對象>` | `btn-secondary` | `fa-solid fa-plus` | 文字：`建立...`、`立即建立...` | 頁面頂部主新增鈕或區塊新增鈕（特定實體可如 `fa-user-plus`） |
+| **表單儲存** | `儲存` | `btn-secondary` | `fa-solid fa-floppy-disk` | 文字：`儲存紀錄`、`儲存至雲端試算表`等<br>Icon：`fa-cloud-arrow-up` | Modal 表單僅有一個主送出鈕時 |
+| **多表單／連動儲存** | `儲存<對象>` / `儲存並<動作>` | `btn-secondary` | `fa-solid fa-floppy-disk` | 文字：`確認並保存...`、`正式儲存並...` | 同頁有多組獨立表單時加對象；避免「保存」「鑄造」 |
+| **狀態確認** | `確認<動作>` | `btn-secondary`（一般）<br>`btn-danger`（登出／不可逆） | `fa-solid fa-check`（一般）<br>`fa-solid fa-right-from-bracket`（登出） | 文字：`確定登出` | 需二次確認的狀態切換；登出統一用 `確認登出` |
+| **編輯** | `編輯` | `btn-secondary`（主要按鈕）<br>`btn-outline-primary`（表格小 Icon） | `fa-solid fa-pen-to-square` | 文字：`編輯此筆`、`編輯此人員`、`編輯單據`<br>Icon：`fa-pen` | 進入編輯模式（表格內僅放 Icon + `title="編輯"`） |
+| **檢視／預覽** | `檢視詳情` / `查看明細` / `預覽` | `btn-outline-info` | `fa-solid fa-magnifying-glass`（詳情）<br>`fa-solid fa-list-ul`（明細）<br>`fa-solid fa-eye`（預覽） | 文字：`詳情`、`查看`、`實境預覽`、`渠道預覽` | 表格內僅放 Icon + `title`；卡片／列表文字鈕依情境統一 |
+| **刪除** | `刪除` | `btn-outline-danger` | `fa-solid fa-trash-can` | 文字：`刪除此白名單`<br>Icon：`fa-trash`、`fa-trash-alt`<br>顏色：`btn-cyber-danger` | 永久刪除資料庫紀錄（須搭配 `AppDialog` 二次確認） |
+| **移除** | `移除` | `btn-outline-danger` | `fa-solid fa-xmark` | — | 僅從清單、關聯或畫面列抽離，不銷毀主檔 |
+| **重設篩選** | `重設篩選` | `btn-outline-secondary` | `fa-solid fa-rotate-left` | 文字：`重置條件` | 篩選區固定標準 |
+| **重設／清空** | `重設` / `清空` | `btn-outline-secondary` | `fa-solid fa-rotate-left`（重設）<br>`fa-solid fa-eraser` 或 `fa-trash-can`（清空） | 文字：`重置`、`重置清空`、`重設配方`<br>Icon：`fa-arrow-rotate-left` | 禁用「重置」；工具／計算機／畫布歸零或清空 |
+| **取消／關閉** | `取消` / `關閉` | `btn-muted` | `fa-solid fa-xmark` | 文字：`關閉視窗`、`關閉鑑識視窗`、`關閉窗口`<br>顏色：`btn-outline-secondary`、`btn-neon-ghost` 等 | 放棄表單操作用 `取消`；純瀏覽視窗用 `關閉`（嚴禁「窗口」） |
+| **下載（含原匯出／列印）** | `下載` / `下載 <格式>` | `btn-outline-success` | 依檔案類型異動：<br>CSV：`fa-solid fa-file-csv`<br>PDF／列印：`fa-solid fa-file-pdf`<br>JSON：`fa-solid fa-file-code`<br>圖片：`fa-solid fa-file-image`<br>一般／未指定：`fa-solid fa-download` | 文字：`匯出...`、`列印 / 另存 PDF`、`即刻下載`、`下載PNG`<br>Icon：`fa-cloud-arrow-down`、`fa-print`、`fa-arrow-right` | 格式統一大寫不加點，如 `下載 CSV`、`下載 PDF`、`下載 PNG` |
+| **複製** | `複製` / `複製<對象>` | `btn-outline-secondary` | `fa-solid fa-copy` | 文字：`一鍵複製`、`一鍵複製文案`、`複製話術文字` | 移除「一鍵」；如 `複製話術`、`複製文案` |
+| **社群分享** | `分享至 <平台>` | `btn-outline-success`（LINE） | `fa-brands fa-line`（LINE） | 文字：`LINE 分享`、`複製並開啟 LINE` | 格式統一為 `分享至 LINE` 等 |

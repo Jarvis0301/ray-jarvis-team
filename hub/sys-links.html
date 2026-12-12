@@ -342,7 +342,7 @@
             </div>
             
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <button class="btn btn-tactical" id="btnSyncSheets" title="與 Google 試算表同步資料">
+                <button class="btn btn-outline-info" id="btnSyncSheets" title="與 Google 試算表同步資料">
                     <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
                 <button class="btn btn-tactical" id="btnResetStats">
@@ -475,9 +475,7 @@
                                 <h6 class="fw-bold mb-1 text-white">向量印刷 QR Code</h6>
                                 <p class="text-muted small mb-2">相容各類智慧型手機相機掃描，適用於易拉寶、產品包裝與傳單。</p>
                                 <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start">
-                                    <button type="button" class="btn btn-sm btn-tactical" id="btnDownloadQrPng">
-                                        <i class="fa-solid fa-download me-1"></i>下載高清 PNG
-                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-success" id="btnDownloadQrPng"><i class="fa-solid fa-file-image me-1"></i>下載 PNG</button>
                                     <button type="button" class="btn btn-sm btn-tactical" id="btnOpenQrStudio">
                                         <i class="fa-solid fa-palette me-1"></i>QR 樣式工坊
                                     </button>
@@ -488,7 +486,7 @@
 
                     <div class="mt-4">
                         <button type="submit" class="btn btn-forge w-100 py-2">
-                            <i class="fa-solid fa-bolt-lightning me-1"></i>立即儲存並鑄造短網址至雲端
+                            <i class="fa-solid fa-bolt-lightning me-1"></i>儲存並產生短網址
                         </button>
                     </div>
                 </form>
@@ -576,10 +574,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-tactical" data-bs-dismiss="modal">關閉</button>
-                    <button type="button" class="btn btn-forge" id="btnDownloadStudioPng">
-                        <i class="fa-solid fa-download me-1"></i>下載高解析印刷圖檔 (PNG)
-                    </button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
+                    <button type="button" class="btn btn-outline-success" id="btnDownloadStudioPng"><i class="fa-solid fa-file-image me-1"></i>下載高解析印刷圖檔 PNG</button>
                 </div>
             </div>
         </div>

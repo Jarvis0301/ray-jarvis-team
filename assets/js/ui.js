@@ -311,6 +311,55 @@ class UI {
         });
     }
 
+    /**
+     * 渲染統計圖表「跨國語言溝通矩陣」（聽、說、讀、寫 4 張甜甜圈圖）
+     * 「不會」為紅色 (#ef4444)，找不到該語言紀錄或未填寫程度時歸類為「未設定」(#64748b)
+     */
+    static renderLanguageCharts(targetLang, dataset, personLanguagesList) {
+        if (typeof AppChart === 'undefined') return;
+
+        const langByPerson = new Map();
+        (personLanguagesList || []).forEach(l => {
+            if (l.language_name === targetLang && !langByPerson.has(l.person_id)) {
+                langByPerson.set(l.person_id, l);
+            }
+        });
+
+        const levels = ['精通', '流利', '普通', '略懂', '不會', '未設定'];
+        const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#ef4444', '#64748b'];
+
+        const countProficiency = (levelKey) => {
+            const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0, '未設定': 0 };
+            (dataset || []).forEach(item => {
+                const rec = langByPerson.get(item.person_id);
+                const val = rec ? (rec[levelKey] || '').trim() : '';
+                if (val && counts[val] !== undefined && val !== '未設定') {
+                    counts[val]++;
+                } else {
+                    counts['未設定']++;
+                }
+            });
+            return levels.map(l => counts[l]);
+        };
+
+        const dimensions = [
+            { id: 'chart-lang-listening', field: 'listening_level' },
+            { id: 'chart-lang-speaking', field: 'speaking_level' },
+            { id: 'chart-lang-reading', field: 'reading_level' },
+            { id: 'chart-lang-writing', field: 'writing_level' }
+        ];
+
+        dimensions.forEach(dim => {
+            AppChart.render(dim.id, AppChart.createDoughnut({
+                labels: levels,
+                data: countProficiency(dim.field),
+                colors: levelColors,
+                unit: '人',
+                cutout: '60%'
+            }));
+        });
+    }
+
     static handleImgError(imgElement, config = {}, height, width) {
         if (!imgElement) return;
 

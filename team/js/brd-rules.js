@@ -270,8 +270,8 @@ function openRuleDetailDrawer(docId) {
 
         <div class="d-grid gap-2">
             ${actionBtnHtml}
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">
-                <i class="fa-solid fa-xmark me-1"></i>關閉視窗
+            <button type="button" class="btn btn-muted" data-bs-dismiss="offcanvas">
+                <i class="fa-solid fa-xmark me-1"></i>關閉
             </button>
         </div>
     `);

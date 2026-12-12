@@ -709,46 +709,7 @@ function renderDataTableView(list) {
  * 區塊 A：跨國語言能力矩陣圖表（聽、說、讀、寫）
  */
 function renderLanguageSectionCharts(targetLang, dataset) {
-    const langByPerson = new Map();
-    personLanguagesList.forEach(l => {
-        if (l.language_name === targetLang && !langByPerson.has(l.person_id)) {
-            langByPerson.set(l.person_id, l);
-        }
-    });
-
-    const levels = ['精通', '流利', '普通', '略懂', '不會', '未設定'];
-    const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#ef4444', '#64748b'];
-
-    const countProficiency = (levelKey) => {
-        const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0, '未設定': 0 };
-        dataset.forEach(p => {
-            const rec = langByPerson.get(p.person_id);
-            const val = rec ? (rec[levelKey] || '').trim() : '';
-            if (val && counts[val] !== undefined && val !== '未設定') {
-                counts[val]++;
-            } else {
-                counts['未設定']++;
-            }
-        });
-        return levels.map(l => counts[l]);
-    };
-
-    const dimensions = [
-        { id: 'chart-lang-listening', field: 'listening_level' },
-        { id: 'chart-lang-speaking', field: 'speaking_level' },
-        { id: 'chart-lang-reading', field: 'reading_level' },
-        { id: 'chart-lang-writing', field: 'writing_level' }
-    ];
-
-    dimensions.forEach(dim => {
-        AppChart.render(dim.id, AppChart.createDoughnut({
-            labels: levels,
-            data: countProficiency(dim.field),
-            colors: levelColors,
-            unit: '人',
-            cutout: '60%'
-        }));
-    });
+    UI.renderLanguageCharts(targetLang, dataset, personLanguagesList);
 }
 
 /**
@@ -1620,6 +1581,77 @@ function openPersonModalForView(personId) {
     $('#view-financial-notes').text(person.financial_notes || '暫無財務備註。');
     $('#view-consumption-notes').text(person.consumption_notes || '暫無消費備註。');
     $('#view-notes').text(person.notes || '暫無個人備註。');
+
+    const navigateFromPerson = (targetPage) => {
+        const viewModalEl = document.getElementById('personViewModal');
+        const viewModalInstance = bootstrap.Modal.getInstance(viewModalEl);
+        const go = () => {
+            if (window.parent && window.parent !== window && typeof window.parent.loadPage === 'function') {
+                window.parent.loadPage(targetPage);
+            } else {
+                window.location.href = targetPage;
+            }
+        };
+        if (viewModalInstance) {
+            $(viewModalEl).one('hidden.bs.modal', go);
+            viewModalInstance.hide();
+        } else {
+            go();
+        }
+    };
+
+    const existingPartner = partnersList.find(pt => pt.person_id === personId);
+    const existingCustomer = customersList.find(c => c.person_id === personId);
+
+    const $btnToPartner = $('#btn-person-to-partner').off('click');
+    if (existingPartner) {
+        $btnToPartner
+            .prop('disabled', true)
+            .attr('title', '此人員已建立夥伴檔案')
+            .removeClass('btn-outline-info')
+            .addClass('btn-outline-secondary')
+            .html('<i class="fa-solid fa-check me-1"></i>已建夥伴檔案');
+    } else if (existingCustomer) {
+        $btnToPartner
+            .prop('disabled', true)
+            .attr('title', '已有客戶檔案，須從「客戶資料」頁面簽約轉為夥伴')
+            .removeClass('btn-outline-info')
+            .addClass('btn-outline-secondary')
+            .html('<i class="fa-solid fa-ban me-1"></i>已有客戶檔案（須從客戶頁轉化）');
+    } else {
+        $btnToPartner
+            .prop('disabled', false)
+            .removeAttr('title')
+            .removeClass('btn-outline-secondary')
+            .addClass('btn-outline-info')
+            .html('<i class="fa-solid fa-handshake me-1"></i>補建夥伴')
+            .on('click', () => navigateFromPerson(`org-partners.html?createFromPersonId=${encodeURIComponent(personId)}`));
+    }
+
+    const $btnToCustomer = $('#btn-person-to-customer').off('click');
+    if (existingCustomer) {
+        $btnToCustomer
+            .prop('disabled', true)
+            .attr('title', '此人員已建立客戶檔案')
+            .removeClass('btn-outline-success')
+            .addClass('btn-outline-secondary')
+            .html('<i class="fa-solid fa-check me-1"></i>已建客戶檔案');
+    } else if (existingPartner) {
+        $btnToCustomer
+            .prop('disabled', true)
+            .attr('title', '已具備夥伴資格，無法再建立客戶檔案')
+            .removeClass('btn-outline-success')
+            .addClass('btn-outline-secondary')
+            .html('<i class="fa-solid fa-ban me-1"></i>已有夥伴檔案（不可建客戶）');
+    } else {
+        $btnToCustomer
+            .prop('disabled', false)
+            .removeAttr('title')
+            .removeClass('btn-outline-secondary')
+            .addClass('btn-outline-success')
+            .html('<i class="fa-solid fa-user-tag me-1"></i>補建客戶')
+            .on('click', () => navigateFromPerson(`crm-customers.html?createFromPersonId=${encodeURIComponent(personId)}`));
+    }
 
     $('#btn-view-to-edit').off('click').on('click', function () {
         const viewModalEl = document.getElementById('personViewModal');

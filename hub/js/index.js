@@ -283,13 +283,14 @@ function buildRecursiveMenuHtml(parentId, depth) {
  */
 function setActiveMenuItem(pageUrl) {
     if (!pageUrl || pageUrl === '#') return;
+    const cleanUrl = pageUrl.split('?')[0].split('#')[0];
 
     $('#dynamicMenuContainer .nav-item-link').removeClass('active');
 
     const $targetLink = $('#dynamicMenuContainer .nav-item-link').filter(function () {
         const href = $(this).attr('href');
         const onclickAttr = $(this).attr('onclick') || '';
-        return href === pageUrl || onclickAttr.includes(`'${pageUrl}'`);
+        return href === cleanUrl || onclickAttr.includes(`'${cleanUrl}'`);
     });
 
     if ($targetLink.length) {
@@ -314,13 +315,14 @@ function setActiveMenuItem(pageUrl) {
 // ==========================================================================
 function loadPage(pageUrl) {
     if (!pageUrl || pageUrl === '#') return;
+    const cleanUrl = pageUrl.split('?')[0].split('#')[0];
 
     currentPageUrl = pageUrl;
     $('#portalSidebar').removeClass('mobile-open');
 
-    setActiveMenuItem(pageUrl);
+    setActiveMenuItem(cleanUrl);
 
-    let page = pageUrl.split('.')[0];
+    let page = cleanUrl.split('.')[0];
     if (page) {
         sessionStorage.setItem(SESSION_NAME, page);
     }
@@ -336,7 +338,7 @@ function loadPage(pageUrl) {
     `);
 
     $.ajax({
-        url: pageUrl,
+        url: cleanUrl,
         type: 'GET',
         dataType: 'html',
         success: function () {

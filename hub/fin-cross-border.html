@@ -322,8 +322,8 @@
 
                 <!-- 頂部操作按鈕群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-neon-ghost btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步
+                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-neon-ghost btn-sm px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapseAnalyticsPanel">
                         <i class="fa-solid fa-chart-line me-1"></i>對沖差額雷達
@@ -556,9 +556,7 @@
                 </div>
                 
                 <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-neon-ghost" onclick="exportSwapsCsv()">
-                        <i class="fa-solid fa-file-csv me-1"></i>匯出對沖 CSV
-                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="exportSwapsCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載對沖 CSV</button>
                     <button class="btn btn-sm btn-neon-ghost" id="btnBatchSettle">
                         <i class="fa-solid fa-check-double me-1"></i>批次兩平核銷
                     </button>
@@ -718,7 +716,7 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-neon-ghost" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-neon-primary" id="btnSubmitSwap">
                         <i class="fa-solid fa-floppy-disk me-1"></i>儲存對沖單據
                     </button>
@@ -767,7 +765,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-sm btn-neon-ghost" data-bs-dismiss="modal">關閉</button>
+                    <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                     <button type="button" class="btn btn-sm btn-neon-accent" id="btnAdvanceStage">
                         <i class="fa-solid fa-forward me-1"></i>推進至下一階段
                     </button>
@@ -1389,7 +1387,7 @@
                 btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
                 setTimeout(() => {
                     btn.html('<i class="fa-solid fa-circle-check text-success me-1"></i>對沖總帳已同步');
-                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步'), 2000);
+                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫'), 2000);
                 }, 1200);
             });
 

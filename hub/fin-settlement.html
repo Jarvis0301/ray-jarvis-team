@@ -533,9 +533,7 @@
                 <h6 class="mb-0 fw-bold" style="color: var(--core-text-sub);">
                     <i class="fa-solid fa-table-list text-primary me-1"></i>雙創始人 50/50 歷月對帳結算審計總表 (Schema 601)
                 </h6>
-                <button class="btn btn-sm btn-neon-ghost" onclick="exportReconciliationCsv()">
-                    <i class="fa-solid fa-file-csv me-1"></i>匯出審計 CSV
-                </button>
+                <button class="btn btn-sm btn-outline-success" onclick="exportReconciliationCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載審計 CSV</button>
             </div>
             
             <div class="table-responsive">
@@ -635,7 +633,7 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-neon-ghost" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-neon-primary" id="btnCalculateSettlement">
                         <i class="fa-solid fa-wand-magic-sparkles me-1"></i>立即試算並產出平帳單
                     </button>

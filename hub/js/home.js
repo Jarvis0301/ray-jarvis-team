@@ -50,7 +50,7 @@ window.addEventListener('AppReady', function () {
         const $btn = $(this);
         $btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');
         setTimeout(function () {
-            $btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>刷新戰情快取');
+            $btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>重新整理');
             const now = new Date();
             const timeStr = now.getFullYear() + '-' + 
                 String(now.getMonth() + 1).padStart(2, '0') + '-' + 

@@ -282,7 +282,7 @@
                         <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-calendar-day"></i></span>
                         <input type="month" class="form-control form-control-sm" id="targetMonth" value="2026-08">
                     </div>
-                    <button class="btn btn-outline-light border-secondary" id="btnRefreshData">
+                    <button class="btn btn-outline-info border-secondary" id="btnRefreshData">
                         <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none;" data-bs-toggle="modal" data-bs-target="#modalBulkOptimizer">
@@ -519,9 +519,9 @@
 
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none;" id="btnSaveTacticalDispatch">
-                        <i class="fa-solid fa-floppy-disk me-1"></i>確認並保存調度方案
+                        <i class="fa-solid fa-floppy-disk me-1"></i>儲存調度方案
                     </button>
                 </div>
             </div>
@@ -554,7 +554,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                     <button type="button" class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none;" onclick="alert('AI 運算完成！已自動將 3,200 SV 推薦配置至林書涵，3,300 SV 配置至王品捷。'); $('#modalBulkOptimizer').modal('hide');">
                         <i class="fa-solid fa-calculator me-1"></i>開始最佳化求解
                     </button>

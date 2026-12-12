@@ -285,8 +285,8 @@
                     </select>
                 </div>
 
-                <button class="btn btn-action-tactical" id="btnSyncGviz">
-                    <i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步
+                <button class="btn btn-outline-info" id="btnSyncGviz">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                 </button>
                 <button class="btn btn-cta" id="btnOpenDispatch">
                     <i class="fa-solid fa-bolt me-1"></i>點數調度沙盤
@@ -910,7 +910,7 @@
             btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...').prop('disabled', true);
 
             setTimeout(() => {
-                btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步').prop('disabled', false);
+                btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫').prop('disabled', false);
                 alert('【防腐化解耦層已同步】成功自 Google 試算表更新 32 筆組織月度業績數據！');
             }, 800);
         });

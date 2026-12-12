@@ -225,11 +225,9 @@
                     <button class="btn btn-sm btn-outline-primary" id="btn-toggle-stream">
                         <i class="fa-solid fa-tower-broadcast text-accent me-1"></i>暫停動態串流
                     </button>
-                    <button class="btn btn-sm btn-outline-info" id="btn-export-logs">
-                        <i class="fa-solid fa-file-export me-1"></i>匯出稽核報表
-                    </button>
-                    <button class="btn btn-sm btn-primary" id="btn-manual-sync">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>即時同步
+                    <button class="btn btn-sm btn-outline-success" id="btn-export-logs"><i class="fa-solid fa-download me-1"></i>下載稽核報表</button>
+                    <button class="btn btn-sm btn-outline-info" id="btn-manual-sync">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
             </div>
@@ -345,7 +343,7 @@
                             <i class="fa-solid fa-sliders me-1"></i>多維鑑識快速篩選 (Tactical Filters)
                         </span>
                         <button class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="btn-reset-filters">
-                            <i class="fa-solid fa-rotate-left me-1"></i>重置條件
+                            <i class="fa-solid fa-rotate-left me-1"></i>重設條件
                         </button>
                     </div>
 
@@ -489,8 +487,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-top border-secondary">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">
-                        <i class="fa-solid fa-xmark me-1"></i>關閉鑑識視窗
+                    <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal">
+                        <i class="fa-solid fa-xmark me-1"></i>關閉
                     </button>
                 </div>
             </div>
@@ -657,7 +655,7 @@
                 const $btn = $(this);
                 $btn.html('<i class="fa-solid fa-arrows-rotate fa-spin me-1"></i>正在拉取...');
                 setTimeout(() => {
-                    $btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>即時同步');
+                    $btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫');
                     refreshLogsData();
                 }, 600);
             });

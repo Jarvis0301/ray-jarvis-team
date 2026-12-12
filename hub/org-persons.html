@@ -450,7 +450,7 @@
 
         <!-- 4. 自然人編輯器 Modal (排版與命名全面對齊 org-partners，新增備註) -->
         <div class="modal fade" id="personEditModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-dialog modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 pb-2">
                         <div class="w-100">
@@ -780,7 +780,7 @@
 
         <!-- 5. 自然人全景檔案檢視視窗 Modal (對齊 org-partners，個人主檔全幅 col-12，新增備註) -->
         <div class="modal fade" id="personViewModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-dialog modal-xl">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
                         <div class="d-flex align-items-center justify-content-between w-100">
@@ -915,13 +915,23 @@
                         </div>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>關閉
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-view-to-edit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯此人員
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-person-to-partner">
+                                <i class="fa-solid fa-handshake me-1"></i>補建夥伴
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" id="btn-person-to-customer">
+                                <i class="fa-solid fa-user-tag me-1"></i>補建客戶
+                            </button>
+                        </div>
+                        <div class="d-flex gap-2 ms-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btn-view-to-edit">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

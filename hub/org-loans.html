@@ -198,7 +198,7 @@
                         <input type="month" id="filter-period-month" class="form-control form-control-sm bg-dark border-secondary text-white" value="2026-08">
                     </div>
                     <button class="btn btn-sm btn-outline-info" id="btn-sync-sheets">
-                        <i class="fa-solid fa-rotate me-1"></i>同步試算表
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-sm text-white" style="background: linear-gradient(135deg, var(--primary-purple), var(--neon-accent));" data-bs-toggle="modal" data-bs-target="#modal-new-loan">
                         <i class="fa-solid fa-plus me-1"></i>新增借點派發
@@ -510,9 +510,9 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn text-white" style="background: var(--primary-purple);" id="btn-submit-loan">
-                        <i class="fa-solid fa-floppy-disk me-1"></i>正式儲存並發送通知
+                        <i class="fa-solid fa-floppy-disk me-1"></i>儲存並發送通知
                     </button>
                 </div>
             </div>
@@ -895,7 +895,7 @@
                 
                 setTimeout(() => {
                     btn.html('<i class="fa-solid fa-check text-success me-1"></i>試算表已同步');
-                    setTimeout(() => btn.html('<i class="fa-solid fa-rotate me-1"></i>同步試算表'), 2000);
+                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫'), 2000);
                 }, 1000);
             });
         }

@@ -138,12 +138,20 @@ class AppDialog {
 
             // 重新量測套用限制後的真實高度
             const dialogHeight = $dialog.outerHeight() || defaultHeight;
-            let targetMarginTop = visibleCenter - (dialogHeight / 2);
+            const viewportWidth = metrics.parentWin ? metrics.parentWin.innerWidth : window.innerWidth;
+            const topOffset = (viewportWidth >= 992) ? 30 : 15;
+            const minTop = metrics.visibleTop + topOffset;
+            const hasTabs = $dialog.find('[data-bs-toggle="tab"], [data-bs-toggle="pill"]').length > 0;
 
-            // 邊界防護：避免貼齊或衝出頂部與可視底部（iFrame 會自動撐高容納彈窗）
-            const minTop = metrics.visibleTop + 15;
-            const maxTop = Math.max(minTop, visibleBottom - dialogHeight - 15);
-            targetMarginTop = Math.max(minTop, Math.min(targetMarginTop, maxTop));
+            let targetMarginTop;
+            if (hasTabs) {
+                // 含有分頁的彈窗固定上緣於可視區頂部，避免切換分頁因高度變化而上下跳動，同時保留捲動追蹤
+                targetMarginTop = minTop;
+            } else {
+                targetMarginTop = visibleCenter - (dialogHeight / 2);
+                const maxTop = Math.max(minTop, visibleBottom - dialogHeight - 15);
+                targetMarginTop = Math.max(minTop, Math.min(targetMarginTop, maxTop));
+            }
 
             $dialog.css({
                 'margin-top': targetMarginTop + 'px',

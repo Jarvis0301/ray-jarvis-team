@@ -326,8 +326,8 @@
                             <div class="fw-bold fs-6 text-warning" id="stat-warning-count">56 個</div>
                         </div>
                     </div>
-                    <button class="btn btn-purple-subtle" id="btn-sync-cloud" title="同步最新 Google 試算表法規庫">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>試算表熱同步
+                    <button class="btn btn-outline-info" id="btn-sync-cloud" title="同步最新 Google 試算表法規庫">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                 </div>
             </div>
@@ -347,7 +347,7 @@
                                     <i class="fa-solid fa-file-lines me-1"></i>載入違規測試範例文案
                                 </button>
                                 <button class="btn btn-sm btn-outline-secondary" id="btn-clear-text">
-                                    <i class="fa-solid fa-trash-can me-1"></i>清空
+                                    <i class="fa-solid fa-eraser me-1"></i>清空
                                 </button>
                             </div>
                         </div>
@@ -476,9 +476,7 @@
                     <button class="btn btn-sm btn-purple-subtle" id="btn-add-keyword" data-bs-toggle="modal" data-bs-target="#modal-add-keyword">
                         <i class="fa-solid fa-plus me-1"></i>新增合格詞
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btn-export-csv">
-                        <i class="fa-solid fa-file-arrow-down me-1"></i>匯出清單
-                    </button>
+                    <button class="btn btn-sm btn-outline-success" id="btn-export-csv"><i class="fa-solid fa-download me-1"></i>下載清單</button>
                 </div>
             </div>
 
@@ -549,7 +547,7 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-10">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-sm btn-purple-primary" id="btn-save-keyword">
                         <i class="fa-solid fa-floppy-disk me-1"></i>儲存規範
                     </button>
@@ -1125,12 +1123,12 @@
                 // 試算表熱同步模擬
                 $('#btn-sync-cloud').on('click', function () {
                     const btn = $(this);
-                    btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>試算表同步中...').prop('disabled', true);
+                    btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步資料庫中...').prop('disabled', true);
                     
                     setTimeout(() => {
                         btn.html('<i class="fa-solid fa-check text-success me-1"></i>同步完成');
                         setTimeout(() => {
-                            btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>試算表熱同步').prop('disabled', false);
+                            btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫').prop('disabled', false);
                         }, 2000);
                     }, 1200);
                 });

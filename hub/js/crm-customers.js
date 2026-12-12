@@ -514,6 +514,14 @@ async function fetchGoogleSheetsData() {
         populateDynamicSelects();
         refreshView();
         AppToast.success(`成功同步 ${customersList.length} 筆客戶資料！`);
+
+        if (!window._handledCreateFromPersonParam) {
+            window._handledCreateFromPersonParam = true;
+            const createFromPersonId = new URLSearchParams(window.location.search).get('createFromPersonId');
+            if (createFromPersonId) {
+                openCustomerModalForCreateFromPerson(createFromPersonId);
+            }
+        }
     } catch (err) {
         console.error('[CRM] 載入資料庫失敗:', err);
         AppToast.error('讀取雲端資料庫失敗: ' + err.message);
@@ -1160,24 +1168,9 @@ function openCustomerModalForCreate() {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('customerDetailModal')).show();
 }
 
-function openCustomerModalForEdit(customerId) {
-    const customer = customersList.find(c => c.customer_id === customerId);
-    if (!customer) {
-        AppToast.warning(`找不到客戶資料：${customerId}`);
-        return;
-    }
-    const person = getPersonMaster(customer.person_id);
-    populateDynamicSelects();
+function populateCustomerPersonFields(person) {
+    $('#form-person-id').val(person.person_id || '').prop('readonly', true);
 
-    const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
-    $('#customerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
-    $('#form-submit-btn').show();
-    $('#form-mode').val('UPDATE');
-
-    $('#form-customer-id').val(customer.customer_id).prop('readonly', true);
-    $('#form-person-id').val(person.person_id || customer.person_id).prop('readonly', true);
-
-    // 自然人主檔
     $('#form-name-zh').val(person.name_zh || '');
     $('#form-name-en').val(person.name_en || '');
     $('#form-preferred-name').val(person.preferred_name || '');
@@ -1213,6 +1206,65 @@ function openCustomerModalForEdit(customerId) {
     $('#form-avatar-url').val(avatar);
     $('#form-preview-avatar').attr('src', avatar || getDefaultAvatar(gender));
 
+    $('#form-phone').val(person.phone || '');
+    $('#form-email').val(person.email || '');
+    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-contacts-dynamic-list').empty();
+    personContactsList.filter(c => c.person_id === person.person_id).forEach(c => addContactTableRow(c));
+
+    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
+    $('#form-languages-dynamic-list').empty();
+    personLanguagesList.filter(l => l.person_id === person.person_id).forEach(l => addLanguageTableRow(l));
+
+    $('#form-highest-education').val(person.highest_education || '');
+    $('#form-graduated-school').val(person.graduated_school || '');
+    $('#form-graduation-status').val(person.graduation_status || '');
+    $('#form-occupation-background').val(person.occupation_background || '');
+    $('#form-career-education-notes').val(person.career_education_notes || '');
+    $('#form-health-notes').val(person.health_notes || '');
+    $('#form-financial-notes').val(person.financial_notes || '');
+    $('#form-consumption-notes').val(person.consumption_notes || '');
+    $('#form-notes').val(person.notes || '');
+}
+
+function openCustomerModalForCreateFromPerson(personId) {
+    const existing = customersList.find(c => c.person_id === personId);
+    if (existing) {
+        AppToast.warning(`該人員【${personId}】已建立客戶檔案，已為您開啟編輯視窗。`);
+        openCustomerModalForEdit(existing.customer_id);
+        return;
+    }
+    const person = personMasterList.find(p => p.person_id === personId);
+    if (!person) {
+        AppToast.warning(`找不到自然人主檔【${personId}】，請直接新增。`);
+        openCustomerModalForCreate();
+        return;
+    }
+
+    openCustomerModalForCreate();
+    populateCustomerPersonFields(person);
+    const dispName = EntityResolver.person(person.person_id, personMasterList, 1);
+    $('#customerModalTitle').html(`<i class="fa-solid fa-user-plus text-success me-1"></i>補建客戶檔案 - ${dispName}`);
+}
+
+function openCustomerModalForEdit(customerId) {
+    const customer = customersList.find(c => c.customer_id === customerId);
+    if (!customer) {
+        AppToast.warning(`找不到客戶資料：${customerId}`);
+        return;
+    }
+    const person = getPersonMaster(customer.person_id);
+    populateDynamicSelects();
+
+    const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
+    $('#customerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
+    $('#form-submit-btn').show();
+    $('#form-mode').val('UPDATE');
+
+    populateCustomerPersonFields(person);
+    $('#form-customer-id').val(customer.customer_id).prop('readonly', true);
+    $('#form-person-id').val(person.person_id || customer.person_id).prop('readonly', true);
+
     // 客戶主檔
     $('#form-customer-type').val(customer.customer_type || '潛在對象');
     $('#form-pipeline-stage').val(customer.pipeline_stage || '新線索');
@@ -1224,31 +1276,6 @@ function openCustomerModalForEdit(customerId) {
     $('#form-last-contact-date').val(AppDate.toInput(customer.last_contact_date));
     $('#form-customer-tags').val(customer.customer_tags || '');
     $('#form-customer-notes').val(customer.notes || '');
-
-    // 通訊表
-    $('#form-phone').val(person.phone || '');
-    $('#form-email').val(person.email || '');
-    $('#form-contacts-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    const $contactTbody = $('#form-contacts-dynamic-list').empty();
-    const contacts = personContactsList.filter(c => c.person_id === person.person_id);
-    contacts.forEach(c => addContactTableRow(c));
-
-    // 語言表
-    $('#form-languages-dynamic-list').find('select.select2-hidden-accessible').select2('destroy');
-    const $langTbody = $('#form-languages-dynamic-list').empty();
-    const langs = personLanguagesList.filter(l => l.person_id === person.person_id);
-    langs.forEach(l => addLanguageTableRow(l));
-
-    // 備忘
-    $('#form-highest-education').val(person.highest_education || '');
-    $('#form-graduated-school').val(person.graduated_school || '');
-    $('#form-graduation-status').val(person.graduation_status || '');
-    $('#form-occupation-background').val(person.occupation_background || '');
-    $('#form-career-education-notes').val(person.career_education_notes || '');
-    $('#form-health-notes').val(person.health_notes || '');
-    $('#form-financial-notes').val(person.financial_notes || '');
-    $('#form-consumption-notes').val(person.consumption_notes || '');
-    $('#form-notes').val(person.notes || '');
 
     $('#customerEditTabs button:first').tab('show');
     bootstrap.Modal.getOrCreateInstance(document.getElementById('customerDetailModal')).show();
@@ -1586,11 +1613,15 @@ async function submitCustomerForm(e) {
         if (deletePromises.length > 0) await Promise.all(deletePromises);
 
         const writePromises = [];
-        if (mode === 'CREATE') {
+        const personExists = personMasterList.some(p => p.person_id === personId);
+        if (personExists) {
+            writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
+        } else {
             writePromises.push(SheetAdapter.createRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
+        }
+        if (mode === 'CREATE') {
             writePromises.push(SheetAdapter.createRow(SHEET_NAMES.CUSTOMERS, customerId, customerRowArray, GAS_DEPLOY_ID.CRM, silentOpt));
         } else {
-            writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PERSONS, personId, personRowArray, GAS_DEPLOY_ID.PSN, silentOpt));
             writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.CUSTOMERS, customerId, customerRowArray, GAS_DEPLOY_ID.CRM, silentOpt));
         }
 
@@ -2030,41 +2061,7 @@ function changeLanguageAnalysis(selectedLang) {
  * 區塊 A：跨國語言能力矩陣圖表（聽、說、讀、寫）
  */
 function renderLanguageSectionCharts(targetLang, dataset) {
-    const activePersonIds = new Set(dataset.map(c => c.person_id));
-    const langRecords = personLanguagesList.filter(l =>
-        l.language_name === targetLang && activePersonIds.has(l.person_id)
-    );
-
-    const levels = ['精通', '流利', '普通', '略懂', '不會'];
-    const levelColors = ['#10b981', '#38bdf8', '#fbbf24', '#f97316', '#64748b'];
-
-    const countProficiency = (levelKey) => {
-        const counts = { '精通': 0, '流利': 0, '普通': 0, '略懂': 0, '不會': 0 };
-        langRecords.forEach(r => {
-            const val = r[levelKey] || '普通';
-            if (counts[val] !== undefined) counts[val]++;
-            else counts['普通']++;
-        });
-        return levels.map(l => counts[l]);
-    };
-
-    const dimensions = [
-        { id: 'chart-lang-listening', field: 'listening_level' },
-        { id: 'chart-lang-speaking', field: 'speaking_level' },
-        { id: 'chart-lang-reading', field: 'reading_level' },
-        { id: 'chart-lang-writing', field: 'writing_level' }
-    ];
-
-    dimensions.forEach(dim => {
-        const config = AppChart.createDoughnut({
-            labels: levels,
-            data: countProficiency(dim.field),
-            colors: levelColors,
-            unit: '人',
-            cutout: '60%'
-        });
-        AppChart.render(dim.id, config);
-    });
+    UI.renderLanguageCharts(targetLang, dataset, personLanguagesList);
 }
 
 function createExactCountMap(dataset, fieldExtractor) {

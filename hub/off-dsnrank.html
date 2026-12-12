@@ -253,12 +253,10 @@
             <span class="badge px-3 py-2 rounded-pill" id="syncStatusBadge" style="background: rgba(255,255,255,0.06); border: 1px solid var(--uvaco-border);">
                 <i class="fa-solid fa-cloud-check text-success me-1"></i>試算表連線中
             </span>
-            <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="DSNIntelligence.refreshFromSheet()">
-                <i class="fa-solid fa-arrows-rotate me-1"></i>重新同步
+            <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="DSNIntelligence.refreshFromSheet()">
+                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
             </button>
-            <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm" onclick="DSNIntelligence.exportReport()">
-                <i class="fa-solid fa-file-arrow-down me-1"></i>匯出情報 CSV
-            </button>
+            <button class="btn btn-sm btn-outline-success rounded-pill px-3 shadow-sm" onclick="DSNIntelligence.exportReport()"><i class="fa-solid fa-file-csv me-1"></i>下載情報 CSV</button>
         </div>
     </div>
 

@@ -346,12 +346,10 @@
             </div>
             <div class="col-12 col-xl-6">
                 <div class="d-flex flex-wrap justify-content-xl-end gap-2">
-                    <button class="btn btn-cyber-outline" id="btn-sync-gviz">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步 Google 試算表
+                    <button class="btn btn-outline-info" id="btn-sync-gviz">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
-                    <button class="btn btn-cyber-outline" id="btn-export-audit">
-                        <i class="fa-solid fa-file-shield me-1"></i>匯出安全審計清單
-                    </button>
+                    <button class="btn btn-outline-success" id="btn-export-audit"><i class="fa-solid fa-download me-1"></i>下載安全審計清單</button>
                     <button class="btn btn-cyber-primary" data-bs-toggle="modal" data-bs-target="#modal-permission-edit" id="btn-add-whitelist">
                         <i class="fa-solid fa-user-plus me-1"></i>新增白名單帳號
                     </button>
@@ -596,8 +594,8 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-cyber-outline" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-cyber-danger d-none" id="btn-delete-perm"><i class="fa-solid fa-trash-can me-1"></i>刪除此白名單</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
+                    <button type="button" class="btn btn-outline-danger d-none" id="btn-delete-perm"><i class="fa-solid fa-trash-can me-1"></i>刪除</button>
                     <button type="button" class="btn btn-cyber-primary" id="btn-save-perm"><i class="fa-solid fa-floppy-disk me-1"></i>儲存授權設定</button>
                 </div>
             </div>
@@ -1062,7 +1060,7 @@
                 btn.prop('disabled', true).html('<i class="fa-solid fa-arrows-rotate fa-spin me-1"></i>正在解耦同步...');
 
                 setTimeout(() => {
-                    btn.prop('disabled', false).html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步 Google 試算表');
+                    btn.prop('disabled', false).html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫');
                     alert('【Google 試算表連線成功】\n透過 PermissionsFieldMap 與 AccessLogsFieldMap 字典，成功從 Google Sheets 重新載入最新白名單與存取稽核日誌，欄位名稱解耦無誤！');
                 }, 800);
             });

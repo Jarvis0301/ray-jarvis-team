@@ -591,7 +591,7 @@ function formatTableRow(item) {
             <button class="btn btn-sm btn-outline-info" title="查看明細清單" onclick="openDetailModal('${item.id}')">
                 <i class="fa-solid fa-list-ul"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" title="${isCompleted ? '檢視/修改備註' : '編輯單據'}" onclick="openEditModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-primary" title="${isCompleted ? '檢視/修改備註' : '編輯'}" onclick="openEditModal('${item.id}')">
                 <i class="fa-solid fa-pen"></i>
             </button>
             ${canQuickVerify ? `

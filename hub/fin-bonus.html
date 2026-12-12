@@ -317,8 +317,8 @@
 
                 <!-- 頂部操作按鈕群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-neon-ghost btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步
+                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnSyncGoogleSheets" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-neon-ghost btn-sm px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapseBonusAnalytics">
                         <i class="fa-solid fa-chart-pie me-1"></i>獎金結構與稅費雷達
@@ -575,9 +575,7 @@
                 </div>
                 
                 <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-neon-ghost" onclick="exportBonusCsv()">
-                        <i class="fa-solid fa-file-csv me-1"></i>匯出獎金報表 CSV
-                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="exportBonusCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載獎金報表 CSV</button>
                     <button class="btn btn-sm btn-neon-ghost" id="btnBatchVerifySlips">
                         <i class="fa-solid fa-check-double me-1"></i>批次水單核驗
                     </button>
@@ -719,7 +717,7 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-neon-ghost" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-neon-primary" id="btnSubmitPayoutSlip">
                         <i class="fa-solid fa-floppy-disk me-1"></i>儲存水單資料
                     </button>
@@ -804,10 +802,8 @@
                         <span class="badge bg-success" id="previewStatementBadge"><i class="fa-solid fa-check me-1"></i>MATCHED (帳實吻合)</span>
                     </div>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-neon-ghost" data-bs-dismiss="modal">關閉</button>
-                        <button type="button" class="btn btn-sm btn-neon-primary" onclick="alert('水單影像檔下載中...')">
-                            <i class="fa-solid fa-download me-1"></i>下載官方原始水單
-                        </button>
+                        <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="alert('水單影像檔下載中...')"><i class="fa-solid fa-download me-1"></i>下載官方原始水單</button>
                     </div>
                 </div>
             </div>
@@ -1333,10 +1329,10 @@
             // 試算表 GViz / PapaParse 同步
             $("#btnSyncGoogleSheets").on("click", function() {
                 const btn = $(this);
-                btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>試算表同步中...');
+                btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步資料庫中...');
                 setTimeout(() => {
                     btn.html('<i class="fa-solid fa-circle-check text-success me-1"></i>水單資料已同步');
-                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步'), 2000);
+                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫'), 2000);
                 }, 1200);
             });
 

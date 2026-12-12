@@ -492,10 +492,10 @@ function renderCardsView(records) {
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
                         <div class="d-flex align-items-center gap-1">
-                            <button type="button" class="btn btn-outline-info btn-sm" onclick="previewCopyInSimulator('${escapeJs(item.copywriting_id)}')" title="實境預覽">
-                                <i class="fa-solid fa-mobile-screen-button me-1"></i>實境預覽
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="previewCopyInSimulator('${escapeJs(item.copywriting_id)}')" title="預覽">
+                                <i class="fa-solid fa-mobile-screen-button me-1"></i>預覽
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="一鍵複製">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="複製">
                                 <i class="fa-regular fa-copy me-1"></i>複製
                             </button>
                         </div>
@@ -503,7 +503,7 @@ function renderCardsView(records) {
                             <button type="button" class="btn btn-outline-info btn-sm" onclick="openCopyDetailModal('${escapeJs(item.copywriting_id)}')" title="檢視詳情">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯文案">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">
@@ -545,10 +545,10 @@ function renderDataTableView(records) {
                     <button type="button" class="btn btn-outline-info btn-sm" onclick="openCopyDetailModal('${escapeJs(item.copywriting_id)}')" title="檢視詳情">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="一鍵複製">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="複製">
                         <i class="fa-regular fa-copy"></i>
                     </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯文案">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">

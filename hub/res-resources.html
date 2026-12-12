@@ -475,10 +475,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-top border-purple">
-                    <button type="button" class="btn btn-purple-outline" data-bs-dismiss="modal">關閉</button>
-                    <a id="modalDownloadBtn" href="#" target="_blank" class="btn btn-purple-primary">
-                        <i class="fa-solid fa-cloud-arrow-down me-1"></i>即刻下載
-                    </a>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
+                    <a id="modalDownloadBtn" href="#" target="_blank" class="btn btn-outline-success"><i class="fa-solid fa-download me-1"></i>下載</a>
                 </div>
             </div>
         </div>
@@ -547,9 +545,9 @@
                     </form>
                 </div>
                 <div class="modal-footer border-top border-purple">
-                    <button type="button" class="btn btn-purple-outline" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-purple-primary" onclick="submitResource()">
-                        <i class="fa-solid fa-check me-1"></i>確認同步發布
+                        <i class="fa-solid fa-check me-1"></i>確認發布
                     </button>
                 </div>
             </div>
@@ -786,9 +784,7 @@
                                     <button class="btn btn-purple-outline btn-sm flex-grow-1" onclick="openPreviewModal('${item.res_id}')">
                                         <i class="fa-solid fa-eye me-1"></i>預覽
                                     </button>
-                                    <button class="btn btn-purple-primary btn-sm flex-grow-1" ${!hasAccess ? 'disabled' : ''} onclick="downloadResource('${item.res_id}')">
-                                        <i class="fa-solid fa-cloud-arrow-down me-1"></i>下載
-                                    </button>
+                                    <button class="btn btn-outline-success btn-sm flex-grow-1" ${!hasAccess ? 'disabled' : ''} onclick="downloadResource('${item.res_id}')"><i class="fa-solid fa-download me-1"></i>下載</button>
                                 </div>
                             </div>
                         </div>

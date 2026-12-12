@@ -349,8 +349,8 @@
 
                 <!-- 頂部操作群 -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button class="btn btn-neon-ghost btn-sm px-3 py-2" id="btnSyncFundsSheet" title="透過 PapaParse / GViz 抓取 Google 試算表">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步
+                    <button class="btn btn-outline-info btn-sm px-3 py-2" id="btnSyncFundsSheet" title="透過 PapaParse / GViz 抓取 Google 試算表">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                     </button>
                     <button class="btn btn-neon-cyan btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalReserveCalculator">
                         <i class="fa-solid fa-calculator me-1"></i>月度利潤提撥試算
@@ -578,9 +578,7 @@
                 </div>
                 
                 <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-neon-ghost" onclick="exportFundsCsv()">
-                        <i class="fa-solid fa-file-csv me-1"></i>匯出公款 CSV
-                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="exportFundsCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載公款 CSV</button>
                     <button class="btn btn-sm btn-neon-ghost" data-bs-toggle="modal" data-bs-target="#modalAuditVerify">
                         <i class="fa-solid fa-magnifying-glass-dollar me-1"></i>金庫盤點對帳
                     </button>
@@ -691,7 +689,7 @@
                     </form>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-neon-ghost" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-neon-primary" id="btnSubmitFundLog">
                         <i class="fa-solid fa-floppy-disk me-1"></i>寫入公款日誌
                     </button>
@@ -739,7 +737,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
-                    <button type="button" class="btn btn-sm btn-neon-ghost" data-bs-dismiss="modal">關閉</button>
+                    <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                     <button type="button" class="btn btn-sm btn-neon-cyan" id="btnApplyReserveCalculation">
                         <i class="fa-solid fa-arrow-down-to-bracket me-1"></i>帶入異動表單
                     </button>
@@ -1196,10 +1194,10 @@
             // Google 試算表同步
             $("#btnSyncFundsSheet").on("click", function() {
                 const btn = $(this);
-                btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>試算表同步中...');
+                btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步資料庫中...');
                 setTimeout(() => {
                     btn.html('<i class="fa-solid fa-circle-check text-success me-1"></i>試算表已同步');
-                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>試算表同步'), 2000);
+                    setTimeout(() => btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫'), 2000);
                 }, 1200);
             });
         });

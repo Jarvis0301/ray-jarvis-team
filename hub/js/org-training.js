@@ -768,7 +768,7 @@ async function saveTrainingRecord() {
         console.error('儲存培訓紀錄失敗:', err);
         AppToast.error(err.message || '儲存失敗，請確認試算表工作表與權限');
     } finally {
-        $btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1"></i>儲存紀錄');
+        $btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1"></i>儲存');
     }
 }
 
