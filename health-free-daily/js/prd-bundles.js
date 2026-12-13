@@ -3,6 +3,9 @@
 // 對接 Google Sheets: 01_產品 (產品組合 / 產品組合明細 / 產品主檔)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     PRD: APP_CONFIG.SHEETS.PRD
 };
@@ -13,6 +16,9 @@ const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let appState = {
     bundles: [],
     activeDimension: 'ALL',
@@ -22,6 +28,9 @@ let appState = {
 
 let isInitialized = false;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     await initApp();
 });
@@ -34,20 +43,24 @@ async function initApp() {
     await fetchGoogleSheetsData();
 }
 
-function restoreFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const dim = params.get('dim') || '';
-    if (dim) {
-        appState.activeDimension = dim;
+
+function bindEvents() {
+    $('#publicDimensionPills').on('click', '.filter-pill-btn', function () {
         $('#publicDimensionPills .filter-pill-btn').removeClass('active');
-        $(`#publicDimensionPills .filter-pill-btn[data-dimension="${dim}"]`).addClass('active');
-    }
-    const bundle = params.get('bundle');
-    if (bundle) {
-        appState.highlightBundleId = bundle;
-    }
+        $(this).addClass('active');
+        appState.activeDimension = $(this).data('dimension');
+        renderBundles();
+    });
+
+    $('#publicBundleSearch').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        renderBundles();
+    });
 }
 
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-leaf text-success me-1"></i>載入精選調理方案...', '正在同步最新產品組合...');
     try {
@@ -121,6 +134,26 @@ async function fetchGoogleSheetsData() {
     }
 }
 
+// ==========================================================================
+// 5. 參數解析與輔助工具 (Utilities)
+// ==========================================================================
+function restoreFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const dim = params.get('dim') || '';
+    if (dim) {
+        appState.activeDimension = dim;
+        $('#publicDimensionPills .filter-pill-btn').removeClass('active');
+        $(`#publicDimensionPills .filter-pill-btn[data-dimension="${dim}"]`).addClass('active');
+    }
+    const bundle = params.get('bundle');
+    if (bundle) {
+        appState.highlightBundleId = bundle;
+    }
+}
+
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function renderBundles() {
     const $grid = $('#publicBundlesGrid').empty();
     const filtered = appState.bundles.filter(b => {
@@ -205,6 +238,9 @@ function renderBundles() {
     });
 }
 
+// ==========================================================================
+// 7. 互動操作與 Modal (Actions & Modals)
+// ==========================================================================
 function openPublicBundleDetail(bundleId) {
     const b = appState.bundles.find(x => x.bundle_id === bundleId);
     if (!b) return;
@@ -231,18 +267,4 @@ function openPublicBundleDetail(bundleId) {
         </div>
     `);
     new bootstrap.Modal(document.getElementById('modalPublicBundle')).show();
-}
-
-function bindEvents() {
-    $('#publicDimensionPills').on('click', '.filter-pill-btn', function () {
-        $('#publicDimensionPills .filter-pill-btn').removeClass('active');
-        $(this).addClass('active');
-        appState.activeDimension = $(this).data('dimension');
-        renderBundles();
-    });
-
-    $('#publicBundleSearch').on('input', function () {
-        appState.searchKeyword = $(this).val().trim();
-        renderBundles();
-    });
 }

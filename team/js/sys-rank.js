@@ -1,4 +1,7 @@
 // 頁面初始化事件監聽 (相容 AppReady 與原生 DOMContentLoaded)
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', () => {
     // 1. 動態讀取 common.js 定額獎金並注入對照表經理權益欄位
     const cfgFixedBonus = APP_CONFIG?.ORG?.BONUS_FIXED_AMOUNT;

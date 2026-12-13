@@ -783,8 +783,7 @@ function renderChartsView(filteredDataset = null) {
         labels: Object.keys(idMap),
         data: Object.values(idMap),
         colors: ['#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#fbbf24', '#64748b'],
-        unit: '人',
-        centerKpi: { label: '自然人總數', value: dataset.length.toLocaleString() }
+        unit: '人'
     }));
 
     // 2. 使用身份
@@ -797,7 +796,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     // 3. 年齡層級分佈
-    const ageCategories = ['17歲以下', '18-29歲', '30-39歲', '40-49歲', '50-59歲', '60-69歲', '70歲以上'];
+    const ageCategories = ['17歲以下', '18-29歲', '30-39歲', '40-49歲', '50-59歲', '60-69歲', '70歲以上', '未填寫'];
     const ageCounts = {};
     ageCategories.forEach(c => { ageCounts[c] = 0; });
     dataset.forEach(p => {
@@ -810,12 +809,14 @@ function renderChartsView(filteredDataset = null) {
             else if (age <= 59) ageCounts['50-59歲']++;
             else if (age <= 69) ageCounts['60-69歲']++;
             else ageCounts['70歲以上']++;
+        } else {
+            ageCounts['未填寫']++;
         }
     });
     AppChart.render('chartAgeDistribution', AppChart.createDoughnut({
         labels: ageCategories,
         data: ageCategories.map(c => ageCounts[c]),
-        colors: ['#38bdf8', '#34d399', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#64748b'],
+        colors: ['#38bdf8', '#34d399', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316', '#64748b'],
         unit: '人'
     }));
 

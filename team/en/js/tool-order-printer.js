@@ -2,6 +2,9 @@
 // UVACO Ray's Team Portal - Order & Analytics Printer Module (order-printer.js)
 // ==========================================================================
 
+// ==========================================================================
+// 1. Clipboard Utilities
+// ==========================================================================
 /**
  * Helper to safely copy text to clipboard with legacy fallback
  */
@@ -42,6 +45,9 @@ function fallbackCopyText(text, successMsg, failMsg) {
 /**
  * 1. Desktop & Mobile Order Receipt Printer
  */
+// ==========================================================================
+// 2. Order Receipt Printing & Mobile Preview
+// ==========================================================================
 function printOrderReceipt(orderData) {
     const { items, subtotal, shipping, grandTotal, totalSV, rebate, currencySymbol, dateStr } = orderData;
 
@@ -265,6 +271,9 @@ function showMobileReceiptModal(orderData) {
 /**
  * 3. Desktop Analytics Tactical Report Printer (PDF)
  */
+// ==========================================================================
+// 3. Analytics Report Printing & Mobile Preview
+// ==========================================================================
 function printAnalyticsReport(reportData) {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isInAppBrowser = /Line|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);

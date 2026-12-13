@@ -1,4 +1,7 @@
 // UVACO 公開版 - 公司大事記資料引擎與互動腳本
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', () => {
     const SHEET_ID = APP_CONFIG.SHEETS.RES;
     const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.MILESTONES || '公司大事記';

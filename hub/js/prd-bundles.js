@@ -3,6 +3,9 @@
 // 對接 Google Sheets: 01_產品 (產品組合 / 產品組合明細 / 產品主檔)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     PRD: APP_CONFIG.SHEETS.PRD
 };
@@ -18,6 +21,9 @@ const SHEET_NAMES = {
     CATEGORIES: (APP_CONFIG.SHEET_NAMES.PRD && APP_CONFIG.SHEET_NAMES.PRD.CATEGORIES) || '產品主系列'
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let appState = {
     bundles: [],
     bundleItems: [],
@@ -32,6 +38,9 @@ let appState = {
 let dataTableBundles = null;
 let isInitialized = false;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     if (window.SheetAdapter && GAS_DEPLOY_ID.PRD) {
         SheetAdapter.init(GAS_DEPLOY_ID.PRD);
@@ -46,6 +55,58 @@ async function initApp() {
     await fetchGoogleSheetsData();
 }
 
+function bindEvents() {
+    $('#dimensionFilterPills').on('click', '.filter-pill-btn', function () {
+        $('#dimensionFilterPills .filter-pill-btn').removeClass('active');
+        $(this).addClass('active');
+        appState.activeDimension = $(this).data('dimension');
+        refreshView();
+    });
+
+    $('#bundleSearchInput').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        refreshView();
+    });
+
+    $('#btnViewCards').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#bundleCardsSection').removeClass('d-none');
+        $('#bundleTableSection').addClass('d-none');
+    });
+
+    $('#btnViewTable').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewCards').removeClass('active');
+        $('#bundleTableSection').removeClass('d-none');
+        $('#bundleCardsSection').addClass('d-none');
+        if (dataTableBundles) dataTableBundles.columns.adjust();
+    });
+
+    $('#btnOpenNewBundleModal').on('click', () => openBundleModal());
+    $('#btnAddBundleItemRow').on('click', () => addBundleItemRow());
+    $('#bundleItemsEditorList').on('click', '.btn-remove-item-row', function () {
+        $(this).closest('.bundle-item-editor-row').remove();
+    });
+    $('#formBundle').on('submit', handleSaveBundle);
+
+    $('#sandboxProductFilter').on('input', renderSandboxPool);
+    $('#btnResetSandbox').on('click', () => {
+        appState.sandbox = [];
+        renderSandboxSummary();
+    });
+    $('#btnApplySandboxToModal').on('click', () => {
+        if (!appState.sandbox.length) {
+            AppToast.warning('請先在沙盒挑選至少一項單品');
+            return;
+        }
+        openBundleModal(null, appState.sandbox);
+    });
+}
+
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步產品組合資料庫...', '讀取產品組合、組合明細與產品主檔...');
     try {
@@ -96,15 +157,6 @@ function parseCategoriesTable(rows) {
     })).filter(c => c.category_id && c.name_zh);
 }
 
-function populateCategoryDropdown() {
-    const $sel = $('#formCategoryId');
-    if (!$sel.length) return;
-    $sel.empty().append('<option value="ALL">ALL（跨系列組合）</option>');
-    appState.categories.forEach(c => {
-        if (c.category_id === 'ALL') return;
-        $sel.append(`<option value="${c.category_id}">${c.category_id} - ${c.name_zh}</option>`);
-    });
-}
 
 function parseBundleItemsTable(rows) {
     return rows.map(r => ({
@@ -168,6 +220,20 @@ function parseBundlesTable(rows, allItems, allProducts) {
     .sort((a, b) => a.sort_order - b.sort_order);
 }
 
+
+// ==========================================================================
+// 5. 篩選、下拉選單與輔助工具 (Filters & Utilities)
+// ==========================================================================
+function populateCategoryDropdown() {
+    const $sel = $('#formCategoryId');
+    if (!$sel.length) return;
+    $sel.empty().append('<option value="ALL">ALL（跨系列組合）</option>');
+    appState.categories.forEach(c => {
+        if (c.category_id === 'ALL') return;
+        $sel.append(`<option value="${c.category_id}">${c.category_id} - ${c.name_zh}</option>`);
+    });
+}
+
 function getFilteredBundles() {
     return appState.bundles.filter(b => {
         if (appState.activeDimension !== 'ALL') {
@@ -184,6 +250,14 @@ function getFilteredBundles() {
     });
 }
 
+function generateNextBundleId() {
+    const nums = appState.bundles.map(b => parseInt(b.bundle_id, 10) || 0);
+    return String((nums.length ? Math.max(...nums) : 0) + 1);
+}
+
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function refreshView() {
     $('#countALL').text(appState.bundles.length);
     const list = getFilteredBundles();
@@ -326,6 +400,9 @@ function renderBundleTable(list) {
     });
 }
 
+// ==========================================================================
+// 7. 互動操作、沙盒與 Modal CRUD (Actions & Modals)
+// ==========================================================================
 function viewBundleDetail(bundleId) {
     const b = appState.bundles.find(x => x.bundle_id === bundleId);
     if (!b) return;
@@ -358,10 +435,6 @@ function viewBundleDetail(bundleId) {
     new bootstrap.Modal(document.getElementById('modalBundleDetail')).show();
 }
 
-function generateNextBundleId() {
-    const nums = appState.bundles.map(b => parseInt(b.bundle_id, 10) || 0);
-    return String((nums.length ? Math.max(...nums) : 0) + 1);
-}
 
 function openBundleModal(bundleId = null, prefillItems = null) {
     const isEdit = Boolean(bundleId);
@@ -528,7 +601,7 @@ function deleteBundle(bundleId) {
 }
 
 // ==========================================================================
-// 沙盒試算器
+// 7.1 沙盒試算器
 // ==========================================================================
 function renderSandboxPool() {
     const kw = ($('#sandboxProductFilter').val() || '').trim().toLowerCase();
@@ -607,53 +680,4 @@ function renderSandboxSummary() {
     });
     $('#sandboxTotalPrice').text(formatCurrency(totalPrice, 'TWD'));
     $('#sandboxTotalSv').text(`${formatSV(totalSv)} SV`);
-}
-
-function bindEvents() {
-    $('#dimensionFilterPills').on('click', '.filter-pill-btn', function () {
-        $('#dimensionFilterPills .filter-pill-btn').removeClass('active');
-        $(this).addClass('active');
-        appState.activeDimension = $(this).data('dimension');
-        refreshView();
-    });
-
-    $('#bundleSearchInput').on('input', function () {
-        appState.searchKeyword = $(this).val().trim();
-        refreshView();
-    });
-
-    $('#btnViewCards').on('click', function () {
-        $(this).addClass('active');
-        $('#btnViewTable').removeClass('active');
-        $('#bundleCardsSection').removeClass('d-none');
-        $('#bundleTableSection').addClass('d-none');
-    });
-
-    $('#btnViewTable').on('click', function () {
-        $(this).addClass('active');
-        $('#btnViewCards').removeClass('active');
-        $('#bundleTableSection').removeClass('d-none');
-        $('#bundleCardsSection').addClass('d-none');
-        if (dataTableBundles) dataTableBundles.columns.adjust();
-    });
-
-    $('#btnOpenNewBundleModal').on('click', () => openBundleModal());
-    $('#btnAddBundleItemRow').on('click', () => addBundleItemRow());
-    $('#bundleItemsEditorList').on('click', '.btn-remove-item-row', function () {
-        $(this).closest('.bundle-item-editor-row').remove();
-    });
-    $('#formBundle').on('submit', handleSaveBundle);
-
-    $('#sandboxProductFilter').on('input', renderSandboxPool);
-    $('#btnResetSandbox').on('click', () => {
-        appState.sandbox = [];
-        renderSandboxSummary();
-    });
-    $('#btnApplySandboxToModal').on('click', () => {
-        if (!appState.sandbox.length) {
-            AppToast.warning('請先在沙盒挑選至少一項單品');
-            return;
-        }
-        openBundleModal(null, appState.sandbox);
-    });
 }

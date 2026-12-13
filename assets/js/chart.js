@@ -136,8 +136,8 @@ const AppChart = {
         if (label === null || label === undefined) return true;
         const s = String(label).trim();
         if (!s || s === '-' || s === '—' || s === 'N/A' || s === 'null' || s === 'undefined') return true;
-        return /^(未填寫?|未知|未設定|未分類|不詳|不明|無資料|暫無資料|個資未知|中間未知|unfilled|unknown|unset|unspecified|none)$/i.test(s)
-            || /(?:未填寫?|未知|未設定|不詳|unfilled|unknown|unset|unspecified)/i.test(s);
+        return /^(未填寫?|未知|未設定|未分類|未紀錄|未記錄|不詳|不明|無資料|暫無資料|個資未知|中間未知|unfilled|unknown|unset|unspecified|unrecorded|none)$/i.test(s)
+            || /(?:未填寫?|未知|未設定|未紀錄|未記錄|不詳|unfilled|unknown|unset|unspecified|unrecorded)/i.test(s);
     },
 
     /**
@@ -526,9 +526,18 @@ const AppChart = {
 
         const bgColors = isEmpty ? ['#334155'] : self.resolveCategoryColors(labels, colors);
 
+        const isEn = typeof document !== 'undefined' && /^en/i.test(document.documentElement.lang || '');
+        const cleanTotal = Number(total.toFixed(decimals !== null ? decimals : 2));
+        const resolvedCenterKpi = centerKpi === false
+            ? null
+            : (centerKpi || {
+                label: isEn ? 'Total' : '總計',
+                value: self.formatValue(isEmpty ? 0 : cleanTotal, { unit, unitPosition, prefix, suffix, decimals })
+            });
+
         const plugins = [];
         // 幾何真圓心垂直置中插件：精確讀取 DatasetMeta 弧形中心，杜絕底部圖例拉偏中心
-        if (centerKpi) {
+        if (resolvedCenterKpi) {
             plugins.push({
                 id: 'centerTextPlugin',
                 beforeDraw: function (chart) {
@@ -544,8 +553,8 @@ const AppChart = {
                     const centerX = firstArc ? firstArc.x : (chartArea.left + chartArea.right) / 2;
                     const centerY = firstArc ? firstArc.y : (chartArea.top + chartArea.bottom) / 2;
 
-                    const labelText = centerKpi.label ? String(centerKpi.label).trim() : '';
-                    const valueText = centerKpi.value ? String(centerKpi.value).trim() : '';
+                    const labelText = resolvedCenterKpi.label ? String(resolvedCenterKpi.label).trim() : '';
+                    const valueText = resolvedCenterKpi.value ? String(resolvedCenterKpi.value).trim() : '';
 
                     if (labelText && valueText) {
                         ctx.font = '500 12px system-ui, -apple-system, sans-serif';

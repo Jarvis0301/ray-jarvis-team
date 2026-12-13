@@ -9,10 +9,16 @@ AppDialog.alert範例：
 」 */
 
 // 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = 'YOUR_GOOGLE_SHEET_ID';
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Materials`;
 
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', function() {
     // 1. 初始化 DataTable.js (暗黑主題配對)
     let dataTableMaterials = $('#tableMaterials').DataTable();

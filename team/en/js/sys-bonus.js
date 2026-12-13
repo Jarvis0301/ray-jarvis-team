@@ -6,12 +6,13 @@
  * ============================================================================
  */
 
-// 全域當前顯示幣別狀態機
+// 2. 系統狀態管理 (State Management)
 let currentBonusCurrency = APP_CONFIG?.FIN?.DEFAULT_CURRENCY || 'TWD';
 
 /**
  * 安全數值運算轉接器 (相容 AppCalc 模組與原生 Math 防禦)
  */
+// 1. 核心常數與試算引擎 (Constants & Calculator)
 const SysCalc = {
     add: (a, b) => (typeof AppCalc !== 'undefined' ? AppCalc.add(a, b) : Math.round(((Number(a) || 0) + (Number(b) || 0)) * 100) / 100),
     sub: (a, b) => (typeof AppCalc !== 'undefined' ? AppCalc.sub(a, b) : Math.round(((Number(a) || 0) - (Number(b) || 0)) * 100) / 100),
@@ -23,6 +24,56 @@ const SysCalc = {
  * 全域獎金動態精算核心與 DOM 渲染器
  * @param {string} currency 當前指定貨幣 ('TWD' | 'MYR')
  */
+
+// ============================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ============================================================================
+window.addEventListener('AppReady', function () {
+    // 1. 初始化執行全域獎金計算渲染
+    renderAllBonusCalculations(currentBonusCurrency);
+
+    // 2. 幣別切換按鈕群組事件監聽 (TWD / MYR)
+    $('#grpCurrency button').on('click', function (e) {
+        e.preventDefault();
+        const targetCurr = $(this).data('currency');
+        if (!targetCurr || currentBonusCurrency === targetCurr) return;
+
+        $('#grpCurrency button').removeClass('active');
+        $(this).addClass('active');
+        currentBonusCurrency = targetCurr;
+
+        // 即刻重新精算並重繪全站數值
+        renderAllBonusCalculations(currentBonusCurrency);
+    });
+
+    // 3. 獎金四大組成分頁切換監聽
+    $('#bonusTab button').on('click', function (e) {
+        e.preventDefault();
+        $(this).tab('show');
+    });
+
+    // 4. 業績計算核心五大維度分頁切換監聽
+    $('#perfVolumeTab button').on('click', function (e) {
+        e.preventDefault();
+        $(this).tab('show');
+    });
+
+    // 5. 傘下經理 5 種業績歸併狀態分頁切換監聽
+    $('#managerStatusTab button').on('click', function (e) {
+        e.preventDefault();
+        $(this).tab('show');
+    });
+
+    // 6. 三大經營型態精算例算分頁切換監聽
+    $('#caseTab button').on('click', function (e) {
+        e.preventDefault();
+        $(this).tab('show');
+    });
+});
+
+// ============================================================================
+// 6. 視圖渲染 (Rendering)
+// ============================================================================
 function renderAllBonusCalculations(currency = 'TWD') {
     const isEn = (document.documentElement.lang === 'en');
     const isMyr = (currency === 'MYR');
@@ -160,49 +211,3 @@ function renderAllBonusCalculations(currency = 'TWD') {
     $('.val-c3-annual-total').text(`≒ ${fmtYr(c3AnnualTotal)}`);
     $('.val-c3-calc-steps').text(`70,400 × 6% × 0.7 × ${pv}`);
 }
-
-// ============================================================================
-// 生命週期與事件綁定 (Lifecycle & UI Event Listeners)
-// ============================================================================
-window.addEventListener('AppReady', function () {
-    // 1. 初始化執行全域獎金計算渲染
-    renderAllBonusCalculations(currentBonusCurrency);
-
-    // 2. 幣別切換按鈕群組事件監聽 (TWD / MYR)
-    $('#grpCurrency button').on('click', function (e) {
-        e.preventDefault();
-        const targetCurr = $(this).data('currency');
-        if (!targetCurr || currentBonusCurrency === targetCurr) return;
-
-        $('#grpCurrency button').removeClass('active');
-        $(this).addClass('active');
-        currentBonusCurrency = targetCurr;
-
-        // 即刻重新精算並重繪全站數值
-        renderAllBonusCalculations(currentBonusCurrency);
-    });
-
-    // 3. 獎金四大組成分頁切換監聽
-    $('#bonusTab button').on('click', function (e) {
-        e.preventDefault();
-        $(this).tab('show');
-    });
-
-    // 4. 業績計算核心五大維度分頁切換監聽
-    $('#perfVolumeTab button').on('click', function (e) {
-        e.preventDefault();
-        $(this).tab('show');
-    });
-
-    // 5. 傘下經理 5 種業績歸併狀態分頁切換監聽
-    $('#managerStatusTab button').on('click', function (e) {
-        e.preventDefault();
-        $(this).tab('show');
-    });
-
-    // 6. 三大經營型態精算例算分頁切換監聽
-    $('#caseTab button').on('click', function (e) {
-        e.preventDefault();
-        $(this).tab('show');
-    });
-});

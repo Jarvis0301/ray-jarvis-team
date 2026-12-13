@@ -3,6 +3,9 @@
 // Company Rules & Compliance Guide (Read-only sync with 02_培訓 -> 營運守則)
 // ==========================================================================
 
+// ==========================================================================
+// 1. Constants & Config
+// ==========================================================================
 const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
     ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
@@ -25,10 +28,16 @@ const RANK_CONFIG = {
     DIA: { name: 'Blue Diamond (DIA)', colorClass: 'text-danger', borderClass: 'border-danger' }
 };
 
+// ==========================================================================
+// 2. State Management
+// ==========================================================================
 let allRulesData = [];
 let dataTableRules = null;
 let selectedCategory = 'ALL';
 
+// ==========================================================================
+// 3. Lifecycle & Init
+// ==========================================================================
 window.addEventListener('AppReady', function () {
     bindRuleEvents();
     fetchGoogleSheetsData();
@@ -55,6 +64,9 @@ function bindRuleEvents() {
     });
 }
 
+// ==========================================================================
+// 4. Data Fetch & Parse
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     showLoadingState();
 
@@ -114,6 +126,19 @@ function parsePolicyRows(rows) {
     return parsed;
 }
 
+
+// ==========================================================================
+// 5. Filters & Utilities
+// ==========================================================================
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function normalizeCategory(rawCategory) {
     const val = String(rawCategory || '').trim().toUpperCase();
     if (CATEGORY_CONFIG[val]) return val;
@@ -141,6 +166,9 @@ function applyFiltersAndRender() {
     renderRulesTable(filtered);
 }
 
+// ==========================================================================
+// 6. Rendering
+// ==========================================================================
 function renderRulesTable(dataList) {
     $('#loadingSpinner').addClass('d-none');
     $('#rulesEmptyState').addClass('d-none');
@@ -237,6 +265,9 @@ function renderRankBadge(rank) {
     return `<span class="rank-pill ${cfg.borderClass} ${cfg.colorClass}"><i class="fa-solid fa-id-badge me-1"></i>${escapeHtml(cfg.name)}</span>`;
 }
 
+// ==========================================================================
+// 7. Drawer & State Helpers
+// ==========================================================================
 function openRuleDetailDrawer(docId) {
     const doc = allRulesData.find(d => d.doc_id === docId);
     if (!doc) return;
@@ -326,13 +357,4 @@ function handleFetchError(err) {
             icon: 'fa-solid fa-circle-exclamation text-danger'
         });
     }
-}
-
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }

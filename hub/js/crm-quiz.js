@@ -3,6 +3,9 @@
 // 對接 Google Sheets: 05_客戶 (健康問卷 / 問卷規則) & 01_產品 (產品組合)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     CRM: APP_CONFIG.SHEETS.CRM,
     PRD: APP_CONFIG.SHEETS.PRD,
@@ -22,6 +25,9 @@ const SHEET_NAMES = {
     PERSONS: APP_CONFIG.SHEET_NAMES.PSN.PERSON
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let appState = {
     assessments: [],
     rules: [],
@@ -36,6 +42,9 @@ let dataTableAssessments = null;
 let dataTableRules = null;
 let isInitialized = false;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     if (window.SheetAdapter && GAS_DEPLOY_ID.CRM) {
         SheetAdapter.init(GAS_DEPLOY_ID.CRM);
@@ -50,6 +59,43 @@ async function initApp() {
     await fetchGoogleSheetsData();
 }
 
+function bindEvents() {
+    $('#statusFilterPills').on('click', '.filter-pill-btn', function () {
+        $('#statusFilterPills .filter-pill-btn').removeClass('active');
+        $(this).addClass('active');
+        appState.activeStatus = $(this).data('status');
+        refreshView();
+    });
+
+    $('#quizSearchInput').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        refreshView();
+    });
+
+    $('#btnViewTiles').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewTable').removeClass('active');
+        $('#assessmentTilesContainer').removeClass('d-none');
+        $('#assessmentTableContainer').addClass('d-none');
+    });
+
+    $('#btnViewTable').on('click', function () {
+        $(this).addClass('active');
+        $('#btnViewTiles').removeClass('active');
+        $('#assessmentTableContainer').removeClass('d-none');
+        $('#assessmentTilesContainer').addClass('d-none');
+        if (dataTableAssessments) dataTableAssessments.columns.adjust();
+    });
+
+    $('#btnOpenNewAssessmentModal').on('click', () => openAssessmentModal());
+    $('#btnOpenNewRuleModal').on('click', () => openRuleModal());
+    $('#formAssessment').on('submit', handleSaveAssessment);
+    $('#formRule').on('submit', handleSaveRule);
+}
+
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步健康問卷與推薦規則...', '載入健康問卷、問卷規則與產品組合...');
     try {
@@ -144,6 +190,9 @@ function parseRulesTable(rows) {
     })).filter(rule => rule.rule_id).sort((a, b) => a.priority - b.priority);
 }
 
+// ==========================================================================
+// 5. 篩選、下拉選單與輔助工具 (Filters & Utilities)
+// ==========================================================================
 function resolveBundleName(bundleCode) {
     if (!bundleCode) return '尚未指定';
     const b = appState.bundles.find(x => x.bundle_code === bundleCode || String(x.bundle_id) === String(bundleCode));
@@ -194,6 +243,9 @@ function getStatusBadge(status) {
     return map[status] || `<span class="badge bg-secondary">${status}</span>`;
 }
 
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function refreshView() {
     $('#kpiTotalCount').text(appState.assessments.length);
     $('#kpiNewCount').text(appState.assessments.filter(a => a.lead_status === '未聯繫').length);
@@ -357,6 +409,9 @@ function renderRulesTable() {
     });
 }
 
+// ==========================================================================
+// 7. Modal 與 CRUD 操作 (Modals & CRUD)
+// ==========================================================================
 function nextDatedId(list, key, prefix) {
     const today = AppDate.now('input').replace(/-/g, '');
     const nums = list
@@ -524,38 +579,4 @@ function deleteRule(id) {
         },
         { title: '確認刪除推薦規則', confirmText: '確認刪除', btnClass: 'btn-danger' }
     );
-}
-
-function bindEvents() {
-    $('#statusFilterPills').on('click', '.filter-pill-btn', function () {
-        $('#statusFilterPills .filter-pill-btn').removeClass('active');
-        $(this).addClass('active');
-        appState.activeStatus = $(this).data('status');
-        refreshView();
-    });
-
-    $('#quizSearchInput').on('input', function () {
-        appState.searchKeyword = $(this).val().trim();
-        refreshView();
-    });
-
-    $('#btnViewTiles').on('click', function () {
-        $(this).addClass('active');
-        $('#btnViewTable').removeClass('active');
-        $('#assessmentTilesContainer').removeClass('d-none');
-        $('#assessmentTableContainer').addClass('d-none');
-    });
-
-    $('#btnViewTable').on('click', function () {
-        $(this).addClass('active');
-        $('#btnViewTiles').removeClass('active');
-        $('#assessmentTableContainer').removeClass('d-none');
-        $('#assessmentTilesContainer').addClass('d-none');
-        if (dataTableAssessments) dataTableAssessments.columns.adjust();
-    });
-
-    $('#btnOpenNewAssessmentModal').on('click', () => openAssessmentModal());
-    $('#btnOpenNewRuleModal').on('click', () => openRuleModal());
-    $('#formAssessment').on('submit', handleSaveAssessment);
-    $('#formRule').on('submit', handleSaveRule);
 }

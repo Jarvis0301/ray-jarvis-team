@@ -1,4 +1,7 @@
 // UVACO Public Edition (EN) - Company Profile Interactive Script
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', () => {
     document.querySelectorAll('.anchor-nav-btn[href^="#"]').forEach((link) => {
         link.addEventListener('click', (e) => {

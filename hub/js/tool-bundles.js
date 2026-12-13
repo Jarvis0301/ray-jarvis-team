@@ -3,6 +3,9 @@
 // 對接 Google Sheets: 01_產品 (產品組合 / 產品組合明細 / 產品主檔)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     PRD: APP_CONFIG.SHEETS.PRD
 };
@@ -22,6 +25,9 @@ const DIMENSION_LABELS = {
     CIRCULATION: '循環健康'
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let appState = {
     bundles: [],
     products: [],
@@ -34,6 +40,9 @@ let appState = {
 
 let isInitialized = false;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     await initApp();
 });
@@ -45,6 +54,52 @@ async function initApp() {
     await fetchGoogleSheetsData();
 }
 
+function bindEvents() {
+    $('#teamDimensionTags').on('click', '.filter-pill-btn', function () {
+        $('#teamDimensionTags .filter-pill-btn').removeClass('active');
+        $(this).addClass('active');
+        appState.activeDimension = $(this).data('dimension');
+        renderBundlesGrid();
+    });
+
+    $('#teamBundleSearch').on('input', function () {
+        appState.searchKeyword = $(this).val().trim();
+        renderBundlesGrid();
+    });
+
+    $('#customProdSearch').on('input', renderCustomPool);
+
+    $('#btnModeClassic').on('click', function () {
+        appState.mode = 'classic';
+        $(this).addClass('active btn-secondary').removeClass('btn-outline-secondary');
+        $('#btnModeCustom').removeClass('active btn-secondary').addClass('btn-outline-secondary');
+        $('#viewClassicMode').removeClass('d-none');
+        $('#viewCustomMode').addClass('d-none');
+        updateTacticalBar();
+    });
+
+    $('#btnModeCustom').on('click', function () {
+        appState.mode = 'custom';
+        $(this).addClass('active btn-secondary').removeClass('btn-outline-secondary');
+        $('#btnModeClassic').removeClass('active btn-secondary').addClass('btn-outline-secondary');
+        $('#viewCustomMode').removeClass('d-none');
+        $('#viewClassicMode').addClass('d-none');
+        updateTacticalBar();
+    });
+
+    $('#btnClearCustomItems').on('click', () => {
+        appState.customItems = [];
+        renderCustomWorkingList();
+        updateTacticalBar();
+    });
+
+    $('#btnOpenPrescription').on('click', openPrescriptionModal);
+    $('#btnCopyLineScript').on('click', copyLineScript);
+}
+
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
     try {
@@ -129,16 +184,39 @@ async function fetchGoogleSheetsData() {
     }
 }
 
-function selectBundle(bundleId) {
-    const b = appState.bundles.find(x => x.bundle_id === bundleId);
-    if (!b) return;
-    appState.selectedBundle = b;
-    appState.customItems = b.items.map(it => ({ ...it }));
-    renderBundlesGrid();
-    renderCustomWorkingList();
-    updateTacticalBar();
+
+// ==========================================================================
+// 5. 輔助運算與統計 (Utilities & Summary)
+// ==========================================================================
+function getCurrentSummary() {
+    if (appState.mode === 'classic' && appState.selectedBundle) {
+        const b = appState.selectedBundle;
+        const maxDays = b.items.length ? Math.max(...b.items.map(i => i.suggested_days || 30)) : 30;
+        return {
+            title: b.name_zh,
+            items: b.items,
+            totalPrice: b.bundle_price,
+            totalSV: b.bundle_sv,
+            currency: b.currency,
+            days: maxDays
+        };
+    }
+
+    const totalPrice = appState.customItems.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
+    const totalSV = appState.customItems.reduce((s, i) => s + (i.sv_point || 0) * i.qty, 0);
+    return {
+        title: '客製化調配方案',
+        items: appState.customItems,
+        totalPrice,
+        totalSV,
+        currency: 'TWD',
+        days: 30
+    };
 }
 
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function renderBundlesGrid() {
     const $grid = $('#teamBundlesGrid').empty();
     const filtered = appState.bundles.filter(b => {
@@ -233,6 +311,52 @@ function renderCustomPool() {
     });
 }
 
+
+
+function renderCustomWorkingList() {
+    const $list = $('#customWorkingList').empty();
+    if (!appState.customItems.length) {
+        $list.html('<div class="text-muted small text-center py-4">尚未加入任何單品</div>');
+        return;
+    }
+    appState.customItems.forEach((it, idx) => {
+        $list.append(`
+            <div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary border-opacity-25">
+                <div>
+                    <div class="fw-bold text-light small">${it.product_name}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">${formatCurrency(it.price, it.currency)} / ${formatSV(it.sv_point)} SV</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, -1)">-</button>
+                    <span class="fw-bold text-warning">${it.qty}</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, 1)">+</button>
+                </div>
+            </div>
+        `);
+    });
+}
+
+
+function updateTacticalBar() {
+    const s = getCurrentSummary();
+    $('#barBundleTitle').text(s.title);
+    $('#barTotalPrice').text(formatCurrency(s.totalPrice, s.currency));
+    $('#barTotalSV').text(`${formatSV(s.totalSV)} SV`);
+}
+
+// ==========================================================================
+// 7. 互動操作與處方 Modal (Actions & Modals)
+// ==========================================================================
+function selectBundle(bundleId) {
+    const b = appState.bundles.find(x => x.bundle_id === bundleId);
+    if (!b) return;
+    appState.selectedBundle = b;
+    appState.customItems = b.items.map(it => ({ ...it }));
+    renderBundlesGrid();
+    renderCustomWorkingList();
+    updateTacticalBar();
+}
+
 function addCustomProduct(productCode) {
     const prd = appState.products.find(p => p.product_code === productCode);
     if (!prd) return;
@@ -263,62 +387,6 @@ function adjustCustomQty(idx, delta) {
     }
     renderCustomWorkingList();
     updateTacticalBar();
-}
-
-function renderCustomWorkingList() {
-    const $list = $('#customWorkingList').empty();
-    if (!appState.customItems.length) {
-        $list.html('<div class="text-muted small text-center py-4">尚未加入任何單品</div>');
-        return;
-    }
-    appState.customItems.forEach((it, idx) => {
-        $list.append(`
-            <div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary border-opacity-25">
-                <div>
-                    <div class="fw-bold text-light small">${it.product_name}</div>
-                    <div class="text-muted" style="font-size:0.75rem;">${formatCurrency(it.price, it.currency)} / ${formatSV(it.sv_point)} SV</div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, -1)">-</button>
-                    <span class="fw-bold text-warning">${it.qty}</span>
-                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, 1)">+</button>
-                </div>
-            </div>
-        `);
-    });
-}
-
-function getCurrentSummary() {
-    if (appState.mode === 'classic' && appState.selectedBundle) {
-        const b = appState.selectedBundle;
-        const maxDays = b.items.length ? Math.max(...b.items.map(i => i.suggested_days || 30)) : 30;
-        return {
-            title: b.name_zh,
-            items: b.items,
-            totalPrice: b.bundle_price,
-            totalSV: b.bundle_sv,
-            currency: b.currency,
-            days: maxDays
-        };
-    }
-
-    const totalPrice = appState.customItems.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
-    const totalSV = appState.customItems.reduce((s, i) => s + (i.sv_point || 0) * i.qty, 0);
-    return {
-        title: '客製化調配方案',
-        items: appState.customItems,
-        totalPrice,
-        totalSV,
-        currency: 'TWD',
-        days: 30
-    };
-}
-
-function updateTacticalBar() {
-    const s = getCurrentSummary();
-    $('#barBundleTitle').text(s.title);
-    $('#barTotalPrice').text(formatCurrency(s.totalPrice, s.currency));
-    $('#barTotalSV').text(`${formatSV(s.totalSV)} SV`);
 }
 
 function openPrescriptionModal() {
@@ -353,47 +421,4 @@ function copyLineScript() {
     }).catch(() => {
         AppToast.warning('複製失敗，請手動複製');
     });
-}
-
-function bindEvents() {
-    $('#teamDimensionTags').on('click', '.filter-pill-btn', function () {
-        $('#teamDimensionTags .filter-pill-btn').removeClass('active');
-        $(this).addClass('active');
-        appState.activeDimension = $(this).data('dimension');
-        renderBundlesGrid();
-    });
-
-    $('#teamBundleSearch').on('input', function () {
-        appState.searchKeyword = $(this).val().trim();
-        renderBundlesGrid();
-    });
-
-    $('#customProdSearch').on('input', renderCustomPool);
-
-    $('#btnModeClassic').on('click', function () {
-        appState.mode = 'classic';
-        $(this).addClass('active btn-secondary').removeClass('btn-outline-secondary');
-        $('#btnModeCustom').removeClass('active btn-secondary').addClass('btn-outline-secondary');
-        $('#viewClassicMode').removeClass('d-none');
-        $('#viewCustomMode').addClass('d-none');
-        updateTacticalBar();
-    });
-
-    $('#btnModeCustom').on('click', function () {
-        appState.mode = 'custom';
-        $(this).addClass('active btn-secondary').removeClass('btn-outline-secondary');
-        $('#btnModeClassic').removeClass('active btn-secondary').addClass('btn-outline-secondary');
-        $('#viewCustomMode').removeClass('d-none');
-        $('#viewClassicMode').addClass('d-none');
-        updateTacticalBar();
-    });
-
-    $('#btnClearCustomItems').on('click', () => {
-        appState.customItems = [];
-        renderCustomWorkingList();
-        updateTacticalBar();
-    });
-
-    $('#btnOpenPrescription').on('click', openPrescriptionModal);
-    $('#btnCopyLineScript').on('click', copyLineScript);
 }

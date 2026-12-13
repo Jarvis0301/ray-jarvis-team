@@ -3,6 +3,9 @@
 // 公司規定與合規指南：串接 02_培訓 -> 營運守則 (POLICY_DOCS) 唯讀查閱介面
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.RES)
     ? APP_CONFIG.SHEETS.RES
     : '1IVRoZIIgK5WfJ47krpyyURbazlj-AxaEwADIlkbT-cc';
@@ -25,10 +28,16 @@ const RANK_CONFIG = {
     DIA: { name: '藍鑽級 (DIA)', colorClass: 'text-danger', borderClass: 'border-danger' }
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let allRulesData = [];
 let dataTableRules = null;
 let selectedCategory = 'ALL';
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', function () {
     bindRuleEvents();
     fetchGoogleSheetsData();
@@ -55,6 +64,9 @@ function bindRuleEvents() {
     });
 }
 
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     showLoadingState();
 
@@ -114,6 +126,19 @@ function parsePolicyRows(rows) {
     return parsed;
 }
 
+
+// ==========================================================================
+// 5. 篩選與輔助工具 (Filters & Utilities)
+// ==========================================================================
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function normalizeCategory(rawCategory) {
     const val = String(rawCategory || '').trim().toUpperCase();
     if (CATEGORY_CONFIG[val]) return val;
@@ -141,6 +166,9 @@ function applyFiltersAndRender() {
     renderRulesTable(filtered);
 }
 
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function renderRulesTable(dataList) {
     $('#loadingSpinner').addClass('d-none');
     $('#rulesEmptyState').addClass('d-none');
@@ -237,6 +265,9 @@ function renderRankBadge(rank) {
     return `<span class="rank-pill ${cfg.borderClass} ${cfg.colorClass}"><i class="fa-solid fa-id-badge me-1"></i>${escapeHtml(cfg.name)}</span>`;
 }
 
+// ==========================================================================
+// 7. 詳情抽屜與狀態提示 (Actions & Drawer)
+// ==========================================================================
 function openRuleDetailDrawer(docId) {
     const doc = allRulesData.find(d => d.doc_id === docId);
     if (!doc) return;
@@ -326,13 +357,4 @@ function handleFetchError(err) {
             icon: 'fa-solid fa-circle-exclamation text-danger'
         });
     }
-}
-
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }

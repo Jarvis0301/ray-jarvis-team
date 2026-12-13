@@ -1,4 +1,7 @@
 // UVACO Public Edition (EN) - Company Awards Data Engine
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', () => {
     const SHEET_ID = APP_CONFIG.SHEETS.RES;
     const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.AWARDS || '榮譽獎項';

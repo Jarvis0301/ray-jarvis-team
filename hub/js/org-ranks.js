@@ -3,6 +3,9 @@
 // 對接 SheetAdapter, UIBadges, AppDialog, AppToast, AppLoading
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     ORG: APP_CONFIG.SHEETS.ORG,
     PSN: APP_CONFIG.SHEETS.PSN
@@ -20,102 +23,7 @@ const SHEET_NAMES = {
 };
 
 // ==========================================================================
-// 工具函式與數值/日期轉換
-// ==========================================================================
-function parseNullableFloat(val) {
-    if (val === undefined || val === null || String(val).trim() === '') return null;
-    const num = parseFloat(String(val).replace(/,/g, ''));
-    return isNaN(num) ? null : num;
-}
-
-function parseNullableInt(val) {
-    if (val === undefined || val === null || String(val).trim() === '') return null;
-    const num = parseInt(String(val).replace(/,/g, ''), 10);
-    return isNaN(num) ? null : num;
-}
-
-function formatDateToSlash(dateStr) {
-    if (!dateStr || String(dateStr).trim() === '' || dateStr === '-') return '';
-    const cleanStr = String(dateStr).trim().replace(/-/g, '/');
-    const parts = cleanStr.split('/');
-    if (parts.length === 3) {
-        return `${parts[0]}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
-    }
-    return cleanStr;
-}
-
-function generateNextHistoryId(partnerId) {
-    const targetPid = partnerId ? partnerId.trim() : 'PTN-0001';
-    // 篩選該夥伴已有的晉升紀錄
-    const ptnHistories = appState.history.filter(h => h.partner_id === targetPid);
-    
-    // 擷取該夥伴歷程末尾流水號
-    const seqNumbers = ptnHistories.map(h => {
-        const idStr = String(h.history_id).trim();
-        // 匹配 RANK-HIS-PTN-xxxx-001 或舊式 RANK-HIS-001 格式末尾序號
-        const match = idStr.match(/(\d+)$/);
-        return match ? parseInt(match[1], 10) : 0;
-    }).filter(n => !isNaN(n));
-
-    const maxSeq = seqNumbers.length > 0 ? Math.max(...seqNumbers) : 0;
-    return `RANK-HIS-${targetPid}-${String(maxSeq + 1).padStart(3, '0')}`;
-}
-
-function getEffectiveHistoryPartner(partnerId) {
-    if (!partnerId) return null;
-    const partner = appState.partners.find(p => p.partner_id === partnerId);
-    if (!partner) return null;
-
-    // 判斷是否為共同經營者且設有主帳號夥伴
-    const isCoOp = (partner.account_holder_type === '共同經營者' || partner.operation_mode === '共同經營');
-    const primaryId = partner.official_account_partner_id || partner.spouse_partner_id;
-
-    if (isCoOp && primaryId && primaryId !== partner.partner_id) {
-        const primaryPartner = appState.partners.find(p => p.partner_id === primaryId);
-        return {
-            isDelegated: true,
-            targetPartnerId: primaryId,
-            primaryPartner: primaryPartner || null,
-            originalPartner: partner
-        };
-    }
-
-    return {
-        isDelegated: false,
-        targetPartnerId: partnerId,
-        primaryPartner: partner,
-        originalPartner: partner
-    };
-}
-
-function getEffectiveRankHistory(partnerId) {
-    const delegation = getEffectiveHistoryPartner(partnerId);
-    if (!delegation) return [];
-
-    // 優先查詢主要經營者之歷史晉升歷程
-    let history = appState.history.filter(h => h.partner_id === delegation.targetPartnerId);
-    
-    // 若主要經營者歷程為空，但共同經營者有獨立歷史記錄時的容錯防禦
-    if (history.length === 0 && delegation.isDelegated) {
-        history = appState.history.filter(h => h.partner_id === partnerId);
-    }
-
-    return history.sort((a, b) => (a.effective_month > b.effective_month ? 1 : -1));
-}
-
-/**
- * 正規化晉升正式生效年月：限定為 YYYY 或 YYYY-MM
- */
-function normalizeEffectiveMonth(val) {
-    if (!val || val === '-' || val === '未填寫') return '';
-    const p = AppDate.parse(val);
-    if (!p) return String(val).trim();
-    // 若解析為年精度輸出 YYYY，其餘（包含月精度與日精度）皆收斂輸出 YYYY-MM
-    return p.precision === 'Y' ? p.year : `${p.year}-${p.month}`;
-}
-
-// ==========================================================================
-// 系統狀態管理 (State Management)
+// 2. 系統狀態管理 (State Management)
 // ==========================================================================
 let appState = {
     ranks: [],
@@ -129,7 +37,7 @@ let dataTableRankHistory = null;
 let dataTablePartnerSingleHistory = null;
 
 // ==========================================================================
-// 系統生命週期
+// 3. 生命週期與初始化 (Lifecycle & Init)
 // ==========================================================================
 window.addEventListener('AppReady', async () => {
     if (window.SheetAdapter) {
@@ -139,7 +47,7 @@ window.addEventListener('AppReady', async () => {
 });
 
 // ==========================================================================
-// 資料讀取引擎 (解析 4 張中文工作表)
+// 4. 資料讀取與解析 (Data Fetch & Parse)
 // ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
@@ -302,7 +210,102 @@ function parsePersonsTable(rows) {
 }
 
 // ==========================================================================
-// 介面渲染中樞
+// 5. 輔助工具與數值轉換 (Utilities & Helpers)
+// ==========================================================================
+function parseNullableFloat(val) {
+    if (val === undefined || val === null || String(val).trim() === '') return null;
+    const num = parseFloat(String(val).replace(/,/g, ''));
+    return isNaN(num) ? null : num;
+}
+
+function parseNullableInt(val) {
+    if (val === undefined || val === null || String(val).trim() === '') return null;
+    const num = parseInt(String(val).replace(/,/g, ''), 10);
+    return isNaN(num) ? null : num;
+}
+
+function formatDateToSlash(dateStr) {
+    if (!dateStr || String(dateStr).trim() === '' || dateStr === '-') return '';
+    const cleanStr = String(dateStr).trim().replace(/-/g, '/');
+    const parts = cleanStr.split('/');
+    if (parts.length === 3) {
+        return `${parts[0]}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+    }
+    return cleanStr;
+}
+
+function generateNextHistoryId(partnerId) {
+    const targetPid = partnerId ? partnerId.trim() : 'PTN-0001';
+    // 篩選該夥伴已有的晉升紀錄
+    const ptnHistories = appState.history.filter(h => h.partner_id === targetPid);
+    
+    // 擷取該夥伴歷程末尾流水號
+    const seqNumbers = ptnHistories.map(h => {
+        const idStr = String(h.history_id).trim();
+        // 匹配 RANK-HIS-PTN-xxxx-001 或舊式 RANK-HIS-001 格式末尾序號
+        const match = idStr.match(/(\d+)$/);
+        return match ? parseInt(match[1], 10) : 0;
+    }).filter(n => !isNaN(n));
+
+    const maxSeq = seqNumbers.length > 0 ? Math.max(...seqNumbers) : 0;
+    return `RANK-HIS-${targetPid}-${String(maxSeq + 1).padStart(3, '0')}`;
+}
+
+function getEffectiveHistoryPartner(partnerId) {
+    if (!partnerId) return null;
+    const partner = appState.partners.find(p => p.partner_id === partnerId);
+    if (!partner) return null;
+
+    // 判斷是否為共同經營者且設有主帳號夥伴
+    const isCoOp = (partner.account_holder_type === '共同經營者' || partner.operation_mode === '共同經營');
+    const primaryId = partner.official_account_partner_id || partner.spouse_partner_id;
+
+    if (isCoOp && primaryId && primaryId !== partner.partner_id) {
+        const primaryPartner = appState.partners.find(p => p.partner_id === primaryId);
+        return {
+            isDelegated: true,
+            targetPartnerId: primaryId,
+            primaryPartner: primaryPartner || null,
+            originalPartner: partner
+        };
+    }
+
+    return {
+        isDelegated: false,
+        targetPartnerId: partnerId,
+        primaryPartner: partner,
+        originalPartner: partner
+    };
+}
+
+function getEffectiveRankHistory(partnerId) {
+    const delegation = getEffectiveHistoryPartner(partnerId);
+    if (!delegation) return [];
+
+    // 優先查詢主要經營者之歷史晉升歷程
+    let history = appState.history.filter(h => h.partner_id === delegation.targetPartnerId);
+    
+    // 若主要經營者歷程為空，但共同經營者有獨立歷史記錄時的容錯防禦
+    if (history.length === 0 && delegation.isDelegated) {
+        history = appState.history.filter(h => h.partner_id === partnerId);
+    }
+
+    return history.sort((a, b) => (a.effective_month > b.effective_month ? 1 : -1));
+}
+
+/**
+ * 正規化晉升正式生效年月：限定為 YYYY 或 YYYY-MM
+ */
+function normalizeEffectiveMonth(val) {
+    if (!val || val === '-' || val === '未填寫') return '';
+    const p = AppDate.parse(val);
+    if (!p) return String(val).trim();
+    // 若解析為年精度輸出 YYYY，其餘（包含月精度與日精度）皆收斂輸出 YYYY-MM
+    return p.precision === 'Y' ? p.year : `${p.year}-${p.month}`;
+}
+
+// ==========================================================================
+// 6. 視圖渲染與圖表分析 (Rendering & Charts)
 // ==========================================================================
 function refreshView() {
     renderRankOrbit();
@@ -447,7 +450,7 @@ function populateRankSelects() {
 }
 
 // ==========================================================================
-// 夥伴專屬戰況與折線圖分析
+// 6.1 夥伴專屬戰況與折線圖分析
 // ==========================================================================
 function populatePartnerDropdown() {
     const $select = $('#partnerSelect');
@@ -787,7 +790,7 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
 }
 
 // ==========================================================================
-// 全團隊夥伴晉升歷程表格渲染
+// 6.2 全團隊夥伴晉升歷程表格渲染
 // ==========================================================================
 function renderHistoryTable() {
     const formatted = appState.history.map(h => {
@@ -840,7 +843,7 @@ function renderHistoryTable() {
 }
 
 // ==========================================================================
-// Select2 與彈窗互動處理
+// 7. Select2、Modal 與 CRUD 操作 (Actions & CRUD)
 // ==========================================================================
 function initPartnerSelect2() {
     const $partnerSelect = $('#fieldPartnerId');
@@ -957,7 +960,7 @@ function openEditHistoryModal(historyId) {
 }
 
 // ==========================================================================
-// 試算表 C/U/D 寫入操作
+// 7.1 試算表 C/U/D 寫入操作
 // ==========================================================================
 /**
  * 儲存或更新夥伴職級晉升歷程 (saveRankHistoryItem)

@@ -4,6 +4,9 @@
 // 讀取：fetchGoogleSheetCsv() | 寫入：SheetAdapter (APP_CONFIG.GAS.RES)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = APP_CONFIG.SHEETS.RES;
 const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.POLICY_DOCS;
 const GAS_DEPLOY_ID = APP_CONFIG.GAS.RES;
@@ -26,9 +29,15 @@ const RANK_MAP = {
     DIA: { name: '藍鑽 (DIA)', colorClass: 'text-danger', borderClass: 'border-danger' }
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let policyDocsList = [];
 let dataTablePolicyDocs = null;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     if (window.SheetAdapter) {
         SheetAdapter.init(GAS_DEPLOY_ID);
@@ -71,6 +80,9 @@ function bindEvents() {
     });
 }
 
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function fetchGoogleSheetsData() {
     try {
         const rows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
@@ -125,6 +137,27 @@ function parsePolicyRows(rows) {
     return list;
 }
 
+// ==========================================================================
+// 5. 篩選、輔助工具與統計 (Filters & Utilities)
+// ==========================================================================
+function getCurrentUserEmail() {
+    try {
+        const raw = localStorage.getItem('ray_team_auth_session');
+        return raw ? (JSON.parse(raw).user || '') : '';
+    } catch {
+        return '';
+    }
+}
+
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function updateHudStats(list) {
     $('#hudTotalRules').text(list.length);
     $('#hudActiveRules').text(list.filter(d => d.is_active === 'Y').length);
@@ -149,6 +182,9 @@ function applyFiltersAndRender() {
     renderDataTable(filtered);
 }
 
+// ==========================================================================
+// 6. 視圖渲染 (Rendering)
+// ==========================================================================
 function renderDataTable(data) {
     if (dataTablePolicyDocs) {
         dataTablePolicyDocs.destroy();
@@ -229,6 +265,9 @@ function renderDataTable(data) {
     if (kw) dataTablePolicyDocs.search(kw).draw();
 }
 
+// ==========================================================================
+// 7. Modal 與 CRUD 操作 (Modals & CRUD)
+// ==========================================================================
 function openRuleModalForCreate() {
     $('#formPolicyDoc')[0].reset();
     $('#formDocId').val('');
@@ -390,22 +429,4 @@ function openPreviewDrawer(docId) {
     `);
 
     bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('rulePreviewOffcanvas')).show();
-}
-
-function getCurrentUserEmail() {
-    try {
-        const raw = localStorage.getItem('ray_team_auth_session');
-        return raw ? (JSON.parse(raw).user || '') : '';
-    } catch {
-        return '';
-    }
-}
-
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }

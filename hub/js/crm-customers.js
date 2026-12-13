@@ -2137,7 +2137,7 @@ function renderChartsView(filteredDataset = null) {
     }));
 
     // 3. 年齡層級分佈
-    const ageCategories = ['17歲以下', '18-29歲', '30-39歲', '40-49歲', '50-59歲', '60-69歲', '70-79歲', '80歲以上'];
+    const ageCategories = ['17歲以下', '18-29歲', '30-39歲', '40-49歲', '50-59歲', '60-69歲', '70-79歲', '80歲以上', '未填寫'];
     const ageCounts = {};
     ageCategories.forEach(c => { ageCounts[c] = 0; });
     dataset.forEach(c => {
@@ -2152,6 +2152,8 @@ function renderChartsView(filteredDataset = null) {
             else if (age <= 69) ageCounts['60-69歲']++;
             else if (age <= 79) ageCounts['70-79歲']++;
             else ageCounts['80歲以上']++;
+        } else {
+            ageCounts['未填寫']++;
         }
     });
     AppChart.render('chartAgeDistribution', AppChart.createDoughnut({

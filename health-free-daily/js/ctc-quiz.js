@@ -4,6 +4,9 @@
 // 寫入：05_客戶 (健康問卷)
 // ==========================================================================
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 const SPREADSHEET_ID = {
     CRM: APP_CONFIG.SHEETS.CRM,
     PRD: APP_CONFIG.SHEETS.PRD
@@ -21,6 +24,9 @@ const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
 };
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
 let appState = {
     rules: [],
     bundles: [],
@@ -33,6 +39,9 @@ let appState = {
 let radarChartInstance = null;
 let isInitialized = false;
 
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', async () => {
     await initApp();
 });
@@ -48,6 +57,56 @@ async function initApp() {
     await loadReferenceData();
 }
 
+function bindEvents() {
+    $('.quiz-option input[type="checkbox"]').on('change', function () {
+        const $input = $(this);
+        const $group = $input.closest('.row');
+        const isExclusive = $input.data('exclusive') === true;
+
+        if (isExclusive && $input.is(':checked')) {
+            $group.find('input[type="checkbox"]').not($input).prop('checked', false);
+        } else if (!isExclusive && $input.is(':checked')) {
+            $group.find('input[data-exclusive="true"]').prop('checked', false);
+        }
+    });
+
+    $('#btnNextStep').on('click', () => {
+        if (appState.currentStep < appState.totalSteps) {
+            appState.currentStep += 1;
+            updateStepView();
+        } else {
+            finishAssessment();
+        }
+    });
+
+    $('#btnPrevStep').on('click', () => {
+        if (appState.currentStep > 1) {
+            appState.currentStep -= 1;
+            updateStepView();
+        }
+    });
+
+    $('#btnRestartQuiz').on('click', () => {
+        appState.currentStep = 1;
+        $('.quiz-option input[type="checkbox"]').prop('checked', false);
+        $('#resultContainer').addClass('d-none');
+        $('#quizContainer').removeClass('d-none');
+        updateStepView();
+    });
+
+    $('#btnOpenLineShare').on('click', () => {
+        if (!appState.lastResult) return;
+        const r = appState.lastResult;
+        const bundleName = r.bundle ? r.bundle.name_zh : '基礎活力調理組合';
+        const concernsText = r.concerns.length ? r.concerns.join('、') : '日常預防保養';
+        const msg = `您好！我剛完成線上【體質健康評估問卷】：\n綜合指數：${r.totalScore} 分\n關注焦點：${concernsText}\n推薦方案：${bundleName}\n想進一步了解食用搭配建議！`;
+        window.open(`https://line.me/R/oaMessage/@ray_health/?${encodeURIComponent(msg)}`, '_blank');
+    });
+}
+
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 async function loadReferenceData() {
     try {
         const [rawRules, rawBundles, rawBundleItems, rawProducts] = await Promise.all([
@@ -120,67 +179,10 @@ async function loadReferenceData() {
     }
 }
 
-function bindEvents() {
-    $('.quiz-option input[type="checkbox"]').on('change', function () {
-        const $input = $(this);
-        const $group = $input.closest('.row');
-        const isExclusive = $input.data('exclusive') === true;
 
-        if (isExclusive && $input.is(':checked')) {
-            $group.find('input[type="checkbox"]').not($input).prop('checked', false);
-        } else if (!isExclusive && $input.is(':checked')) {
-            $group.find('input[data-exclusive="true"]').prop('checked', false);
-        }
-    });
-
-    $('#btnNextStep').on('click', () => {
-        if (appState.currentStep < appState.totalSteps) {
-            appState.currentStep += 1;
-            updateStepView();
-        } else {
-            finishAssessment();
-        }
-    });
-
-    $('#btnPrevStep').on('click', () => {
-        if (appState.currentStep > 1) {
-            appState.currentStep -= 1;
-            updateStepView();
-        }
-    });
-
-    $('#btnRestartQuiz').on('click', () => {
-        appState.currentStep = 1;
-        $('.quiz-option input[type="checkbox"]').prop('checked', false);
-        $('#resultContainer').addClass('d-none');
-        $('#quizContainer').removeClass('d-none');
-        updateStepView();
-    });
-
-    $('#btnOpenLineShare').on('click', () => {
-        if (!appState.lastResult) return;
-        const r = appState.lastResult;
-        const bundleName = r.bundle ? r.bundle.name_zh : '基礎活力調理組合';
-        const concernsText = r.concerns.length ? r.concerns.join('、') : '日常預防保養';
-        const msg = `您好！我剛完成線上【體質健康評估問卷】：\n綜合指數：${r.totalScore} 分\n關注焦點：${concernsText}\n推薦方案：${bundleName}\n想進一步了解食用搭配建議！`;
-        window.open(`https://line.me/R/oaMessage/@ray_health/?${encodeURIComponent(msg)}`, '_blank');
-    });
-}
-
-function updateStepView() {
-    $('.quiz-step').removeClass('active');
-    $(`.quiz-step[data-step="${appState.currentStep}"]`).addClass('active');
-    const pct = Math.round((appState.currentStep / appState.totalSteps) * 100);
-    $('#progressBarFill').css('width', `${pct}%`);
-    $('#stepCounterBadge').text(`第 ${appState.currentStep} / ${appState.totalSteps} 階段`);
-    $('#btnPrevStep').css('visibility', appState.currentStep === 1 ? 'hidden' : 'visible');
-    $('#btnNextStep').html(
-        appState.currentStep === appState.totalSteps
-            ? '查看評估結果 <i class="fa-solid fa-chart-pie ms-1"></i>'
-            : '下一步 <i class="fa-solid fa-arrow-right ms-1"></i>'
-    );
-}
-
+// ==========================================================================
+// 5. 規則比對與輔助計算 (Matching & Utilities)
+// ==========================================================================
 function matchRuleAndBundle(scores, concerns) {
     // 1. 先比對《問卷規則 (crm_assessment_rules)》（0～100 分制，分數愈低愈需保養）
     for (const rule of appState.rules) {
@@ -201,46 +203,24 @@ function matchRuleAndBundle(scores, concerns) {
     return { rule: null, bundle: dimBundle || appState.bundles[0] || null };
 }
 
-async function finishAssessment() {
-    const dims = ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'];
-    const scores = {};
-    const concerns = [];
-    const answersRaw = {};
-    let scoreSum = 0;
-
-    dims.forEach(dim => {
-        let deduct = 0;
-        const selected = [];
-        $(`.row[data-dimension="${dim}"] input[type="checkbox"]:checked`).each(function () {
-            const val = parseInt($(this).val(), 10) || 0;
-            deduct += val;
-            const label = $(this).data('label');
-            if (val > 0 && label) {
-                concerns.push(label);
-                selected.push(label);
-            }
-        });
-        // 轉為 0~100 分健康指標（0 項不適=100、1 項=85、2 項=70、3 項=55）
-        const dimScore = Math.max(25, Math.min(100, Math.round((100 - deduct * 7.5) * 100) / 100));
-        scores[dim] = dimScore;
-        answersRaw[dim] = selected;
-        scoreSum += dimScore;
-    });
-
-    const totalScore = Math.round((scoreSum / dims.length) * 100) / 100;
-    const { rule, bundle } = matchRuleAndBundle(scores, concerns);
-
-    appState.lastResult = { scores, concerns, totalScore, rule, bundle };
-    renderResultUI(totalScore, scores, concerns, rule, bundle);
-
-    $('#quizContainer').addClass('d-none');
-    $('#resultContainer').removeClass('d-none');
-    $('#progressBarFill').css('width', '100%');
-    $('#stepCounterBadge').text('評估已完成');
-
-    // 背景寫入《健康問卷 (crm_health_assessments)》
-    await submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle);
+// ==========================================================================
+// 6. 視圖渲染與圖表 (Rendering & Charts)
+// ==========================================================================
+function updateStepView() {
+    $('.quiz-step').removeClass('active');
+    $(`.quiz-step[data-step="${appState.currentStep}"]`).addClass('active');
+    const pct = Math.round((appState.currentStep / appState.totalSteps) * 100);
+    $('#progressBarFill').css('width', `${pct}%`);
+    $('#stepCounterBadge').text(`第 ${appState.currentStep} / ${appState.totalSteps} 階段`);
+    $('#btnPrevStep').css('visibility', appState.currentStep === 1 ? 'hidden' : 'visible');
+    $('#btnNextStep').html(
+        appState.currentStep === appState.totalSteps
+            ? '查看評估結果 <i class="fa-solid fa-chart-pie ms-1"></i>'
+            : '下一步 <i class="fa-solid fa-arrow-right ms-1"></i>'
+    );
 }
+
+
 
 function renderResultUI(totalScore, scores, concerns, rule, bundle) {
     $('#finalScoreVal').text(totalScore);
@@ -315,6 +295,50 @@ function renderRadarChart(scores) {
     });
     cfg.options.plugins.legend.display = false;
     radarChartInstance = AppChart.render('quizRadarChart', cfg);
+}
+
+// ==========================================================================
+// 7. 問卷送出與寫入 (Actions & Submit)
+// ==========================================================================
+async function finishAssessment() {
+    const dims = ['腸道機能', '免疫調節', '精神活力', '睡眠舒壓', '新陳代謝', '循環健康'];
+    const scores = {};
+    const concerns = [];
+    const answersRaw = {};
+    let scoreSum = 0;
+
+    dims.forEach(dim => {
+        let deduct = 0;
+        const selected = [];
+        $(`.row[data-dimension="${dim}"] input[type="checkbox"]:checked`).each(function () {
+            const val = parseInt($(this).val(), 10) || 0;
+            deduct += val;
+            const label = $(this).data('label');
+            if (val > 0 && label) {
+                concerns.push(label);
+                selected.push(label);
+            }
+        });
+        // 轉為 0~100 分健康指標（0 項不適=100、1 項=85、2 項=70、3 項=55）
+        const dimScore = Math.max(25, Math.min(100, Math.round((100 - deduct * 7.5) * 100) / 100));
+        scores[dim] = dimScore;
+        answersRaw[dim] = selected;
+        scoreSum += dimScore;
+    });
+
+    const totalScore = Math.round((scoreSum / dims.length) * 100) / 100;
+    const { rule, bundle } = matchRuleAndBundle(scores, concerns);
+
+    appState.lastResult = { scores, concerns, totalScore, rule, bundle };
+    renderResultUI(totalScore, scores, concerns, rule, bundle);
+
+    $('#quizContainer').addClass('d-none');
+    $('#resultContainer').removeClass('d-none');
+    $('#progressBarFill').css('width', '100%');
+    $('#stepCounterBadge').text('評估已完成');
+
+    // 背景寫入《健康問卷 (crm_health_assessments)》
+    await submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle);
 }
 
 async function submitAssessmentToSheet(scores, totalScore, concerns, answersRaw, rule, bundle) {

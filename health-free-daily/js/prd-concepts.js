@@ -8,13 +8,12 @@ AppDialog.alert範例：
     });
 」 */
 
+// ==========================================================================
+// 1. 核心常數與試算表設定 (Constants & Config)
+// ==========================================================================
 // 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
 const SPREADSHEET_ID = '1YOUR_GOOGLE_SHEET_ID_HERE'; 
 const SHEET_NAME = 'HealthConcepts';
-
-// 全域變數定義
-let globalConceptsData = [];
-let categoryChartInstance = null;
 
 // 預設備用演示資料 (當 Google 試算表尚未設定或抓取失敗時自動啟用，確保系統永不卡死)
 const demoMockData = [
@@ -56,6 +55,16 @@ const demoMockData = [
     }
 ];
 
+// ==========================================================================
+// 2. 系統狀態管理 (State Management)
+// ==========================================================================
+let globalConceptsData = [];
+let categoryChartInstance = null;
+
+
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 window.addEventListener('AppReady', function() {
     bindUIEvents();
@@ -108,6 +117,9 @@ function bindUIEvents() {
     });
 }
 
+// ==========================================================================
+// 4. 資料讀取與解析 (Data Fetch & Parse)
+// ==========================================================================
 // 載入 Google 試算表資料 (使用 PapaParse + gviz API)
 function loadSheetData() {
     const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
@@ -161,6 +173,37 @@ function normalizeSheetData(rawData) {
     }).filter(item => item.isActive);
 }
 
+// ==========================================================================
+// 5. 篩選與輔助工具 (Filters & Utilities)
+// ==========================================================================
+function filterData() {
+    const keyword = $('#searchInput').val().toLowerCase().trim();
+    const selectedCat = $('.category-btn.active').data('category') || 'ALL';
+
+    const filtered = globalConceptsData.filter(item => {
+        const matchCat = (selectedCat === 'ALL') || (item.category === selectedCat);
+        const matchKeyword = (item.title.toLowerCase().includes(keyword)) || 
+                            (item.summary.toLowerCase().includes(keyword)) ||
+                            (item.content.toLowerCase().includes(keyword));
+        return matchCat && matchKeyword;
+    });
+
+    renderGridCards(filtered);
+    renderDataTable(filtered);
+}
+
+function getPlaceholderHtml() {
+    return `
+        <div class="poster-placeholder">
+            <i class="fa-solid fa-image fs-1 mb-2 opacity-50"></i>
+            <span class="small opacity-75"><i class="fa-solid fa-leaf me-1"></i>榮祥團隊 專屬海報空間</span>
+        </div>
+    `;
+}
+
+// ==========================================================================
+// 6. 視圖渲染與圖表 (Rendering & Charts)
+// ==========================================================================
 // 渲染整體頁面
 function renderPageData(data) {
     renderCategoryFilter(data);
@@ -240,14 +283,6 @@ function renderGridCards(data) {
 }
 
 // 海報預留佔位 HTML (Placeholder)
-function getPlaceholderHtml() {
-    return `
-        <div class="poster-placeholder">
-            <i class="fa-solid fa-image fs-1 mb-2 opacity-50"></i>
-            <span class="small opacity-75"><i class="fa-solid fa-leaf me-1"></i>榮祥團隊 專屬海報空間</span>
-        </div>
-    `;
-}
 
 // 渲染 DataTable.js 表格
 function renderDataTable(data) {
@@ -327,22 +362,10 @@ function renderChart(data) {
 }
 
 // 資料過濾邏輯 (搜尋與分類組合)
-function filterData() {
-    const keyword = $('#searchInput').val().toLowerCase().trim();
-    const selectedCat = $('.category-btn.active').data('category') || 'ALL';
 
-    const filtered = globalConceptsData.filter(item => {
-        const matchCat = (selectedCat === 'ALL') || (item.category === selectedCat);
-        const matchKeyword = (item.title.toLowerCase().includes(keyword)) || 
-                            (item.summary.toLowerCase().includes(keyword)) ||
-                            (item.content.toLowerCase().includes(keyword));
-        return matchCat && matchKeyword;
-    });
-
-    renderGridCards(filtered);
-    renderDataTable(filtered);
-}
-
+// ==========================================================================
+// 7. 互動操作與 Modal (Actions & Modals)
+// ==========================================================================
 // 開啟 Modal 呈現詳細頁文案
 function openDetailModal(conceptId) {
     const item = globalConceptsData.find(c => c.id === conceptId);

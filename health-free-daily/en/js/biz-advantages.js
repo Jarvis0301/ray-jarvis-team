@@ -1,4 +1,7 @@
 // Listen for the global AppReady event emitted by common.js
+// ==========================================================================
+// 3. 生命週期與初始化 (Lifecycle & Init)
+// ==========================================================================
 window.addEventListener('AppReady', function () {
     const STEP_DATA = {
         1: {

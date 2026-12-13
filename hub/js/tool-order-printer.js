@@ -2,6 +2,9 @@
 // 全域列印與手機版 PDF/明細下載模組 (order-printer.js)
 // ==========================================
 
+// ==========================================================================
+// 1. 剪貼簿複製輔助工具 (Clipboard Utilities)
+// ==========================================================================
 /**
  * 安全複製文字到剪貼簿（含非 HTTPS / LINE / FB 內建瀏覽器降級機制）
  */
@@ -39,6 +42,9 @@ function fallbackCopyText(text, successMsg, failMsg) {
     }
 }
 
+// ==========================================================================
+// 2. 訂單收據列印與行動端預覽 (Order Receipt Printing)
+// ==========================================================================
 function printOrderReceipt(orderData) {
     const { items, subtotal, shipping, shippingText, grandTotal, totalSV, rebate, currencySymbol, settings, dateStr } = orderData;
     const resolvedShippingText = shippingText || (shipping > 0 ? `${currencySymbol}${Math.round(shipping).toLocaleString()}` : "-");
@@ -275,6 +281,9 @@ function showMobileReceiptModal(orderData) {
     };
 }
 
+// ==========================================================================
+// 3. 分析報表列印與行動端預覽 (Analytics Report Printing)
+// ==========================================================================
 function printAnalyticsReport(reportData) {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isInAppBrowser = /Line|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);

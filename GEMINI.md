@@ -190,22 +190,22 @@
 
 ## 彈出視窗底部按鈕標準排版（Modal Footer，對齊 `hub/psn-persons.html`、`hub/crm-customers.html`）
 
-當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用可自動換行且右側群組永遠靠右的 Flex 結構，避免手機／平板換行後右側按鈕誤貼左側：
+當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用手機自動上下分段、平板／電腦左右對齊的 Flex 結構（手機版左側按鈕置於上側靠左，右側按鈕置於下側靠右）：
 
-- **外層 `<footer class="modal-footer ...">`**: `d-flex flex-wrap justify-content-between gap-2 p-3`
-- **左側群組**（輔助／轉換／補建按鈕）：`d-flex flex-wrap gap-2`（窄螢幕時靠左排列並自然換行）
-- **右側群組**（關閉／取消／編輯／儲存）：`d-flex gap-2 ms-auto`（透過 `ms-auto` 確保無論是否換行，皆固定靠右對齊）
+- **外層 `<footer class="modal-footer ...">`**: `d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3`
+- **左側群組**（輔助／轉換／補建按鈕）：`d-flex flex-wrap justify-content-start gap-2`（手機時置於上側靠左並自然換行）
+- **右側群組**（關閉／取消／編輯／儲存）：`d-flex justify-content-end gap-2 ms-sm-auto`（手機時置於下側靠右；平板／電腦時透過 `ms-sm-auto` 確保無論是否換行皆固定靠右對齊）
 
 ### 參考範例
 
 ```html
-<footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between gap-2 p-3">
-    <div class="d-flex flex-wrap gap-2">
+<footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+    <div class="d-flex flex-wrap justify-content-start gap-2">
         <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3">
             <i class="fa-solid fa-handshake me-1"></i>左側轉換／輔助鈕
         </button>
     </div>
-    <div class="d-flex gap-2 ms-auto">
+    <div class="d-flex justify-content-end gap-2 ms-sm-auto">
         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
             <i class="fa-solid fa-xmark me-1"></i>關閉
         </button>
@@ -281,5 +281,5 @@
 ## 統計圖表統一規範（`AppChart`）
 
 - **統一透過 `AppChart` 渲染（禁止裸寫 `new Chart(...)`）**：全站所有頁面（包含 `hub/`、`team/`、`team/en/`、`health-free-daily/`、`health-free-daily/en/`）之 Chart.js 圖表一律使用 [assets/js/chart.js](assets/js/chart.js) 提供的 `AppChart`（優先使用 `AppChart.createDoughnut`、`AppChart.createBar`、`AppChart.createLine`、`AppChart.createRadar`、`AppChart.createBarLineMixed`、`AppChart.createMultiLine` 等工廠方法搭配 `AppChart.render(...)`；遇特殊多軸／客製圖表亦須經 `AppChart.render(canvas, config)` 納管實例並引用 `AppChart.tokens`），**嚴禁**在業務頁面或 JS 中直接呼叫 `new Chart(...)`。
-- **占比圖表一律採用甜甜圈圖（Doughnut）**：全站比例／結構分布圖表統一採用 `AppChart.createDoughnut(...)`（預設 `cutout: '65%'`、支援 `centerKpi` 真圓心置中顯示總量或核心指標），不使用實心圓餅圖（`pie`）。
-- **「未填」、「未知」等缺漏分類一律使用灰色（Muted）**：統計圖表中凡屬 `未填`、`未填寫`、`未知`、`未設定`、`未分類`、`不詳`、`無資料`、`暫無資料`、`個資未知`、`中間未知` 或英文版 `Unfilled`、`Unknown`、`Unset`、`Unspecified`、`N/A`、`None` 等缺漏／不明項目，**一律以灰色（`AppChart.tokens.muted`，即 `#64748b`）** 呈現，不得分配調色盤彩色色塊；`AppChart` 已於底層自動攔截對應標籤並套用灰色。
+- **占比圖表一律採用甜甜圈圖（Doughnut），中央預設顯示該表統計總數**：全站比例／結構分布圖表統一採用 `AppChart.createDoughnut(...)`（預設 `cutout: '65%'`），且圓心預設顯示該表統計總數（中文預設 `總計`、英文預設 `Total`）；若有特殊需求需自訂或隱藏，可傳入 `centerKpi: { label, value }` 或 `centerKpi: false`，不使用實心圓餅圖（`pie`）。
+- **「未填」、「未知」、「未紀錄」等缺漏分類一律使用灰色（Muted）**：統計圖表中凡屬 `未填`、`未填寫`、`未知`、`未設定`、`未分類`、`未紀錄`、`未記錄`、`不詳`、`無資料`、`暫無資料`、`個資未知`、`中間未知` 或英文版 `Unfilled`、`Unknown`、`Unset`、`Unspecified`、`Unrecorded`、`N/A`、`None` 等缺漏／不明項目，**一律以灰色（`AppChart.tokens.muted`，即 `#64748b`）** 呈現，不得分配調色盤彩色色塊；`AppChart` 已於底層自動攔截對應標籤並套用灰色。
