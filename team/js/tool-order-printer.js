@@ -373,7 +373,7 @@ function printAnalyticsReport(reportData) {
 
         <div style="display: flex; gap: 15px; margin-bottom: 15px; align-items: center;">
             <div style="width: 50%; text-align: center; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #fafafa;">
-                <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #1e293b;"><i class="fa-solid fa-chart-column me-1"></i>2. 各系列採購數據 (${chart2.metric})</h4>
+                <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #1e293b;"><i class="fa-solid fa-chart-column me-1"></i>2. 各系列採購資料 (${chart2.metric})</h4>
                 <img src="${chart2.img}" style="max-width: 100%; max-height: 170px; object-fit: contain;">
             </div>
             <div style="width: 50%; text-align: center; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #fafafa;">
@@ -397,7 +397,7 @@ function printAnalyticsReport(reportData) {
         </div>
 
         <div style="margin-top: 15px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 6px;">
-            * 本報告數據依據當前選取之幣別/SV指標與動態統計結果自動繪製輸出。
+            * 本報告資料依據當前選取之幣別/SV指標與動態統計結果自動繪製輸出。
         </div>
     `;
 
@@ -453,7 +453,7 @@ function showMobileAnalyticsModal(reportData) {
                 <div class="mt-2 text-start">${chart1RowsHtml}</div>
             </div>
             <div class="col-12 col-md-6 text-center">
-                <h6 class="text-primary fw-bold mb-2">2. 各系列採購數據 (${chart2.metric})</h6>
+                <h6 class="text-primary fw-bold mb-2">2. 各系列採購資料 (${chart2.metric})</h6>
                 <img src="${chart2.img}" class="img-fluid rounded border p-1 bg-white" style="max-height: 180px;">
             </div>
             <div class="col-12 col-md-6 text-center">
@@ -475,7 +475,7 @@ function showMobileAnalyticsModal(reportData) {
     bsModal.show();
 
     document.getElementById('btnDownloadAnalyticsHtml').onclick = function () {
-        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>戰情報告_${dateStr}</title><style>body{font-family:sans-serif;padding:20px;background:#ffffff;color:#0f172a;} .card{background:#f8fafc;padding:15px;margin-bottom:15px;border-radius:8px;border:1px solid #e2e8f0;} img{max-width:100%;height:auto;}</style></head><body><h2>葡眾團隊 - 訂購戰情分析報告</h2><p>產生時間：${AppDate.now('full')}</p><hr><div class="card"><h3>1. 主系列占比 (${chart1.metric})</h3><img src="${chart1.img}"></div><div class="card"><h3>2. 各系列數據分佈 (${chart2.metric})</h3><img src="${chart2.img}"></div><div class="card"><h3>3. 型態數量統計</h3><img src="${chart3.img}"></div><div class="card"><h3>4. Top 5 單品</h3><img src="${chart4.img}"></div><div class="card"><h3>5. 雷達圖 (${chart5.metric})</h3><img src="${chart5.img}"></div></body></html>`;
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>戰情報告_${dateStr}</title><style>body{font-family:sans-serif;padding:20px;background:#ffffff;color:#0f172a;} .card{background:#f8fafc;padding:15px;margin-bottom:15px;border-radius:8px;border:1px solid #e2e8f0;} img{max-width:100%;height:auto;}</style></head><body><h2>葡眾團隊 - 訂購戰情分析報告</h2><p>產生時間：${AppDate.now('full')}</p><hr><div class="card"><h3>1. 主系列占比 (${chart1.metric})</h3><img src="${chart1.img}"></div><div class="card"><h3>2. 各系列資料分佈 (${chart2.metric})</h3><img src="${chart2.img}"></div><div class="card"><h3>3. 型態數量統計</h3><img src="${chart3.img}"></div><div class="card"><h3>4. Top 5 單品</h3><img src="${chart4.img}"></div><div class="card"><h3>5. 雷達圖 (${chart5.metric})</h3><img src="${chart5.img}"></div></body></html>`;
         const blob = new Blob([fullHtml], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');

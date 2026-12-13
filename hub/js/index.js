@@ -18,14 +18,22 @@ window.addEventListener('AppReady', async () => {
     await initApp();
 });
 
+function parsePageFromHash() {
+    const raw = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!raw) return '';
+    const qIdx = raw.indexOf('?');
+    const basePart = (qIdx >= 0 ? raw.slice(0, qIdx) : raw).replace(/\.html$/i, '');
+    const queryPart = qIdx >= 0 ? raw.slice(qIdx) : '';
+    if (!/^[a-z0-9_-]+$/i.test(basePart)) return '';
+    return `${basePart}.html${queryPart}`;
+}
+
 // 監聽瀏覽器上一頁 / 下一頁（Hash 變更）事件
 window.addEventListener('hashchange', function () {
-    const hashPage = sessionStorage.getItem(SESSION_NAME) + '.html';
-    if (hashPage) {
-        const currentIframeSrc = $('#portal-subpage-frame').attr('src');
-        if (currentIframeSrc !== hashPage) {
-            loadPage(hashPage);
-        }
+    const hashPage = parsePageFromHash() || 'home.html';
+    const currentIframeSrc = $('#portal-subpage-frame').attr('src');
+    if (currentIframeSrc !== hashPage) {
+        loadPage(hashPage, { fromHashChange: true });
     }
 });
 
@@ -40,11 +48,12 @@ async function initApp() {
     initLogoutModal();
     versionSwitch();
 
-    // 優先自 sessionStorage 或網址讀取上次瀏覽頁面
+    // 優先自網址 Hash 讀取，其次自 sessionStorage 恢復上次瀏覽頁面
+    const hashPage = parsePageFromHash();
     const savedLastPage = sessionStorage.getItem(SESSION_NAME);
-    const initialPage = (savedLastPage || 'home') + '.html';
+    const initialPage = hashPage || ((savedLastPage || 'home') + '.html');
     currentPageUrl = initialPage;
-    loadPage(initialPage);
+    loadPage(initialPage, { replaceHash: !hashPage, fromHashChange: !!hashPage });
 
     if (SPREADSHEET_ID) {
         await fetchGoogleSheetMenu();
@@ -70,7 +79,7 @@ async function fetchGoogleSheetMenu() {
 
         const rawRows = parsed.data.slice(1); // 略過第一行標題列
         if (!rawRows || rawRows.length === 0) {
-            throw new Error(`試算表『${SHEET_NAME}』工作表中未讀取到任何有效數據。`);
+            throw new Error(`試算表『${SHEET_NAME}』工作表中未讀取到任何有效資料。`);
         }
 
         const menuItems = parseMenusTable(rawRows);
@@ -108,7 +117,7 @@ function hasMenuPermission(requiredRole, userPerm) {
 
 /**
  * 依據 sys_menus 20 欄位定義進行解析
- * @param {Array} rows 試算表原始數據陣列
+ * @param {Array} rows 試算表原始資料陣列
  * @returns {Array} 清洗轉換後的選單物件陣列
  */
 function parseMenusTable(rows) {
@@ -313,18 +322,28 @@ function setActiveMenuItem(pageUrl) {
 // ==========================================================================
 // 5. iFrame 頁面切換與 JS 作用域完全隔離引擎
 // ==========================================================================
-function loadPage(pageUrl) {
+function loadPage(pageUrl, options = {}) {
     if (!pageUrl || pageUrl === '#') return;
-    const cleanUrl = pageUrl.split('?')[0].split('#')[0];
+    const qIdx = pageUrl.indexOf('?');
+    const cleanUrl = (qIdx >= 0 ? pageUrl.slice(0, qIdx) : pageUrl).split('#')[0];
+    const queryPart = qIdx >= 0 ? pageUrl.slice(qIdx).split('#')[0] : '';
 
     currentPageUrl = pageUrl;
     $('#portalSidebar').removeClass('mobile-open');
 
     setActiveMenuItem(cleanUrl);
 
-    let page = cleanUrl.split('.')[0];
+    let page = cleanUrl.replace(/\.html$/i, '');
     if (page) {
         sessionStorage.setItem(SESSION_NAME, page);
+        const targetHash = `#${page}${queryPart}`;
+        if (!options.fromHashChange && window.location.hash !== targetHash) {
+            if (options.replaceHash) {
+                history.replaceState(null, '', targetHash);
+            } else {
+                window.location.hash = targetHash;
+            }
+        }
     }
 
     const $container = $('#pageContentContainer');

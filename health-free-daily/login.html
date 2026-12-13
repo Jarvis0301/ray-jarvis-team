@@ -16,8 +16,6 @@
 
         <link rel="stylesheet" href="../assets/css/common.css">
 
-        <script src="./js/index.js" defer></script>
-
         <link rel="stylesheet" href="./css/index.css">
 
         <script>
@@ -103,6 +101,13 @@
                     }
                 }
 
+                if (!rawSession) {
+                    $('#btnHubVersion').hide();
+                    $('#btnLoginLogout').addClass('d-none');
+                } else {
+                    $('#btnLoginLogout').removeClass('d-none');
+                }
+
                 let matchedBtn = null;
 
                 // 1. 比對當前網址路徑，尋找對應的版本按鈕
@@ -135,8 +140,8 @@
                     // 更新主按鈕的內容與配色類別 (如 btn-green-subtle / btn-blue-subtle / btn-purple-subtle)
                     if (mainBtn) {
                         const colorBtnClass = Array.from(matchedBtn.classList).find(c => c.startsWith('btn-') && c.endsWith('-subtle'));
-                        const colorTextClass = "text-" + colorBtnClass.split("-")[1].toString();
                         if (colorBtnClass) {
+                            const colorTextClass = "text-" + colorBtnClass.split("-")[1];
                             mainBtn.className = mainBtn.className.replace(/btn-[a-z]+-subtle/g, colorBtnClass);
                             badgeSpan.className = badgeSpan.className.replace(/text-[a-z]+/g, colorTextClass);
                         }
@@ -199,8 +204,8 @@
                         </div>
                     </div>
 
-                    <!-- 登出按鈕 -->
-                    <button class="btn btn-outline-danger btn-sm" onclick="window.uvacoLogout()">
+                    <!-- 登出按鈕（僅於已存在登入階段時顯示） -->
+                    <button id="btnLoginLogout" class="btn btn-outline-danger btn-sm d-none" onclick="window.uvacoLogout()">
                         <i class="fa-solid fa-right-from-bracket me-1"></i>登出
                     </button>
                 </div>

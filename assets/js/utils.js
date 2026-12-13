@@ -4,6 +4,19 @@
 // ==========================================================================
 
 /**
+ * HTML 特殊字元跳脫工具（防範 XSS 與模板破版）
+ */
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
  * 試算表欄位索引安全取值器 (0-Based 絕對物理順序)
  */
 function getVal(row, colIndex, defaultVal = '') {

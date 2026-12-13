@@ -10686,6 +10686,29 @@ input[type=number] {
 .modal-footer {
   border-top: 1px solid var(--uvaco-border);
   padding: 0.85rem 1.25rem;
+  gap: 0.5rem;
+}
+
+.modal-footer > * {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .modal-footer > div:not(.d-none),
+  .modal-footer > span:not(.d-none) {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .modal-footer > div:not(.d-none) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 auto !important;
+  }
 }
 
 .modal-dialog .modal-body {

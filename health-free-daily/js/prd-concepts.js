@@ -11,9 +11,8 @@ AppDialog.alert範例：
 // ==========================================================================
 // 1. 核心常數與試算表設定 (Constants & Config)
 // ==========================================================================
-// 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
-const SPREADSHEET_ID = '1YOUR_GOOGLE_SHEET_ID_HERE'; 
-const SHEET_NAME = 'HealthConcepts';
+const SPREADSHEET_ID = APP_CONFIG.SHEETS.PRD;
+const SHEET_NAME = APP_CONFIG.SHEET_NAMES.PRD.COPYWRITINGS;
 
 // 預設備用演示資料 (當 Google 試算表尚未設定或抓取失敗時自動啟用，確保系統永不卡死)
 const demoMockData = [
@@ -37,7 +36,7 @@ const demoMockData = [
         summary: "長期熬夜、壓力大導致體力透支？除了咖啡因，您更需要了解樟芝酸、酵母B群與Q10在細胞能量代謝中的關鍵角色。",
         content: "<p>許多上班族依賴高劑量咖啡因提神，但這只是預支體力。要真正恢復精神，必須從細胞線粒體的能量合成（ATP）入手。</p><h5>樟芝與靈芝的三萜類防護</h5><p>國寶級菇菌類含有豐富的三萜類與多醣體，能輔助身體應對環境壓力，滋補強身，維持極佳元氣。</p>",
         date: "2026-02-12",
-        author: "Jarvis 數據分析師",
+        author: "Jarvis 資料分析師",
         readTime: "3 分鐘",
         isActive: true
     },
@@ -120,55 +119,50 @@ function bindUIEvents() {
 // ==========================================================================
 // 4. 資料讀取與解析 (Data Fetch & Parse)
 // ==========================================================================
-// 載入 Google 試算表資料 (使用 PapaParse + gviz API)
-function loadSheetData() {
-    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
-
-    Papa.parse(gvizUrl, {
-        download: true,
-        header: true,
-        skipEmptyLines: true,
-        complete: function(results) {
-            if (results.data && results.data.length > 0) {
-                globalConceptsData = normalizeSheetData(results.data);
-            } else {
-                globalConceptsData = demoMockData;
-            }
-            renderPageData(globalConceptsData);
-            checkUrlParamDetail();
-        },
-        error: function(err) {
-            console.warn('Google 試算表載入失敗，切換至備用演示數據：', err);
-            globalConceptsData = demoMockData;
-            renderPageData(globalConceptsData);
-            checkUrlParamDetail();
-        }
-    });
+// 載入 Google 試算表資料 (對接 04_產品 -> 行銷文案)
+async function loadSheetData() {
+    try {
+        const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+        const parsed = normalizeSheetData(rawRows);
+        globalConceptsData = parsed.length > 0 ? parsed : demoMockData;
+    } catch (err) {
+        console.warn('Google 試算表載入失敗，切換至備用展示資料：', err);
+        globalConceptsData = demoMockData;
+    }
+    renderPageData(globalConceptsData);
+    checkUrlParamDetail();
 }
 
-// 欄位解耦適配器 (Schema Decoupling Adapter Pattern)
-function normalizeSheetData(rawData) {
-    return rawData.map((row, index) => {
-        const keys = Object.keys(row);
-        const getVal = (possibleNames) => {
-            const matchedKey = keys.find(k => possibleNames.some(p => k.trim().toLowerCase() === p.toLowerCase() || k.trim().includes(p)));
-            return matchedKey ? row[matchedKey].trim() : '';
-        };
+window.fetchGoogleSheetsData = loadSheetData;
 
-        const isActiveVal = getVal(['有效', 'IsActive', '狀態', '顯示']);
-        const isActive = !(isActiveVal === '0' || isActiveVal.toUpperCase() === 'FALSE' || isActiveVal === '否');
+// 依 04_產品 -> 行銷文案 13 欄位標準解析
+function normalizeSheetData(rawRows) {
+    if (!Array.isArray(rawRows)) return [];
+    return rawRows.map((r, index) => {
+        const isActiveVal = getVal(r, 8, 'Y').toUpperCase();
+        const isActive = !(isActiveVal === '0' || isActiveVal === 'FALSE' || isActiveVal === 'N' || isActiveVal === '否');
+        const title = getVal(r, 2, '');
+        const rawContent = getVal(r, 3, '');
+        const plainText = rawContent.replace(/<[^>]+>/g, '').trim();
+        const summary = plainText.length > 90 ? `${plainText.slice(0, 90)}...` : plainText;
+        const rawDate = getVal(r, 12, '') || getVal(r, 10, '');
+        const dateOnly = rawDate ? rawDate.replace(/\//g, '-').slice(0, 10) : '2026-01-01';
+        const readMinutes = Math.max(1, Math.ceil(plainText.length / 220));
+        const imgRaw = getVal(r, 4, '');
+        const driveMatch = imgRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || imgRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const posterUrl = driveMatch ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}` : imgRaw;
 
         return {
-            id: getVal(['ID', '編號', '序號']) || `concept-${index + 1}`,
-            title: getVal(['標題', 'Title', '文章標題', '名稱']) || '未命名保健主題',
-            category: getVal(['分類', 'Category', '類別', '主題']) || '養生觀念',
-            posterUrl: getVal(['海報圖片', '圖片', 'Poster', 'Image', '海報連結']) || '',
-            summary: getVal(['摘要', 'Summary', '大綱', '簡介']) || '',
-            content: getVal(['內文', 'Content', '詳細內容', '文章內容']) || '',
-            date: getVal(['日期', 'Date', '發布日期']) || '2026-01-01',
-            author: getVal(['作者', 'Author', '撰寫者']) || '榮祥團隊健康顧問',
-            readTime: getVal(['閱讀時間', 'ReadTime', '時長']) || '3 分鐘',
-            isActive: isActive
+            id: getVal(r, 0, `concept-${index + 1}`),
+            title: title || '未命名保健主題',
+            category: getVal(r, 6, '') || getVal(r, 5, '養生觀念'),
+            posterUrl: posterUrl,
+            summary: summary,
+            content: rawContent ? `<p>${escapeHtml(rawContent).replace(/\n/g, '<br>')}</p>` : '',
+            date: dateOnly,
+            author: getVal(r, 9, '榮祥團隊健康顧問'),
+            readTime: `${readMinutes} 分鐘`,
+            isActive: isActive && Boolean(title)
         };
     }).filter(item => item.isActive);
 }
@@ -385,7 +379,7 @@ function openDetailModal(conceptId) {
         posterImg.addClass('d-none');
     }
 
-    // 更新網址 Query String (不刷新頁面，方便直接分享 URL)
+    // 更新網址 Query String (不重新整理頁面，方便直接分享 URL)
     const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?id=' + item.id;
     window.history.pushState({ path: newUrl }, '', newUrl);
 

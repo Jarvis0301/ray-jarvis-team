@@ -312,7 +312,7 @@ const AppDate = (function () {
                     return row.calc_month;
                 }
 
-                // 2. 落在補業績窗口內 (結業績日 20:00:01 ~ 補業績日 20:00:00)
+                // 2. 落在補業績時段內 (結業績日 20:00:01 ~ 補業績日 20:00:00)
                 if (targetTs > closeTs && targetTs <= suppTs) {
                     // 僅有資格符合者能算當月，其餘一律推入次月
                     return isSupplementAllowed ? row.calc_month : this._getNextMonth(row.calc_month);

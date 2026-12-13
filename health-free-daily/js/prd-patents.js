@@ -8,8 +8,9 @@ AppDialog.alert範例：
     });
 」 */
 
-// 1. Google 試算表 ID（請在此替換為實體 ID；若留空自動切換備援庫）
-let SPREADSHEET_ID = '1ee1emaa3wyn704eoU10lEJT0F4Ui3DbIYEEjG80RGSo';
+// 1. Google 試算表 ID（統一引用 APP_CONFIG.SHEETS.PRD -> 專利主檔）
+const SPREADSHEET_ID = APP_CONFIG.SHEETS.PRD;
+const SHEET_NAME = APP_CONFIG.SHEET_NAMES.PRD.PATENTS;
 
 // 全域狀態庫
 const appState = {
@@ -127,24 +128,20 @@ window.addEventListener('AppReady', async () => {
     renderPatents();
 });
 
-// 5. 使用 PapaParse 解析 Google Sheets 數據 (GViz CSV API, 不綁定英文表頭)
+// 5. 使用 PapaParse 解析 Google Sheets 資料 (對接 04_產品 -> 專利主檔)
 async function fetchGoogleSheetsData() {
     try {
         document.getElementById('syncStatus').innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>專利資料同步中...';
 
-        // 並行抓取 2 個工作表：【專利類型】與【產品專利】
-        const [typeData, patentsData] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID, '專利類型'),
-            fetchGoogleSheetCsv(SPREADSHEET_ID, '產品專利')
-        ]);
-
-        if (typeData && typeData.length > 0) {
-            appState.typeList = parseTypeRows(typeData);
-            renderTypeFilterButtons();
-        }
+        const patentsData = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
 
         if (patentsData && patentsData.length > 0) {
-            appState.patents = mapPatentRows(patentsData);
+            const parsedPatents = mapPatentRows(patentsData);
+            if (parsedPatents.length > 0) {
+                appState.patents = parsedPatents;
+                appState.typeList = buildTypeListFromPatents(parsedPatents);
+                renderTypeFilterButtons();
+            }
         }
 
         document.getElementById('syncStatus').innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>雲端資料同步完成';
@@ -154,41 +151,60 @@ async function fetchGoogleSheetsData() {
     }
 }
 
-// 6. 轉換【專利類型】工作表列資料 (不綁定表頭, 依據索引存取)
-function parseTypeRows(rows) {
+// 6. 由專利主檔動態彙整分類清單
+function buildTypeListFromPatents(patents) {
+    const iconMap = {
+        '發明專利': { icon: 'fa-solid fa-microchip', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)' },
+        'SNQ 國家品質標章': { icon: 'fa-solid fa-medal', color: '#34d399', bg: 'rgba(52, 211, 153, 0.15)' },
+        '金牌': { icon: 'fa-solid fa-trophy', color: '#facc15', bg: 'rgba(234, 179, 8, 0.15)' },
+        '其他': { icon: 'fa-solid fa-certificate', color: '#c084fc', bg: 'rgba(168, 85, 247, 0.15)' }
+    };
     const types = [{ code: 'all', name: '全部', icon: 'fa-solid fa-border-all', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' }];
+    const seen = new Set();
 
-    rows.forEach(r => {
-        const code = (r[0] || '').trim();
-        const name = (r[1] || '').trim();
-        const nameEn = (r[2] || '').trim();
-        const icon = (r[3] || 'fa-solid fa-certificate').trim();
-        const color = (r[4] || '#34d399').trim();
-        const bg = (r[5] || 'rgba(16, 185, 129, 0.15)').trim();
-
-        if (code) {
-            types.push({ code, name, nameEn, icon, color, bg });
+    patents.forEach(p => {
+        if (p.category && !seen.has(p.category)) {
+            seen.add(p.category);
+            const meta = iconMap[p.category] || iconMap['其他'];
+            types.push({ code: p.category, name: p.category, icon: meta.icon, color: meta.color, bg: meta.bg });
         }
     });
 
     return types.length > 1 ? types : defaultTypeList;
 }
 
-// 7. 轉換【產品專利】工作表列資料 (不綁定表頭, 依據索引存取)
+// 7. 轉換【專利主檔】工作表列資料 (對齊 04_產品 15 欄位)
 function mapPatentRows(rows) {
-    return rows.map(r => ({
-        id: (r[0] || '').trim(),
-        category: (r[1] || '').trim(),
-        title: (r[2] || '').trim(),
-        patentNo: (r[3] || '').trim(),
-        imgUrl: parseGoogleDriveUrl((r[4] || '').trim()),
-        desc: (r[5] || '').trim(),
-        feature1: (r[6] || '').trim(),
-        feature2: (r[7] || '').trim(),
-        feature3: (r[8] || '').trim(),
-        awardBadge: (r[9] || '').trim(),
-        detailDesc: (r[10] || '').trim()
-    })).filter(item => item.id !== '' && item.title !== '');
+    return rows.map((r, idx) => {
+        const isActiveVal = getVal(r, 10, 'Y').toUpperCase();
+        const isActive = !(isActiveVal === 'N' || isActiveVal === 'FALSE' || isActiveVal === '0' || isActiveVal === '否');
+        const patentNo = getVal(r, 1, '');
+        const titleZh = getVal(r, 2, '');
+        const titleEn = getVal(r, 3, '');
+        const countryOrOrg = getVal(r, 4, '台灣');
+        const patentType = getVal(r, 5, '發明專利') || '發明專利';
+        const imgRaw = getVal(r, 7, '') || getVal(r, 6, '');
+        const issueDate = getVal(r, 8, '');
+        const sortOrder = parseInt(getVal(r, 9, String(idx + 1)), 10) || (idx + 1);
+
+        return {
+            id: getVal(r, 0, `PAT-${idx + 1}`),
+            category: patentType,
+            title: titleZh || titleEn,
+            patentNo: patentNo ? `證書／專利字號：${patentNo}` : countryOrOrg,
+            imgUrl: parseGoogleDriveUrl(imgRaw),
+            desc: titleEn || `${countryOrOrg}｜${patentType}`,
+            feature1: countryOrOrg ? `發證單位／國家：${countryOrOrg}` : '',
+            feature2: issueDate ? `獲頒／公告日期：${issueDate}` : '',
+            feature3: patentNo ? `官方登錄編號：${patentNo}` : '',
+            awardBadge: patentType,
+            detailDesc: [titleZh, titleEn, countryOrOrg ? `發證單位：${countryOrOrg}` : '', patentNo ? `字號：${patentNo}` : '', issueDate ? `日期：${issueDate}` : ''].filter(Boolean).join('｜'),
+            sortOrder,
+            isActive
+        };
+    })
+        .filter(item => item.isActive && item.id !== '' && item.title !== '')
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 // 8. Google Drive 圖片分享網址智慧轉化為 CDN 直連網址

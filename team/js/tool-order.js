@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * 訂購試算與戰情數據控制台 (tool-order.js)
+ * 訂購試算與戰情資料控制台 (tool-order.js)
  * 專為榮祥團隊 (Ray's Team) 量身打造之商品採購、雙國配送運費與點數速算引擎
  * ============================================================================
  */
@@ -92,7 +92,7 @@ async function initApp() {
 }
 
 // ==========================================
-// 4. 解析 Google Sheets 數據 (解耦合載入)
+// 4. 解析 Google Sheets 資料 (解耦合載入)
 // ==========================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
@@ -1370,7 +1370,7 @@ function updateAllChartsData() {
         }
     }));
 
-    // 圖表 2：各系列採購數據
+    // 圖表 2：各系列採購資料
     const chartBarUnit = getUnitString(chartBarMetric);
     chartSeriesCombinedBarInstance = AppChart.render('chartSeriesCombinedBar', AppChart.createBar({
         labels: mainCats.map(c => `${c.code} ${c.name}`),
@@ -1771,7 +1771,7 @@ function exportOrderToPDF() {
 }
 
 // ==========================================
-// 12. 戰情數據報表列印 (防禦型 Canvas 萃取)
+// 12. 戰情資料報表列印 (防禦型 Canvas 萃取)
 // ==========================================
 function exportAnalyticsReport() {
     const $btn =$('#btnPrintAnalytics');

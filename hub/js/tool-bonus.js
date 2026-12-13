@@ -799,7 +799,7 @@ function updateBonusChart(data, grossTotal = 0) {
 
 /**
  * 清空所有參數設定（重設為 0，下線重設為 1 位 0 SV 會員）
- * @param {boolean} isSilent 是否靜默重置（進入頁面初始時不彈 Toast）
+ * @param {boolean} isSilent 是否靜默重設（進入頁面初始時不彈 Toast）
  */
 function resetAllParams(isSilent = false) {
     $(".scenario-btn").removeClass("active");

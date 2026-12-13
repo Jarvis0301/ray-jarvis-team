@@ -70,7 +70,7 @@ const AppCalc = {
     /**
      * 自動拆盒需求計算 (Auto-Unbox Logic)
      * @param {number} demandQty 欲出貨的散裝數量
-     * @param {number} currentPieces 目前在線散裝數 (pieces_qty)
+     * @param {number} currentPieces 目前現有散裝數 (pieces_qty)
      * @param {number} piecesPerBox 單盒內含散件數 (N)
      * @param {number} availableBoxes 目前可用整盒存量 (quantity)
      */

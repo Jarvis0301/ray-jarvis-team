@@ -105,14 +105,23 @@ window.addEventListener('AppReady', async () => {
     await initApp();
 });
 
+function parsePageFromHash() {
+    const raw = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!raw) return '';
+    const qIdx = raw.indexOf('?');
+    const basePart = (qIdx >= 0 ? raw.slice(0, qIdx) : raw).replace(/^en\//i, '').replace(/\.html$/i, '');
+    const queryPart = qIdx >= 0 ? raw.slice(qIdx) : '';
+    if (!/^[a-z0-9_-]+$/i.test(basePart)) return '';
+    return `${basePart}.html${queryPart}`;
+}
+
 // 監聽瀏覽器上一頁 / 下一頁（Hash 變更）事件
 window.addEventListener('hashchange', function () {
-    const savedPage = sessionStorage.getItem(SESSION_NAME);
-    if (!savedPage) return;
-    const hashPage = getResolvedPageUrl(savedPage + '.html');
+    const hashPage = parsePageFromHash() || 'home.html';
+    const resolvedSrc = getResolvedPageUrl(hashPage);
     const currentIframeSrc = $('#portal-subpage-frame').attr('src');
-    if (currentIframeSrc !== hashPage) {
-        loadPage(hashPage);
+    if (currentIframeSrc !== resolvedSrc) {
+        loadPage(hashPage, { fromHashChange: true });
     }
 });
 
@@ -128,11 +137,12 @@ async function initApp() {
     versionSwitch();
     updatePortalShellI18n(); // 初始化外框雙語字串
 
-    // 優先自 sessionStorage 或網址讀取上次瀏覽頁面
+    // 優先自網址 Hash 讀取，其次自 sessionStorage 恢復上次瀏覽頁面
+    const hashPage = parsePageFromHash();
     const savedLastPage = sessionStorage.getItem(SESSION_NAME);
-    const initialPage = (savedLastPage || 'home') + '.html';
+    const initialPage = hashPage || ((savedLastPage || 'home') + '.html');
     currentPageUrl = initialPage.replace(/^en\//, '');
-    loadPage(currentPageUrl);
+    loadPage(currentPageUrl, { replaceHash: !hashPage, fromHashChange: !!hashPage });
 
     if (SPREADSHEET_ID) {
         await fetchGoogleSheetMenu();
@@ -158,7 +168,7 @@ async function fetchGoogleSheetMenu() {
 
         const rawRows = parsed.data.slice(1); // 略過第一行標題列
         if (!rawRows || rawRows.length === 0) {
-            throw new Error(`試算表『${SHEET_NAME}』工作表中未讀取到任何有效數據。`);
+            throw new Error(`試算表『${SHEET_NAME}』工作表中未讀取到任何有效資料。`);
         }
 
         const menuItems = parseMenusTable(rawRows);
@@ -197,7 +207,7 @@ function hasMenuPermission(requiredRole, userPerm) {
 
 /**
  * 依據 sys_menus 20 欄位定義進行解析
- * @param {Array} rows 試算表原始數據陣列
+ * @param {Array} rows 試算表原始資料陣列
  * @returns {Array} 清洗轉換後的選單物件陣列
  */
 function parseMenusTable(rows) {
@@ -401,19 +411,31 @@ function setActiveMenuItem(pageUrl) {
 // ==========================================================================
 // 5. iFrame 頁面切換與 JS 作用域完全隔離引擎
 // ==========================================================================
-function loadPage(pageUrl) {
+function loadPage(pageUrl, options = {}) {
     if (!pageUrl || pageUrl === '#') return;
 
     // 1. 純化為基礎檔名 (去除 en/ 前綴)，供狀態記憶與選單高亮
     const basePageUrl = pageUrl.replace(/^en\//, '');
+    const qIdx = basePageUrl.indexOf('?');
+    const cleanUrl = (qIdx >= 0 ? basePageUrl.slice(0, qIdx) : basePageUrl).split('#')[0];
+    const queryPart = qIdx >= 0 ? basePageUrl.slice(qIdx).split('#')[0] : '';
+
     currentPageUrl = basePageUrl;
     $('#portalSidebar').removeClass('mobile-open');
 
-    setActiveMenuItem(basePageUrl);
+    setActiveMenuItem(cleanUrl);
 
-    let page = basePageUrl.split('.')[0];
+    let page = cleanUrl.replace(/\.html$/i, '');
     if (page) {
         sessionStorage.setItem(SESSION_NAME, page);
+        const targetHash = `#${page}${queryPart}`;
+        if (!options.fromHashChange && window.location.hash !== targetHash) {
+            if (options.replaceHash) {
+                history.replaceState(null, '', targetHash);
+            } else {
+                window.location.hash = targetHash;
+            }
+        }
     }
 
     // 2. 依當前語系動態解析實際子頁面路徑 (中文: xxx.html | 英文: en/xxx.html)
@@ -829,7 +851,7 @@ function showErrorNotice(msg) {
 }
 
 /**
- * 門戶原頁無刷新切換語系控制器 (縮排 4 個空白)
+ * 門戶原頁免重載切換語系控制器 (縮排 4 個空白)
  */
 function switchLanguage() {
     // 1. 切換語系狀態並寫入 LocalStorage 快取
@@ -846,12 +868,12 @@ function switchLanguage() {
         processAndRenderMenu(cachedMenuItems);
     }
 
-    // 4. 原頁使用現有 loadPage 加載對應語系之子頁面
+    // 4. 原頁使用現有 loadPage 載入對應語系之子頁面
     loadPage(currentPageUrl);
 }
 
 /**
- * 刷新版本主按鈕的標籤
+ * 更新版本主按鈕的標籤
  */
 function refreshVersionDropdownLabel() {
     const t = I18N_SHELL[currentLang] || I18N_SHELL['zh-TW'];

@@ -176,8 +176,8 @@ function parseStocksTable(rows) {
             product_id: getVal(r, 2, 'PRD-0101-01'),                          // Col 2: product_id
             batch_no: getVal(r, 3, ''),                                       // Col 3: batch_no
             expiry_date: getVal(r, 4, ''),                                    // Col 4: expiry_date
-            quantity: qty,                                                    // Col 5: quantity (在線整盒)
-            pieces_qty: pieces,                                               // Col 6: pieces_qty (在線散裝)
+            quantity: qty,                                                    // Col 5: quantity (現有整盒)
+            pieces_qty: pieces,                                               // Col 6: pieces_qty (現有散裝)
             reserved_qty: reserved,                                           // Col 7: reserved_qty (整盒預扣)
             reserved_pieces_qty: reservedPieces,                               // Col 8: reserved_pieces_qty (散裝預扣)
             available_qty: calcAvail,                                         // Col 9: available_qty (可用整盒)
@@ -503,7 +503,7 @@ function formatStockRow(s) {
 }
 
 // ==========================================================================
-// 8. 視覺化圖表渲染 (8 張戰術圖表，懸浮皆顯示精準數據與百分比)
+// 8. 視覺化圖表渲染 (8 張戰術圖表，懸浮皆顯示精準資料與百分比)
 // ==========================================================================
 function renderTacticalCharts() {
     const filtered = getFilteredStocks();
@@ -599,7 +599,7 @@ function renderTacticalCharts() {
         yStepInteger: false
     }));
 
-    // 6. 在線 SV 點數池 Top 5 (水平長條圖)
+    // 6. 現有 SV 點數池 Top 5 (水平長條圖)
     const prdSv = {};
     filtered.forEach(s => {
         const name = getProductShortName(s.product_id);
@@ -611,7 +611,7 @@ function renderTacticalCharts() {
     AppChart.render('chartProductSv', AppChart.createBar({
         labels: sortedPrd.map(item => item[0]),
         data: sortedPrd.map(item => item[1]),
-        datasetLabel: '在線 SV',
+        datasetLabel: '現有 SV',
         colors: '#38bdf8',
         isHorizontal: true,
         unit: 'SV',
@@ -900,7 +900,7 @@ async function saveStockItem() {
         if (modalInstance) modalInstance.hide();
 
         refreshView();
-        AppToast.success(`庫存批號【${id}】雙軌數據儲存成功！`);
+        AppToast.success(`庫存批號【${id}】雙軌資料儲存成功！`);
     } catch (err) {
         AppToast.error("庫存批號儲存失敗: " + err.message);
     } finally {

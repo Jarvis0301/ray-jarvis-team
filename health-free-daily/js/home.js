@@ -8,27 +8,23 @@ AppDialog.alert範例：
     });
 」 */
 
-// 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
 // ==========================================================================
 // 1. 核心常數與試算表設定 (Constants & Config)
 // ==========================================================================
-const SPREADSHEET_ID = '1YOUR_GOOGLE_SHEET_ID_HERE'; 
+const SPREADSHEET_ID = APP_CONFIG.SHEETS.RES;
+const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.EVENTS;
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 // ==========================================================================
-// 3. 生命週期與初始化 (Lifecycle & Init)
+// 2. 生命週期與初始化 (Lifecycle & Init)
 // ==========================================================================
-window.addEventListener('AppReady', function() {
-    // 1. 初始化 DataTable.js 最新動態表格
-    $('#tableEvents').DataTable({
-        "language": {
-            "url": "https://cdn.datatables.net/plug-ins/1.13.7/i18n/zh-TW.json"
-        },
-        "pageLength": 5,
-        "lengthChange": false,
-        "searching": true,
-        "ordering": true,
-        "info": false
+window.addEventListener('AppReady', async function () {
+    // 1. 初始化 DataTable.js 最新動態表格（沿用 common.js 全域語系與預設設定）
+    let dataTableEvents = $('#tableEvents').DataTable({
+        pageLength: 5,
+        lengthChange: false,
+        searching: true,
+        ordering: true,
+        info: false
     });
 
     // 2. 初始化 Chart.js 健康防護矩陣雷達圖
@@ -45,21 +41,57 @@ window.addEventListener('AppReady', function() {
         }));
     }
 
-    // 3. PapaParse / Google 試算表資料解耦介面預留 (以 gviz/CSV 格式異步抓取動態)
-    function fetchGoogleSheetNews(sheetId) {
-        const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=LatestNews`;
-        Papa.parse(sheetUrl, {
-            download: true,
-            header: true,
-            complete: function(results) {
-                const data = results.data;
-            },
-            error: function(err) {
-                console.warn("未設定動態試算表 ID，採用預設靜態資料庫展示。");
+    // 3. 讀取 07_資源 -> 活動講座（APP_CONFIG.SHEETS.RES）
+    async function fetchGoogleSheetsData() {
+        try {
+            const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+            const rowsData = (rawRows || [])
+                .map(r => {
+                    const title = getVal(r, 4, '');
+                    if (!title) return null;
+                    const region = getVal(r, 1, '線上');
+                    const evtType = getVal(r, 5, '活動講座');
+                    const startStr = getVal(r, 12, '');
+                    const dateOnly = startStr ? startStr.replace(/\//g, '-').slice(0, 10) : '--';
+                    const location = getVal(r, 14, '') || region;
+                    const status = getVal(r, 21, '報名中');
+                    const isOpen = !['已結束', '已取消', 'CLOSED', 'CANCELLED'].includes(status.toUpperCase());
+
+                    return {
+                        date: escapeHtml(dateOnly),
+                        category: `<span class="badge badge-primary-subtle">${escapeHtml(evtType)}</span>`,
+                        title: escapeHtml(title),
+                        location: escapeHtml(location),
+                        status: isOpen
+                            ? `<a href="evt-events.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen-to-square me-1"></i>${escapeHtml(status || '報名中')}</a>`
+                            : `<span class="badge badge-secondary-subtle">${escapeHtml(status)}</span>`
+                    };
+                })
+                .filter(Boolean);
+
+            if (rowsData.length > 0) {
+                dataTableEvents = $('#tableEvents').DataTable({
+                    destroy: true,
+                    pageLength: 5,
+                    lengthChange: false,
+                    searching: true,
+                    ordering: true,
+                    info: false,
+                    data: rowsData,
+                    columns: [
+                        { data: 'date' },
+                        { data: 'category' },
+                        { data: 'title' },
+                        { data: 'location' },
+                        { data: 'status', orderable: false }
+                    ]
+                });
             }
-        });
+        } catch (err) {
+            console.warn('活動講座雲端資料載入失敗，保留預設靜態內容：', err);
+        }
     }
 
-    // 呼叫試算表更新介面 (發布時帶入正式工作表 ID)
-    fetchGoogleSheetNews(SPREADSHEET_ID);
+    window.fetchGoogleSheetsData = fetchGoogleSheetsData;
+    await fetchGoogleSheetsData();
 });

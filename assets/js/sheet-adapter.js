@@ -9,7 +9,7 @@ const SheetAdapter = (function() {
     function showLoading(action, sheetName) {
         const actionMap = {
             'CREATE': { title: '<i class="fa-solid fa-cloud-arrow-up text-success"></i> 正在雲端新增資料...', desc: `目標工作表：${sheetName}` },
-            'UPDATE': { title: '<i class="fa-solid fa-arrows-rotate text-primary"></i> 正在更新試算表數據...', desc: `目標工作表：${sheetName}` },
+            'UPDATE': { title: '<i class="fa-solid fa-arrows-rotate text-primary"></i> 正在更新試算表資料...', desc: `目標工作表：${sheetName}` },
             'DELETE': { title: '<i class="fa-solid fa-trash-can text-danger"></i> 正在自雲端刪除節點...', desc: `目標工作表：${sheetName}` }
         };
         const config = actionMap[action] || { title: '<i class="fa-solid fa-spinner fa-spin"></i> 處理中...', desc: '正在與伺服器同步' };

@@ -59,7 +59,7 @@ async function fetchGoogleSheetsData() {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.MENUS);
 
         if (!rawRows || rawRows.length === 0) {
-            throw new Error('試算表『選單架構』工作表中未讀取到任何有效數據。');
+            throw new Error('試算表『選單架構』工作表中未讀取到任何有效資料。');
         }
 
         const parsedMenus = parseMenusTable(rawRows);

@@ -45,7 +45,7 @@ window.addEventListener('AppReady', function () {
     // 3. 啟動馬來西亞拓荒倒數計時器
     initMissionCountdown();
 
-    // 4. 刷新按鈕事件
+    // 4. 重新整理按鈕事件
     $('#btnRefreshHub').on('click', function () {
         const $btn = $(this);
         $btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>同步中...');

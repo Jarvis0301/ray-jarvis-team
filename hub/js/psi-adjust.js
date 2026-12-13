@@ -145,7 +145,7 @@ function renderAdjTypeHint(type) {
         '跨倉調撥': {
             icon: 'fa-solid fa-truck-ramp-box',
             badgeClass: 'alert-info',
-            text: '來源倉扣庫、目的倉增庫。<br>雙倉不可相同且數量不可超過在線可用存量。'
+            text: '來源倉扣庫、目的倉增庫。<br>雙倉不可相同且數量不可超過現有可用存量。'
         },
         '盤盈': {
             icon: 'fa-solid fa-arrow-trend-up',
@@ -155,22 +155,22 @@ function renderAdjTypeHint(type) {
         '盤虧': {
             icon: 'fa-solid fa-arrow-trend-down',
             badgeClass: 'alert-danger',
-            text: '實盤短少除帳，自庫存扣減。<br>扣減數量不可超過在線存量。'
+            text: '實盤短少除帳，自庫存扣減。<br>扣減數量不可超過現有存量。'
         },
         '破損過期': {
             icon: 'fa-solid fa-triangle-exclamation',
             badgeClass: 'alert-accent',
-            text: '包裝破損滲漏或過期除帳。<br>數量不可超過在線存量。'
+            text: '包裝破損滲漏或過期除帳。<br>數量不可超過現有存量。'
         },
         '自用消耗': {
             icon: 'fa-solid fa-mug-hot',
             badgeClass: 'alert-warning',
-            text: '雙領導核心自用免稅除帳。<br>數量不可超過在線存量。'
+            text: '雙領導核心自用免稅除帳。<br>數量不可超過現有存量。'
         },
         '試用發放': {
             icon: 'fa-solid fa-gift',
             badgeClass: 'alert-primary',
-            text: '試用品體驗發放（必須指派 CRM 客戶追蹤轉化）。<br>數量不可超過在線存量。'
+            text: '試用品體驗發放（必須指派 CRM 客戶追蹤轉化）。<br>數量不可超過現有存量。'
         },
         '拆盒解封': {
             icon: 'fa-solid fa-boxes-packing',
@@ -428,7 +428,7 @@ function parseAllData(data) {
 // 5. 核心庫存連動寫入引擎 (表 302 psi_stocks 即時同步)
 // ==========================================================================
 /**
- * 將盤點調撥單據實體套用至庫存主檔 (支援逆向回滾 isReversal)
+ * 將盤點調撥單據實體套用至庫存主檔 (支援逆向回復 isReversal)
  */
 async function syncAdjustmentToStocks(adj, isReversal = false) {
     const currentUser = getCurrentUser();
@@ -456,7 +456,7 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
             stock.pieces_qty = AppCalc.add(stock.pieces_qty, piecesGained);
         } else {
             if (stock.pieces_qty < piecesGained) {
-                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${stock.pieces_qty} 散件，無法回滾拆盒 ${piecesGained} 散件！`);
+                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${stock.pieces_qty} 散件，無法回復拆盒 ${piecesGained} 散件！`);
             }
             stock.quantity = AppCalc.add(stock.quantity, absQty);
             stock.pieces_qty = AppCalc.sub(stock.pieces_qty, piecesGained);
@@ -863,9 +863,10 @@ function renderAdjustmentsTable() {
     const filtered = getFilteredAdjustments();
     const formatted = filtered.map(a => {
         const typeBadge = UIBadges.psi.adjustType(a.adj_type);
-        const operatorResolved = EntityResolver.partner(a.operator_partner_id, appState.partners, appState.persons, 1);
-        const prospectResolved = a.target_prospect_id ? EntityResolver.customer(a.target_prospect_id, appState.customers, appState.persons, 1) : '';
+        const operatorResolved = escapeHtml(EntityResolver.partner(a.operator_partner_id, appState.partners, appState.persons, 1));
+        const prospectResolved = a.target_prospect_id ? escapeHtml(EntityResolver.customer(a.target_prospect_id, appState.customers, appState.persons, 1)) : '';
         const svDisplay = `${formatSV(a.total_sv, 'INTERNAL')} SV`;
+        const safeId = escapeHtml(a.id);
 
         const qtyTag = a.quantity > 0 
             ? `<span class="fw-bold text-success">+${a.quantity}</span>` 
@@ -873,13 +874,13 @@ function renderAdjustmentsTable() {
 
         const actionButtons = `
             <div class="d-flex align-items-center justify-content-center gap-1">
-                <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openAdjustmentDetailModal('${a.id}')">
+                <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openAdjustmentDetailModal('${safeId}')">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-primary" title="編輯" onclick="openEditAdjustmentModal('${a.id}')">
+                <button class="btn btn-sm btn-outline-primary" title="編輯" onclick="openEditAdjustmentModal('${safeId}')">
                     <i class="fa-solid fa-pen"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" title="刪除單據" onclick="deleteAdjustmentRecord('${a.id}')">
+                <button class="btn btn-sm btn-outline-danger" title="刪除單據" onclick="deleteAdjustmentRecord('${safeId}')">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
@@ -888,25 +889,25 @@ function renderAdjustmentsTable() {
         return {
             id_and_type: `
                 <div>
-                    <div class="text-key-monospace">${a.id}</div>
+                    <div class="text-key-monospace">${safeId}</div>
                     ${typeBadge}
                 </div>
             `,
             warehouses: `
                 <div>
-                    <span class="text-white">${EntityResolver.warehouse(a.from_warehouse_id, appState.warehouses, 1)}</span>
-                    ${a.to_warehouse_id ? `<div class="text-info small mt-1"><i class="fa-solid fa-arrow-down-long me-1"></i>${EntityResolver.warehouse(a.to_warehouse_id, appState.warehouses, 1)}</div>` : ''}
+                    <span class="text-white">${escapeHtml(EntityResolver.warehouse(a.from_warehouse_id, appState.warehouses, 1))}</span>
+                    ${a.to_warehouse_id ? `<div class="text-info small mt-1"><i class="fa-solid fa-arrow-down-long me-1"></i>${escapeHtml(EntityResolver.warehouse(a.to_warehouse_id, appState.warehouses, 1))}</div>` : ''}
                 </div>
             `,
             product_batch: `
                 <div>
-                    <div class="fw-bold text-white">${a.product_name_snaps || '-'}</div>
-                    <span class="text-primary-emphasis small">批號：${a.batch_no || '-'}</span>
+                    <div class="fw-bold text-white">${escapeHtml(a.product_name_snaps || '-')}</div>
+                    <span class="text-primary-emphasis small">批號：${escapeHtml(a.batch_no || '-')}</span>
                 </div>
             `,
             quantity_unit: `
                 <div>
-                    ${qtyTag} <span class="text-muted-emphasis">${a.adj_unit}</span>
+                    ${qtyTag} <span class="text-muted-emphasis">${escapeHtml(a.adj_unit)}</span>
                 </div>
             `,
             cost_breakdown: `
@@ -921,7 +922,7 @@ function renderAdjustmentsTable() {
                     ${prospectResolved ? `<div class="small text-info"><i class="fa-solid fa-user text-warning me-1"></i>對象：${prospectResolved}</div>` : ''}
                 </div>
             `,
-            date_info: `<span class="text-light">${a.adj_date}</span>`,
+            date_info: `<span class="text-light">${escapeHtml(a.adj_date)}</span>`,
             actions: actionButtons
         };
     });
@@ -953,17 +954,18 @@ function renderTransfersTable() {
     const filtered = getFilteredAdjustments();
     const transfersOnly = filtered.filter(a => a.adj_type === '跨倉調撥');
     const formatted = transfersOnly.map(t => {
-        const operatorResolved = EntityResolver.partner(t.operator_partner_id, appState.partners, appState.persons, 1);
+        const operatorResolved = escapeHtml(EntityResolver.partner(t.operator_partner_id, appState.partners, appState.persons, 1));
+        const safeId = escapeHtml(t.id);
 
         const actionButtons = `
             <div class="d-flex align-items-center justify-content-center gap-1">
-                <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openAdjustmentDetailModal('${t.id}')">
+                <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openAdjustmentDetailModal('${safeId}')">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-primary" title="編輯調撥單" onclick="openEditAdjustmentModal('${t.id}')">
+                <button class="btn btn-sm btn-outline-primary" title="編輯調撥單" onclick="openEditAdjustmentModal('${safeId}')">
                     <i class="fa-solid fa-pen"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" title="刪除單據" onclick="deleteAdjustmentRecord('${t.id}')">
+                <button class="btn btn-sm btn-outline-danger" title="刪除單據" onclick="deleteAdjustmentRecord('${safeId}')">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
@@ -972,23 +974,23 @@ function renderTransfersTable() {
         return {
             id_and_date: `
                 <div>
-                    <div class="text-key-monospace">${t.id}</div>
-                    <div class="text-secondary small">${t.adj_date}</div>
+                    <div class="text-key-monospace">${safeId}</div>
+                    <div class="text-secondary small">${escapeHtml(t.adj_date)}</div>
                 </div>
             `,
             route: `
                 <div>
-                    <span class="text-white">${EntityResolver.warehouse(t.from_warehouse_id, appState.warehouses, 1)}</span>
-                    <div class="text-info small mt-1"><i class="fa-solid fa-arrow-down-long me-1"></i>${EntityResolver.warehouse(t.to_warehouse_id, appState.warehouses, 1) || '未指定'}</div>
+                    <span class="text-white">${escapeHtml(EntityResolver.warehouse(t.from_warehouse_id, appState.warehouses, 1))}</span>
+                    <div class="text-info small mt-1"><i class="fa-solid fa-arrow-down-long me-1"></i>${escapeHtml(EntityResolver.warehouse(t.to_warehouse_id, appState.warehouses, 1) || '未指定')}</div>
                 </div>
             `,
             product: `
                 <div>
-                    <div class="fw-bold text-white">${t.product_name_snaps || '-'}</div>
-                    <span class="text-primary-emphasis small">批號：${t.batch_no || '-'}</span>
+                    <div class="fw-bold text-white">${escapeHtml(t.product_name_snaps || '-')}</div>
+                    <span class="text-primary-emphasis small">批號：${escapeHtml(t.batch_no || '-')}</span>
                 </div>
             `,
-            quantity: `<span class="text-info tabular-nums">${Math.abs(t.quantity)} ${t.adj_unit}</span>`,
+            quantity: `<span class="text-info tabular-nums">${Math.abs(t.quantity)} ${escapeHtml(t.adj_unit)}</span>`,
             cost: `<span class="text-price-total">${formatCurrency(t.total_cost, t.currency_code)}</span>`,
             sv: `<span class="text-sv-total">${formatSV(t.total_sv, 'INTERNAL')} SV</span>`,
             operator: `<span class="text-light">${operatorResolved}</span>`,
@@ -1026,12 +1028,12 @@ function openAdjustmentDetailModal(adjId) {
     }
 
     const typeBadge = UIBadges.psi.adjustType(item.adj_type);
-    const operatorName = EntityResolver.partner(item.operator_partner_id, appState.partners, appState.persons, 1);
-    const prospectName = item.target_prospect_id ? EntityResolver.customer(item.target_prospect_id, appState.customers, appState.persons, 1) : '無';
-    const fromWh = EntityResolver.warehouse(item.from_warehouse_id, appState.warehouses, 1);
-    const toWh = item.to_warehouse_id ? EntityResolver.warehouse(item.to_warehouse_id, appState.warehouses, 1) : '無 (單倉異動)';
+    const operatorName = escapeHtml(EntityResolver.partner(item.operator_partner_id, appState.partners, appState.persons, 1));
+    const prospectName = item.target_prospect_id ? escapeHtml(EntityResolver.customer(item.target_prospect_id, appState.customers, appState.persons, 1)) : '無';
+    const fromWh = escapeHtml(EntityResolver.warehouse(item.from_warehouse_id, appState.warehouses, 1));
+    const toWh = item.to_warehouse_id ? escapeHtml(EntityResolver.warehouse(item.to_warehouse_id, appState.warehouses, 1)) : '無 (單倉異動)';
 
-    const qtyDisplay = (item.quantity > 0 ? `+${item.quantity.toLocaleString()}` : item.quantity.toLocaleString()) + ` ${item.adj_unit}`;
+    const qtyDisplay = escapeHtml((item.quantity > 0 ? `+${item.quantity.toLocaleString()}` : item.quantity.toLocaleString()) + ` ${item.adj_unit}`);
     const costDisplay = formatCurrency(item.total_cost, item.currency_code);
     const unitCostDisplay = formatCurrency(item.unit_cost, item.currency_code);
     const svDisplay = `${formatSV(item.total_sv, 'INTERNAL')} SV`;
@@ -1041,7 +1043,7 @@ function openAdjustmentDetailModal(adjId) {
         <article class="card p-3 mb-3 border-secondary border-opacity-25">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">單據編號 (PK)</span>
-                <span class="text-key-monospace">${item.id}</span>
+                <span class="text-key-monospace">${escapeHtml(item.id)}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">異動類型</span>
@@ -1049,11 +1051,11 @@ function openAdjustmentDetailModal(adjId) {
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">調整發生日期</span>
-                <span class="text-light">${item.adj_date || '-'}</span>
+                <span class="text-light">${escapeHtml(item.adj_date || '-')}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center">
                 <span class="text-secondary small">扣庫庫存編號</span>
-                <span class="text-key-monospace">${item.stock_id || '-'}</span>
+                <span class="text-key-monospace">${escapeHtml(item.stock_id || '-')}</span>
             </div>
         </article>
 
@@ -1063,19 +1065,19 @@ function openAdjustmentDetailModal(adjId) {
             </h6>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">產品名稱快照</div>
-                <div class="col-7 text-white fw-bold text-end">${item.product_name_snaps || '-'}</div>
+                <div class="col-7 text-white fw-bold text-end">${escapeHtml(item.product_name_snaps || '-')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">官方產品編號</div>
-                <div class="col-7 text-end text-key-monospace">${item.official_product_code || item.product_id || '-'}</div>
+                <div class="col-7 text-end text-key-monospace">${escapeHtml(item.official_product_code || item.product_id || '-')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">異動批號</div>
-                <div class="col-7 text-end text-primary-emphasis">${item.batch_no || '-'}</div>
+                <div class="col-7 text-end text-primary-emphasis">${escapeHtml(item.batch_no || '-')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">效期截止日</div>
-                <div class="col-7 text-light text-end">${item.expiry_date || '-'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.expiry_date || '-')}</div>
             </div>
             <div class="row g-2">
                 <div class="col-5 text-secondary small">異動數量</div>
@@ -1132,11 +1134,11 @@ function openAdjustmentDetailModal(adjId) {
                 <i class="fa-solid fa-comment-dots text-secondary me-1"></i>詳細事由與物流說明
             </h6>
             <div class="text-light small p-2 rounded" style="background: rgba(10, 5, 18, 0.4);">
-                ${item.reason_desc || '未填寫詳細說明'}
+                ${escapeHtml(item.reason_desc || '未填寫詳細說明')}
             </div>
             <div class="text-secondary small mt-2 pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between">
-                <span>建立：${item.created_by || 'SYSTEM'} @ ${item.created_at || item.adj_date || '-'}</span>
-                <span>異動：${item.modified_by || 'SYSTEM'} @ ${item.modified_at || '-'}</span>
+                <span>建立：${escapeHtml(item.created_by || 'SYSTEM')} @ ${escapeHtml(item.created_at || item.adj_date || '-')}</span>
+                <span>異動：${escapeHtml(item.modified_by || 'SYSTEM')} @ ${escapeHtml(item.modified_at || '-')}</span>
             </div>
         </article>
     `;
@@ -1219,7 +1221,7 @@ function renderCharts() {
     });
 
     const allWhNames = Array.from(new Set([...Object.keys(whOutMap), ...Object.keys(whInMap)]));
-    const labels = allWhNames.length ? allWhNames : ['無據點數據'];
+    const labels = allWhNames.length ? allWhNames : ['無據點資料'];
 
     AppChart.render('chartWarehouseActivity', {
         type: 'bar',
@@ -2090,7 +2092,7 @@ async function saveAdjustmentRecord() {
     } else if (adjType === '拆盒解封') {
         if (packMode === 'PIECE') return AppToast.error("【拆盒解封阻斷】拆盒解封對象必須為密封原裝整盒！");
         if (prod && (prod.allow_decant === 'N' || prod.pieces_per_box <= 1)) return AppToast.error(`【拆盒解封阻斷】品項【${prod.name}】官方規格不可拆售！`);
-        if (reqQty > availBoxes) return AppToast.error(`【拆盒解封阻斷】拆解盒數 (${reqQty} ${baseUnit}) 超出在線可用整盒 (${availBoxes} ${baseUnit})！`);
+        if (reqQty > availBoxes) return AppToast.error(`【拆盒解封阻斷】拆解盒數 (${reqQty} ${baseUnit}) 超出現有可用整盒 (${availBoxes} ${baseUnit})！`);
     }
 
     const finalQuantity = (adjType === '盤盈') ? reqQty : -reqQty;
@@ -2133,7 +2135,7 @@ async function saveAdjustmentRecord() {
     try {
         $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>寫入中...');
 
-        // 1. 若為編輯模式，先逆向回滾舊單據的庫存
+        // 1. 若為編輯模式，先逆向回復舊單據的庫存
         if (mode === 'edit' && existing) {
             await syncAdjustmentToStocks(existing, true);
         }
@@ -2165,16 +2167,16 @@ async function deleteAdjustmentRecord(id) {
     const item = appState.adjustments.find(a => a.id === id);
     if (!item) return;
 
-    const confirmed = await AppDialog.confirm(`確定要自 Google 試算表中永久撤銷/刪除單據【${id}】嗎？系統將自動反向回滾庫存現貨！`, {
-        title: '刪除單據與庫存回滾確認',
-        confirmText: '確定刪除並回滾',
+    const confirmed = await AppDialog.confirm(`確定要自 Google 試算表中永久撤銷/刪除單據【${id}】嗎？系統將自動反向回復庫存現貨！`, {
+        title: '刪除單據與庫存回復確認',
+        confirmText: '確定刪除並回復',
         confirmClass: 'btn-danger'
     });
 
     if (!confirmed) return;
 
     try {
-        // 1. 先反向回滾對應的庫存現貨
+        // 1. 先反向回復對應的庫存現貨
         await syncAdjustmentToStocks(item, true);
 
         // 2. 刪除調撥記錄
@@ -2182,7 +2184,7 @@ async function deleteAdjustmentRecord(id) {
         appState.adjustments = appState.adjustments.filter(a => a.id !== id);
 
         refreshAllViews();
-        AppToast.success(`單據【${id}】已刪除，庫存存量已自動回滾校準！`);
+        AppToast.success(`單據【${id}】已刪除，庫存存量已自動回復校準！`);
     } catch (err) {
         AppToast.error("刪除失敗: " + err.message);
     }

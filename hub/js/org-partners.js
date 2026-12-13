@@ -828,9 +828,9 @@ function parseRanksTable(rows) {
 // ============================================================================
 function formatEmpty(val, placeholder = '-') {
     if (val === undefined || val === null || String(val).trim() === '' || String(val).trim() === '未填寫' || String(val).trim() === '未設定') {
-        return `<span class="text-muted">${placeholder}</span>`;
+        return `<span class="text-muted">${escapeHtml(placeholder)}</span>`;
     }
-    return String(val).trim();
+    return escapeHtml(String(val).trim());
 }
 
 function getDefaultAvatar(gender = '男') {
@@ -1054,12 +1054,13 @@ function renderCardsView(list) {
     list.forEach(p => {
         const person = getPersonMaster(p.person_id);
         const gender = person.gender || '男';
-        const avatarUrl = p.avatar_url || person.avatar_url || getDefaultAvatar(gender);
+        const avatarUrl = escapeHtml(p.avatar_url || person.avatar_url || getDefaultAvatar(gender));
         const currentRank = getRankInfo(p.current_rank_id);
         const highestRank = getRankInfo(p.highest_rank_id);
         const cardBorderClass = (p.relation_type === '核心成員') ? 'is-core' : (p.relation_type === '旁線' ? 'is-cross' : '');
         const mentorName = EntityResolver.partner(p.known_mentor_id, partnersList, personMasterList, 1);
-        const dispName = EntityResolver.partner(p.partner_id, partnersList, personMasterList, 1);
+        const dispName = escapeHtml(EntityResolver.partner(p.partner_id, partnersList, personMasterList, 1));
+        const safePartnerId = escapeHtml(p.partner_id);
         const spouseId = p.spouse_partner_id || p.official_account_partner_id;
         const coOpPartner = (spouseId && typeof partnersList !== 'undefined')
             ? partnersList.find(x => x.partner_id === spouseId || x.member_no === spouseId)
@@ -1069,32 +1070,32 @@ function renderCardsView(list) {
         const memberNoHtml = UIBadges.partner.memberNo(p.member_no);
 
         const mentorHtml = mentorName 
-            ? `<span class="text-white">${mentorName}</span>` 
+            ? `<span class="text-white">${escapeHtml(mentorName)}</span>` 
             : `<span class="text-muted">（無特定指派）</span>`;
 
         const ageStr = AppDate.toAgeDisplay(person.birthday, person.deceased_date, '');
 
         const genderDisplay = (person.gender && person.gender !== '未填') 
-            ? person.gender 
+            ? escapeHtml(person.gender) 
             : '<span class="text-muted">未填性別</span>';
 
         const ageDisplay = ageStr 
-            ? ageStr 
+            ? escapeHtml(ageStr) 
             : '<span class="text-muted">未填年齡</span>';
 
         const residenceDisplay = (person.current_residence && person.current_residence.trim()) 
-            ? person.current_residence.trim() 
+            ? escapeHtml(person.current_residence.trim()) 
             : '<span class="text-muted">未填現居地</span>';
 
         const genderAgeResidenceHtml = `${genderDisplay} ‧ ${ageDisplay} ‧ ${residenceDisplay}`;
 
         const skillsHtml = (p.team_skills && p.team_skills.trim()) 
-            ? `<div class="mb-2"><span class="badge badge-dark"><i class="fa-solid fa-tags me-1"></i>${p.team_skills}</span></div>` 
+            ? `<div class="mb-2"><span class="badge badge-dark"><i class="fa-solid fa-tags me-1"></i>${escapeHtml(p.team_skills)}</span></div>` 
             : `<div class="mb-2"><span class="text-muted small"><i class="fa-solid fa-tags text-secondary me-1"></i>未設定專長標籤</span></div>`;
 
         const notesText = (p.team_notes && p.team_notes.trim()) || (person.financial_notes && person.financial_notes.trim()) || '';
         const notesHtml = notesText 
-            ? `<p class="text-secondary small mb-0 text-truncate-2" style="font-size: 0.82rem;">${notesText}</p>` 
+            ? `<p class="text-secondary small mb-0 text-truncate-2" style="font-size: 0.82rem;">${escapeHtml(notesText)}</p>` 
             : `<p class="text-muted small mb-0 font-italic" style="font-size: 0.82rem;">暫無戰術備註記錄</p>`;
 
         const cardHtml = `
@@ -1105,8 +1106,8 @@ function renderCardsView(list) {
                             <div class="d-flex align-items-center gap-3">
                                 <div class="partner-avatar-wrap">
                                     <img src="${avatarUrl}" class="partner-avatar" alt="${dispName}" onerror="this.src='${getDefaultAvatar(gender)}'">
-                                    <span class="rank-badge-floating" style="background-color: #130e24; border: 1px solid ${currentRank.badge_color_hex}; color: ${currentRank.badge_color_hex};">
-                                        <i class="${currentRank.badge_icon_class} me-1"></i>${currentRank.rank_name_zh}
+                                    <span class="rank-badge-floating" style="background-color: #130e24; border: 1px solid ${escapeHtml(currentRank.badge_color_hex)}; color: ${escapeHtml(currentRank.badge_color_hex)};">
+                                        <i class="${escapeHtml(currentRank.badge_icon_class)} me-1"></i>${escapeHtml(currentRank.rank_name_zh)}
                                     </span>
                                 </div>
                                 <div>
@@ -1115,16 +1116,16 @@ function renderCardsView(list) {
                                         ${UIBadges.common.country(p.country_code)}
                                     </div>
                                     <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                                        ${p.leader_title ? `<span class="badge badge-primary">${p.leader_title}</span>` : ''}
+                                        ${p.leader_title ? `<span class="badge badge-primary">${escapeHtml(p.leader_title)}</span>` : ''}
                                         ${memberNoHtml || '<span class="text-muted small">（無會員編號）</span>'}
                                         ${opBadgeHtml}
                                     </div>
                                 </div>
                             </div>
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${p.partner_id}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
-                                <button class="btn btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${p.partner_id}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button class="btn btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${p.partner_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                                <button class="btn btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${safePartnerId}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
+                                <button class="btn btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button class="btn btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${safePartnerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
 
@@ -1174,11 +1175,12 @@ function renderCardsView(list) {
 function formatPartnerTableRow(p) {
     const person = getPersonMaster(p.person_id);
     const gender = person.gender || '男';
-    const avatarUrl = p.avatar_url || person.avatar_url || getDefaultAvatar(gender);
+    const avatarUrl = escapeHtml(p.avatar_url || person.avatar_url || getDefaultAvatar(gender));
     const currentRank = getRankInfo(p.current_rank_id);
     const highestRank = getRankInfo(p.highest_rank_id);
     const mentorName = EntityResolver.partner(p.known_mentor_id, partnersList, personMasterList, 1);
-    const dispName = EntityResolver.partner(p.partner_id, partnersList, personMasterList, 1);
+    const dispName = escapeHtml(EntityResolver.partner(p.partner_id, partnersList, personMasterList, 1));
+    const safePartnerId = escapeHtml(p.partner_id);
     const spouseId = p.spouse_partner_id || p.official_account_partner_id;
     const coOpPartner = (spouseId && typeof partnersList !== 'undefined')
         ? partnersList.find(x => x.partner_id === spouseId || x.member_no === spouseId)
@@ -1186,7 +1188,7 @@ function formatPartnerTableRow(p) {
     const coOpName = coOpPartner ? EntityResolver.partner(coOpPartner, partnersList, personMasterList, 1) : (spouseId || '');
     const opBadgeHtml = UIBadges.partner.operationMode(p, coOpName);
     const memberNoHtml = UIBadges.partner.memberNo(p.member_no);
-    const educationHtml = `${person.highest_education || '-'}${person.graduation_status ? UIBadges.person.graduationStatus(person.graduation_status) : ''}`;
+    const educationHtml = `${escapeHtml(person.highest_education || '-')}${person.graduation_status ? UIBadges.person.graduationStatus(person.graduation_status) : ''}`;
 
     return {
         member: `
@@ -1203,12 +1205,12 @@ function formatPartnerTableRow(p) {
         `,
         country: UIBadges.common.country(p.country_code),
         highest_rank: UIBadges.rank.badge(highestRank),
-        mentor: `<span class="text-white">${mentorName || '-'}</span>`,
-        residence: `<span class="text-light">${person.current_residence || '-'}</span>`,
+        mentor: `<span class="text-white">${escapeHtml(mentorName || '-')}</span>`,
+        residence: `<span class="text-light">${escapeHtml(person.current_residence || '-')}</span>`,
         education_occupation: `
             <div class="cell-wrap">
                 <div class="text-light">${educationHtml}</div>
-                <div class="text-light">${person.occupation_background || '-'}</div>
+                <div class="text-light">${escapeHtml(person.occupation_background || '-')}</div>
             </div>
         `,
         health: UIBadges.person.healthStatus(person.health_status),
@@ -1221,9 +1223,9 @@ function formatPartnerTableRow(p) {
         `,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${p.partner_id}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${p.partner_id}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${p.partner_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${safePartnerId}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${safePartnerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     };
@@ -1407,11 +1409,12 @@ function getNodeBorderClass(partner) {
 function renderPartnerSubColumnHtml(partner, isSpouse = false) {
     const person = getPersonMaster(partner.person_id);
     const gender = person.gender || (isSpouse ? '女' : '男');
-    const avatarUrl = partner.avatar_url || person.avatar_url || getDefaultAvatar(gender);
+    const avatarUrl = escapeHtml(partner.avatar_url || person.avatar_url || getDefaultAvatar(gender));
     const currentRank = getRankInfo(partner.current_rank_id);
     const highestRank = getRankInfo(partner.highest_rank_id);
-    const dispName = EntityResolver.partner(partner.partner_id, partnersList, personMasterList, 1);
-    const memberNoText = partner.member_no ? `<span class="text-secondary small ms-1">(${partner.member_no})</span>` : '';
+    const dispName = escapeHtml(EntityResolver.partner(partner.partner_id, partnersList, personMasterList, 1));
+    const safePartnerId = escapeHtml(partner.partner_id);
+    const memberNoText = partner.member_no ? `<span class="text-secondary small ms-1">(${escapeHtml(partner.member_no)})</span>` : '';
 
     return `
         <div class="org-couple-col">
@@ -1426,7 +1429,7 @@ function renderPartnerSubColumnHtml(partner, isSpouse = false) {
                             ${UIBadges.common.country(partner.country_code)}
                             ${UIBadges.partner.relation(partner.relation_type, partner.partner_id)}
                         </div>
-                        <button type="button" class="org-card-view-btn" onclick="openPartnerModalForView('${partner.partner_id}')" title="查看檔案">
+                        <button type="button" class="org-card-view-btn" onclick="openPartnerModalForView('${safePartnerId}')" title="查看檔案">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
@@ -2482,12 +2485,12 @@ function openPartnerModalForView(partnerId) {
     $('#viewHealthStatus').html(UIBadges.person.healthStatus(person.health_status));
     $('#viewFinancialStatus').html(UIBadges.person.financialStatus(person.financial_status));
 
-    const memberNoStr = partner.member_no ? `(${partner.member_no})` : '';
-    $('#viewPartnerMemberNo').html(`${partner.partner_id} ${memberNoStr}`);
+    const memberNoStr = partner.member_no ? `(${escapeHtml(partner.member_no)})` : '';
+    $('#viewPartnerMemberNo').html(`${escapeHtml(partner.partner_id)} ${memberNoStr}`);
     $('#viewMarketTeam').html(`${UIBadges.common.country(partner.country_code)} ${partner.is_our_team === 'Y' ? '<span class="text-success ms-1">⭐️ 直轄</span>' : '<span class="text-secondary ms-1">🌐 旁線</span>'}`);
-    $('#viewSponsor').html(partner.sponsor_id ? `${EntityResolver.partner(partner.sponsor_id, partnersList, personMasterList, 1)} (${partner.sponsor_id})` : '<span class="text-muted">無 (頂層節點)</span>');
-    $('#viewPlacement').html(partner.placement_id ? `${EntityResolver.partner(partner.placement_id, partnersList, personMasterList, 1)} (${partner.placement_id})` : '<span class="text-muted">無</span>');
-    $('#viewMentor').html(partner.known_mentor_id ? `${EntityResolver.partner(partner.known_mentor_id, partnersList, personMasterList, 1)} (${partner.known_mentor_id})` : '<span class="text-muted">無特定指派</span>');
+    $('#viewSponsor').html(partner.sponsor_id ? `${escapeHtml(EntityResolver.partner(partner.sponsor_id, partnersList, personMasterList, 1))} (${escapeHtml(partner.sponsor_id)})` : '<span class="text-muted">無 (頂層節點)</span>');
+    $('#viewPlacement').html(partner.placement_id ? `${escapeHtml(EntityResolver.partner(partner.placement_id, partnersList, personMasterList, 1))} (${escapeHtml(partner.placement_id)})` : '<span class="text-muted">無</span>');
+    $('#viewMentor').html(partner.known_mentor_id ? `${escapeHtml(EntityResolver.partner(partner.known_mentor_id, partnersList, personMasterList, 1))} (${escapeHtml(partner.known_mentor_id)})` : '<span class="text-muted">無特定指派</span>');
     $('#viewAccountOpMode').html(`${formatEmpty(partner.account_holder_type, '個人經營者')} / ${formatEmpty(partner.operation_mode, '個人經營')}`);
     $('#viewOperatorWorkStatus').html(`${UIBadges.partner.operatorStatus(partner.operator_status)} ${UIBadges.partner.workStatus(partner.work_status)}`);
     $('#viewLinkNodeNature').html(`${formatEmpty(partner.upline_link_type, '直屬已知')} / ${formatEmpty(partner.node_nature, '常態夥伴')}`);
@@ -2523,29 +2526,31 @@ function openPartnerModalForView(partnerId) {
     if (!successorName && !surrenderedName) {
         $('#viewSuccessorSurrendered').html('<span class="text-muted">無</span>');
     } else {
-        const succHtml = successorName ? `<span class="text-info"><i class="fa-solid fa-user-check me-1"></i>承接：${successorName}</span>` : '';
-        const surrHtml = surrenderedName ? `<span class="text-warning ms-1"><i class="fa-solid fa-code-merge me-1"></i>歸併：${surrenderedName}</span>` : '';
+        const succHtml = successorName ? `<span class="text-info"><i class="fa-solid fa-user-check me-1"></i>承接：${escapeHtml(successorName)}</span>` : '';
+        const surrHtml = surrenderedName ? `<span class="text-warning ms-1"><i class="fa-solid fa-code-merge me-1"></i>歸併：${escapeHtml(surrenderedName)}</span>` : '';
         $('#viewSuccessorSurrendered').html(`${succHtml} ${surrHtml}`);
     }
 
-    $('#viewPhone').html(person.phone ? `<a href="tel:${person.phone}" class="text-info text-decoration-none">${person.phone}</a>` : '<span class="text-muted">未填寫</span>');
-    $('#viewEmail').html(person.email ? `<a href="mailto:${person.email}" class="text-info text-decoration-none">${person.email}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewPhone').html(person.phone ? `<a href="tel:${escapeHtml(person.phone)}" class="text-info text-decoration-none">${escapeHtml(person.phone)}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewEmail').html(person.email ? `<a href="mailto:${escapeHtml(person.email)}" class="text-info text-decoration-none">${escapeHtml(person.email)}</a>` : '<span class="text-muted">未填寫</span>');
 
     const $contactsWrap = $('#viewContactsListWrap').empty();
     const contacts = personContactsList.filter(c => c.person_id === person.person_id);
     if (contacts.length > 0) {
         contacts.forEach(c => {
             const isPrimaryBadge = c.is_primary === 'Y' ? '<span class="badge badge-success-subtle ms-1" style="font-size: 0.65rem;">主要</span>' : '';
-            const valHtml = (c.platform_name === 'Facebook' || c.contact_value.startsWith('http'))
-                ? `<a href="${c.contact_value}" target="_blank" class="text-info text-decoration-none text-truncate" style="max-width: 140px;">${c.contact_value}</a>`
-                : `<span class="text-white">${c.contact_value}</span>`;
+            const safeVal = escapeHtml(c.contact_value);
+            const isSafeHttp = /^https?:\/\//i.test(String(c.contact_value || '').trim());
+            const valHtml = isSafeHttp
+                ? `<a href="${safeVal}" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none text-truncate" style="max-width: 140px;">${safeVal}</a>`
+                : `<span class="text-white">${safeVal}</span>`;
 
             $contactsWrap.append(`
                 <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary border-opacity-10">
-                    <span class="text-secondary"><i class="fa-solid fa-tag text-primary me-1"></i>${c.platform_name} (${c.category})${isPrimaryBadge}</span>
+                    <span class="text-secondary"><i class="fa-solid fa-tag text-primary me-1"></i>${escapeHtml(c.platform_name)} (${escapeHtml(c.category)})${isPrimaryBadge}</span>
                     <div class="text-end">
                         ${valHtml}
-                        ${c.notes ? `<div class="text-muted" style="font-size: 0.72rem;">${c.notes}</div>` : ''}
+                        ${c.notes ? `<div class="text-muted" style="font-size: 0.72rem;">${escapeHtml(c.notes)}</div>` : ''}
                     </div>
                 </div>
             `);
@@ -2563,7 +2568,7 @@ function openPartnerModalForView(partnerId) {
     $('#viewOccupation').html(formatEmpty(person.occupation_background, '未填寫'));
 
     if (partner.team_skills && partner.team_skills.trim() !== '') {
-        $('#viewSkillsTags').html(partner.team_skills.split(',').map(s => `<span class="badge badge-primary-subtle mx-2">${s.trim()}</span>`).join(' '));
+        $('#viewSkillsTags').html(partner.team_skills.split(',').map(s => `<span class="badge badge-primary-subtle mx-2">${escapeHtml(s.trim())}</span>`).join(' '));
     } else {
         $('#viewSkillsTags').html('<span class="text-muted small">無專長標籤</span>');
     }
@@ -3045,7 +3050,7 @@ async function savePartnerRecord(e) {
             writePromises.push(SheetAdapter.updateRow(SHEET_NAMES.PARTNERS, partnerId, partnerRowArray, GAS_DEPLOY_ID.ORG, silentOpt));
         }
 
-        // 3. ★ 修復 Bug 9：對偶配偶反向連動與解綁回滾防護
+        // 3. ★ 修復 Bug 9：對偶配偶反向連動與解綁回復防護
         if (spousePartnerId && accountHolderType !== '個人經營者') {
             const spousePartner = partnersList.find(p => p.partner_id === spousePartnerId || p.member_no === spousePartnerId);
             if (spousePartner) {

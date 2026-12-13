@@ -16,6 +16,15 @@ const SHEET_NAMES = {
     PRODUCTS: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS
 };
 
+const DIMENSION_LABELS = {
+    DIGEST: '腸道機能',
+    IMMUNE: '免疫調節',
+    ENERGY: '精神活力',
+    SLEEP: '睡眠舒壓',
+    METABOLISM: '新陳代謝',
+    CIRCULATION: '循環健康'
+};
+
 // ==========================================================================
 // 2. 系統狀態管理 (State Management)
 // ==========================================================================
@@ -239,7 +248,7 @@ function renderBundlesGrid() {
     filtered.forEach(b => {
         const isSelected = appState.selectedBundle && appState.selectedBundle.bundle_id === b.bundle_id;
         const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
-            `<span class="badge bg-info bg-opacity-25 text-info me-1">${d}</span>`
+            `<span class="badge bg-info bg-opacity-25 text-info me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
         ).join('');
 
         const itemsHtml = b.items.map(it => `
@@ -255,7 +264,7 @@ function renderBundlesGrid() {
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="font-monospace small text-muted">${b.bundle_code || b.bundle_id}</span>
+                                <span class="text-key small">${b.bundle_code || b.bundle_id}</span>
                                 <div>${dimsHtml}</div>
                             </div>
                             <h5 class="fw-bold text-light mb-1">${b.name_zh}</h5>
@@ -264,11 +273,11 @@ function renderBundlesGrid() {
                         </div>
                         <div class="border-top border-secondary border-opacity-25 pt-3">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="h5 fw-bold text-warning mb-0">${formatCurrency(b.bundle_price, b.currency)}</span>
+                                <span class="h5 fw-bold text-price-total mb-0">${formatCurrency(b.bundle_price, b.currency)}</span>
                                 <span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span>
                             </div>
                             <button type="button" class="btn ${isSelected ? 'btn-info text-dark fw-bold' : 'btn-outline-info'} btn-sm w-100 rounded-pill" onclick="selectBundle('${b.bundle_id}')">
-                                ${isSelected ? '<i class="fa-solid fa-check me-1"></i>已選用此方案' : '選用並試算'}
+                                ${isSelected ? '<i class="fa-solid fa-check me-1"></i> 已選用此方案' : '選用並試算'}
                             </button>
                         </div>
                     </div>
@@ -293,7 +302,7 @@ function renderCustomPool() {
                 <button type="button" class="btn btn-outline-secondary btn-sm w-100 text-start p-2" onclick="addCustomProduct('${p.product_code}')">
                     <div class="d-flex justify-content-between">
                         <span class="fw-bold text-light">${p.short_name || p.name}</span>
-                        <span class="text-info">${formatSV(p.sv_point)} SV</span>
+                        <span class="text-sv-unit">${formatSV(p.sv_point)} SV</span>
                     </div>
                     <div class="small text-muted">${p.product_code} ・ ${formatCurrency(p.price, p.currency)}</div>
                 </button>
@@ -388,9 +397,9 @@ function openPrescriptionModal() {
         $tbody.append(`
             <tr>
                 <td class="fw-bold text-light">${it.product_name}</td>
-                <td>${it.qty}</td>
-                <td>${it.suggested_days || 30} 天</td>
-                <td>${formatCurrency((it.price || 0) * it.qty, s.currency)}</td>
+                <td class="text-end">${it.qty}</td>
+                <td class="text-end">${it.suggested_days || 30} 天</td>
+                <td class="text-end text-price-unit">${formatCurrency((it.price || 0) * it.qty, s.currency)}</td>
             </tr>
         `);
     });

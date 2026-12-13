@@ -675,9 +675,9 @@ function getDefaultAvatar(gender = '男') {
 
 function formatEmpty(val, placeholder = '-') {
     if (val === undefined || val === null || String(val).trim() === '' || String(val).trim() === '未填寫' || String(val).trim() === '未設定') {
-        return `<span class="text-muted">${placeholder}</span>`;
+        return `<span class="text-muted">${escapeHtml(placeholder)}</span>`;
     }
-    return String(val).trim();
+    return escapeHtml(String(val).trim());
 }
 
 // ============================================================================
@@ -783,19 +783,20 @@ function renderCardsView(dataList) {
     dataList.forEach(c => {
         const person = getPersonMaster(c.person_id);
         const gender = person.gender || '男';
-        const avatarUrl = person.avatar_url || getDefaultAvatar(gender);
-        const dispName = EntityResolver.customer(c, customersList, personMasterList, 1) || '（未具名客戶）';
-        const partnerNameOnly = EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1);
+        const avatarUrl = escapeHtml(person.avatar_url || getDefaultAvatar(gender));
+        const dispName = escapeHtml(EntityResolver.customer(c, customersList, personMasterList, 1) || '（未具名客戶）');
+        const safeCustomerId = escapeHtml(c.customer_id);
+        const partnerNameOnly = escapeHtml(EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1));
         const borderClass = c.customer_type === '事業種子' ? 'is-seed' : (c.customer_type === 'VIP顧客' ? 'is-vip' : (c.customer_type === '已轉夥伴' ? 'is-converted' : ''));
-        const tagsHtml = (c.customer_tags || '').split(',').filter(Boolean).map(t => `<span class="badge badge-secondary-subtle">${t.trim()}</span>`).join(' ');
+        const tagsHtml = (c.customer_tags || '').split(',').filter(Boolean).map(t => `<span class="badge badge-secondary-subtle">${escapeHtml(t.trim())}</span>`).join(' ');
 
-        const nationalityDisplay = (person.nationality && person.nationality.trim()) ? person.nationality.trim() : '中華民國';
-        const ethnicityDisplay = (person.ethnicity && person.ethnicity.trim()) ? person.ethnicity.trim() : '華人';
+        const nationalityDisplay = (person.nationality && person.nationality.trim()) ? escapeHtml(person.nationality.trim()) : '中華民國';
+        const ethnicityDisplay = (person.ethnicity && person.ethnicity.trim()) ? escapeHtml(person.ethnicity.trim()) : '華人';
         const nationalityEthnicityHtml = `${nationalityDisplay} ‧ ${ethnicityDisplay}`;
         const ageStr = AppDate.toAgeDisplay(person.birthday, person.deceased_date, '');
-        const genderDisplay = (person.gender && person.gender !== '未填') ? person.gender : '<span class="text-muted">未填性別</span>';
-        const ageDisplay = ageStr ? ageStr : '<span class="text-muted">未填年齡</span>';
-        const residenceDisplay = (person.current_residence && person.current_residence.trim()) ? person.current_residence.trim() : '<span class="text-muted">未填現居地</span>';
+        const genderDisplay = (person.gender && person.gender !== '未填') ? escapeHtml(person.gender) : '<span class="text-muted">未填性別</span>';
+        const ageDisplay = ageStr ? escapeHtml(ageStr) : '<span class="text-muted">未填年齡</span>';
+        const residenceDisplay = (person.current_residence && person.current_residence.trim()) ? escapeHtml(person.current_residence.trim()) : '<span class="text-muted">未填現居地</span>';
         const genderAgeResidenceHtml = `${genderDisplay} ‧ ${ageDisplay} ‧ ${residenceDisplay}`;
 
         const cardHtml = `
@@ -815,9 +816,9 @@ function renderCardsView(dataList) {
                                 </div>
                             </div>
                             <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${c.customer_id}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                                <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${c.customer_id}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${c.customer_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                                <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${safeCustomerId}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
+                                <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${safeCustomerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
 
@@ -855,7 +856,7 @@ function renderCardsView(dataList) {
                         </div>
 
                         <p class="text-secondary small text-truncate-2 mb-0" style="font-size: 0.8rem; min-height: 2.4em;">
-                            ${c.notes || '暫無綜合溝通備忘'}
+                            ${escapeHtml(c.notes || '暫無綜合溝通備忘')}
                         </p>
                     </div>
 
@@ -872,10 +873,11 @@ function renderCardsView(dataList) {
 function formatCustomerTableRow(c) {
     const person = getPersonMaster(c.person_id);
     const gender = person.gender || '男';
-    const avatarUrl = person.avatar_url || getDefaultAvatar(gender);
-    const dispName = EntityResolver.customer(c, customersList, personMasterList, 1) || '未具名';
-    const partnerName = EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1);
-    const referrerDisplay = EntityResolver.customer(c.source_referrer_id, customersList, personMasterList, 1);
+    const avatarUrl = escapeHtml(person.avatar_url || getDefaultAvatar(gender));
+    const dispName = escapeHtml(EntityResolver.customer(c, customersList, personMasterList, 1) || '未具名');
+    const safeCustomerId = escapeHtml(c.customer_id);
+    const partnerName = escapeHtml(EntityResolver.partner(c.assigned_partner_id, partnerMasterList, personMasterList, 1));
+    const referrerDisplay = escapeHtml(EntityResolver.customer(c.source_referrer_id, customersList, personMasterList, 1));
 
     return {
         customer_info: `
@@ -888,19 +890,19 @@ function formatCustomerTableRow(c) {
         `,
         customer_type: UIBadges.customer.type(c.customer_type),
         pipeline_stage: UIBadges.customer.pipelineStage(c.pipeline_stage),
-        source_channel: `<span>${c.source_channel || '-'}</span>`,
+        source_channel: `<span>${escapeHtml(c.source_channel || '-')}</span>`,
         referrer: `<span>${referrerDisplay}</span>`,
         assigned_partner: `<span class="text-info fw-bold">${partnerName}</span>`,
-        residence: `${person.current_residence || '-'}`,
+        residence: `${escapeHtml(person.current_residence || '-')}`,
         status: UIBadges.customer.status(c.status),
-        first_order_date: `${AppDate.toDisplay(c.first_order_date, '-')}`,
-        last_contact_date: `${AppDate.toDisplay(c.last_contact_date, '-')}`,
-        tags: `<span class="small">${c.customer_tags || '-'}</span>`,
+        first_order_date: `${escapeHtml(AppDate.toDisplay(c.first_order_date, '-'))}`,
+        last_contact_date: `${escapeHtml(AppDate.toDisplay(c.last_contact_date, '-'))}`,
+        tags: `<span class="small">${escapeHtml(c.customer_tags || '-')}</span>`,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${c.customer_id}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${c.customer_id}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${c.customer_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${safeCustomerId}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${safeCustomerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     };
@@ -941,16 +943,16 @@ function formatConversionTableRow(cv) {
     const sponsorNameOnly = EntityResolver.partner(cv.sponsor_partner_id, partnerMasterList, personMasterList, 1);
 
     return {
-        customer_name: `<strong class="text-white">${customerName}</strong>`,
-        customer_id: `<span class="text-key">${cv.customer_id}</span>`,
-        partner_id: `<span class="text-key">${cv.converted_partner_id}</span>`,
-        conversion_type: `<span>${cv.conversion_type}</span>`,
-        conversion_date: `<span>${AppDate.toDisplay(cv.conversion_date, '-')}</span>`,
-        contract_no: `<span class="text-primary-emphasis text-key-monospace-transparent">${cv.contract_no || '-'}</span>`,
-        sponsor: `<span class="text-info fw-bold">${sponsorNameOnly}</span>`,
+        customer_name: `<strong class="text-white">${escapeHtml(customerName)}</strong>`,
+        customer_id: `<span class="text-key">${escapeHtml(cv.customer_id)}</span>`,
+        partner_id: `<span class="text-key">${escapeHtml(cv.converted_partner_id)}</span>`,
+        conversion_type: `<span>${escapeHtml(cv.conversion_type)}</span>`,
+        conversion_date: `<span>${escapeHtml(AppDate.toDisplay(cv.conversion_date, '-'))}</span>`,
+        contract_no: `<span class="text-primary-emphasis text-key-monospace-transparent">${escapeHtml(cv.contract_no || '-')}</span>`,
+        sponsor: `<span class="text-info fw-bold">${escapeHtml(sponsorNameOnly)}</span>`,
         spend: `<span class="text-price-total">NT$ ${spend.toLocaleString()}</span>`,
         sv: `<span class="text-sv-total">${sv.toLocaleString()} SV</span>`,
-        notes: `<div class="small cell-wrap">${cv.conversion_notes || '-'}</div>`
+        notes: `<div class="small cell-wrap">${escapeHtml(cv.conversion_notes || '-')}</div>`
     };
 }
 
@@ -1343,24 +1345,26 @@ function openCustomerModalForView(customerId) {
     $('#viewLastContact').text(AppDate.toDisplay(customer.last_contact_date, '-'));
 
     // 通訊與社群管道 (比照 org-partners)
-    $('#viewPhone').html(person.phone ? `<a href="tel:${person.phone}" class="text-info text-decoration-none">${person.phone}</a>` : '<span class="text-muted">未填寫</span>');
-    $('#viewEmail').html(person.email ? `<a href="mailto:${person.email}" class="text-info text-decoration-none">${person.email}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewPhone').html(person.phone ? `<a href="tel:${escapeHtml(person.phone)}" class="text-info text-decoration-none">${escapeHtml(person.phone)}</a>` : '<span class="text-muted">未填寫</span>');
+    $('#viewEmail').html(person.email ? `<a href="mailto:${escapeHtml(person.email)}" class="text-info text-decoration-none">${escapeHtml(person.email)}</a>` : '<span class="text-muted">未填寫</span>');
 
     const $contactsWrap = $('#viewContactsListWrap').empty();
     const contacts = personContactsList.filter(c => c.person_id === person.person_id);
     if (contacts.length > 0) {
         contacts.forEach(c => {
             const isPrimary = c.is_primary === 'Y' ? '<span class="badge badge-success-subtle ms-1" style="font-size: 0.65rem;">主要</span>' : '';
-            const valHtml = (c.platform_name === 'Facebook' || c.contact_value.startsWith('http'))
-                ? `<a href="${c.contact_value}" target="_blank" class="text-info text-decoration-none text-truncate" style="max-width: 140px;">${c.contact_value}</a>`
-                : `<span class="text-white">${c.contact_value}</span>`;
+            const safeVal = escapeHtml(c.contact_value);
+            const isSafeHttp = /^https?:\/\//i.test(String(c.contact_value || '').trim());
+            const valHtml = isSafeHttp
+                ? `<a href="${safeVal}" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none text-truncate" style="max-width: 140px;">${safeVal}</a>`
+                : `<span class="text-white">${safeVal}</span>`;
 
             $contactsWrap.append(`
                 <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary border-opacity-10">
-                    <span class="text-secondary"><i class="fa-solid fa-tag text-primary me-1"></i>${c.platform_name} (${c.category})${isPrimary}</span>
+                    <span class="text-secondary"><i class="fa-solid fa-tag text-primary me-1"></i>${escapeHtml(c.platform_name)} (${escapeHtml(c.category)})${isPrimary}</span>
                     <div class="text-end">
                         ${valHtml}
-                        ${c.notes ? `<div class="text-muted" style="font-size: 0.72rem;">${c.notes}</div>` : ''}
+                        ${c.notes ? `<div class="text-muted" style="font-size: 0.72rem;">${escapeHtml(c.notes)}</div>` : ''}
                     </div>
                 </div>
             `);
@@ -1381,7 +1385,7 @@ function openCustomerModalForView(customerId) {
     // 客群標籤 (替換專長標籤)
     const $tags = $('#viewTagsContainer').empty();
     if (customer.customer_tags && customer.customer_tags.trim()) {
-        customer.customer_tags.split(',').forEach(t => $tags.append(`<span class="badge badge-primary-subtle mx-1">${t.trim()}</span>`));
+        customer.customer_tags.split(',').forEach(t => $tags.append(`<span class="badge badge-primary-subtle mx-1">${escapeHtml(t.trim())}</span>`));
     } else {
         $tags.html('<span class="text-muted small">未設定客群標籤</span>');
     }

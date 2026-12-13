@@ -135,7 +135,7 @@ function syncFiltersToUrl() {
 }
 
 // ==========================================
-// 4. 解析 Google Sheets 數據 (依 Schema 索引順序讀取)
+// 4. 解析 Google Sheets 資料 (依 Schema 索引順序讀取)
 // ==========================================
 function parseImageUrl(url) {
     if (!url) return '';

@@ -1,5 +1,5 @@
 // ==========================================================================
-// 1. Google 雲端試算表設定與核心轉接器
+// 1. Google 雲端試算表設定與核心轉接器 (匯率積分換算)
 // ==========================================================================
 const SPREADSHEET_ID = {
     PRD: APP_CONFIG.SHEETS.PRD
@@ -58,16 +58,16 @@ async function initApp() {
 }
 
 // ==========================================================================
-// 4. 解析 Google Sheets 數據 (依 Schema 索引順序讀取)
+// 4. 解析 Google Sheets 資料 (依 Schema 索引順序讀取)
 // ==========================================================================
 async function fetchGoogleSheetsData() {
-    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
     
     try {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS);
 
         if (!rawRows || rawRows.length === 0) {
-            throw new Error("試算表『產品主檔』工作表中未讀取到任何有效產品數據。");
+            throw new Error("試算表『產品主檔』工作表中未讀取到任何有效產品資料。");
         }
 
         const parsedProducts = parseProductsTable(rawRows);
@@ -91,7 +91,7 @@ async function fetchGoogleSheetsData() {
     }
 }
 
-// 解析「產品主檔」數據列
+// 解析「產品主檔」資料列 (表 101: prd_products)
 function parseProductsTable(rows) {
     return rows.map((r) => {
         const productCode = getVal(r, 0);
@@ -150,9 +150,9 @@ function getProductStatus(launchDateVal, discontinueDateVal) {
     return 'ACTIVE';
 }
 
-// ==========================================
+// ==========================================================================
 // 5. 介面事件綁定
-// ==========================================
+// ==========================================================================
 function handleRateChange(val) {
     let rate = parseFloat(val);
     const defaultRate = APP_CONFIG.FIN?.EXCHANGE_RATE?.MYR_TWD || 8.00;
@@ -207,11 +207,10 @@ function bindUIEvents() {
 
     $('#btnCopyQuote').off('click').on('click', copyQuoteToClipboard);
 
-    // 清單數量手動輸入（即時輸入）
     $(document).off('input', '.cart-qty-input').on('input', '.cart-qty-input', function () {
         const index = parseInt($(this).data('index'), 10);
         const rawVal = $(this).val();
-        if (rawVal === '') return; // 允許暫時清空重打
+        if (rawVal === '') return;
 
         let qty = parseInt(rawVal, 10);
         if (isNaN(qty) || qty <= 0) qty = 1;
@@ -219,7 +218,6 @@ function bindUIEvents() {
         recalculateCartTotals();
     });
 
-    // 清單數量手動輸入（離開焦點或確認後校正）
     $(document).off('change blur', '.cart-qty-input').on('change blur', '.cart-qty-input', function () {
         const index = parseInt($(this).data('index'), 10);
         let qty = parseInt($(this).val(), 10);
@@ -234,13 +232,13 @@ function bindUIEvents() {
 
 function setQuickRate(rate) {
     $('#fxRateRange').val(rate).trigger('input');
-};
+}
 
 function adjustRate(delta) {
     let current = parseFloat($('#fxRateInput').val()) || appState.exchangeRate;
     let target = Math.round((current + delta) * 100) / 100;
     $('#fxRateRange').val(target).trigger('input');
-};
+}
 
 // ==========================================================================
 // 6. 雙向極速算力閥核心邏輯
@@ -283,15 +281,13 @@ function renderCart() {
                 </div>
                 <div class="fw-bold text-white mb-1 fs-6">對沖艙目前無品項</div>
                 <p class="small text-light-emphasis mb-0">
-                    請至下方「產品對照庫」點擊 <span class="badge badge-secondary-subtle"><i class="fa-solid fa-plus me-1"></i>加入</span> 進行跨境平帳試算
+                    請至下方「產品對照庫」點擊 <span class="badge badge-secondary-subtle"><i class="fa-solid fa-plus me-1"></i> 加入</span> 進行跨境平帳試算
                 </p>
             </div>
         `);
         updateCartTotals(0, 0, 0);
         return;
     }
-
-    const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.00;
 
     swapCart.forEach((item, index) => {
         const prod = appState.products.ALL.find(p => p.product_code === item.product_code);
@@ -337,14 +333,11 @@ function recalculateCartTotals() {
         const prod = appState.products.ALL.find(p => p.product_code === item.product_code);
         if (!prod) return;
 
-        // ✅ 修復：依 base_code 雙向精準反查兩國真實定價
         const twProd = appState.products.TW.find(p => p.base_code === prod.base_code);
         const myProd = appState.products.MY.find(p => p.base_code === prod.base_code);
 
         const itemSV = prod.sv_point * item.qty;
-        // 台灣出貨成本必須優先取用台灣實際售價
         const itemTWD = (twProd ? twProd.price : (prod.price * (prod.currency === 'TWD' ? 1 : rate))) * item.qty;
-        // 大馬下單金額必須優先取用大馬實際售價（若無大馬售價則由已含數量的 itemTWD 折算，避免重複乘以 item.qty）
         const itemMYR = myProd ? (myProd.price * item.qty) : Math.round(itemTWD / rate);
 
         totalSV += itemSV;
@@ -383,15 +376,15 @@ function updateCartTotals(totalSV, totalTWD, totalMYR) {
 
     if (cashDifferenceTwd > 0) {
         $('#cartArbitrageText').html(`
-            <i class="fa-solid fa-arrow-trend-up text-warning me-1"></i>大馬需補貼台灣代墊差額：<span class="text-profit-positive">NT$ ${Math.round(cashDifferenceTwd).toLocaleString()}</span>
+            <i class="fa-solid fa-arrow-trend-up text-warning me-1"></i> 大馬需補貼台灣代墊差額：<span class="text-profit-positive">NT$ ${Math.round(cashDifferenceTwd).toLocaleString()}</span>
         `);
     } else if (cashDifferenceTwd < 0) {
         $('#cartArbitrageText').html(`
-            <i class="fa-solid fa-arrow-trend-down text-warning me-1"></i>台灣需退款大馬溢付差額：<span class="text-profit-negative">NT$ ${Math.abs(Math.round(cashDifferenceTwd)).toLocaleString()}</span>
+            <i class="fa-solid fa-arrow-trend-down text-warning me-1"></i> 台灣需退款大馬溢付差額：<span class="text-profit-negative">NT$ ${Math.abs(Math.round(cashDifferenceTwd)).toLocaleString()}</span>
         `);
     } else {
         $('#cartArbitrageText').html(`
-            <i class="fa-solid fa-scale-balanced text-success me-1"></i>兩地對沖帳目完全兩平 (<span class="text-rate">${rate.toFixed(2)}</span> 匯率基準)
+            <i class="fa-solid fa-scale-balanced text-success me-1"></i> 兩地對沖帳目完全兩平 (<span class="text-rate">${rate.toFixed(2)}</span> 匯率基準)
         `);
     }
 }
@@ -405,7 +398,6 @@ function recalculateSolver() {
     const strategy = $('#solverStrategy').val();
     const rate = appState.exchangeRate > 0 ? appState.exchangeRate : (APP_CONFIG.FIN?.EXCHANGE_RATE?.MYR_TWD || 8.00);
 
-    // ✅ 修復：強制過濾掉 sv_point <= 0 的商品，杜絕 Infinity 與 NaN
     let candidateProducts = [...(appState.products.TW || [])].filter(p => p.sv_point > 0);
     if (candidateProducts.length === 0) return;
 
@@ -442,7 +434,7 @@ function recalculateSolver() {
 
     $('#solverRecommendationBox').html(`
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold text-primary small"><i class="fa-solid fa-lightbulb me-1"></i>演算法最佳推薦配置</span>
+            <span class="fw-bold text-primary small"><i class="fa-solid fa-lightbulb me-1"></i> 演算法最佳推薦配置</span>
             <span class="badge badge-warning-subtle">${accumulatedSV.toLocaleString()} SV 達成</span>
         </div>
         <div class="mb-2 d-flex flex-wrap">${itemsHtml}</div>
@@ -461,9 +453,6 @@ function refreshAllViews() {
     updateChartData();
 }
 
-/**
- * 格式化跨國產品對照表單列資料物件
- */
 function formatCrossBorderMatrixRow(code) {
     const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.00;
     const twProd = appState.products.TW.find(p => p.base_code === code);
@@ -512,10 +501,10 @@ function formatCrossBorderMatrixRow(code) {
     }
 
     const actionBtn = twProd
-        ? `<button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="addSkuToCart('${twProd.product_code}')" title="加入跨境對沖沙盒"><i class="fa-solid fa-plus me-1"></i>加入</button>`
+        ? `<button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="addSkuToCart('${twProd.product_code}')" title="加入跨境對沖沙盒"><i class="fa-solid fa-plus me-1"></i> 加入</button>`
         : (myProd
-            ? `<button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="addSkuToCart('${myProd.product_code}')" title="加入跨境對沖沙盒"><i class="fa-solid fa-plus me-1"></i>加入</button>`
-            : `<button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" disabled><i class="fa-solid fa-ban me-1"></i>無貨</button>`);
+            ? `<button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="addSkuToCart('${myProd.product_code}')" title="加入跨境對沖沙盒"><i class="fa-solid fa-plus me-1"></i> 加入</button>`
+            : `<button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" disabled><i class="fa-solid fa-ban me-1"></i> 無貨</button>`);
 
     return {
         base_code: `<span class="text-key">${code}</span>`,
@@ -553,9 +542,6 @@ function renderCrossBorderMatrix() {
     }
 }
 
-/**
- * 格式化原始產品主檔表單列資料物件
- */
 function formatRawProductRow(prod) {
     const costPerSv = prod.sv_point > 0 ? (prod.price / prod.sv_point).toFixed(2) : '0.00';
     const isTW = prod.region_code === 'TW';
@@ -582,7 +568,7 @@ function formatRawProductRow(prod) {
         cost_per_sv: costDisplay,
         actions: `
             <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="addSkuToCart('${prod.product_code}')" title="加入跨境對沖沙盒">
-                <i class="fa-solid fa-plus me-1"></i>加入
+                <i class="fa-solid fa-plus me-1"></i> 加入
             </button>
         `
     };
@@ -649,20 +635,18 @@ function updateChartData() {
 
     const labels = top5.map(i => i.name);
     const data = top5.map(i => i.diff);
-    // 正價差（大馬高於台灣）顯示綠色，負價差（台灣高於大馬）顯示紅色
     const barColors = top5.map(i => i.diff >= 0 ? '#10b981' : '#ef4444');
 
     const config = AppChart.createBar({
-        labels: labels.length ? labels : ['無對照數據'],
+        labels: labels.length ? labels : ['無對照資料'],
         data: data.length ? data : [0],
         datasetLabel: '台馬換算價差',
         colors: barColors,
-        isHorizontal: true,       // ★ 水平橫條圖展開長品名
-        unit: 'NT$',              // ★ 智慧前綴：Tooltip 輸出 "台馬換算價差：NT$ +450"
+        isHorizontal: true,
+        unit: 'NT$',
         yStepInteger: true
     });
 
-    // 擴充自訂 Tooltip 補充兩地定價高低判讀
     config.options.plugins.tooltip.callbacks.afterLabel = function (ctx) {
         const val = Number(ctx.parsed.x || 0);
         return val >= 0 ? ' (大馬換算售價高於台灣)' : ' (台灣售價高於大馬換算)';

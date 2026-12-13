@@ -670,7 +670,11 @@ function renderMasterCards(products) {
         else if (launchStatus.code === 'COMING_SOON') statusClass = 'is-coming-soon';
         else if (launchStatus.code === 'DISCONTINUED') statusClass = 'is-discontinued';
 
-        const subTitle = p.short_summary || p.short_name || '';
+        const subTitle = escapeHtml(p.short_summary || p.short_name || '');
+        const safeCode = escapeHtml(p.product_code);
+        const safeName = escapeHtml(p.name);
+        const safeImg = escapeHtml(p.primary_image_url || '');
+        const safeSpec = escapeHtml(p.package_spec || '-');
         const featuredPill = p.is_featured
             ? `<span class="prd-featured-pill"><i class="fa-solid fa-star me-1"></i>明星</span>`
             : '';
@@ -678,15 +682,15 @@ function renderMasterCards(products) {
         return `
             <div class="col">
                 <article class="prd-card ${statusClass}">
-                    <div class="prd-card-media" onclick="openDetailModal('${p.product_code}')" title="點擊查看完整資訊">
+                    <div class="prd-card-media" onclick="openDetailModal('${safeCode}')" title="點擊查看完整資訊">
                         <div class="prd-card-top-left">
                             ${UIBadges.common.country(p.region_code)}
-                            <span class="prd-code-pill tabular-nums">${p.product_code}</span>
+                            <span class="prd-code-pill tabular-nums">${safeCode}</span>
                         </div>
                         <div class="prd-card-top-right">
                             ${featuredPill}
                         </div>
-                        <img src="${p.primary_image_url || ''}" alt="${p.name}" class="prd-card-img" onerror="window.imgError(this, 'product', 96, 96)">
+                        <img src="${safeImg}" alt="${safeName}" class="prd-card-img" onerror="window.imgError(this, 'product', 96, 96)">
                     </div>
 
                     <div class="prd-card-body">
@@ -695,11 +699,11 @@ function renderMasterCards(products) {
                             ${UIBadges.product.type(getTypeByCode(p.type_code))}
                         </div>
 
-                        <h6 class="prd-card-title mb-1" onclick="openDetailModal('${p.product_code}')">${p.name}</h6>
+                        <h6 class="prd-card-title mb-1" onclick="openDetailModal('${safeCode}')">${safeName}</h6>
                         ${subTitle ? `<p class="text-muted small prd-line-clamp-2 mb-2">${subTitle}</p>` : '<div class="mb-2"></div>'}
 
                         <div class="text-info small mb-2 text-truncate">
-                            <i class="fa-solid fa-box me-1 opacity-75"></i>${p.package_spec || '-'}
+                            <i class="fa-solid fa-box me-1 opacity-75"></i>${safeSpec}
                         </div>
 
                         <div class="prd-metric-strip mt-auto">
@@ -720,13 +724,13 @@ function renderMasterCards(products) {
                             ${stockBadge}
                         </div>
                         <div class="d-flex align-items-center gap-1">
-                            <button type="button" class="btn btn-outline-info btn-sm" onclick="openDetailModal('${p.product_code}')" title="查看完整產品詳情">
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="openDetailModal('${safeCode}')" title="查看完整產品詳情">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openEditModal('${p.product_code}')" title="完整維護主檔與詳細資料">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${p.product_code}')" title="刪除產品">
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${safeCode}')" title="刪除產品">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -787,26 +791,29 @@ function formatMasterTableRow(p) {
         ? `RM ${Number(p.price).toLocaleString()}`
         : `NT$ ${Number(p.price).toLocaleString()}`;
 
-    const subTitle = p.short_name || p.short_summary || '';
+    const subTitle = escapeHtml(p.short_name || p.short_summary || '');
+    const safeCode = escapeHtml(p.product_code);
+    const safeName = escapeHtml(p.name);
+    const safeImg = escapeHtml(p.primary_image_url || '');
 
     // 組合格格與散裝受控單位標籤
-    let specHtml = `<div class="text-light">${p.package_spec || '-'}</div>`;
+    let specHtml = `<div class="text-light">${escapeHtml(p.package_spec || '-')}</div>`;
     if (p.piece_spec) {
-        specHtml += `<div class="small text-info"><i class="fa-solid fa-cube me-1"></i>${p.piece_spec}</div>`;
+        specHtml += `<div class="small text-info"><i class="fa-solid fa-cube me-1"></i>${escapeHtml(p.piece_spec)}</div>`;
     }
     if (p.allow_decant === 'Y' && p.sub_unit && p.pieces_per_box > 1) {
-        specHtml += `<span class="badge badge-secondary-subtle small mt-1">1${p.base_unit || '盒'} = ${p.pieces_per_box}${p.sub_unit}</span>`;
+        specHtml += `<span class="badge badge-secondary-subtle small mt-1">1${escapeHtml(p.base_unit || '盒')} = ${p.pieces_per_box}${escapeHtml(p.sub_unit)}</span>`;
     }
 
     return {
-        thumb: `<img src="${p.primary_image_url}" alt="${p.name}" class="img-thumb-preview" onerror="window.imgError(this, 'product', 42, 42)">`,
+        thumb: `<img src="${safeImg}" alt="${safeName}" class="img-thumb-preview" onerror="window.imgError(this, 'product', 42, 42)">`,
         code: `
             <div>
                 <div>${UIBadges.common.country(p.region_code)}</div>
-                <div class="fw-bold text-light mt-1">${p.product_code}</div>
+                <div class="fw-bold text-light mt-1">${safeCode}</div>
             </div>
         `,
-        name: `<div class="fw-bold text-light">${p.name}${star}</div>
+        name: `<div class="fw-bold text-light">${safeName}${star}</div>
                ${subTitle ? `<div class="text-primary-emphasis small">${subTitle}</div>` : ''}`,
         category: `
             <div>
@@ -817,7 +824,7 @@ function formatMasterTableRow(p) {
         type_spec: `
             <div>
                 <div>${UIBadges.product.type(getTypeByCode(p.type_code))}</div>
-                <div class="text-info">${p.package_spec || '-'}</div>
+                <div class="text-info">${escapeHtml(p.package_spec || '-')}</div>
             </div>
         `,
         price_sv: `
@@ -834,13 +841,13 @@ function formatMasterTableRow(p) {
         `,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-outline-info btn-sm" onclick="openDetailModal('${p.product_code}')" title="查看完整產品詳情">
+                <button class="btn btn-outline-info btn-sm" onclick="openDetailModal('${safeCode}')" title="查看完整產品詳情">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${p.product_code}')" title="完整維護主檔與詳細資料">
+                <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
                     <i class="fa-solid fa-pen"></i>
                 </button>
-                <button class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${p.product_code}')" title="刪除產品">
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${safeCode}')" title="刪除產品">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
@@ -907,11 +914,11 @@ function openDetailModal(productCode) {
     // 拆盒規則徽章
     if (item.allow_decant === 'Y') {
         const decantText = (item.sub_unit && item.pieces_per_box > 1)
-            ? `可拆賣 (1 ${item.base_unit || '盒'} = ${item.pieces_per_box} ${item.sub_unit})`
-            : `可拆賣 (原裝單位: ${item.base_unit || '盒'})`;
+            ? `可拆賣 (1 ${escapeHtml(item.base_unit || '盒')} = ${item.pieces_per_box} ${escapeHtml(item.sub_unit)})`
+            : `可拆賣 (原裝單位: ${escapeHtml(item.base_unit || '盒')})`;
         $('#viewPrdDecantRule').html(`<span class="badge badge-success-subtle"><i class="fa-solid fa-check me-1"></i>${decantText}</span>`);
     } else {
-        $('#viewPrdDecantRule').html(`<span class="badge badge-secondary-subtle"><i class="fa-solid fa-lock me-1"></i>僅限原裝 (${item.base_unit || '盒'})</span>`);
+        $('#viewPrdDecantRule').html(`<span class="badge badge-secondary-subtle"><i class="fa-solid fa-lock me-1"></i>僅限原裝 (${escapeHtml(item.base_unit || '盒')})</span>`);
     }
 
     $('#viewPrdPrice').text(priceText);
@@ -929,7 +936,7 @@ function openDetailModal(productCode) {
         const certBadges = item.certifications.split(',')
             .map(c => c.trim())
             .filter(Boolean)
-            .map(c => `<span class="badge badge-info me-1 mb-1">${c}</span>`)
+            .map(c => `<span class="badge badge-info me-1 mb-1">${escapeHtml(c)}</span>`)
             .join('');
         $('#viewPrdCertifications').html(certBadges || '<span class="text-muted">無特別標註</span>');
     } else {
@@ -939,7 +946,7 @@ function openDetailModal(productCode) {
     $('#viewPrdRemarks').text(item.remarks || '-');
 
     if (item.phrase_tags) {
-        const tagBadges = item.phrase_tags.split(',').map(t => `<span class="badge badge-dark me-1 mb-1"># ${t.trim()}</span>`).join('');
+        const tagBadges = item.phrase_tags.split(',').map(t => `<span class="badge badge-dark me-1 mb-1"># ${escapeHtml(t.trim())}</span>`).join('');
         $('#viewPrdPhraseTags').html(tagBadges);
     } else {
         $('#viewPrdPhraseTags').html('<span class="text-muted">暫無短語標籤</span>');
@@ -953,10 +960,10 @@ function openDetailModal(productCode) {
         $(this).toggleClass('collapsed', !isDesc).attr('aria-expanded', isDesc ? 'true' : 'false');
     });
 
-    $('#viewPrdDescription').html(item.detailed_description ? item.detailed_description.replace(/\n/g, '<br>') : '<span class="text-muted">暫無詳細介紹</span>');
-    $('#viewPrdUsageScenarios').html(item.usage_scenarios ? item.usage_scenarios.replace(/\n/g, '<br>') : '<span class="text-muted">請參照專業建議或包裝指示</span>');
-    $('#viewPrdFeatures').html(item.features_and_functions ? item.features_and_functions.replace(/\n/g, '<br>') : '<span class="text-muted">暫無特色與功能資料</span>');
-    $('#viewPrdIngredients').html(item.ingredients ? item.ingredients.replace(/\n/g, '<br>') : '<span class="text-muted">請參閱產品外包裝標示</span>');
+    $('#viewPrdDescription').html(item.detailed_description ? escapeHtml(item.detailed_description).replace(/\n/g, '<br>') : '<span class="text-muted">暫無詳細介紹</span>');
+    $('#viewPrdUsageScenarios').html(item.usage_scenarios ? escapeHtml(item.usage_scenarios).replace(/\n/g, '<br>') : '<span class="text-muted">請參照專業建議或包裝指示</span>');
+    $('#viewPrdFeatures').html(item.features_and_functions ? escapeHtml(item.features_and_functions).replace(/\n/g, '<br>') : '<span class="text-muted">暫無特色與功能資料</span>');
+    $('#viewPrdIngredients').html(item.ingredients ? escapeHtml(item.ingredients).replace(/\n/g, '<br>') : '<span class="text-muted">請參閱產品外包裝標示</span>');
 
     if (item.official_site_url && item.official_site_url.startsWith('http')) {
         $('#btnViewPrdOfficial').attr('href', item.official_site_url).removeClass('d-none');
@@ -1391,7 +1398,7 @@ function renderAnalyticsCharts() {
         $('#statLatestProduct').text(latestItem.name);
         $('#statLatestProductDate').html(`<i class="fa-solid fa-calendar-check text-accent me-1"></i>上市日期：${AppDate.toDisplay(latestItem.launch_date)}`);
     } else {
-        $('#statLatestProduct').text('暫無數據');
+        $('#statLatestProduct').text('暫無資料');
         $('#statLatestProductDate').text('-');
     }
 
@@ -1677,7 +1684,7 @@ function openEditModal(productCode) {
     $('input[name="product_code"]').prop('readonly', true);
     form.elements['base_code'].value = item.base_code;
 
-    // ★ 依據產品實體營運地區與現存幣別，精準刷新不可修改之幣別徽章與隱藏欄位
+    // ★ 依據產品實體營運地區與現存幣別，精準更新不可修改之幣別徽章與隱藏欄位
     updateModalCurrency(item.region_code, item.currency);
 
     if (form.elements['type_code']) form.elements['type_code'].value = item.type_code;

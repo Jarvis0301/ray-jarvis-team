@@ -92,7 +92,7 @@ function bindUIEvents() {
         refreshAllViews();
     });
 
-    // 專屬引流參數即時刷新卡片與預覽
+    // 專屬引流參數即時更新卡片與預覽
     $('.token-param-input').on('input', function () {
         renderCardsView(getFilteredRecords());
         if (currentPreviewCopyId) {

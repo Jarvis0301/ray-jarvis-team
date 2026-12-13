@@ -230,6 +230,7 @@ const APP_CONFIG = {
             const script = document.createElement('script');
             script.src = src;
             script.type = 'text/javascript';
+            script.async = false;
 
             script.onload = () => resolve(src);
             script.onerror = () => reject(new Error(`[ModuleLoadError] 內部模組讀取失敗: ${src}`));
@@ -305,24 +306,26 @@ const APP_CONFIG = {
     }
 })();
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function() {
-    // 初始化
-    init();
-});
+// 監聽 common.js 發出的全域 AppReady 事件，確保前置 JS 已全部載入完成
+(function () {
+    'use strict';
 
-// 初始化
-function init() {
-    UI.initTheme();
+    window.addEventListener('AppReady', function() {
+        // 初始化共用核心設定（封裝於區域作用域，避免與子頁面全域 init() 衝突）
+        initCommonCore();
+    });
 
-    setDataTable();
+    function initCommonCore() {
+        UI.initTheme();
 
-    loadPerformanceCalendar();
-    loadGlobalConfigs();
-}
+        setDataTable();
 
-// setDataTable
-function setDataTable() {
+        loadPerformanceCalendar();
+        loadGlobalConfigs();
+    }
+
+    // setDataTable
+    function setDataTable() {
     // DataTables 全域預設配置
     if ($.fn.dataTable) {
         // 依據頁面 lang 屬性判斷語系
@@ -383,7 +386,7 @@ function setDataTable() {
             pagingType: "full_numbers",     // 分頁按鈕樣式 (前後頁 + 數字頁碼)
 
             // --- 3. 功能開關預設值 ---
-            searching: true,                // 全域預設關閉表格自帶搜尋框 (改由外部搜尋框控制)
+            searching: true,                // 全域預設開啟表格搜尋功能（亦可搭配外部搜尋框呼叫 table.search() 控制）
             ordering: true,                 // 開放欄位點擊排序
             info: true,                     // 顯示「顯示第 X 至 Y 筆」的統計資訊
             paging: true,                   // 開啟分頁
@@ -461,8 +464,8 @@ function setDataTable() {
  */
 async function loadPerformanceCalendar() {
     // 1. 設定試算表 ID 與工作表分頁名稱（支援中文表名或英文 table 名）
-    const SPREADSHEET_ID = APP_CONFIG.SHEETS.SYS; 
-    const SHEET_NAME = '業績日曆'; // 或 '業績日曆'
+    const SPREADSHEET_ID = APP_CONFIG.SHEETS.SYS;
+    const SHEET_NAME = APP_CONFIG.SHEET_NAMES.SYS.PERFORMANCE_CALENDARS || '業績日曆';
     const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
     try {
@@ -558,6 +561,7 @@ async function loadGlobalConfigs() {
         console.warn('全域參數載入失敗，維持 common.js 預設值：', err);
     }
 }
+})();
 
 /**
  * 初始化目錄導覽浮動跟隨（同時支援 Portal 超長 iFrame 與獨立開啟頁面）

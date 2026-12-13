@@ -8,18 +8,16 @@ AppDialog.alert範例：
     });
 」 */
 
-// 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
 // ==========================================================================
 // 1. 核心常數與試算表設定 (Constants & Config)
 // ==========================================================================
-const SPREADSHEET_ID = 'YOUR_GOOGLE_SHEET_ID';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Materials`;
+const SPREADSHEET_ID = APP_CONFIG.SHEETS.RES;
+const SHEET_NAME = APP_CONFIG.SHEET_NAMES.RES.RESOURCES;
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 // ==========================================================================
-// 3. 生命週期與初始化 (Lifecycle & Init)
+// 2. 生命週期與初始化 (Lifecycle & Init)
 // ==========================================================================
-window.addEventListener('AppReady', function() {
+window.addEventListener('AppReady', async function () {
     // 1. 初始化 DataTable.js (暗黑主題配對)
     let dataTableMaterials = $('#tableMaterials').DataTable();
 
@@ -36,56 +34,60 @@ window.addEventListener('AppReady', function() {
         AppChart.render('learningProgressChart', progressCfg);
     }
 
-    // 3. PapaParse / gviz 動態數據抓取與欄位解耦架構實作
-    function loadGoogleSheetData() {
-        Papa.parse(GVIZ_URL, {
-            download: true,
-            header: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                if (results.data && results.data.length > 0) {
-                    // 欄位解耦對映映射 Adapter (不依賴固定的欄位標題文字)
-                    const rowsData = results.data.map(function(row) {
-                        const keys = Object.keys(row);
-                        const title = row[keys[0]] || '未命名教材';
-                        const category = row[keys[1]] || '通用';
-                        const format = row[keys[2]] || 'PDF';
-                        const stage = row[keys[3]] || '全階段';
-                        const usage = row[keys[4]] || '自學研讀';
-                        const downloadUrl = row[keys[5]] || '#';
+    // 3. 讀取 07_資源 -> 雲端資源（對齊 14 欄位結構）
+    async function fetchGoogleSheetsData() {
+        try {
+            const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+            const rowsData = (rawRows || [])
+                .map(r => {
+                    const title = getVal(r, 1, '');
+                    const isActiveRaw = getVal(r, 9, 'Y').toUpperCase();
+                    const isActive = (isActiveRaw === '' || isActiveRaw === 'Y' || isActiveRaw === 'TRUE' || isActiveRaw === '1' || isActiveRaw === '是');
+                    if (!title || !isActive) return null;
 
-                        return {
-                            title: `<span class="fw-bold text-white"><i class="fa-regular fa-file text-info me-1"></i>${title}</span>`,
-                            category: `<span class="badge badge-primary">${category}</span>`,
-                            format: format,
-                            stage: stage,
-                            usage: usage,
-                            action: `<a href="${downloadUrl}" class="btn btn-outline-success btn-sm" target="_blank"><i class="fa-solid fa-download me-1"></i>下載</a>`
-                        };
-                    });
+                    const category = getVal(r, 2, '通用');
+                    const format = getVal(r, 3, 'PDF').toUpperCase();
+                    const downloadUrl = getVal(r, 4, '#') || '#';
+                    const stage = getVal(r, 7, '全部夥伴') || '全部夥伴';
+                    const fileSize = getVal(r, 6, '');
+                    const usage = fileSize && fileSize !== '0' ? `檔案大小 ${fileSize} MB` : '自學研讀';
 
-                    dataTableMaterials = $('#tableMaterials').DataTable({
-                        destroy: true,
-                        data: rowsData,
-                        columns: [
-                            { data: 'title' },
-                            { data: 'category' },
-                            { data: 'format' },
-                            { data: 'stage' },
-                            { data: 'usage' },
-                            { data: 'action', orderable: false }
-                        ]
-                    });
-                }
-            },
-            error: function(err) {
-                console.log('Google 試算表動態同步訊息：使用預設備援資料庫。');
+                    return {
+                        title: `<span class="fw-bold text-white"><i class="fa-regular fa-file text-info me-1"></i>${escapeHtml(title)}</span>`,
+                        category: `<span class="badge badge-primary">${escapeHtml(category)}</span>`,
+                        format: escapeHtml(format),
+                        stage: escapeHtml(stage),
+                        usage: escapeHtml(usage),
+                        action: `<a href="${escapeHtml(downloadUrl)}" class="btn btn-outline-success btn-sm" target="_blank" rel="noopener"><i class="fa-solid fa-download me-1"></i>下載</a>`
+                    };
+                })
+                .filter(Boolean);
+
+            if (rowsData.length > 0) {
+                dataTableMaterials = $('#tableMaterials').DataTable({
+                    destroy: true,
+                    data: rowsData,
+                    columns: [
+                        { data: 'title' },
+                        { data: 'category' },
+                        { data: 'format' },
+                        { data: 'stage' },
+                        { data: 'usage' },
+                        { data: 'action', orderable: false }
+                    ]
+                });
             }
-        });
+        } catch (err) {
+            console.warn('Google 試算表動態同步失敗，保留預設資料：', err);
+        }
     }
 
+    window.fetchGoogleSheetsData = fetchGoogleSheetsData;
+
     // 按鈕觸發同步
-    $('#btnManualSync').on('click', function() {
-        loadGoogleSheetData();
+    $('#btnManualSync').on('click', function () {
+        fetchGoogleSheetsData();
     });
+
+    await fetchGoogleSheetsData();
 });

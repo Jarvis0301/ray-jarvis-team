@@ -8,28 +8,23 @@ AppDialog.alert範例：
     });
 」 */
 
-// 設定 Google 試算表 ID 與工作表名稱 (營運時替換此處ID)
 // ==========================================================================
 // 1. 核心常數與試算表設定 (Constants & Config)
 // ==========================================================================
-const SPREADSHEET_ID = 'YOUR_GOOGLE_SPREADSHEET_ID_HERE';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=BusinessGuide`;
+const SPREADSHEET_ID = APP_CONFIG.SHEETS.PRD;
+const SHEET_NAME = APP_CONFIG.SHEET_NAMES.PRD.COPYWRITINGS;
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
 // ==========================================================================
-// 3. 生命週期與初始化 (Lifecycle & Init)
+// 2. 生命週期與初始化 (Lifecycle & Init)
 // ==========================================================================
-window.addEventListener('AppReady', function() {
-    // 1. 初始化 DataTable.js
+window.addEventListener('AppReady', async function () {
+    // 1. 初始化 DataTable.js（沿用 common.js 全域語系設定）
     const guideTableConfig = {
-        "language": {
-            "url": "https://cdn.datatables.net/plug-ins/1.13.7/i18n/zh-TW.json"
-        },
-        "pageLength": 5,
+        pageLength: 5,
         scrollX: true,
         autoWidth: false,
         responsive: false,
-        "order": [[0, 'asc']],
+        order: [[0, 'asc']],
         columns: [
             { width: '110px' },
             { width: '170px' },
@@ -59,61 +54,57 @@ window.addEventListener('AppReady', function() {
         }));
     }
 
-    // 4. Google 試算表 PapaParse 動態抓取與解耦邏輯
-    function fetchSheetData() {
-        // 若沒有真實 ID 則提示並跳過實質抓取
-        if (SPREADSHEET_ID === 'YOUR_GOOGLE_SPREADSHEET_ID_HERE') {
-            console.log('請設定有效的 Google 試算表 ID 以動態載入最新話術資料。');
-            return;
-        }
+    // 4. 讀取 04_產品 -> 行銷文案（對齊 13 欄位標準）
+    async function fetchGoogleSheetsData() {
+        try {
+            const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAME);
+            const rowsData = (rawRows || [])
+                .map(r => {
+                    const isActive = getVal(r, 8, 'Y').toUpperCase() !== 'N';
+                    const title = getVal(r, 2, '');
+                    const content = getVal(r, 3, '');
+                    if (!isActive || (!title && !content)) return null;
 
-        Papa.parse(GVIZ_URL, {
-            download: true,
-            header: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                const rawData = results.data;
-                if (rawData && rawData.length > 0) {
-                    // 解耦機制：自動比對與適應欄位名稱
-                    const rowsData = rawData.map(row => {
-                        const keys = Object.keys(row);
-                        // 採用欄位 key 的包含字詞比對，達成就地解耦
-                        const category = row[keys.find(k => k.includes('分類') || k.includes('Category'))] || '通用';
-                        const target = row[keys.find(k => k.includes('受眾') || k.includes('情境') || k.includes('Target'))] || '-';
-                        const painPoint = row[keys.find(k => k.includes('痛點') || k.includes('切入'))] || '-';
-                        const script = row[keys.find(k => k.includes('話術') || k.includes('SOP') || k.includes('Script'))] || '-';
-                        const note = row[keys.find(k => k.includes('注意') || k.includes('備註') || k.includes('Note'))] || '-';
+                    const category = getVal(r, 5, '通用') || '通用';
+                    const target = getVal(r, 6, '-') || '-';
+                    const productId = getVal(r, 1, '');
+                    const updatedAt = getVal(r, 12, '') || getVal(r, 10, '');
+                    const noteParts = [productId ? `產品代號：${productId}` : '', updatedAt ? `更新：${updatedAt.slice(0, 10)}` : ''].filter(Boolean);
 
-                        return {
-                            category: `<span class="badge badge-category"><i class="fa-solid fa-tag me-1"></i>${category}</span>`,
-                            target: target,
-                            pain_point: `<div class="cell-wrap">${painPoint}</div>`,
-                            script: `<div class="cell-wrap">${script}</div>`,
-                            note: `<div class="cell-wrap">${note}</div>`
-                        };
-                    });
+                    return {
+                        category: `<span class="badge badge-category"><i class="fa-solid fa-tag me-1"></i>${escapeHtml(category)}</span>`,
+                        target: escapeHtml(target),
+                        pain_point: `<div class="cell-wrap">${escapeHtml(title || '-')}</div>`,
+                        script: `<div class="cell-wrap">${escapeHtml(content || '-')}</div>`,
+                        note: `<div class="cell-wrap">${escapeHtml(noteParts.join('｜') || '請依對象情境調整語氣')}</div>`
+                    };
+                })
+                .filter(Boolean);
 
-                    dataTableGuide = $('#tableGuide').DataTable({
-                        ...guideTableConfig,
-                        destroy: true,
-                        data: rowsData,
-                        columns: [
-                            { data: 'category', width: '110px' },
-                            { data: 'target', width: '170px' },
-                            { data: 'pain_point', width: '240px' },
-                            { data: 'script', width: '320px' },
-                            { data: 'note', width: '240px' }
-                        ]
-                    });
-                }
-            },
-            error: function(err) {
-                console.error('抓取 Google 試算表資料失敗:', err);
+            if (rowsData.length > 0) {
+                dataTableGuide = $('#tableGuide').DataTable({
+                    ...guideTableConfig,
+                    destroy: true,
+                    data: rowsData,
+                    columns: [
+                        { data: 'category', width: '110px' },
+                        { data: 'target', width: '170px' },
+                        { data: 'pain_point', width: '240px' },
+                        { data: 'script', width: '320px' },
+                        { data: 'note', width: '240px' }
+                    ]
+                });
             }
-        });
+        } catch (err) {
+            console.warn('抓取 Google 試算表話術資料失敗，保留預設內容:', err);
+        }
     }
 
-    $('#btnManualSync').on('click', function() {
-        fetchSheetData();
+    window.fetchGoogleSheetsData = fetchGoogleSheetsData;
+
+    $('#btnManualSync').on('click', function () {
+        fetchGoogleSheetsData();
     });
+
+    await fetchGoogleSheetsData();
 });

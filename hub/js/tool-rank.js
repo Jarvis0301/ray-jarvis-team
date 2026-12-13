@@ -80,7 +80,7 @@ function formatMoney(amountInTwd) {
 
 /**
  * 清空個人與組織現況參數（全部設為 0，連續考核月設為 1）
- * @param {boolean} isSilent 是否靜默重置（進入網頁初始時不彈 Toast）
+ * @param {boolean} isSilent 是否靜默重設（進入網頁初始時不彈 Toast）
  */
 function resetSimulatorParams(isSilent = false) {
     $('.btn-preset').removeClass('active');
@@ -137,7 +137,7 @@ async function fetchGoogleSheetsData() {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS);
 
         if (!rawRows || rawRows.length === 0) {
-            throw new Error("試算表『職級主檔』工作表中未讀取到任何有效數據。");
+            throw new Error("試算表『職級主檔』工作表中未讀取到任何有效資料。");
         }
 
         const parsedRanks = parseRanksTable(rawRows);
@@ -873,10 +873,10 @@ function renderRankDataTable() {
 
         return {
             rank: badgeHtml,
-            conditions: `<span class="text-light small tabular-nums">${conds.join(' ‧ ') || '入會資料袋 ' + formatMoney(1000)}</span>`,
+            conditions: `<div class="text-light small tabular-nums cell-wrap">${conds.join(' ‧ ') || '入會資料袋 ' + formatMoney(1000)}</div>`,
             rebate_rate: `<span class="text-rate">${Math.round(r.direct_rebate_rate * 100)}%</span>`,
             leadership: r.leadership_gen_depth > 0 ? `${r.leadership_gen_depth} 代 (6%)` : '-',
-            rights: `<span class="text-secondary small">${rightsArr.join(' ‧ ') || '個人階差回饋'}</span>`
+            rights: `<div class="text-secondary small cell-wrap">${rightsArr.join(' ‧ ') || '個人階差回饋'}</div>`
         };
     });
 
@@ -885,16 +885,17 @@ function renderRankDataTable() {
     } else {
         dataTableRankDictionary = $('#tableRankDictionary').DataTable({
             data: formatted,
+            autoWidth: false,
             searching: false,
             ordering: false,
             info: false,
             paging: false,
             columns: [
-                { data: 'rank', className: 'text-nowrap text-center' },
-                { data: 'conditions' },
-                { data: 'rebate_rate', className: 'text-end' },
-                { data: 'leadership', className: 'text-end text-success' },
-                { data: 'rights' }
+                { data: 'rank', className: 'text-nowrap text-center', width: '130px' },
+                { data: 'conditions', width: '280px' },
+                { data: 'rebate_rate', className: 'text-end', width: '105px' },
+                { data: 'leadership', className: 'text-end text-success', width: '125px' },
+                { data: 'rights', width: '340px' }
             ]
         });
     }

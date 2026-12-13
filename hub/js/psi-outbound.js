@@ -910,21 +910,24 @@ function formatTableRow(item) {
     const deleteBtnDisabled = isDelivered ? 'disabled title="已交付單據已完成庫存核銷，禁止直接刪除"' : 'title="刪除單據"';
     const editBtnDisabled = isCancelled ? 'disabled title="已取消單據禁止編輯"' : 'title="編輯銷貨單"';
 
-    const warehousePureName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
-    const orderCenterPureName = EntityResolver.warehouse(item.order_center, appState.warehouses, 1) || item.order_center;
+    const warehousePureName = escapeHtml(EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1));
+    const orderCenterPureName = escapeHtml(EntityResolver.warehouse(item.order_center, appState.warehouses, 1) || item.order_center);
+    const safeRecipient = escapeHtml(recipientResolved);
+    const safeOperator = escapeHtml(operatorResolved);
+    const safeId = escapeHtml(item.id);
 
     const actionButtons = `
         <div class="d-flex align-items-center justify-content-end gap-1">
-            <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openOutboundDetailModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openOutboundDetailModal('${safeId}')">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
-            <button class="btn btn-sm btn-outline-info" title="查看銷貨細項" onclick="openDetailModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-info" title="查看銷貨細項" onclick="openDetailModal('${safeId}')">
                 <i class="fa-solid fa-list-ul"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" ${editBtnDisabled} onclick="openEditOutboundModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-primary" ${editBtnDisabled} onclick="openEditOutboundModal('${safeId}')">
                 <i class="fa-solid fa-pen"></i>
             </button>
-            <button class="btn btn-sm btn-outline-danger" ${deleteBtnDisabled} onclick="deleteOutboundOrder('${item.id}')">
+            <button class="btn btn-sm btn-outline-danger" ${deleteBtnDisabled} onclick="deleteOutboundOrder('${safeId}')">
                 <i class="fa-solid fa-trash-can"></i>
             </button>
         </div>
@@ -933,28 +936,28 @@ function formatTableRow(item) {
     return {
         id_and_cat: `
             <div>
-                <div class="text-key-monospace">${item.id}</div>
-                <span class="badge badge-outline-secondary-subtle">${item.order_category}</span>
+                <div class="text-key-monospace">${safeId}</div>
+                <span class="badge badge-outline-secondary-subtle">${escapeHtml(item.order_category)}</span>
             </div>
         `,
         center_and_warehouse: `
             <div>
                 <span class="text-white">${warehousePureName}</span>
                 <div class="text-info small mt-1">
-                    <i class="fa-solid fa-arrow-down-long me-1"></i>${orderCenterPureName} / <i class="fa-solid fa-truck me-1"></i>${item.delivery_method}
+                    <i class="fa-solid fa-arrow-down-long me-1"></i>${orderCenterPureName} / <i class="fa-solid fa-truck me-1"></i>${escapeHtml(item.delivery_method)}
                 </div>
             </div>
         `,
         parties: `
             <div>
-                <div class="small"><i class="fa-solid fa-user-tag text-secondary me-1"></i>收件：<span class="text-white fw-bold">${recipientResolved}</span></div>
-                <div class="small"><i class="fa-solid fa-hand-holding-dollar text-warning me-1"></i>開單：<span class="text-warning fw-bold">${operatorResolved}</span></div>
+                <div class="small"><i class="fa-solid fa-user-tag text-secondary me-1"></i>收件：<span class="text-white fw-bold">${safeRecipient}</span></div>
+                <div class="small"><i class="fa-solid fa-hand-holding-dollar text-warning me-1"></i>開單：<span class="text-warning fw-bold">${safeOperator}</span></div>
             </div>
         `,
         dates: `
             <div>
-                <div class="text-light">${item.order_date || '-'}</div>
-                <div class="text-secondary small">交付：${item.outbound_date || '未交付'}</div>
+                <div class="text-light">${escapeHtml(item.order_date || '-')}</div>
+                <div class="text-secondary small">交付：${escapeHtml(item.outbound_date || '未交付')}</div>
             </div>
         `,
         payment_status: paymentBadge,
@@ -1256,7 +1259,7 @@ function renderOutboundItemsTableFromStaging(isLocked) {
     let sumSv = 0;
 
     if (stagingOutboundItems.length === 0) {
-        $tbody.append('<tr><td colspan="14" class="text-center text-secondary py-3">本銷貨單暫無細項明細數據（尚未儲存）</td></tr>');
+        $tbody.append('<tr><td colspan="14" class="text-center text-secondary py-3">本銷貨單暫無細項明細資料（尚未儲存）</td></tr>');
     } else {
         stagingOutboundItems.forEach(it => {
             const isBox = isMasterPackUnit(it.sales_unit, it.product_id, it.official_product_code);
@@ -1272,16 +1275,17 @@ function renderOutboundItemsTableFromStaging(isLocked) {
             sumSv = AppCalc.add(sumSv, parseFloat(it.subtotal_sv) || 0);
 
             const opBtnDisabled = isLocked ? 'disabled' : '';
+            const safeItemId = escapeHtml(it.id);
 
             $tbody.append(`
                 <tr>
-                    <td class="text-secondary">${it.item_seq}</td>
+                    <td class="text-secondary">${escapeHtml(it.item_seq)}</td>
                     <td>
-                        <div class="fw-bold text-white">${it.product_name_snapshot || '-'}</div>
-                        <div class="text-secondary small">${it.official_product_code || '-'}</div>
+                        <div class="fw-bold text-white">${escapeHtml(it.product_name_snapshot || '-')}</div>
+                        <div class="text-secondary small">${escapeHtml(it.official_product_code || '-')}</div>
                     </td>
                     <td>
-                        <span class="text-secondary">${UIBadges.psi.feeItem(it.is_fee_item)} / ${it.sales_unit}</span>
+                        <span class="text-secondary">${UIBadges.psi.feeItem(it.is_fee_item)} / ${escapeHtml(it.sales_unit)}</span>
                     </td>
                     <td class="text-price-unit text-end">${formatCurrency(it.unit_price, curr)}</td>
                     <td class="text-cost text-end">${formatCurrency(it.unit_cost, curr)}</td>
@@ -1292,16 +1296,16 @@ function renderOutboundItemsTableFromStaging(isLocked) {
                     <td class="${it.subtotal_profit >= 0 ? 'text-profit-positive' : 'text-profit-negative'} text-end">${formatCurrency(it.subtotal_profit, curr)}</td>
                     <td class="text-sv-total text-end">${formatSV(it.subtotal_sv, 'INTERNAL')} SV</td>
                     <td>
-                        <div>${it.batch_no || '-'}</div>
-                        <div class="text-secondary small">${AppDate.toDisplay(it.expiry_date) || '-'}</div>
+                        <div>${escapeHtml(it.batch_no || '-')}</div>
+                        <div class="text-secondary small">${escapeHtml(AppDate.toDisplay(it.expiry_date) || '-')}</div>
                     </td>
-                    <td class="text-key-monospace">${it.stock_id || '-'}</td>
+                    <td class="text-key-monospace">${escapeHtml(it.stock_id || '-')}</td>
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${opBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${opBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -1420,7 +1424,7 @@ function updateStockWarningFeedback() {
         if (availBoxes <= 0) {
             $feedback.html(`<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>此倉目前無${baseUnit}裝可用現貨 (可用: 0${baseUnit})！</span>`);
         } else if (shippedQty > availBoxes) {
-            $feedback.html(`<span class="text-warning fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>出庫量 (${shippedQty}${baseUnit}) 超過在線可用量 (${availBoxes}${baseUnit})！</span>`);
+            $feedback.html(`<span class="text-warning fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>出庫量 (${shippedQty}${baseUnit}) 超過現有可用量 (${availBoxes}${baseUnit})！</span>`);
         } else {
             $feedback.html(`<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>在庫充裕 (自由可用現貨: ${availBoxes}${baseUnit})</span>`);
         }
@@ -1428,7 +1432,7 @@ function updateStockWarningFeedback() {
         if (availPieces <= 0 && availBoxes <= 0) {
             $feedback.html(`<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>此倉無散裝${subUnit}件，亦無${baseUnit}裝可供拆封！</span>`);
         } else if (shippedQty > availPieces) {
-            $feedback.html(`<span class="text-warning fw-bold"><i class="fa-solid fa-boxes-packing me-1"></i>在線可用散裝僅剩 ${availPieces}${subUnit} (倉庫尚有 ${availBoxes}${baseUnit}整盒可供拆封)</span>`);
+            $feedback.html(`<span class="text-warning fw-bold"><i class="fa-solid fa-boxes-packing me-1"></i>現有可用散裝僅剩 ${availPieces}${subUnit} (倉庫尚有 ${availBoxes}${baseUnit}整盒可供拆封)</span>`);
         } else {
             $feedback.html(`<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>散裝現貨充足 (自由可用: ${availPieces}${subUnit})</span>`);
         }
@@ -1863,9 +1867,10 @@ function openOutboundDetailModal(orderId) {
         ? (EntityResolver.partner(item.recipient_partner_id, appState.partners, appState.persons, 1) || '未指派夥伴')
         : (EntityResolver.customer(item.recipient_customer_id, appState.customers, appState.persons, 1) || '非主檔顧客');
 
-    const operatorName = EntityResolver.partner(item.operator_partner_id, appState.partners, appState.persons, 1);
-    const warehouseName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
-    const centerName = EntityResolver.warehouse(item.order_center, appState.warehouses, 1) || item.order_center || '-';
+    const operatorName = escapeHtml(EntityResolver.partner(item.operator_partner_id, appState.partners, appState.persons, 1));
+    const warehouseName = escapeHtml(EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1));
+    const centerName = escapeHtml(EntityResolver.warehouse(item.order_center, appState.warehouses, 1) || item.order_center || '-');
+    const safeRecipientEntityName = escapeHtml(recipientEntityName);
 
     const profitSign = (item.total_profit_amount >= 0) ? '+' : '';
     const canDeliver = (item.fulfillment_status === '待取貨' || item.fulfillment_status === '已寄出');
@@ -1874,7 +1879,7 @@ function openOutboundDetailModal(orderId) {
         <article class="card p-3 mb-3 border-secondary border-opacity-25">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">系統銷貨單號 (PK)</span>
-                <span class="text-key-monospace">${item.id}</span>
+                <span class="text-key-monospace">${escapeHtml(item.id)}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">出庫履約狀態</span>
@@ -1896,7 +1901,7 @@ function openOutboundDetailModal(orderId) {
             </h6>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">銷貨業務類別</div>
-                <div class="col-7 text-white text-end">${item.order_category || '零售客銷售'}</div>
+                <div class="col-7 text-white text-end">${escapeHtml(item.order_category || '零售客銷售')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">經手開單夥伴</div>
@@ -1918,27 +1923,27 @@ function openOutboundDetailModal(orderId) {
             </h6>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">收件對象身分</div>
-                <div class="col-7 text-white text-end">${item.recipient_type || '消費者'}（${recipientEntityName}）</div>
+                <div class="col-7 text-white text-end">${escapeHtml(item.recipient_type || '消費者')}（${safeRecipientEntityName}）</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">收件人姓名</div>
-                <div class="col-7 text-white fw-bold text-end">${item.recipient_name || '-'}</div>
+                <div class="col-7 text-white fw-bold text-end">${escapeHtml(item.recipient_name || '-')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">收件人聯絡手機</div>
-                <div class="col-7 text-light text-end">${item.recipient_phone || '(未填寫電話)'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.recipient_phone || '(未填寫電話)')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">出貨交付方式</div>
-                <div class="col-7 text-light text-end">${item.delivery_method || '面交自取'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.delivery_method || '面交自取')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">貨運託運追蹤碼</div>
-                <div class="col-7 text-info text-end">${item.tracking_no || '(無物流單號/自取)'}</div>
+                <div class="col-7 text-info text-end">${escapeHtml(item.tracking_no || '(無物流單號/自取)')}</div>
             </div>
             <div class="row g-2">
                 <div class="col-5 text-secondary small">配送實體地址/門市</div>
-                <div class="col-7 text-light text-end text-break">${item.shipping_address || '(現場面交/自取無地址)'}</div>
+                <div class="col-7 text-light text-end text-break">${escapeHtml(item.shipping_address || '(現場面交/自取無地址)')}</div>
             </div>
         </article>
 
@@ -1976,7 +1981,7 @@ function openOutboundDetailModal(orderId) {
             </div>
             <div class="row g-2">
                 <div class="col-5 text-secondary small">付款方式 / 平台</div>
-                <div class="col-7 text-light text-end">${item.payment_method || '現金'}（${item.payment_platform || '現金'}）</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.payment_method || '現金')}（${escapeHtml(item.payment_platform || '現金')}）</div>
             </div>
         </article>
 
@@ -1985,11 +1990,11 @@ function openOutboundDetailModal(orderId) {
                 <i class="fa-solid fa-comment-dots text-secondary me-1"></i>單據備註事項
             </h6>
             <div class="text-light small p-2 rounded" style="background: rgba(10, 5, 18, 0.4);">
-                ${item.remarks || '未填寫單據備註事項'}
+                ${escapeHtml(item.remarks || '未填寫單據備註事項')}
             </div>
             <div class="text-secondary small mt-2 pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between">
-                <span>建立：${item.created_by || 'SYSTEM'} @ ${item.created_at || '-'}</span>
-                <span>異動：${item.modified_by || 'SYSTEM'} @ ${item.modified_at || '-'}</span>
+                <span>建立：${escapeHtml(item.created_by || 'SYSTEM')} @ ${escapeHtml(item.created_at || '-')}</span>
+                <span>異動：${escapeHtml(item.modified_by || 'SYSTEM')} @ ${escapeHtml(item.modified_at || '-')}</span>
             </div>
         </article>
     `;
@@ -1999,7 +2004,7 @@ function openOutboundDetailModal(orderId) {
     const $leftAction = $('#modalOutboundDetailActionLeft').empty();
     if (canDeliver) {
         $leftAction.append(`
-            <button type="button" class="btn btn-purple btn-sm rounded-pill px-3" onclick="quickDeliverFromDetail('${item.id}')">
+            <button type="button" class="btn btn-purple btn-sm rounded-pill px-3" onclick="quickDeliverFromDetail('${escapeHtml(item.id)}')">
                 <i class="fa-solid fa-stamp me-1"></i>標記為已交付（執行扣庫）
             </button>
         `);
@@ -2091,7 +2096,7 @@ async function saveOutboundOrder() {
             }, 0);
 
             if (it.shipped_qty > totalAvail) {
-                AppToast.error(`【ERR_INSUFFICIENT_STOCK 庫存不足阻斷】品項【${it.product_name_snapshot}】出庫量 (${it.shipped_qty} ${it.sales_unit}) 大於在線可用量 (${totalAvail} ${it.sales_unit})！實體現貨不足，禁止標記為「已交付」。`);
+                AppToast.error(`【ERR_INSUFFICIENT_STOCK 庫存不足阻斷】品項【${it.product_name_snapshot}】出庫量 (${it.shipped_qty} ${it.sales_unit}) 大於現有可用量 (${totalAvail} ${it.sales_unit})！實體現貨不足，禁止標記為「已交付」。`);
                 return;
             }
         }
@@ -2326,7 +2331,7 @@ async function deleteOutboundOrder(id) {
 }
 
 /**
- * 依據最新銷貨明細，自動重算銷貨主檔統計與財務數據（全 35 欄位，無 performance_month）
+ * 依據最新銷貨明細，自動重算銷貨主檔統計與財務資料（全 35 欄位，無 performance_month）
  */
 async function autoRecalculateParentOutbound(orderId) {
     const parentOrder = appState.outbounds.find(d => d.id === orderId);

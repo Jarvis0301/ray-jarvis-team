@@ -80,7 +80,7 @@ function formatMoney(amountInTwd) {
 
 /**
  * 清空個人與組織現況參數（全部設為 0，連續考核月設為 1）
- * @param {boolean} isSilent 是否靜默重置（進入網頁初始時不彈 Toast）
+ * @param {boolean} isSilent 是否靜默重設（進入網頁初始時不彈 Toast）
  */
 function resetSimulatorParams(isSilent = false) {
     $('.btn-preset').removeClass('active');
@@ -137,7 +137,7 @@ async function fetchGoogleSheetsData() {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS);
 
         if (!rawRows || rawRows.length === 0) {
-            throw new Error("試算表『職級主檔』工作表中未讀取到任何有效數據。");
+            throw new Error("試算表『職級主檔』工作表中未讀取到任何有效資料。");
         }
 
         const parsedRanks = parseRanksTable(rawRows);

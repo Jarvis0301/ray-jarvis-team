@@ -579,27 +579,30 @@ function formatTableRow(item) {
     const canQuickVerify = item.status === '待自取' || item.status === '運輸中';
     const deleteBtnDisabled = isCompleted ? 'disabled title="已入庫單據庫存已歸戶，不可刪除"' : 'title="刪除單據"';
 
-    const warehouseOnlyName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
-    const centerDisplayName = getOrderCenterDisplayName(item.order_center);
+    const warehouseOnlyName = escapeHtml(EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1));
+    const centerDisplayName = escapeHtml(getOrderCenterDisplayName(item.order_center));
+    const safePurchaser = escapeHtml(purchaserName);
+    const safeSvOwner = escapeHtml(svOwnerName);
+    const safeId = escapeHtml(item.id);
     const curr = item.currency_code || 'TWD';
 
     const actionButtons = `
         <div class="d-flex align-items-center justify-content-end gap-1">
-            <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openInboundMasterDetailModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-info" title="查看詳細資料" onclick="openInboundMasterDetailModal('${safeId}')">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
-            <button class="btn btn-sm btn-outline-info" title="查看明細清單" onclick="openDetailModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-info" title="查看明細清單" onclick="openDetailModal('${safeId}')">
                 <i class="fa-solid fa-list-ul"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" title="${isCompleted ? '檢視/修改備註' : '編輯'}" onclick="openEditModal('${item.id}')">
+            <button class="btn btn-sm btn-outline-primary" title="${isCompleted ? '檢視/修改備註' : '編輯'}" onclick="openEditModal('${safeId}')">
                 <i class="fa-solid fa-pen"></i>
             </button>
             ${canQuickVerify ? `
-                <button class="btn btn-sm btn-outline-success" title="驗收合格歸戶入庫" onclick="quickVerifyInbound('${item.id}')">
+                <button class="btn btn-sm btn-outline-success" title="驗收合格歸戶入庫" onclick="quickVerifyInbound('${safeId}')">
                     <i class="fa-solid fa-stamp"></i>
                 </button>
             ` : ''}
-            <button class="btn btn-sm btn-outline-danger" ${deleteBtnDisabled} onclick="deleteInboundItem('${item.id}')">
+            <button class="btn btn-sm btn-outline-danger" ${deleteBtnDisabled} onclick="deleteInboundItem('${safeId}')">
                 <i class="fa-solid fa-trash-can"></i>
             </button>
         </div>
@@ -608,32 +611,32 @@ function formatTableRow(item) {
     return {
         order_id: `
             <div>
-                <div class="text-key-monospace">${item.id}</div>
-                <div class="text-primary-emphasis text-key-monospace-transparent small">官方：${item.official_order_no || '-'}</div>
+                <div class="text-key-monospace">${safeId}</div>
+                <div class="text-primary-emphasis text-key-monospace-transparent small">官方：${escapeHtml(item.official_order_no || '-')}</div>
             </div>
         `,
         center_and_warehouse: `
             <div>
                 <span class="text-white">${warehouseOnlyName}</span>
                 <div class="text-info small mt-1">
-                    <i class="fa-solid fa-arrow-down-long me-1"></i>${centerDisplayName} / <i class="fa-solid fa-truck me-1"></i>${item.delivery_method || '-'}
+                    <i class="fa-solid fa-arrow-down-long me-1"></i>${centerDisplayName} / <i class="fa-solid fa-truck me-1"></i>${escapeHtml(item.delivery_method || '-')}
                 </div>
             </div>
         `,
         four_flow: `
             <div>
-                <div class="small"><i class="fa-solid fa-credit-card text-secondary me-1"></i>出資：<span class="text-white fw-bold">${purchaserName}</span></div>
-                <div class="small"><i class="fa-solid fa-award text-warning me-1"></i>掛點：<span class="text-warning fw-bold">${svOwnerName}</span></div>
+                <div class="small"><i class="fa-solid fa-credit-card text-secondary me-1"></i>出資：<span class="text-white fw-bold">${safePurchaser}</span></div>
+                <div class="small"><i class="fa-solid fa-award text-warning me-1"></i>掛點：<span class="text-warning fw-bold">${safeSvOwner}</span></div>
                 ${isDecoupled ? '<span class="badge badge-danger-subtle mt-1">四流分離</span>' : ''}
             </div>
         `,
         order_dates: `
             <div>
-                <div class="text-light">${item.order_date || '-'}</div>
-                <div class="text-secondary small">驗收：${item.inbound_date || '未入庫'}</div>
+                <div class="text-light">${escapeHtml(item.order_date || '-')}</div>
+                <div class="text-secondary small">驗收：${escapeHtml(item.inbound_date || '未入庫')}</div>
             </div>
         `,
-        perf_month: `<span class="badge badge-outline-secondary">${item.performance_month || '-'}</span>`,
+        perf_month: `<span class="badge badge-outline-secondary">${escapeHtml(item.performance_month || '-')}</span>`,
         total_boxes: `<span class="fw-bold text-white tabular-nums">${item.total_boxes}</span> 盒`,
         cost_breakdown: `
             <div>
@@ -884,7 +887,7 @@ function renderInboundItemsTableFromStaging(isLocked) {
     let sumSv = 0;
 
     if (stagingInboundItems.length === 0) {
-        $tbody.append('<tr><td colspan="11" class="text-center text-secondary py-3">本單據暫無細項明細數據（尚未儲存）</td></tr>');
+        $tbody.append('<tr><td colspan="11" class="text-center text-secondary py-3">本單據暫無細項明細資料（尚未儲存）</td></tr>');
     } else {
         stagingInboundItems.forEach(it => {
             sumOrdered = AppCalc.add(sumOrdered, parseInt(it.ordered_qty, 10) || 0);
@@ -894,17 +897,18 @@ function renderInboundItemsTableFromStaging(isLocked) {
 
             const editBtnDisabled = isLocked ? 'disabled' : '';
             const delBtnDisabled = isLocked ? 'disabled' : '';
+            const safeItemId = escapeHtml(it.id);
 
             const stockBadge = it.stock_id 
-                ? `<span class="text-key-monospace">${it.stock_id}</span>`
+                ? `<span class="text-key-monospace">${escapeHtml(it.stock_id)}</span>`
                 : '<span class="text-secondary small">未入庫</span>';
 
             $tbody.append(`
                 <tr>
-                    <td class="text-secondary">${it.item_seq}</td>
+                    <td class="text-secondary">${escapeHtml(it.item_seq)}</td>
                     <td>
-                        <div class="fw-bold text-white">${it.product_name_snapshot || '-'}</div>
-                        <div class="text-secondary small">${it.official_product_code || '-'}</div>
+                        <div class="fw-bold text-white">${escapeHtml(it.product_name_snapshot || '-')}</div>
+                        <div class="text-secondary small">${escapeHtml(it.official_product_code || '-')}</div>
                     </td>
                     <td>${UIBadges.psi.feeItem(it.is_fee_item)}</td>
                     <td class="text-price-unit text-end">${formatCurrency(it.unit_cost, curr)}</td>
@@ -913,16 +917,16 @@ function renderInboundItemsTableFromStaging(isLocked) {
                     <td class="text-price-total text-end">${formatCurrency(it.subtotal_amount, curr)}</td>
                     <td class="text-sv-total text-end">${formatSV(it.subtotal_sv, 'INTERNAL')} SV</td>
                     <td>
-                        <div>${it.batch_no || '-'}</div>
-                        <div class="text-secondary small">${AppDate.toDisplay(it.expiry_date) || '-'}</div>
+                        <div>${escapeHtml(it.batch_no || '-')}</div>
+                        <div class="text-secondary small">${escapeHtml(AppDate.toDisplay(it.expiry_date) || '-')}</div>
                     </td>
                     <td>${stockBadge}</td>
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${editBtnDisabled} title="編輯此明細" onclick="editInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${editBtnDisabled} title="編輯此明細" onclick="editInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${delBtnDisabled} title="刪除此明細" onclick="deleteInlineItem('${it.id}')">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${delBtnDisabled} title="刪除此明細" onclick="deleteInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -1967,10 +1971,10 @@ function openInboundMasterDetailModal(orderId) {
         return;
     }
 
-    const purchaserName = EntityResolver.partner(item.purchaser_partner_id, appState.partners, appState.persons, 1);
-    const svOwnerName = EntityResolver.partner(item.sv_owner_partner_id, appState.partners, appState.persons, 1);
-    const warehouseName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
-    const centerDisplayName = getOrderCenterDisplayName(item.order_center);
+    const purchaserName = escapeHtml(EntityResolver.partner(item.purchaser_partner_id, appState.partners, appState.persons, 1));
+    const svOwnerName = escapeHtml(EntityResolver.partner(item.sv_owner_partner_id, appState.partners, appState.persons, 1));
+    const warehouseName = escapeHtml(EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1));
+    const centerDisplayName = escapeHtml(getOrderCenterDisplayName(item.order_center));
     const curr = item.currency_code || 'TWD';
     const isDecoupled = item.purchaser_partner_id && item.sv_owner_partner_id && (item.purchaser_partner_id !== item.sv_owner_partner_id);
 
@@ -1978,11 +1982,11 @@ function openInboundMasterDetailModal(orderId) {
         <article class="card p-3 mb-3 border-secondary border-opacity-25">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">系統進貨單號 (PK)</span>
-                <span class="text-key-monospace">${item.id}</span>
+                <span class="text-key-monospace">${escapeHtml(item.id)}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">葡眾官方訂購單號</span>
-                <span class="text-white text-key-monospace-transparent">${item.official_order_no || '無官方單號'}</span>
+                <span class="text-white text-key-monospace-transparent">${escapeHtml(item.official_order_no || '無官方單號')}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-secondary small">入庫履約狀態</span>
@@ -1990,7 +1994,7 @@ function openInboundMasterDetailModal(orderId) {
             </div>
             <div class="d-flex justify-content-between align-items-center">
                 <span class="text-secondary small">官方訂購類別</span>
-                <span class="text-white">${item.order_category || '本人訂購'}</span>
+                <span class="text-white">${escapeHtml(item.order_category || '本人訂購')}</span>
             </div>
         </article>
 
@@ -2020,7 +2024,7 @@ function openInboundMasterDetailModal(orderId) {
             </div>
             <div class="row g-2">
                 <div class="col-5 text-secondary small">官方交付方式</div>
-                <div class="col-7 text-light text-end">${item.delivery_method || '運送'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.delivery_method || '運送')}</div>
             </div>
         </article>
 
@@ -2030,23 +2034,23 @@ function openInboundMasterDetailModal(orderId) {
             </h6>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">下單訂購日期</div>
-                <div class="col-7 text-light text-end">${item.order_date || '-'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.order_date || '-')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">業績計入月份</div>
-                <div class="col-7 text-end"><span class="badge badge-outline-secondary">${item.performance_month || '-'}</span></div>
+                <div class="col-7 text-end"><span class="badge badge-outline-secondary">${escapeHtml(item.performance_month || '-')}</span></div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">官方出貨單號</div>
-                <div class="col-7 text-light text-key-monospace-transparent text-end">${item.official_shipping_no || '尚未出貨'}</div>
+                <div class="col-7 text-light text-key-monospace-transparent text-end">${escapeHtml(item.official_shipping_no || '尚未出貨')}</div>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-5 text-secondary small">官方出貨日期</div>
-                <div class="col-7 text-light text-end">${item.shipping_date || '-'}</div>
+                <div class="col-7 text-light text-end">${escapeHtml(item.shipping_date || '-')}</div>
             </div>
             <div class="row g-2">
                 <div class="col-5 text-secondary small">實體驗收入庫日</div>
-                <div class="col-7 text-success text-end fw-bold">${item.inbound_date || '未入庫'}</div>
+                <div class="col-7 text-success text-end fw-bold">${escapeHtml(item.inbound_date || '未入庫')}</div>
             </div>
         </article>
 
@@ -2081,11 +2085,11 @@ function openInboundMasterDetailModal(orderId) {
                 <i class="fa-solid fa-comment-dots text-secondary me-1"></i>單據備註事項
             </h6>
             <div class="text-light small p-2 rounded" style="background: rgba(10, 5, 18, 0.4);">
-                ${item.remarks || '未填寫單據備註事項'}
+                ${escapeHtml(item.remarks || '未填寫單據備註事項')}
             </div>
             <div class="text-secondary small mt-2 pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between">
-                <span>建立：${item.created_by || 'SYSTEM'} @ ${item.created_at || '-'}</span>
-                <span>異動：${item.modified_by || 'SYSTEM'} @ ${item.modified_at || '-'}</span>
+                <span>建立：${escapeHtml(item.created_by || 'SYSTEM')} @ ${escapeHtml(item.created_at || '-')}</span>
+                <span>異動：${escapeHtml(item.modified_by || 'SYSTEM')} @ ${escapeHtml(item.modified_at || '-')}</span>
             </div>
         </article>
     `;

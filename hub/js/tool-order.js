@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * 訂購試算與戰情數據控制台 (tool-order.js)
+ * 訂購試算與戰情資料控制台 (tool-order.js)
  * 專為榮祥團隊 (Ray's Team) 量身打造之商品採購、雙國配送運費與點數速算引擎
  * ============================================================================
  */
@@ -92,7 +92,7 @@ async function initApp() {
 }
 
 // ==========================================
-// 4. 解析 Google Sheets 數據 (解耦合載入)
+// 4. 解析 Google Sheets 資料 (解耦合載入)
 // ==========================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
@@ -796,7 +796,7 @@ function renderProducts() {
                 const price = Number(item.price) || 0;
                 const sv = Number(item.sv_point) || 0;
                 const currencySymbol = item.currency === 'MYR' ? 'RM ' : 'NT$ ';
-                
+
                 const subInfo = getSubcategoryInfo(item.subcategory_code, item.region_code);
                 const typeInfo = getTypeInfo(item.type_code, item.region_code);
 
@@ -832,7 +832,7 @@ function renderProducts() {
                 };
             });
 
-            // 複用既有實例，不再反覆銷毀重建 (修復 Bug 6)
+            // 複用既有實例，不再反覆銷毀重建
             if (dataTableProduct) {
                 dataTableProduct.clear().rows.add(formatted).draw();
             } else {
@@ -907,7 +907,7 @@ function bindQtyEvents() {
         }
     });
 
-    $(document).off("change blur", ".qty-input").on("change blur", function () {
+    $(document).off("change blur", ".qty-input").on("change blur", ".qty-input", function () {
         const id = String($(this).attr("data-id") || $(this).data("id")).trim();
         const rawVal = $(this).val().trim();
         let val = parseInt(rawVal, 10);
@@ -1370,7 +1370,7 @@ function updateAllChartsData() {
         }
     }));
 
-    // 圖表 2：各系列採購數據
+    // 圖表 2：各系列採購資料
     const chartBarUnit = getUnitString(chartBarMetric);
     chartSeriesCombinedBarInstance = AppChart.render('chartSeriesCombinedBar', AppChart.createBar({
         labels: mainCats.map(c => `${c.code} ${c.name}`),
@@ -1771,7 +1771,7 @@ function exportOrderToPDF() {
 }
 
 // ==========================================
-// 12. 戰情數據報表列印 (防禦型 Canvas 萃取)
+// 12. 戰情資料報表列印 (防禦型 Canvas 萃取)
 // ==========================================
 function exportAnalyticsReport() {
     const $btn =$('#btnPrintAnalytics');

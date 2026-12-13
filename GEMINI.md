@@ -190,26 +190,26 @@
 
 ## 彈出視窗底部按鈕標準排版（Modal Footer，對齊 `hub/psn-persons.html`、`hub/crm-customers.html`）
 
-當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用手機自動上下分段、平板／電腦左右對齊的 Flex 結構（手機版左側按鈕置於上側靠左，右側按鈕置於下側靠右）：
+當彈出視窗底部同時包含「左側輔助／轉換操作鈕」與「右側主要操作鈕（關閉／編輯／儲存）」時，須採用手機上下滿寬均分、平板／電腦左右對齊的 Flex 結構（已於 `assets/css/common.css` 統一將 `.modal-footer > *` 的 `margin` 歸零並改由 `.modal-footer` 的 `gap` 控制，且於 `@media (max-width: 575.98px)` 全站自動將所有 `.modal-footer` 群組設為滿寬、按鈕設為 `flex: 1 1 auto`）：
 
 - **外層 `<footer class="modal-footer ...">`**: `d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3`
-- **左側群組**（輔助／轉換／補建按鈕）：`d-flex flex-wrap justify-content-start gap-2`（手機時置於上側靠左並自然換行）
-- **右側群組**（關閉／取消／編輯／儲存）：`d-flex justify-content-end gap-2 ms-sm-auto`（手機時置於下側靠右；平板／電腦時透過 `ms-sm-auto` 確保無論是否換行皆固定靠右對齊）
+- **左側群組**（輔助／轉換／補建按鈕）：`d-flex flex-wrap gap-2`，內部按鈕加上 `flex-fill flex-sm-grow-0`（手機時置於上側滿寬；平板／電腦恢復膠囊原寬並靠左）
+- **右側群組**（關閉／取消／編輯／儲存）：`d-flex gap-2 ms-sm-auto`，內部按鈕加上 `flex-fill flex-sm-grow-0`（手機時置於下側 50/50 滿寬均分；平板／電腦恢復膠囊原寬並固定靠右對齊）
 
 ### 參考範例
 
 ```html
 <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
-    <div class="d-flex flex-wrap justify-content-start gap-2">
-        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3">
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0">
             <i class="fa-solid fa-handshake me-1"></i>左側轉換／輔助鈕
         </button>
     </div>
-    <div class="d-flex justify-content-end gap-2 ms-sm-auto">
-        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+    <div class="d-flex gap-2 ms-sm-auto">
+        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
             <i class="fa-solid fa-xmark me-1"></i>關閉
         </button>
-        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3">
+        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0">
             <i class="fa-solid fa-pen-to-square me-1"></i>編輯
         </button>
     </div>

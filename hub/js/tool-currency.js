@@ -1,5 +1,5 @@
 // ==========================================================================
-// 1. Google 雲端試算表設定與核心轉接器 (核心版：匯率積分換算)
+// 1. Google 雲端試算表設定與核心轉接器 (匯率積分換算)
 // ==========================================================================
 const SPREADSHEET_ID = {
     PRD: APP_CONFIG.SHEETS.PRD
@@ -58,7 +58,7 @@ async function initApp() {
 }
 
 // ==========================================================================
-// 4. 解析 Google Sheets 數據 (依 Schema 索引順序讀取)
+// 4. 解析 Google Sheets 資料 (依 Schema 索引順序讀取)
 // ==========================================================================
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
@@ -67,7 +67,7 @@ async function fetchGoogleSheetsData() {
         const rawRows = await fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS);
 
         if (!rawRows || rawRows.length === 0) {
-            throw new Error("試算表『產品主檔』工作表中未讀取到任何有效產品數據。");
+            throw new Error("試算表『產品主檔』工作表中未讀取到任何有效產品資料。");
         }
 
         const parsedProducts = parseProductsTable(rawRows);
@@ -91,7 +91,7 @@ async function fetchGoogleSheetsData() {
     }
 }
 
-// 解析「產品主檔」數據列 (表 101: prd_products)
+// 解析「產品主檔」資料列 (表 101: prd_products)
 function parseProductsTable(rows) {
     return rows.map((r) => {
         const productCode = getVal(r, 0);
@@ -638,7 +638,7 @@ function updateChartData() {
     const barColors = top5.map(i => i.diff >= 0 ? '#10b981' : '#ef4444');
 
     const config = AppChart.createBar({
-        labels: labels.length ? labels : ['無對照數據'],
+        labels: labels.length ? labels : ['無對照資料'],
         data: data.length ? data : [0],
         datasetLabel: '台馬換算價差',
         colors: barColors,

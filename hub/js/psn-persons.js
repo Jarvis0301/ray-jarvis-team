@@ -154,7 +154,7 @@ function populateLanguageFilterDropdown() {
 }
 
 /**
- * 初始化/刷新 Modal 表單內的現居地與家鄉選單
+ * 初始化/更新 Modal 表單內的現居地與家鄉選單
  */
 function populateModalRegionDropdowns(selectedResidence = '', selectedHometown = '') {
     const customRegions = personMasterList.map(p => (p.current_residence || '').trim()).filter(Boolean);
@@ -554,22 +554,24 @@ function renderCardsView(list) {
     }
 
     list.forEach(p => {
-        const avatarUrl = p.avatar_url || (DEFAULT_AVATARS[p.gender] || DEFAULT_AVATARS['男']);
-        const dispName = EntityResolver.person(p.person_id, personMasterList, 1);
+        const avatarUrl = escapeHtml(p.avatar_url || (DEFAULT_AVATARS[p.gender] || DEFAULT_AVATARS['男']));
+        const dispName = escapeHtml(EntityResolver.person(p.person_id, personMasterList, 1));
         const ageStr = AppDate.toAgeDisplay(p.birthday, p.deceased_date, '未填年齡');
 
         // 5 項標準展示字串
-        const genderAgeText = `${p.gender || '未填性別'} ‧ ${ageStr}`;
-        const natEthText = `${p.nationality || '未填國籍'} ‧ ${p.ethnicity || '未填種族'}`;
-        const homeResText = `${p.hometown ? `${p.hometown} → ` : ''}${p.current_residence || '未填現居地'}`;
+        const genderAgeText = escapeHtml(`${p.gender || '未填性別'} ‧ ${ageStr}`);
+        const natEthText = escapeHtml(`${p.nationality || '未填國籍'} ‧ ${p.ethnicity || '未填種族'}`);
+        const homeResText = escapeHtml(`${p.hometown ? `${p.hometown} → ` : ''}${p.current_residence || '未填現居地'}`);
         const eduStatus = `${p.highest_education || '-'}${p.graduation_status ? ` (${p.graduation_status})` : ''}`;
-        const eduOccText = `${eduStatus} ‧ ${p.occupation_background || '-'}`;
+        const eduOccText = escapeHtml(`${eduStatus} ‧ ${p.occupation_background || '-'}`);
 
         const notesText = (p.notes && p.notes.trim()) || '';
+        const safeNotes = escapeHtml(notesText);
         const notesHtml = notesText
-            ? `<p class="text-secondary small mt-2 mb-0 text-truncate-2" style="font-size: 0.82rem;" title="${notesText}"><i class="fa-solid fa-comment-dots text-primary me-1"></i>${notesText}</p>`
+            ? `<p class="text-secondary small mt-2 mb-0 text-truncate-2" style="font-size: 0.82rem;" title="${safeNotes}"><i class="fa-solid fa-comment-dots text-primary me-1"></i>${safeNotes}</p>`
             : `<p class="text-muted small mt-2 mb-0 font-italic" style="font-size: 0.82rem;"><i class="fa-solid fa-comment-dots text-secondary me-1"></i>暫無個人備註</p>`;
 
+        const safePersonId = escapeHtml(p.person_id);
         const cardHtml = `
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="person-card">
@@ -581,7 +583,7 @@ function renderCardsView(list) {
                             <div>
                                 <div class="d-flex align-items-center gap-2">
                                     <h6 class="mb-0 fw-bold text-white fs-5">${dispName}</h6>
-                                    <span class="badge badge-outline-secondary-subtle">${p.nationality || '未填'}</span>
+                                    <span class="badge badge-outline-secondary-subtle">${escapeHtml(p.nationality || '未填')}</span>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
                                     ${UIBadges.person.identityType(p.identity_type)}
@@ -591,9 +593,9 @@ function renderCardsView(list) {
                             </div>
                         </div>
                         <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openPersonModalForView('${p.person_id}')" title="檢視檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${p.person_id}')" title="編輯主檔"><i class="fa-solid fa-pen-to-square"></i></button>
-                            <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${p.person_id}')" title="刪除人員"><i class="fa-solid fa-trash-can"></i></button>
+                            <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openPersonModalForView('${safePersonId}')" title="檢視檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯主檔"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${safePersonId}')" title="刪除人員"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
 
@@ -635,22 +637,23 @@ function renderCardsView(list) {
  * 格式化單一人員資料列物件
  */
 function formatPersonTableRow(p) {
-    const avatarUrl = p.avatar_url || (DEFAULT_AVATARS[p.gender] || DEFAULT_AVATARS['男']);
-    const dispName = EntityResolver.person(p.person_id, personMasterList, 1);
+    const avatarUrl = escapeHtml(p.avatar_url || (DEFAULT_AVATARS[p.gender] || DEFAULT_AVATARS['男']));
+    const dispName = escapeHtml(EntityResolver.person(p.person_id, personMasterList, 1));
+    const safePersonId = escapeHtml(p.person_id);
     const ageStr = AppDate.toAgeDisplay(p.birthday, p.deceased_date, '');
-    const genderAge = `${p.gender || '未填'} ${ageStr ? `(${ageStr})` : ''}`;
-    const birthdayStr = AppDate.toDisplay(p.birthday, '-');
+    const genderAge = escapeHtml(`${p.gender || '未填'} ${ageStr ? `(${ageStr})` : ''}`);
+    const birthdayStr = escapeHtml(AppDate.toDisplay(p.birthday, '-'));
     const genderAgeHtml = `
         <div>${genderAge}</div>
         <div class="text-secondary small tabular-nums">${birthdayStr}</div>
     `;
 
     // 國籍 / 現居地
-    const natResidence = `<div>${p.nationality || '未填'}</div><small class="text-secondary">${p.current_residence || '-'}</small>`;
+    const natResidence = `<div>${escapeHtml(p.nationality || '未填')}</div><small class="text-secondary">${escapeHtml(p.current_residence || '-')}</small>`;
 
     // 學歷：第 1 行學校 + 第 2 行學位與修業狀態
-    const schoolLine = p.graduated_school ? `<div>${p.graduated_school}</div>` : '<div>-</div>';
-    const degreeStatus = [p.highest_education, p.graduation_status].filter(Boolean).join(' ‧ ') || '-';
+    const schoolLine = p.graduated_school ? `<div>${escapeHtml(p.graduated_school)}</div>` : '<div>-</div>';
+    const degreeStatus = escapeHtml([p.highest_education, p.graduation_status].filter(Boolean).join(' ‧ ') || '-');
     const eduHtml = `${schoolLine}<div class="text-secondary small">${degreeStatus}</div>`;
 
     return {
@@ -669,14 +672,14 @@ function formatPersonTableRow(p) {
         gender_age: genderAgeHtml,
         residence: natResidence,
         education: `<div class="cell-wrap">${eduHtml}</div>`,
-        occupation: `<div class="cell-wrap">${p.occupation_background || '-'}</div>`,
+        occupation: `<div class="cell-wrap">${escapeHtml(p.occupation_background || '-')}</div>`,
         health: UIBadges.person.healthStatus(p.health_status),
         financial: UIBadges.person.financialStatus(p.financial_status),
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPersonModalForView('${p.person_id}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${p.person_id}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${p.person_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPersonModalForView('${safePersonId}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${safePersonId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     };
@@ -1477,7 +1480,7 @@ function openPersonModalForView(personId) {
 
     const dispName = EntityResolver.person(person.person_id, personMasterList, 1);
     const avatarUrl = person.avatar_url || (DEFAULT_AVATARS[person.gender] || DEFAULT_AVATARS['男']);
-    const countryBadge = `<span class="badge badge-outline-secondary-subtle">${person.nationality || '未填'}</span>`;
+    const countryBadge = `<span class="badge badge-outline-secondary-subtle">${escapeHtml(person.nationality || '未填')}</span>`;
 
     // Hero 頂部名片卡
     $('#viewHeaderId').text(`[${person.person_id}]`);
@@ -1513,8 +1516,8 @@ function openPersonModalForView(personId) {
     $('#viewFinancialStatus').html(UIBadges.person.financialStatus(person.financial_status));
 
     // 2. 通訊資料與語言矩陣
-    $('#viewPhone').html(person.phone ? `<a href="tel:${person.phone}" class="text-info text-decoration-none">${person.phone}</a>` : '-');
-    $('#viewEmail').html(person.email ? `<a href="mailto:${person.email}" class="text-info text-decoration-none">${person.email}</a>` : '-');
+    $('#viewPhone').html(person.phone ? `<a href="tel:${escapeHtml(person.phone)}" class="text-info text-decoration-none">${escapeHtml(person.phone)}</a>` : '-');
+    $('#viewEmail').html(person.email ? `<a href="mailto:${escapeHtml(person.email)}" class="text-info text-decoration-none">${escapeHtml(person.email)}</a>` : '-');
 
     const $cWrap = $('#viewContactsListWrap');
     $cWrap.empty();
@@ -1524,8 +1527,8 @@ function openPersonModalForView(personId) {
             const isPrim = c.is_primary === 'Y' ? '<span class="badge badge-success-subtle ms-1">主要</span>' : '';
             $cWrap.append(`
                 <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
-                    <span class="text-secondary"><i class="fa-solid fa-comment-dots text-primary me-1"></i>${c.platform_name}${isPrim}</span>
-                    <span class="text-white">${c.contact_value}</span>
+                    <span class="text-secondary"><i class="fa-solid fa-comment-dots text-primary me-1"></i>${escapeHtml(c.platform_name)}${isPrim}</span>
+                    <span class="text-white">${escapeHtml(c.contact_value)}</span>
                 </div>
             `);
         });
@@ -1555,26 +1558,27 @@ function openPersonModalForView(personId) {
             const flagBadges = [];
             const headDisp = formatDecisionMakerDisplay(f.household_head_person_id);
             if (headDisp) {
-                flagBadges.push(`<span class="badge badge-warning-subtle">戶長/主決策：${headDisp}</span>`);
+                flagBadges.push(`<span class="badge badge-warning-subtle">戶長/主決策：${escapeHtml(headDisp)}</span>`);
             }
             const healthDmDisp = formatDecisionMakerDisplay(f.health_decision_maker_id);
             if (healthDmDisp) {
-                flagBadges.push(`<span class="badge badge-success-subtle">保健決策：${healthDmDisp}</span>`);
+                flagBadges.push(`<span class="badge badge-success-subtle">保健決策：${escapeHtml(healthDmDisp)}</span>`);
             }
             if (normalizeYesNoFlag(f.is_cohabiting) === 'Y') {
                 flagBadges.push('<span class="badge badge-info-subtle">同住</span>');
             }
 
+            const safeOtherId = escapeHtml(otherPersonId);
             $fWrap.append(`
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 bg-black bg-opacity-30 rounded border border-secondary border-opacity-10">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <span class="badge badge-outline-warning-subtle">${relLabel}</span>
-                        <a href="javascript:void(0)" class="text-info fw-bold text-decoration-none" onclick="openPersonModalForView('${otherPersonId}')">
-                            ${otherName} <span class="text-secondary small">(${otherPersonId})</span>
+                        <span class="badge badge-outline-warning-subtle">${escapeHtml(relLabel)}</span>
+                        <a href="javascript:void(0)" class="text-info fw-bold text-decoration-none" onclick="openPersonModalForView('${safeOtherId}')">
+                            ${escapeHtml(otherName)} <span class="text-secondary small">(${safeOtherId})</span>
                         </a>
                         ${flagBadges.join('')}
                     </div>
-                    ${f.notes ? `<span class="text-secondary small">${f.notes}</span>` : ''}
+                    ${f.notes ? `<span class="text-secondary small">${escapeHtml(f.notes)}</span>` : ''}
                 </div>
             `);
         });
@@ -1583,9 +1587,9 @@ function openPersonModalForView(personId) {
     }
 
     // 3. 學經歷背景 (與 org-partners 完全一致)
-    const eduStr = `${person.graduated_school || '未填寫'} / ${person.highest_education || '未填寫'} / ${UIBadges.person.graduationStatus(person.graduation_status)}`;
+    const eduStr = `${escapeHtml(person.graduated_school || '未填寫')} / ${escapeHtml(person.highest_education || '未填寫')} / ${UIBadges.person.graduationStatus(person.graduation_status)}`;
     $('#viewEducation').html(eduStr);
-    $('#viewOccupation').html(person.occupation_background || '未填寫');
+    $('#viewOccupation').text(person.occupation_background || '未填寫');
 
     // 4. 四大備忘與個人通用備註
     $('#viewCareerEducationNotes').text(person.career_education_notes || '暫無學經歷備註。');
@@ -1614,55 +1618,16 @@ function openPersonModalForView(personId) {
 
     const existingPartner = partnersList.find(pt => pt.person_id === personId);
     const existingCustomer = customersList.find(c => c.person_id === personId);
-
+    const $createActions = $('#personViewCreateActions');
     const $btnToPartner = $('#btnPersonToPartner').off('click');
-    if (existingPartner) {
-        $btnToPartner
-            .prop('disabled', true)
-            .attr('title', '此人員已建立夥伴檔案')
-            .removeClass('btn-outline-info')
-            .addClass('btn-outline-secondary')
-            .html('<i class="fa-solid fa-check me-1"></i>已建夥伴檔案');
-    } else if (existingCustomer) {
-        $btnToPartner
-            .prop('disabled', true)
-            .attr('title', '已有客戶檔案，須從「客戶資料」頁面簽約轉為夥伴')
-            .removeClass('btn-outline-info')
-            .addClass('btn-outline-secondary')
-            .html('<i class="fa-solid fa-ban me-1"></i>已有客戶檔案（須從客戶頁轉化）');
-    } else {
-        $btnToPartner
-            .prop('disabled', false)
-            .removeAttr('title')
-            .removeClass('btn-outline-secondary')
-            .addClass('btn-outline-info')
-            .html('<i class="fa-solid fa-handshake me-1"></i>補建夥伴')
-            .on('click', () => navigateFromPerson(`org-partners.html?createFromPersonId=${encodeURIComponent(personId)}`));
-    }
-
     const $btnToCustomer = $('#btnPersonToCustomer').off('click');
-    if (existingCustomer) {
-        $btnToCustomer
-            .prop('disabled', true)
-            .attr('title', '此人員已建立客戶檔案')
-            .removeClass('btn-outline-success')
-            .addClass('btn-outline-secondary')
-            .html('<i class="fa-solid fa-check me-1"></i>已建客戶檔案');
-    } else if (existingPartner) {
-        $btnToCustomer
-            .prop('disabled', true)
-            .attr('title', '已具備夥伴資格，無法再建立客戶檔案')
-            .removeClass('btn-outline-success')
-            .addClass('btn-outline-secondary')
-            .html('<i class="fa-solid fa-ban me-1"></i>已有夥伴檔案（不可建客戶）');
+
+    if (existingPartner || existingCustomer) {
+        $createActions.addClass('d-none');
     } else {
-        $btnToCustomer
-            .prop('disabled', false)
-            .removeAttr('title')
-            .removeClass('btn-outline-secondary')
-            .addClass('btn-outline-success')
-            .html('<i class="fa-solid fa-user-tag me-1"></i>補建客戶')
-            .on('click', () => navigateFromPerson(`crm-customers.html?createFromPersonId=${encodeURIComponent(personId)}`));
+        $createActions.removeClass('d-none');
+        $btnToPartner.on('click', () => navigateFromPerson(`org-partners.html?createFromPersonId=${encodeURIComponent(personId)}`));
+        $btnToCustomer.on('click', () => navigateFromPerson(`crm-customers.html?createFromPersonId=${encodeURIComponent(personId)}`));
     }
 
     $('#btnViewToEdit').off('click').on('click', function () {

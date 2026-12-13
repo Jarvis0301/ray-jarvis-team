@@ -245,7 +245,7 @@ const AppChart = {
      * @param {Object} params - 配置參數
      * @param {Array<string>} [params.labels=[]] - X 軸時序或類別標籤
      * @param {Array<number>} [params.data=[]] - Y 軸數值陣列
-     * @param {string} [params.datasetLabel='趨勢數據'] - 資料集圖例名稱
+     * @param {string} [params.datasetLabel='趨勢資料'] - 資料集圖例名稱
      * @param {string} [params.color='#38bdf8'] - 主線條與端點代表色碼
      * @param {number} [params.tension=0] - 貝茲曲率 (依規範預設 0 為硬派無曲率)
      * @param {boolean} [params.fill=false] - 是否填色 (依規範預設 false 不填色，true 時轉為面積圖)
@@ -261,7 +261,7 @@ const AppChart = {
     createLine({
         labels = [],
         data = [],
-        datasetLabel = '趨勢數據',
+        datasetLabel = '趨勢資料',
         color = '#38bdf8',
         tension = 0,
         fill = false,
@@ -505,7 +505,7 @@ const AppChart = {
      * @param {string} [params.prefix=''] - 強制前綴字串
      * @param {string} [params.suffix=''] - 強制後綴字串
      * @param {number|null} [params.decimals=null] - 小數顯示位數
-     * @param {Object|null} [params.centerKpi=null] - 中央注入之 KPI 數字物件 (例：{ label: '在線總盒數', value: '1,280 盒' })
+     * @param {Object|null} [params.centerKpi=null] - 中央注入之 KPI 數字物件 (例：{ label: '現有總盒數', value: '1,280 盒' })
      * @returns {Object} Chart.js 配置物件
      */
     createDoughnut({
@@ -964,7 +964,7 @@ const AppChart = {
      * @param {Array<string>} [params.labels=[]] - X 軸標籤
      * @param {Array<number>} [params.barData=[]] - 柱狀圖數值陣列
      * @param {Array<number>} [params.lineData=[]] - 折線圖數值陣列
-     * @param {string} [params.barLabel='總量數據'] - 柱狀圖資料集標籤
+     * @param {string} [params.barLabel='總量資料'] - 柱狀圖資料集標籤
      * @param {string} [params.lineLabel='指標趨勢'] - 折線圖資料集標籤
      * @param {string} [params.barColor='#8b5cf6'] - 柱狀色碼
      * @param {string} [params.lineColor='#10b981'] - 折線色碼
@@ -980,7 +980,7 @@ const AppChart = {
         labels = [],
         barData = [],
         lineData = [],
-        barLabel = '總量數據',
+        barLabel = '總量資料',
         lineLabel = '指標趨勢',
         barColor = '#8b5cf6',
         lineColor = '#10b981',

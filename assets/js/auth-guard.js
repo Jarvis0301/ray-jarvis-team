@@ -45,8 +45,9 @@
         return;
     }
 
-    // 4. 設定正確的登入頁相對轉址路徑
-    if (!isLocalServer) {
+    // 4. 設定正確的登入頁相對轉址路徑（若網址路徑包含專案名稱，無論本地或正式機皆須加上前綴）
+    const hasProjectPrefix = path.includes(`/${PROJECT_NAME.toLowerCase()}/`);
+    if (!isLocalServer || hasProjectPrefix) {
         loginPageUrl = `/${PROJECT_NAME}${loginPageUrl}`;
     }
 
@@ -123,14 +124,20 @@
             if (!res.success || res.reason === "REVOKED") {
                 localStorage.removeItem(SESSION_KEY);
                 
-                // 雙語資安提醒
-                const alertPrefix = isEn ? "【Security Notice】 " : "【資安安全提醒】";
+                const alertTitle = isEn ? "Security Notice" : "資安提醒";
                 const alertDefault = isEn 
                     ? "Your access permissions have been updated. Please re-authenticate with Google!" 
                     : "您的存取權限已被變更，請重新進行 Google 身分驗證！";
-                
-                alert(alertPrefix + (res.message || alertDefault));
-                window.location.href = loginPageUrl;
+                const noticeMsg = res.message || alertDefault;
+
+                if (typeof AppDialog !== 'undefined' && typeof AppDialog.alert === 'function') {
+                    AppDialog.alert(noticeMsg, () => {
+                        window.location.href = loginPageUrl;
+                    }, { title: alertTitle, type: 'warning' });
+                } else {
+                    console.warn(`[${alertTitle}] ${noticeMsg}`);
+                    window.location.href = loginPageUrl;
+                }
             } else {
                 if (sessionData) {
                     sessionData.permissions = res.permissions;
@@ -147,10 +154,22 @@
 
     // 全域通用登出函式
     window.uvacoLogout = function() {
+        const confirmTitle = isEn ? "Sign Out" : "確認登出";
         const confirmMsg = isEn ? "Are you sure you want to sign out?" : "確定要登出系統嗎？";
-        if (confirm(confirmMsg)) {
+        const doLogout = () => {
             localStorage.removeItem(SESSION_KEY);
             window.location.href = loginPageUrl;
+        };
+
+        if (typeof AppDialog !== 'undefined' && typeof AppDialog.confirm === 'function') {
+            AppDialog.confirm(confirmMsg, doLogout, {
+                title: confirmTitle,
+                type: 'danger',
+                confirmText: isEn ? 'Sign Out' : '確認登出',
+                cancelText: isEn ? 'Cancel' : '取消'
+            });
+        } else {
+            doLogout();
         }
     };
 
