@@ -32,7 +32,7 @@
 - **CSS / SCSS 變數**：維持現狀（全站 CSS 自訂屬性 `--*` 採 `kebab-case`）。
 - **DataTables 與表格設計共用規範**：
   - HTML 表格 `id` 統一採用 **`table` + 大駝峰命名（`#table<PascalCase>`）**，例如 `#tablePersons`、`#tableRankDictionary`、`#tableCustomer`（禁用 `*-datatable`、`*DataTable`、`tbl*` 等混雜格式）。
-  - HTML 表格一律套用 `.table.table-dark-custom`（子表格搭配 `table-sm`），嚴守 `_tables.scss` 規範（`thead th` 與 `tbody td` 左右 `padding` 一致、強制 `white-space: nowrap`、圖片固定尺寸）。
+  - HTML 表格一律套用 `.table.table-dark-custom`（子表格搭配 `table-sm`），嚴守 `_tables.scss` 規範（`thead th` 與 `tbody td` 左右 `padding` 一致、表頭／表身／表尾統一 `vertical-align: middle !important`、強制 `white-space: nowrap`、圖片固定尺寸）。
   - `.dataTable` 均套用共用 CSS 樣式（除非特別指定）。
   - `.DataTable({})` 的設定（包含繁體中文語系、`pageLength: 10`、`scrollX: true`、`autoWidth: true`、`responsive: false`、`deferRender: true` 等已於 `assets/js/common.js` 定義之全域預設值），除非確實有特殊需求（如 `order` 預設排序或 `columns` 定義），否則皆直接沿用共用 JS 設定。
   - 表格繪製一律採用「**物件資料直接載入（`data` + `columns`）**」模式；重新整理資料時呼叫 `instance.clear().rows.add(formatted).draw()`，並在頁籤（Tab）切換顯示表格時呼叫 `instance.columns.adjust().draw(false)` 防錯位。

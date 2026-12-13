@@ -10792,7 +10792,7 @@ input[type=number] {
   border-bottom: 2px solid var(--uvaco-border-color) !important;
   font-weight: 600;
   padding: 0.75rem 1rem !important; /* 左右 padding 必須與 td 嚴格一致 */
-  vertical-align: middle;
+  vertical-align: middle !important;
   white-space: nowrap !important; /* 避免表頭折行造成欄寬計算偏差 */
   text-align: center !important; /* 加上 !important 防止被 DataTables / BS5 預設靠左覆蓋 */
 }
@@ -10803,7 +10803,7 @@ input[type=number] {
 }
 .table-dark-custom tbody tr td {
   background-color: transparent !important;
-  vertical-align: middle;
+  vertical-align: middle !important;
   padding: 0.75rem 1rem !important; /* 左右 padding 必須與 th 嚴格一致 */
   border-bottom: 1px solid var(--uvaco-border-color) !important;
   white-space: nowrap !important; /* 防止內容折行擠壓寬度 */
@@ -10825,7 +10825,7 @@ input[type=number] {
   background-color: var(--uvaco-bg-card-hover) !important;
   font-weight: 600;
   padding: 0.75rem 1rem !important; /* 左右 padding 與 thead / tbody 嚴格一致，防止欄寬偏差 */
-  vertical-align: middle;
+  vertical-align: middle !important;
   white-space: nowrap !important;
   border-top: 2px solid var(--uvaco-border-color) !important;
   border-bottom: 2px solid var(--uvaco-border-glow) !important;
@@ -10854,6 +10854,20 @@ table.table-fixed-layout .cell-wrap {
   width: 100%;
   white-space: normal !important;
   word-break: break-word;
+}
+table.table > thead > tr > th,
+table.table > thead > tr > td,
+table.table > tbody > tr > th,
+table.table > tbody > tr > td,
+table.table > tfoot > tr > th,
+table.table > tfoot > tr > td,
+table.dataTable thead th,
+table.dataTable thead td,
+table.dataTable tbody th,
+table.dataTable tbody td,
+table.dataTable tfoot th,
+table.dataTable tfoot td {
+  vertical-align: middle !important;
 }
 
 /* DataTables */

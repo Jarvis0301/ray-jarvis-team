@@ -3,410 +3,484 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>健康生活與自由日常首頁</title>
+        <title>健康生活與自由日常 | 榮祥團隊 - 公開版</title>
 
+        <!-- 認證守衛 -->
         <script src="../assets/js/auth-guard.js"></script>
-        
+
+        <!-- 第三方函式庫載入器 -->
         <script src="../assets/js/vendor-loader.js"></script>
 
+        <!-- 共用核心模組與樣式 -->
         <script src="../assets/js/common.js"></script>
-
         <link rel="stylesheet" href="../assets/css/common.css">
 
+        <!-- 頁面專屬 -->
         <script src="./js/home.js" defer></script>
-
         <link rel="stylesheet" href="./css/home.css">
     </head>
 
     <body>
 
-        <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
-                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
-                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
-            </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=1600&auto=format&fit=crop');">
-                    <div class="hero-overlay">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-lg-8">
-                                    <span class="badge bg-emerald mb-3 px-3 py-2 text-dark fw-bold" style="background-color: var(--uvaco-primary);">
-                                        <i class="fa-solid fa-flask me-1"></i>頂尖生物科技研發
-                                    </span>
-                                    <h1 class="display-4 fw-bold text-white mb-3">嚴選專利菌株，守護全家人的日常健康</h1>
-                                    <p class="lead text-light mb-4">結合國家級研發團隊與多項國際發明金獎專利，為您打造最安心的保健防護網。</p>
-                                    <div class="d-flex gap-3">
-                                        <a href="products.html" class="btn btn-primary">
-                                            <i class="fa-solid fa-arrow-right me-1"></i>探索明星產品
-                                        </a>
-                                        <a href="product-patents.html" class="btn btn-outline-primary">
-                                            <i class="fa-solid fa-award me-1"></i>檢視專利認證
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1600&auto=format&fit=crop');">
-                    <div class="hero-overlay">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-lg-8">
-                                    <span class="badge bg-emerald mb-3 px-3 py-2 text-dark fw-bold" style="background-color: var(--uvaco-primary);">
-                                        <i class="fa-solid fa-users me-1"></i>榮祥團隊 Ray's Team
-                                    </span>
-                                    <h1 class="display-4 fw-bold text-white mb-3">掌握自主人生，翻轉未來的事業藍圖</h1>
-                                    <p class="lead text-light mb-4">透明永續的獎金制度與完善的全網輔導體系，協助每一位夥伴踏實實現財務自由。</p>
-                                    <div class="d-flex gap-3">
-                                        <a href="system-advantages.html" class="btn btn-primary">
-                                            <i class="fa-solid fa-chess-knight me-1"></i>了解制度優勢
-                                        </a>
-                                        <a href="consultation.html" class="btn btn-outline-primary">
-                                            <i class="fa-solid fa-comments me-1"></i>預約線上諮詢
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop');">
-                    <div class="hero-overlay">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-lg-8">
-                                    <span class="badge bg-emerald mb-3 px-3 py-2 text-dark fw-bold" style="background-color: var(--uvaco-primary);">
-                                        <i class="fa-solid fa-earth-asia me-1"></i>跨國市場佈局
-                                    </span>
-                                    <h1 class="display-4 fw-bold text-white mb-3">立足台灣，放眼馬來西亞與東南亞</h1>
-                                    <p class="lead text-light mb-4">上市公司母體實力做後盾，打造全球化的健康事業與國際供應鏈體系。</p>
-                                    <div class="d-flex gap-3">
-                                        <a href="about-uvaco.html" class="btn btn-primary">
-                                            <i class="fa-solid fa-building me-1"></i>關於企業母體
-                                        </a>
-                                        <a href="events.html" class="btn btn-outline-primary">
-                                            <i class="fa-solid fa-calendar-days me-1"></i>查看全球活動
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon"></span>
-            </button>
-        </div>
-
-        <section class="py-5">
-            <div class="container">
-                <div class="row mb-4">
-                    <div class="col-12 text-center">
-                        <h2 class="section-title d-inline-block">
-                            <i class="fa-solid fa-shield-heart text-emerald me-1"></i>為什麼選擇我們的產品與團隊？
-                        </h2>
-                        <p class="text-muted">結合強大生技研發實力與透明公正的事業平台，為您打造雙重防護體系</p>
-                    </div>
-                </div>
-                <div class="row g-4">
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100">
-                            <div class="card-img-top-wrapper">
-                                <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=600&auto=format&fit=crop" alt="專利發酵技術">
-                            </div>
-                            <div class="card-body p-4">
-                                <h5 class="card-title text-emerald fw-bold mb-3">
-                                    <i class="fa-solid fa-vial-circle-check me-1"></i>獨家專利發酵技術
-                                </h5>
-                                <p class="card-text text-muted small">採用多層包埋技術與液態發酵工藝，確保益生菌與營養成分極致活性。</p>
-                                <a href="product-advantages.html" class="btn btn-sm btn-outline-primary mt-2">
-                                    <i class="fa-solid fa-angle-right me-1"></i>查看技術細節
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100">
-                            <div class="card-img-top-wrapper">
-                                <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=600&auto=format&fit=crop" alt="國家品質認證">
-                            </div>
-                            <div class="card-body p-4">
-                                <h5 class="card-title text-emerald fw-bold mb-3">
-                                    <i class="fa-solid fa-certificate me-1"></i>國家級品質安檢
-                                </h5>
-                                <p class="card-text text-muted small">通過 ISO22000、HACCP 及多項無農藥殘留與重金屬檢驗，百分百安心。</p>
-                                <a href="product-patents.html" class="btn btn-sm btn-outline-primary mt-2">
-                                    <i class="fa-solid fa-angle-right me-1"></i>檢視獎項標章
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100">
-                            <div class="card-img-top-wrapper">
-                                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop" alt="零風險創業">
-                            </div>
-                            <div class="card-body p-4">
-                                <h5 class="card-title text-emerald fw-bold mb-3">
-                                    <i class="fa-solid fa-hand-holding-dollar me-1"></i>不歸零人性化制度
-                                </h5>
-                                <p class="card-text text-muted small">積分累計不歸零、職級只升不降，無需囤貨負擔，打造零風險事業基石。</p>
-                                <a href="system-advantages.html" class="btn btn-sm btn-outline-primary mt-2">
-                                    <i class="fa-solid fa-angle-right me-1"></i>解密獎金制度
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100">
-                            <div class="card-img-top-wrapper">
-                                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=600&auto=format&fit=crop" alt="全網團隊培訓">
-                            </div>
-                            <div class="card-body p-4">
-                                <h5 class="card-title text-emerald fw-bold mb-3">
-                                    <i class="fa-solid fa-laptop-code me-1"></i>榮祥團隊雲端資源
-                                </h5>
-                                <p class="card-text text-muted small">獨家提供全套數位引流工具、線上課程與一對一陪伴式輔導系統。</p>
-                                <a href="about-team.html" class="btn btn-sm btn-outline-primary mt-2">
-                                    <i class="fa-solid fa-angle-right me-1"></i>認識榮祥團隊
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="py-5" style="background-color: var(--uvaco-bg-card-primary-hover);">
-            <div class="container">
-                <div class="d-flex justify-content-between align-items-end mb-4">
-                    <div>
-                        <h2 class="section-title mb-1">
-                            <i class="fa-solid fa-star text-emerald me-1"></i>明星保健產品推薦
-                        </h2>
-                        <p class="text-muted mb-0">全方位滿足不同年齡層與族群的日常保健需求</p>
-                    </div>
-                    <a href="products.html" class="btn btn-outline-primary d-none d-md-inline-block">
-                        <i class="fa-solid fa-grid-2 me-1"></i>查看全部產品
-                    </a>
-                </div>
-
-                <div class="row g-4">
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100 p-3">
-                            <div class="img-placeholder mb-3" style="height: 220px;">
-                                <img src="https://images.unsplash.com/photo-1584017911766-d451b3d0e843?q=80&w=600&auto=format&fit=crop" alt="康爾喜益生菌">
-                            </div>
-                            <span class="badge bg-dark border border-success text-emerald mb-2 align-self-start">
-                                <i class="fa-solid fa-arrows-rotate me-1"></i>順暢保衛系列
-                            </span>
-                            <h5 class="fw-bold mb-2">康爾喜益生菌</h5>
-                            <p class="text-muted small mb-3">包含 13 種複合共生益生菌，專利包埋技術，維持消化道機能。</p>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="text-emerald fw-bold">經典熱銷 NO.1</span>
-                                <a href="product-detail.html?id=0101" class="btn btn-sm btn-primary">
-                                    <i class="fa-solid fa-eye me-1"></i>產品詳情
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100 p-3">
-                            <div class="img-placeholder mb-3" style="height: 220px;">
-                                <img src="https://images.unsplash.com/photo-1550572017-edd951aa8f72?q=80&w=600&auto=format&fit=crop" alt="995超級營養液">
-                            </div>
-                            <span class="badge bg-dark border border-success text-emerald mb-2 align-self-start">
-                                <i class="fa-solid fa-shield-halved me-1"></i>全能防護系列
-                            </span>
-                            <h5 class="fw-bold mb-2">995 超級營養液</h5>
-                            <p class="text-muted small mb-3">獨家大豆液態發酵技術，富含小分子多胜肽與大豆異黃酮，滋補強身。</p>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="text-emerald fw-bold">高純度濃縮</span>
-                                <a href="product-detail.html?id=0102" class="btn btn-sm btn-primary">
-                                    <i class="fa-solid fa-eye me-1"></i>產品詳情
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100 p-3">
-                            <div class="img-placeholder mb-3" style="height: 220px;">
-                                <img src="https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?q=80&w=600&auto=format&fit=crop" alt="樟芝益">
-                            </div>
-                            <span class="badge bg-dark border border-success text-emerald mb-2 align-self-start">
-                                <i class="fa-solid fa-bolt me-1"></i>活力丰采系列
-                            </span>
-                            <h5 class="fw-bold mb-2">樟芝益菌絲體</h5>
-                            <p class="text-muted small mb-3">集合珍貴牛樟芝、靈芝、姬松茸菌絲體精華，調節體質精神旺盛。</p>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="text-emerald fw-bold">精神旺盛首選</span>
-                                <a href="product-detail.html?id=0103" class="btn btn-sm btn-primary">
-                                    <i class="fa-solid fa-eye me-1"></i>產品詳情
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card card-custom h-100 p-3">
-                            <div class="img-placeholder mb-3" style="height: 220px;">
-                                <img src="https://images.unsplash.com/photo-1577401239170-897942555fb3?q=80&w=600&auto=format&fit=crop" alt="迪斯尼晶亮">
-                            </div>
-                            <span class="badge bg-dark border border-success text-emerald mb-2 align-self-start">
-                                <i class="fa-solid fa-eye me-1"></i>晶亮守護系列
-                            </span>
-                            <h5 class="fw-bold mb-2">迪斯尼複方膠囊</h5>
-                            <p class="text-muted small mb-3">專為現代 3C 重度使用者設計，游離型葉黃素搭配金盞花萃取精華。</p>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="text-emerald fw-bold">3C 族必備</span>
-                                <a href="product-detail.html?id=0104" class="btn btn-sm btn-primary">
-                                    <i class="fa-solid fa-eye me-1"></i>產品詳情
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="py-5">
-            <div class="container">
-                <div class="row align-items-center g-5">
-                    <div class="col-lg-5">
-                        <h2 class="section-title">
-                            <i class="fa-solid fa-chart-pie text-emerald me-1"></i>全方位五大健康防護矩陣
-                        </h2>
-                        <p class="text-muted">根據現代人日常飲食與生活型態需求，研發團隊精準調配出覆蓋各體質領域的專利防護網。</p>
-                        <ul class="list-unstyled text-light my-4">
-                            <li class="mb-2"><i class="fa-solid fa-circle-check text-emerald me-1"></i>消化道菌叢平衡調節（康爾喜）</li>
-                            <li class="mb-2"><i class="fa-solid fa-circle-check text-emerald me-1"></i>小分子營養極速吸收（995）</li>
-                            <li class="mb-2"><i class="fa-solid fa-circle-check text-emerald me-1"></i>固態與液態結合多醣體（樟芝益）</li>
-                            <li class="mb-2"><i class="fa-solid fa-circle-check text-emerald me-1"></i>游離型葉黃素晶亮防護（迪斯尼）</li>
-                        </ul>
-                        <a href="health-concepts.html" class="btn btn-primary">
-                            <i class="fa-solid fa-book-open me-1"></i>閱讀保健觀念指南
-                        </a>
-                    </div>
-                    <div class="col-lg-7">
-                        <div class="card card-custom p-4">
-                            <h5 class="text-emerald fw-bold mb-3 text-center">
-                                <i class="fa-solid fa-radar me-1"></i>產品核心活性與體質防護覆蓋率分析
-                            </h5>
-                            <div style="position: relative; height: 320px;">
-                                <canvas id="healthRadarChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="py-5" style="background-color: var(--uvaco-bg-card-primary-hover);">
-            <div class="container">
-                <div class="row align-items-center g-5 mb-5">
-                    <div class="col-lg-6">
-                        <div class="img-placeholder" style="height: 340px;">
-                            <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=800&auto=format&fit=crop" alt="生技研發中心">
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <span class="badge bg-emerald text-dark mb-2 fw-bold" style="background-color: var(--uvaco-primary);">
-                            <i class="fa-solid fa-award me-1"></i>上市母體背景
+        <!-- Hero 主視覺與核心數據總覽 -->
+        <header id="sectionHero" class="hero-section">
+            <div class="container-fluid px-3 px-md-5">
+                <div class="row align-items-center g-4 mb-4">
+                    <div class="col-lg-7 text-center text-lg-start">
+                        <span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-3">
+                            <i class="fa-solid fa-leaf me-1"></i>健康生活與自由日常 ・ 榮祥團隊 Ray's Team
                         </span>
-                        <h2 class="fw-bold mb-3">承襲葡萄王生技半世紀研發能量</h2>
-                        <p class="text-muted">葡眾作為台灣生技直銷領導品牌，背後擁有強大的葡萄王生技生物科技研究所。擁有上百位專業碩博士研發團隊、國家級菌種庫與 PIC/S GMP 等級製造標準。</p>
-                        <p class="text-muted">我們堅持自產自銷，從原料萃取、發酵發酵到包裝出貨，全程嚴格把關，帶給消費者最值得信賴的在地品質。</p>
-                        <div class="d-flex gap-3 mt-4">
-                            <a href="milestones-uvaco.html" class="btn btn-outline-primary">
-                                <i class="fa-solid fa-timeline me-1"></i>查看公司大事記
-                            </a>
-                            <a href="awards-uvaco.html" class="btn btn-outline-primary">
-                                <i class="fa-solid fa-trophy me-1"></i>榮譽獎項與標章
-                            </a>
+                        <h1 class="hero-title display-5 mb-3">
+                            把日常保健做到位，也為生活留一條<span class="text-primary">能累積的路</span>
+                        </h1>
+                        <p class="lead text-light opacity-75 mb-4">
+                            承襲葡萄王生技半世紀研發底蘊與 UVACO 嚴選專利配方，從每天都會用到的益生菌、營養補充到日常清潔保養，同時提供透明、不歸零、不囤貨的事業制度評估。
+                        </p>
+
+                        <!-- 主行動鈕組 -->
+                        <div class="row g-2 g-sm-3 justify-content-center justify-content-lg-start mb-4">
+                            <div class="col-6 col-sm-auto">
+                                <a href="./prd-products.html" class="btn btn-primary rounded-pill px-3 px-sm-4 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-box-open me-1"></i>探索全部產品
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-auto">
+                                <a href="./biz-advantages.html" class="btn btn-primary rounded-pill px-3 px-sm-4 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-chess-knight me-1"></i>看懂制度優勢
+                                </a>
+                            </div>
+                            <div class="col-12 col-sm-auto">
+                                <a href="./ctc-consultation.html" class="btn btn-primary rounded-pill px-3 px-sm-4 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-comments me-1"></i>預約線上諮詢
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 快速章節與工具導覽 -->
+                        <div class="row g-2 justify-content-center justify-content-lg-start">
+                            <div class="col-4 col-sm-auto">
+                                <a href="#sectionWhyUs" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-shield-heart text-primary"></i>核心優勢</a>
+                            </div>
+                            <div class="col-4 col-sm-auto">
+                                <a href="#sectionFeaturedProducts" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-star text-warning"></i>明星產品</a>
+                            </div>
+                            <div class="col-4 col-sm-auto">
+                                <a href="#sectionHealthMatrix" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-chart-pie text-info"></i>數據圖表</a>
+                            </div>
+                            <div class="col-4 col-sm-auto">
+                                <a href="#sectionCompany" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-flask-vial text-primary"></i>科研實力</a>
+                            </div>
+                            <div class="col-4 col-sm-auto">
+                                <a href="#sectionEvents" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-calendar-days text-warning"></i>近期活動</a>
+                            </div>
+                            <div class="col-4 col-sm-auto">
+                                <a href="./ctc-quiz.html" class="anchor-nav-btn w-100 justify-content-center"><i class="fa-solid fa-clipboard-check text-info"></i>健康測驗</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
 
-        <section class="py-5">
-            <div class="container">
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <h2 class="section-title">
-                            <i class="fa-solid fa-bullhorn text-emerald me-1"></i>最新活動與團隊公告
-                        </h2>
-                        <p class="text-muted">即時掌握線上研討會、產品說明會與線下表揚大會最新資訊</p>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card card-custom p-4">
-                            <div class="table-responsive">
-                                <table id="tableEvents" class="table table-dark-custom">
-                                    <thead>
-                                        <tr>
-                                            <th><i class="fa-solid fa-calendar me-1"></i>日期</th>
-                                            <th><i class="fa-solid fa-tag me-1"></i>分類</th>
-                                            <th><i class="fa-solid fa-heading me-1"></i>活動標題</th>
-                                            <th><i class="fa-solid fa-location-dot me-1"></i>地點 / 形式</th>
-                                            <th><i class="fa-solid fa-circle-info me-1"></i>狀態</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>2026-03-25</td>
-                                            <td><span class="badge bg-success text-dark">線上研討會</span></td>
-                                            <td>春季保健防護網與腸道健康講座</td>
-                                            <td>Zoom 線上直播</td>
-                                            <td><a href="events.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen-to-square me-1"></i>報名中</a></td>
-                                        </tr>
-                                        <tr>
-                                            <td>2026-04-10</td>
-                                            <td><span class="badge bg-info text-dark">事業說明會</span></td>
-                                            <td>榮祥團隊創業思維與數位工具運用</td>
-                                            <td>台北營運中心 4F</td>
-                                            <td><a href="events.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen-to-square me-1"></i>報名中</a></td>
-                                        </tr>
-                                        <tr>
-                                            <td>2026-04-18</td>
-                                            <td><span class="badge bg-warning text-dark">表揚大會</span></td>
-                                            <td>2026 榮祥團隊年度榮耀表揚盛會</td>
-                                            <td>台中國際會議中心</td>
-                                            <td><span class="badge bg-secondary">即將開放</span></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                    <!-- Hero 右側形象展示卡 -->
+                    <div class="col-lg-5">
+                        <div class="hero-visual-card">
+                            <img src="../assets/images/company/research-hub.svg" alt="UVACO 生物科技研發中心" class="hero-visual-img mb-3">
+                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                <span class="hero-floating-chip"><i class="fa-solid fa-flask text-primary"></i>生物工程中心研發</span>
+                                <span class="hero-floating-chip"><i class="fa-solid fa-award text-warning"></i>350+ 國際發明獎</span>
+                                <span class="hero-floating-chip"><i class="fa-solid fa-earth-asia text-info"></i>台灣 × 馬來西亞</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <section class="py-5 text-center position-relative overflow-hidden" style="background: linear-gradient(rgba(6, 20, 16, 0.85), rgba(6, 20, 16, 0.95)), url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1600&auto=format&fit=crop') center/cover;">
-            <div class="container py-5">
-                <h2 class="display-5 fw-bold text-white mb-3">準備好開啟您的健康與事業新篇章嗎？</h2>
-                <p class="lead text-light mb-4 max-w-2xl mx-auto">無論是尋求優質保健方案，或是希望了解零風險創業機會，榮祥團隊隨時為您提供最專業的諮詢服務。</p>
-                <div class="d-flex justify-content-center gap-3">
-                    <a href="consultation.html" class="btn btn-lg btn-primary">
-                        <i class="fa-solid fa-comments me-1"></i>立即免費線上諮詢
-                    </a>
-                    <a href="social-media.html" class="btn btn-lg btn-outline-primary">
-                        <i class="fa-solid fa-share-nodes me-1"></i>加入社群關注我們
-                    </a>
+                <!-- 核心 KPI 統計列 -->
+                <div class="row g-3 justify-content-center">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-red h-100">
+                            <div class="stat-icon"><i class="fa-solid fa-crown"></i></div>
+                            <div class="stat-number red">TOP 1</div>
+                            <div class="stat-label">台灣本土直銷排名</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-sky h-100">
+                            <div class="stat-icon"><i class="fa-solid fa-dna"></i></div>
+                            <div class="stat-number sky">1969</div>
+                            <div class="stat-label">葡萄王生技研發底蘊</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-gold h-100">
+                            <div class="stat-icon"><i class="fa-solid fa-certificate"></i></div>
+                            <div class="stat-number gold">200+ 項</div>
+                            <div class="stat-label">全球核心專利認證</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-purple h-100">
+                            <div class="stat-icon"><i class="fa-solid fa-infinity"></i></div>
+                            <div class="stat-number purple">0 歸零</div>
+                            <div class="stat-label">跨月晉升進度永續保留</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
+        </header>
+
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- 國際品質與官方認證標章牆 -->
+            <section class="cert-strip" aria-label="品質與認證標章">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                    <h5 class="fw-bold text-primary mb-0 d-flex align-items-center">
+                        <i class="fa-solid fa-award text-warning me-2 fs-4"></i>多重國家級安檢與國際認證把關
+                    </h5>
+                    <span class="small text-muted">自產自銷、製程透明，每項標章皆可追溯</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/PICS_GMP_logo.png" alt="PIC/S GMP">
+                            <div>
+                                <div class="cert-pill-title">PIC/S GMP</div>
+                                <div class="cert-pill-sub">國際藥廠級製程</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/SNQ_logo.png" alt="SNQ 國家品質標章">
+                            <div>
+                                <div class="cert-pill-title">SNQ 國家品質標章</div>
+                                <div class="cert-pill-sub">國家生技醫療品質認證</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/健康食品_logo.png" alt="衛福部健康食品">
+                            <div>
+                                <div class="cert-pill-title">衛福部小綠人認證</div>
+                                <div class="cert-pill-sub">健康食品保健功效肯定</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/Malaysia_Halah.png" alt="Malaysia Halal">
+                            <div>
+                                <div class="cert-pill-title">Malaysia Halal 認證</div>
+                                <div class="cert-pill-sub">馬來西亞清真品質認證</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/NTUH_logo.png" alt="產學臨床合作">
+                            <div>
+                                <div class="cert-pill-title">產學臨床合作</div>
+                                <div class="cert-pill-sub">醫學中心研究實證</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="cert-pill">
+                            <img src="../assets/images/logo/UVACO_logo.png" alt="UVACO">
+                            <div>
+                                <div class="cert-pill-title">UVACO 葡眾企業</div>
+                                <div class="cert-pill-sub">上市生技集團直營</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. 為什麼選擇我們的產品與團隊 -->
+            <section id="sectionWhyUs" class="section-block">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+                    <div>
+                        <h2 class="block-title mb-1">
+                            <i class="fa-solid fa-shield-heart"></i>為什麼選擇 UVACO 與榮祥團隊？
+                        </h2>
+                        <p class="text-muted mb-0">從生技研發品質到透明公平的制度設計，每一個環節都經得起檢驗</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 g-lg-4">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="home-feature-card accent-red p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="adv-icon-box icon-red">
+                                    <i class="fa-solid fa-vial-circle-check"></i>
+                                </div>
+                                <span class="badge badge-danger-subtle">產品研發</span>
+                            </div>
+                            <h5 class="fw-bold text-light mb-2">獨家專利發酵工藝</h5>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                結合多層包埋與液態發酵技術，保留益生菌與營養成分的穩定活性，讓日常補充真正有感。
+                            </p>
+                            <a href="./prd-advantages.html" class="btn btn-sm btn-outline-danger rounded-pill align-self-start">
+                                <i class="fa-solid fa-arrow-right me-1"></i>查看產品優勢
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="home-feature-card accent-sky p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="adv-icon-box icon-sky">
+                                    <i class="fa-solid fa-certificate"></i>
+                                </div>
+                                <span class="badge badge-info-subtle">品質把關</span>
+                            </div>
+                            <h5 class="fw-bold text-light mb-2">國家級檢驗與國際專利</h5>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                涵蓋 SNQ 國家品質標章、健康食品認證、PIC/S GMP 與馬來西亞 Halal 等多重把關。
+                            </p>
+                            <a href="./prd-patents.html" class="btn btn-sm btn-outline-info rounded-pill align-self-start">
+                                <i class="fa-solid fa-arrow-right me-1"></i>檢視專利認證
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="home-feature-card accent-amber p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="adv-icon-box icon-amber">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                                </div>
+                                <span class="badge badge-warning-subtle">制度保護</span>
+                            </div>
+                            <h5 class="fw-bold text-light mb-2">不歸零、不掉聘的累積制</h5>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                終身入會 NT$ 1,000（馬來西亞 RM 80），跨月積分保留不歸零，不需囤貨也不被強迫推銷。
+                            </p>
+                            <a href="./biz-advantages.html" class="btn btn-sm btn-outline-warning rounded-pill align-self-start">
+                                <i class="fa-solid fa-arrow-right me-1"></i>了解制度優勢
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="home-feature-card accent-purple p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="adv-icon-box icon-purple">
+                                    <i class="fa-solid fa-people-group"></i>
+                                </div>
+                                <span class="badge badge-purple-subtle">團隊支援</span>
+                            </div>
+                            <h5 class="fw-bold text-light mb-2">榮祥團隊系統化陪跑</h5>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                整合線上工具、課程資源與雙核導師一對一陪伴，讓想了解或經營的新手都能照著節奏起步。
+                            </p>
+                            <a href="./team-profile.html" class="btn btn-sm btn-outline-purple rounded-pill align-self-start">
+                                <i class="fa-solid fa-arrow-right me-1"></i>認識榮祥團隊
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 明星保健產品推薦（動態串接 04_產品 試算表） -->
+            <section id="sectionFeaturedProducts" class="section-block">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+                    <div>
+                        <h2 class="block-title mb-1">
+                            <i class="fa-solid fa-star text-warning"></i>明星保健產品推薦
+                        </h2>
+                        <p class="text-muted mb-0">同步雲端產品資料庫，精選最適合日常保養的熱銷主力</p>
+                    </div>
+                    <div class="row g-2 g-sm-3">
+                        <div class="col-6 col-sm-auto">
+                            <a href="./prd-bundles.html" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-2 w-100 fw-semibold">
+                                <i class="fa-solid fa-boxes-stacked me-1"></i>查看組合方案
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-auto">
+                            <a href="./prd-products.html" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-2 w-100 fw-semibold">
+                                <i class="fa-solid fa-grip me-1"></i>查看全部產品
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="spinnerFeaturedProducts" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                    <span>正在同步明星產品資料...</span>
+                </div>
+
+                <div class="row g-3 g-lg-4" id="containerFeaturedProducts"></div>
+            </section>
+
+            <!-- 3. 全方位健康防護與產品結構圖表（雙圖表視覺區） -->
+            <section id="sectionHealthMatrix" class="section-block">
+                <div class="row align-items-center g-4 mb-4">
+                    <div class="col-lg-5">
+                        <span class="badge badge-info-subtle rounded-pill px-3 py-2 mb-2">
+                            <i class="fa-solid fa-chart-line me-1"></i>數據化健康藍圖
+                        </span>
+                        <h2 class="block-title">
+                            <i class="fa-solid fa-chart-pie"></i>全方位健康防護與產品分布
+                        </h2>
+                        <p class="block-text">
+                            現代人常同時面臨外食作息不規律、久坐少動與 3C 用眼過度等日常消耗。透過即時產品結構分析與體質防護覆蓋評估，幫你快速找到合適的日常保養方向。
+                        </p>
+                        <ul class="list-unstyled text-light my-3">
+                            <li class="mb-2"><i class="fa-solid fa-circle-check text-primary me-2"></i>消化道菌叢平衡調理（康爾喜系列）</li>
+                            <li class="mb-2"><i class="fa-solid fa-circle-check text-info me-2"></i>小分子液態營養補給（995 超級營養液）</li>
+                            <li class="mb-2"><i class="fa-solid fa-circle-check text-warning me-2"></i>固液態多醣體體質調節（樟芝益系列）</li>
+                            <li class="mb-2"><i class="fa-solid fa-circle-check text-primary me-2"></i>日常晶亮與關鍵行動力守護</li>
+                        </ul>
+                        <div class="row g-2 g-sm-3">
+                            <div class="col-6 col-sm-auto">
+                                <a href="./prd-concepts.html" class="btn btn-outline-primary rounded-pill px-3 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-book-open me-1"></i>閱讀保健觀念
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-auto">
+                                <a href="./ctc-quiz.html" class="btn btn-outline-primary rounded-pill px-3 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-clipboard-check me-1"></i>免費健康評估
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="home-feature-card accent-purple p-3 h-100">
+                                    <h6 class="text-light fw-bold mb-2 text-center">
+                                        <i class="fa-solid fa-shield-halved me-1" style="color: #c084fc;"></i>六大體質防護覆蓋率
+                                    </h6>
+                                    <div class="chart-radar-wrap">
+                                        <canvas id="chartHealthRadar"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="home-feature-card accent-sky p-3 h-100">
+                                    <h6 class="text-light fw-bold mb-2 text-center">
+                                        <i class="fa-solid fa-chart-pie text-info me-1"></i>上架產品系列分布（全球市場）
+                                    </h6>
+                                    <div class="chart-box-wrap">
+                                        <canvas id="chartProductCategories"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 企業母體實力、研發指標與團隊風采 -->
+            <section id="sectionCompany" class="section-block">
+                <div class="row align-items-center g-4 mb-4">
+                    <div class="col-lg-6">
+                        <span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-2">
+                            <i class="fa-solid fa-building me-1"></i>上市母體背景 ・ TWSE 1707
+                        </span>
+                        <h2 class="block-title">
+                            <i class="fa-solid fa-flask-vial"></i>承襲葡萄王生技半世紀研發能量
+                        </h2>
+                        <p class="block-text">
+                            葡眾企業為台灣生物科技領導品牌<strong>葡萄王生技（股票代號 1707）</strong>旗下唯一多層次傳銷子公司，結合專業碩博士研發團隊、國家級菌種庫與 PIC/S GMP 等級製造標準。
+                        </p>
+                        <p class="block-text mb-4">
+                            自 2025 年全面啟動「<strong>UVACO</strong>」品牌升級，並於 2026 年正式啟用馬來西亞吉隆坡營運中心，從原料萃取、發酵製程到出貨全程自主把關，穩健佈局跨國健康市場。
+                        </p>
+                        <div class="row g-2 g-sm-3">
+                            <div class="col-6 col-sm-auto">
+                                <a href="./team-company.html" class="btn btn-green-subtle border border-success border-opacity-50 rounded-pill px-3 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-building me-1"></i>公司簡介
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-auto">
+                                <a href="./team-milestones.html" class="btn btn-green-subtle border border-success border-opacity-50 rounded-pill px-3 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-clock-rotate-left me-1"></i>公司大事記
+                                </a>
+                            </div>
+                            <div class="col-12 col-sm-auto">
+                                <a href="./team-awards.html" class="btn btn-green-subtle border border-success border-opacity-50 rounded-pill px-3 py-2 w-100 fw-semibold">
+                                    <i class="fa-solid fa-trophy me-1"></i>榮譽獎項與標章
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="home-feature-card accent-amber p-3 h-100">
+                            <h6 class="text-light fw-bold mb-2 text-center">
+                                <i class="fa-solid fa-award text-warning me-1"></i>研發成果與品質實績指標
+                            </h6>
+                            <div class="chart-box-wrap">
+                                <canvas id="chartCompanyHighlights"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. 近期公開活動與團隊公告（動態串接 07_資源 活動講座） -->
+            <section id="sectionEvents" class="section-block">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+                    <div>
+                        <h2 class="block-title mb-1">
+                            <i class="fa-solid fa-bullhorn text-info"></i>近期公開活動與講座
+                        </h2>
+                        <p class="text-muted mb-0">即時同步線上研討會、產品交流與創業說明會最新場次</p>
+                    </div>
+                    <a href="./evt-events.html" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fa-solid fa-calendar-days me-1"></i>查看全部活動
+                    </a>
+                </div>
+
+                <div id="spinnerEvents" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                    <span>正在同步近期活動資訊...</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="tableEvents" class="table table-dark-custom table-fixed-layout w-100">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>分類</th>
+                                <th>活動主題</th>
+                                <th>形式</th>
+                                <th>地點</th>
+                                <th>狀態</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 6. 底部諮詢與社群行動區 -->
+            <section id="sectionCta" class="cta-banner text-center">
+                <div class="container py-2">
+                    <span class="badge badge-primary-subtle rounded-pill px-3 py-2 mb-3">
+                        <i class="fa-solid fa-handshake me-1"></i>零壓力溝通 ・ 專人 24 小時內回覆
+                    </span>
+                    <h2 class="h2 fw-bold text-white mb-3">想先了解產品，還是想聽懂制度？都可以</h2>
+                    <p class="text-light opacity-75 mb-4 mx-auto" style="max-width: 680px;">
+                        不論是為自己與家人挑選合適的日常保養，或想評估多一份不影響本業的累積型收入，歡迎直接填寫諮詢需求或追蹤我們的社群頻道。
+                    </p>
+                    <div class="row g-2 g-sm-3 justify-content-center">
+                        <div class="col-6 col-sm-auto">
+                            <a href="./ctc-consultation.html" class="btn btn-primary rounded-pill px-3 px-sm-4 py-2 w-100 fw-semibold">
+                                <i class="fa-solid fa-comments me-1"></i>預約線上諮詢
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-auto">
+                            <a href="./ctc-social.html" class="btn btn-primary rounded-pill px-3 px-sm-4 py-2 w-100 fw-semibold">
+                                <i class="fa-solid fa-share-nodes me-1"></i>團隊社群媒體
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
 
     </body>
 </html>
