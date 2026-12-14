@@ -483,6 +483,24 @@ function loadPage(pageUrl, options = {}) {
     const frame = document.getElementById('portal-subpage-frame');
     if (frame) {
         frame.onload = function () {
+            try {
+                const frameLoc = frame.contentWindow && frame.contentWindow.location;
+                const pathname = frameLoc ? frameLoc.pathname : '';
+                const cleanUrl = pathname.split('/').pop();
+                if (cleanUrl && /\.html$/i.test(cleanUrl)) {
+                    const queryPart = frameLoc.search || '';
+                    const page = cleanUrl.replace(/\.html$/i, '');
+                    currentPageUrl = cleanUrl + queryPart;
+                    setActiveMenuItem(cleanUrl);
+                    sessionStorage.setItem(SESSION_NAME, page);
+                    const targetHash = `#${page}${queryPart}`;
+                    if (window.location.hash !== targetHash) {
+                        history.replaceState(null, '', targetHash);
+                    }
+                }
+            } catch (e) {
+                // 跨網域頁面略過選單同步
+            }
             autoResizeIframe(frame);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };

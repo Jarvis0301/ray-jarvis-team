@@ -460,9 +460,45 @@ function loadPage(pageUrl, options = {}) {
     const frame = document.getElementById('portal-subpage-frame');
     if (frame) {
         frame.onload = function () {
+            syncStateFromLoadedIframe(frame);
             autoResizeIframe(frame);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
+    }
+}
+
+/**
+ * 當子頁面透過內部超連結自行跳轉時，同步左側選單高亮、Hash 與 Session 狀態
+ */
+function syncStateFromLoadedIframe(frame) {
+    try {
+        const frameLoc = frame.contentWindow && frame.contentWindow.location;
+        if (!frameLoc || !frameLoc.pathname) return;
+
+        const pathParts = frameLoc.pathname.split('/');
+        const loadedFile = pathParts[pathParts.length - 1] || '';
+        if (!loadedFile || !/\.html$/i.test(loadedFile)) return;
+
+        const queryPart = frameLoc.search || '';
+        const nextPageUrl = `${loadedFile}${queryPart}`;
+        if (currentPageUrl === nextPageUrl) {
+            setActiveMenuItem(loadedFile);
+            return;
+        }
+
+        currentPageUrl = nextPageUrl;
+        setActiveMenuItem(loadedFile);
+
+        const pageKey = loadedFile.replace(/\.html$/i, '');
+        if (pageKey) {
+            sessionStorage.setItem(SESSION_NAME, pageKey);
+            const targetHash = `#${pageKey}${queryPart}`;
+            if (window.location.hash !== targetHash) {
+                history.replaceState(null, '', targetHash);
+            }
+        }
+    } catch (e) {
+        // 忽略跨網域 iframe 存取限制
     }
 }
 

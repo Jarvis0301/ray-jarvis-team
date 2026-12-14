@@ -3,348 +3,394 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>核心樞 | 創始戰情指揮中心</title>
-        
+        <title>核心戰情總覽 | 榮祥團隊 - 核心版</title>
+
+        <!-- 認證守衛 -->
         <script src="../assets/js/auth-guard.js"></script>
-        
+
+        <!-- 第三方函式庫載入器 -->
         <script src="../assets/js/vendor-loader.js"></script>
 
+        <!-- 共用核心模組 -->
         <script src="../assets/js/common.js"></script>
-
         <link rel="stylesheet" href="../assets/css/common.css">
 
+        <!-- 頁面專屬 -->
         <script src="./js/home.js" defer></script>
-
         <link rel="stylesheet" href="./css/home.css">
     </head>
 
     <body>
+        <main class="container-fluid p-3 p-md-4">
 
-        <!-- 戰情總覽核心主體 (純戰術中樞，無 header / footer) -->
-        <div class="dashboard-container">
-
-            <!-- 頂部戰術指揮天線 HUD (Tactical Command HUD) -->
-            <div class="glass-panel command-bar">
-                <div class="command-title-box">
-                    <div class="command-badge-icon">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h3 class="mb-0 fw-black text-white">戰情總覽 <span class="brand-gradient-text">EXECUTIVE HUB</span></h3>
-                            <span class="status-pill"><span class="pulse-dot"></span> 雙鏈戰術網絡即時連線中</span>
-                            <span class="badge bg-purple-subtle border border-purple px-2 py-1"><i class="fa-solid fa-crown me-1"></i>最高戰略權限</span>
+            <!-- ==========================================================================
+                 1. 頂部標題、市場切換與操作列
+                 ========================================================================== -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-lg-7 col-xl-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h4 class="fw-bold text-light mb-0">
+                            <i class="fa-solid fa-gauge-high text-primary me-1"></i>核心戰情總覽
+                        </h4>
+                        <span class="badge rounded-pill text-bg-secondary px-3 py-1" id="badgePerfPeriod">
+                            <i class="fa-solid fa-calendar-week me-1"></i>業績月讀取中...
+                        </span>
+                        <div class="btn-group btn-group-sm home-switch-group ms-sm-1" role="group" id="filterMarketGroup" aria-label="市場切換">
+                            <button type="button" class="btn btn-outline-info active" data-market="ALL">全部</button>
+                            <button type="button" class="btn btn-outline-info" data-market="TW">台灣 TW</button>
+                            <button type="button" class="btn btn-outline-info" data-market="MY">馬來西亞 MY</button>
                         </div>
-                        <div class="text-secondary small mt-1">
-                            <i class="fa-solid fa-users-viewfinder me-1"></i>團隊領導核心：<strong class="text-light">Ray 翁榮祥</strong> × <strong class="text-light">Jarvis 林承志</strong> 專屬數位戰術控制台
-                        </div>
+                        <span class="small text-secondary ms-md-1" id="syncTimestamp">
+                            <i class="fa-regular fa-clock me-1"></i>尚未同步
+                        </span>
                     </div>
                 </div>
 
-                <!-- 控制面板工具列 (解耦更新按鈕與時間戳) -->
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <div class="text-end d-none d-sm-block">
-                        <div class="small text-secondary"><i class="fa-solid fa-server me-1"></i>Google Sheets 資料源狀態</div>
-                        <div class="small text-light" id="syncTimestamp">即時同步：2026-08-22 08:58:30</div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-2" id="btnRefreshHub">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i>重新整理
-                    </button>
-                    <div class="dropdown">
-                        <button class="btn btn-sm text-white rounded-pill px-3 py-2" style="background: var(--uvaco-gradient-primary);" data-bs-toggle="dropdown">
-                            <i class="fa-solid fa-bolt me-1"></i>戰術行動
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end glass-panel border-0 shadow-lg p-2">
-                            <li><a class="dropdown-item rounded-3 py-2" href="org-dispatch.html"><i class="fa-solid fa-calendar-check text-purple me-1"></i>經理門檻下單協調</a></li>
-                            <li><a class="dropdown-item rounded-3 py-2" href="org-loans.html"><i class="fa-solid fa-hand-holding-dollar text-warning me-1"></i>轉點借貸對帳催收</a></li>
-                            <li><a class="dropdown-item rounded-3 py-2" href="fin-settlement.html"><i class="fa-solid fa-scale-balanced text-accent me-1"></i>創始人 50/50 損益對拆</a></li>
-                            <li><hr class="dropdown-divider border-secondary opacity-25"></li>
-                            <li><a class="dropdown-item rounded-3 py-2" href="psi-alerts.html"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>庫存效期緊急預警</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 核心作戰指標矩陣 (Tactical Kinetic KPI Grid) -->
-            <div class="kpi-matrix">
-                
-                <!-- KPI 1: 當月 SV 總量 vs 營收目標 (表 406 / sys_daily_stats) -->
-                <div class="kpi-card glass-panel">
-                    <div class="kpi-header">
-                        <span>當月累積總業績 SV</span>
-                        <div class="kpi-icon-badge bg-purple-subtle">
-                            <i class="fa-solid fa-cubes"></i>
+                <div class="col-12 col-lg-5 col-xl-4 text-lg-end">
+                    <div class="row align-items-center g-2">
+                        <div class="col-4">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" id="btnCopyDailyBrief">
+                                <i class="fa-solid fa-copy me-1"></i>複製戰報
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <div class="dropdown w-100">
+                                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100 dropdown-toggle" id="btnQuickNavMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-bolt me-1"></i>快速導覽
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg p-2">
+                                    <li><a class="dropdown-item rounded-2 py-2" href="psn-persons.html" data-nav-page="psn-persons.html"><i class="fa-solid fa-address-book text-primary me-2"></i>人員主檔管理</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="org-partners.html" data-nav-page="org-partners.html"><i class="fa-solid fa-sitemap text-info me-2"></i>夥伴組織管理</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="crm-customers.html" data-nav-page="crm-customers.html"><i class="fa-solid fa-user-tag text-success me-2"></i>客戶名單管理</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="psi-outbound.html" data-nav-page="psi-outbound.html"><i class="fa-solid fa-truck-fast text-warning me-2"></i>銷貨出庫管理</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="psi-alerts.html" data-nav-page="psi-alerts.html"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>庫存預警中心</a></li>
+                                    <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="tool-bonus.html" data-nav-page="tool-bonus.html"><i class="fa-solid fa-coins text-warning me-2"></i>獎金試算工具</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="tool-rank.html" data-nav-page="tool-rank.html"><i class="fa-solid fa-ranking-star text-info me-2"></i>職級晉升推演</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="crm-quiz.html" data-nav-page="crm-quiz.html"><i class="fa-solid fa-clipboard-check text-success me-2"></i>健康問卷評估</a></li>
+                                    <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" href="my-trips.html" data-nav-page="my-trips.html"><i class="fa-solid fa-earth-asia text-accent me-2"></i>馬來西亞出差總覽</a></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                    <div class="kpi-value" id="kpiTotalSv">842,650 <span class="fs-6 fw-normal text-secondary">SV</span></div>
-                    <div class="progress-thin">
-                        <div class="progress-bar progress-bar-purple" style="width: 84.2%;"></div>
-                    </div>
-                    <div class="kpi-subtext">
-                        <span class="text-secondary"><i class="fa-solid fa-bullseye me-1"></i>目標：1,000,000 SV</span>
-                        <span class="text-success fw-bold"><i class="fa-solid fa-arrow-trend-up me-1"></i>84.3%</span>
-                    </div>
                 </div>
+            </header>
 
-                <!-- KPI 2: 創始人損益對拆 (Ray & Jarvis 50/50 對拆淨利) -->
-                <div class="kpi-card glass-panel">
-                    <div class="kpi-header">
-                        <span>創始人 50/50 當月預估分潤</span>
-                        <div class="kpi-icon-badge bg-pink-subtle">
-                            <i class="fa-solid fa-scale-balanced"></i>
+            <!-- ==========================================================================
+                 2. 6 聯戰情 HUD 指標卡（純粹顯示，不作為按鈕）
+                 ========================================================================== -->
+            <section class="glass-panel hud-bar g-3 mb-4">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-users text-primary me-1"></i>團隊夥伴</span>
+                            <span class="text-primary fs-6 fw-bold" id="hudPartnersCount">0</span>
                         </div>
                     </div>
-                    <div class="kpi-value text-white" id="kpiNetProfit">NT$ 384,200</div>
-                    <div class="progress-thin">
-                        <div class="progress-bar progress-bar-pink" style="width: 92%;"></div>
-                    </div>
-                    <div class="kpi-subtext">
-                        <span class="text-secondary">單人實收：<strong class="text-pink">NT$ 192,100</strong></span>
-                        <span class="badge bg-pink-subtle">50% 對拆</span>
-                    </div>
-                </div>
-
-                <!-- KPI 3: 合格經理門檻調度監控 (Ray 戰術 12,000 SV 攻防) -->
-                <div class="kpi-card glass-panel">
-                    <div class="kpi-header">
-                        <span>★Ray戰術：合格經理衝刺</span>
-                        <div class="kpi-icon-badge bg-gold-subtle">
-                            <i class="fa-solid fa-ranking-star"></i>
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-comments text-info me-1"></i>本月跟進／關懷</span>
+                            <span class="text-info fs-6 fw-bold" id="hudFollowupsCount">0</span>
                         </div>
                     </div>
-                    <div class="kpi-value" id="kpiQualifiedManagers">18 <span class="fs-6 fw-normal text-secondary">/ 22 位</span></div>
-                    <div class="progress-thin">
-                        <div class="progress-bar bg-warning" style="width: 81.8%;"></div>
-                    </div>
-                    <div class="kpi-subtext">
-                        <span class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>4 位差額 &lt; 2,000 SV</span>
-                        <a href="org-dispatch.html" class="text-decoration-none text-info small fw-bold">排程調度 <i class="fa-solid fa-chevron-right"></i></a>
-                    </div>
-                </div>
-
-                <!-- KPI 4: 庫存低水位與 90 天近效期警示 (表 308) -->
-                <div class="kpi-card glass-panel">
-                    <div class="kpi-header">
-                        <span>PSI 倉儲警示與效期告警</span>
-                        <div class="kpi-icon-badge bg-emerald-subtle">
-                            <i class="fa-solid fa-warehouse"></i>
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-user-check text-success me-1"></i>客戶名單</span>
+                            <span class="text-success fs-6 fw-bold" id="hudCustomersCount">0</span>
                         </div>
                     </div>
-                    <div class="kpi-value text-white" id="kpiStockAlerts">3 <span class="fs-6 fw-normal text-secondary">件緊急</span></div>
-                    <div class="progress-thin">
-                        <div class="progress-bar bg-danger" style="width: 60%;"></div>
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-cubes text-warning me-1"></i>本月出庫 SV</span>
+                            <span class="text-warning fs-6 fw-bold" id="hudMonthSv">0</span>
+                        </div>
                     </div>
-                    <div class="kpi-subtext">
-                        <span class="text-secondary"><i class="fa-solid fa-clock-rotate-left me-1"></i>90天近效期：2 品項</span>
-                        <span class="badge bg-danger-subtle text-danger">需補貨</span>
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>待處理預警</span>
+                            <span class="text-danger fs-6 fw-bold" id="hudPendingAlerts">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip h-100">
+                            <span class="text-secondary"><i class="fa-solid fa-plane-departure text-accent me-1"></i>待辦出差任務</span>
+                            <span class="text-accent fs-6 fw-bold" id="hudActiveTrips">0</span>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
-
-            <!-- 雙軌戰術中樞 (Two-Tier Tactical Operations) -->
-            <div class="row g-4 mb-4">
-                
-                <!-- 左側：SV 總量與組織成長趨勢圖表 (Chart.js) -->
+            <!-- ==========================================================================
+                 3. 中段雙欄數據圖表（AppChart）
+                 ========================================================================== -->
+            <section class="row g-4 mb-4">
+                <!-- 左側：時間趨勢折線圖（4 種） -->
                 <div class="col-lg-8">
-                    <div class="glass-panel p-4 h-100">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                            <div>
-                                <h5 class="fw-bold mb-0 text-white"><i class="fa-solid fa-chart-area text-purple me-1"></i>全團隊 SV 業績動態與營收走勢</h5>
-                                <span class="text-secondary small">結合公域推廣、直屬組織與經理小組業績整合分析</span>
+                    <div class="glass-panel p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center mb-3 gap-2">
+                                <h5 class="fw-bold mb-0 text-light">
+                                    <i class="fa-solid fa-chart-area text-primary me-1"></i><span id="trendChartTitle">月度出庫趨勢</span>
+                                </h5>
+                                <div class="btn-group btn-group-sm home-switch-group" role="group" aria-label="趨勢圖切換">
+                                    <button type="button" class="btn btn-outline-secondary active" id="btnTrendMonth">月度出庫</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnTrendDay">本月日線</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnTrendFollowups">跟進動能</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnTrendPartners">夥伴成長</button>
+                                </div>
                             </div>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-outline-light active px-3" id="btnTrendMonth">近 6 個月</button>
-                                <button type="button" class="btn btn-outline-light px-3" id="btnTrendDay">當月日走勢</button>
+
+                            <div class="chart-container-home">
+                                <canvas id="chartHomeTrend"></canvas>
                             </div>
-                        </div>
-                        
-                        <!-- Chart.js 畫布容器 -->
-                        <div style="position: relative; height: 320px; width: 100%;">
-                            <canvas id="svPerformanceChart"></canvas>
                         </div>
 
-                        <!-- 底部細部統計條 -->
                         <div class="row text-center mt-3 pt-3 border-top border-secondary border-opacity-25 g-2">
                             <div class="col-4">
-                                <div class="text-secondary small">直屬第一代貢獻</div>
-                                <div class="fw-bold text-white">312,400 SV (37%)</div>
+                                <div class="text-secondary small">當月出庫單數</div>
+                                <div class="fw-bold text-light" id="summaryOrderCount">0 筆</div>
                             </div>
                             <div class="col-4 border-start border-end border-secondary border-opacity-25">
-                                <div class="text-secondary small">深度小組裂變</div>
-                                <div class="fw-bold text-secondary-purple" style="color: var(--uvaco-secondary);">489,150 SV (58%)</div>
+                                <div class="text-secondary small">台灣區出庫 SV</div>
+                                <div class="fw-bold text-info" id="summaryTwSv">0 SV</div>
                             </div>
                             <div class="col-4">
-                                <div class="text-secondary small">馬來西亞跨境點數</div>
-                                <div class="fw-bold text-pink" style="color: var(--uvaco-accent);">41,100 SV (5%)</div>
+                                <div class="text-secondary small">馬來西亞出庫 SV</div>
+                                <div class="fw-bold text-accent" id="summaryMySv">0 SV</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 右側：★Ray 戰術調度雷達 & 轉點催收沙盒 -->
+                <!-- 右側：結構分布甜甜圈圖（4 種） + 業績日曆提醒 -->
                 <div class="col-lg-4">
-                    <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="glass-panel p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
                         <div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5 class="fw-bold mb-0 text-white"><i class="fa-solid fa-wand-magic-sparkles text-accent me-1"></i>★Ray 戰術調度雷達</h5>
-                                <span class="badge bg-gold-subtle text-warning">保級衝刺中</span>
-                            </div>
-                            <p class="text-secondary small mb-3">即時監控小組成員合格經理 (12,000 SV) 與維持個人 (160 SV) 缺口，協調下單排程：</p>
-                            
-                            <ul class="tactical-dispatch-list mb-3">
-                                <li class="tactical-dispatch-item">
-                                    <div>
-                                        <div class="fw-bold text-light">陳經理（台北第一組）</div>
-                                        <div class="small text-secondary">目前 10,850 / 12,000 SV</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <span class="tactical-tag bg-danger-subtle text-danger">缺 1,150 SV</span>
-                                        <div class="small text-info mt-1"><a href="org-dispatch.html" class="text-decoration-none text-info">協調客戶先買</a></div>
-                                    </div>
-                                </li>
-
-                                <li class="tactical-dispatch-item">
-                                    <div>
-                                        <div class="fw-bold text-light">林經理（台中旗艦組）</div>
-                                        <div class="small text-secondary">目前 11,400 / 12,000 SV</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <span class="tactical-tag bg-warning-subtle text-warning">缺 600 SV</span>
-                                        <div class="small text-info mt-1"><a href="org-loans.html" class="text-decoration-none text-warning">轉點支援借貸</a></div>
-                                    </div>
-                                </li>
-
-                                <li class="tactical-dispatch-item">
-                                    <div>
-                                        <div class="fw-bold text-light">張主任（高雄發展組）</div>
-                                        <div class="small text-secondary">個人維持未達 160 SV</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <span class="tactical-tag bg-pink-subtle text-accent">缺 60 SV</span>
-                                        <div class="small text-info mt-1"><a href="crm-reorder.html" class="text-decoration-none text-accent">發送復購提醒</a></div>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- 快捷進入最佳化求解器 -->
-                        <div class="p-3 rounded-4 mt-2" style="background: rgba(139, 92, 246, 0.12); border: 1px dashed rgba(192, 132, 252, 0.4);">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="small text-white">
-                                    <i class="fa-solid fa-microchip text-secondary me-1"></i><strong>H46000 智慧求解器</strong>
-                                    <div class="text-secondary" style="font-size: 0.75rem;">智慧推演利潤最大化落點</div>
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center mb-3 gap-2">
+                                <h5 class="fw-bold mb-0 text-light">
+                                    <i class="fa-solid fa-chart-pie text-info me-1"></i><span id="breakdownTitle">夥伴職級分布</span>
+                                </h5>
+                                <div class="btn-group btn-group-sm home-switch-group" role="group" aria-label="結構圖切換">
+                                    <button type="button" class="btn btn-outline-secondary active" id="btnBreakdownRanks">夥伴職級</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnBreakdownFunnel">客戶漏斗</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnBreakdownFinance">本月金流</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnBreakdownCoreSv">核心進度</button>
                                 </div>
-                                <a href="org-sv-optimizer.html" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1">啟動求解</a>
                             </div>
+
+                            <div class="chart-breakdown-home">
+                                <canvas id="chartHomeBreakdown"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="calendar-status-box">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small fw-semibold text-light">
+                                    <i class="fa-solid fa-calendar-check text-warning me-1"></i>當期業績結算日曆（台灣）
+                                </span>
+                                <a href="sys-config.html" data-nav-page="sys-config.html" class="small text-info text-decoration-none">參數設定 <i class="fa-solid fa-chevron-right"></i></a>
+                            </div>
+                            <div class="small text-secondary" id="calendarSummaryText">正在讀取業績日曆...</div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
-
-            <!-- 下方戰略區塊：庫存預警表格 + 馬來西亞拓荒戰備 + 快捷軍備導航 -->
-            <div class="row g-4">
-                
-                <!-- 表格區塊：庫存低水位與 90 天近效期即時動態 (DataTable.js 整合) -->
+            <!-- ==========================================================================
+                 4. 下段整合動態表格與馬來西亞出差戰備
+                 ========================================================================== -->
+            <section class="row g-4">
+                <!-- 左側：待辦與明細表格（比照甜甜圈圖：主標題 + 4 種切換按鈕，無副標題、無前往完整管理） -->
                 <div class="col-lg-8">
-                    <div class="glass-panel p-4">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                            <div>
-                                <h5 class="fw-bold mb-0 text-white"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>營運中心現有量與近效期預警 (PSI Alerts)</h5>
-                                <span class="text-secondary small">對應資料表：<code>psi_alerts</code>, <code>psi_stocks</code>（支援解耦欄位即時映射）</span>
+                    <div class="glass-panel p-3 p-md-4 h-100">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center mb-3 gap-2">
+                            <h5 class="fw-bold mb-0 text-light">
+                                <i class="fa-solid fa-table-list text-warning me-1"></i><span id="monitorTableTitle">待處理庫存預警</span>
+                            </h5>
+                            <div class="btn-group btn-group-sm home-switch-group" id="homeMonitorTabs" role="tablist" aria-label="表格切換">
+                                <button class="btn btn-outline-secondary active" id="tabPsiAlerts" data-bs-toggle="tab" data-bs-target="#panePsiAlerts" type="button" role="tab" aria-controls="panePsiAlerts" aria-selected="true">庫存預警</button>
+                                <button class="btn btn-outline-secondary" id="tabAnnouncements" data-bs-toggle="tab" data-bs-target="#paneAnnouncements" type="button" role="tab" aria-controls="paneAnnouncements" aria-selected="false">團隊公告</button>
+                                <button class="btn btn-outline-secondary" id="tabEvents" data-bs-toggle="tab" data-bs-target="#paneEvents" type="button" role="tab" aria-controls="paneEvents" aria-selected="false">活動講座</button>
+                                <button class="btn btn-outline-secondary" id="tabTrips" data-bs-toggle="tab" data-bs-target="#paneTrips" type="button" role="tab" aria-controls="paneTrips" aria-selected="false">出差任務</button>
                             </div>
-                            <a href="psi-stock.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-light">
-                                <i class="fa-solid fa-boxes-stacked me-1"></i>完整庫存總表
-                            </a>
                         </div>
 
-                        <div class="table-responsive">
-                            <table id="tablePsiAlert" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1020px;">
-                                <thead>
-                                    <tr>
-                                        <th>營運中心 / 倉別</th>
-                                        <th>產品品項 (SKU)</th>
-                                        <th>批號 (Batch No)</th>
-                                        <th>現有庫存</th>
-                                        <th>有效期限 / 效期</th>
-                                        <th>預警狀態</th>
-                                        <th>戰術建議</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- 資料由 DataTable.js 與解耦適配器動態注入 -->
-                                </tbody>
-                            </table>
+                        <div class="tab-content">
+                            <!-- Tab 1: 庫存預警 -->
+                            <div class="tab-pane fade show active" id="panePsiAlerts" role="tabpanel" aria-labelledby="tabPsiAlerts">
+                                <div class="table-responsive">
+                                    <table id="tablePsiAlerts" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 780px;">
+                                        <thead>
+                                            <tr>
+                                                <th>據點倉儲</th>
+                                                <th>產品品項</th>
+                                                <th>批號／效期</th>
+                                                <th>現有量</th>
+                                                <th>預警類型</th>
+                                                <th>嚴重度</th>
+                                                <th class="text-end">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: 團隊公告 -->
+                            <div class="tab-pane fade" id="paneAnnouncements" role="tabpanel" aria-labelledby="tabAnnouncements">
+                                <div class="table-responsive">
+                                    <table id="tableHomeAnnouncements" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 720px;">
+                                        <thead>
+                                            <tr>
+                                                <th>發布單位</th>
+                                                <th>公告標題</th>
+                                                <th>發布日期</th>
+                                                <th>市場</th>
+                                                <th>狀態</th>
+                                                <th class="text-end">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 3: 活動講座 -->
+                            <div class="tab-pane fade" id="paneEvents" role="tabpanel" aria-labelledby="tabEvents">
+                                <div class="table-responsive">
+                                    <table id="tableHomeEvents" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 720px;">
+                                        <thead>
+                                            <tr>
+                                                <th>地區／形式</th>
+                                                <th>活動名稱</th>
+                                                <th>活動日期</th>
+                                                <th>類型</th>
+                                                <th>狀態</th>
+                                                <th class="text-end">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 4: 出差任務 -->
+                            <div class="tab-pane fade" id="paneTrips" role="tabpanel" aria-labelledby="tabTrips">
+                                <div class="table-responsive">
+                                    <table id="tableHomeTrips" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 740px;">
+                                        <thead>
+                                            <tr>
+                                                <th>任務代號</th>
+                                                <th>任務名稱</th>
+                                                <th>目的地</th>
+                                                <th>出發～結束</th>
+                                                <th>狀態</th>
+                                                <th class="text-end">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 右側：馬來西亞拓荒專區 + 核心軍備導流 -->
+                <!-- 右側：馬來西亞出差倒數卡 ＋ 已完成核心模組直達 -->
                 <div class="col-lg-4">
-                    <div class="d-flex flex-column gap-3">
-                        
-                        <!-- 馬來西亞跨境戰備卡 (HM0000 模組連動) -->
-                        <div class="my-mission-card glass-panel">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold text-white mb-0"><i class="fa-solid fa-earth-asia text-pink me-1"></i>吉隆坡開拓出差戰備</h6>
-                                <span class="badge rounded-pill px-2 py-1 text-white" style="background: var(--uvaco-accent); font-size: 0.72rem;">HM0000 專區</span>
-                            </div>
-                            <div class="text-secondary small mb-3">距創始人跨國考察出發日倒數：</div>
+                    <div class="d-flex flex-column gap-3 h-100">
 
-                            <!-- 倒數計時器 -->
-                            <div class="countdown-digits justify-content-center mb-3">
+                        <!-- 馬來西亞出差倒數卡 (MY.TRIPS + MY.PREPARATIONS) -->
+                        <div class="glass-panel p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-light mb-0">
+                                    <i class="fa-solid fa-earth-asia text-accent me-1"></i><span id="tripMissionTitle">馬來西亞出差任務</span>
+                                </h6>
+                                <span class="badge rounded-pill text-bg-secondary" id="tripMissionStatus">讀取中</span>
+                            </div>
+                            <div class="text-secondary small mb-3" id="tripMissionSubtitle">正在搜尋最近期籌備／進行中任務...</div>
+
+                            <div class="countdown-digits mb-3">
                                 <div class="countdown-box">
-                                    <div class="countdown-num" id="cdDays">14</div>
+                                    <div class="countdown-num" id="cdDays">--</div>
                                     <div class="countdown-label">Days</div>
                                 </div>
                                 <div class="countdown-box">
-                                    <div class="countdown-num" id="cdHours">09</div>
+                                    <div class="countdown-num" id="cdHours">--</div>
                                     <div class="countdown-label">Hours</div>
                                 </div>
                                 <div class="countdown-box">
-                                    <div class="countdown-num" id="cdMins">42</div>
+                                    <div class="countdown-num" id="cdMins">--</div>
                                     <div class="countdown-label">Mins</div>
                                 </div>
                                 <div class="countdown-box">
-                                    <div class="countdown-num text-pink" id="cdSecs">18</div>
+                                    <div class="countdown-num text-accent" id="cdSecs">--</div>
                                     <div class="countdown-label">Secs</div>
                                 </div>
                             </div>
 
-                            <div class="d-flex justify-content-between small text-secondary border-top border-secondary border-opacity-25 pt-2">
-                                <span><i class="fa-solid fa-clipboard-check text-success me-1"></i>樣品戰備檢核：85%</span>
-                                <a href="my-trips.html" class="text-pink text-decoration-none fw-bold">任務大盤 <i class="fa-solid fa-arrow-right"></i></a>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small text-secondary mb-1">
+                                    <span><i class="fa-solid fa-list-check text-success me-1"></i>行前準備檢核</span>
+                                    <span id="tripPrepSummary">0 / 0 項 (0%)</span>
+                                </div>
+                                <div class="progress" style="height: 6px; background: rgba(139, 92, 246, 0.14);">
+                                    <div class="progress-bar bg-success" id="tripPrepProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center small text-secondary border-top border-secondary border-opacity-25 pt-2">
+                                <span id="tripMissionDate"><i class="fa-regular fa-calendar me-1"></i>出發日：--</span>
+                                <a href="my-trips.html" data-nav-page="my-trips.html" class="text-accent text-decoration-none fw-bold">
+                                    任務總覽 <i class="fa-solid fa-arrow-right ms-1"></i>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- 核心軍備庫快捷跳轉矩陣 -->
-                        <div class="glass-panel p-3">
-                            <h6 class="fw-bold text-white mb-3"><i class="fa-solid fa-compass text-secondary me-1"></i>核心極密模組快速直達</h6>
+                        <!-- 已完成核心模組快速直達 -->
+                        <div class="glass-panel p-3 flex-grow-1">
+                            <h6 class="fw-bold text-light mb-3">
+                                <i class="fa-solid fa-compass text-primary me-1"></i>核心作業模組直達
+                            </h6>
                             <div class="d-grid gap-2">
-                                <a href="fin-settlement.html" class="quick-action-btn">
-                                    <i class="fa-solid fa-sack-dollar text-warning fa-lg"></i>
+                                <a href="psn-persons.html" data-nav-page="psn-persons.html" class="quick-action-btn">
+                                    <span class="quick-action-icon"><i class="fa-solid fa-address-book text-primary"></i></span>
                                     <div class="flex-grow-1">
-                                        <div class="text-white">創始人損益對拆</div>
-                                        <div class="text-secondary" style="font-size: 0.72rem;">Ray & Jarvis 50/50 雙向核銷</div>
+                                        <div class="text-light fw-semibold small">人員與跟進管理</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">人員主檔、通訊資料與跟進談話</div>
                                     </div>
                                     <i class="fa-solid fa-chevron-right small text-secondary"></i>
                                 </a>
 
-                                <a href="org-dormant-radar.html" class="quick-action-btn">
-                                    <i class="fa-solid fa-user-clock text-accent fa-lg"></i>
+                                <a href="org-partners.html" data-nav-page="org-partners.html" class="quick-action-btn">
+                                    <span class="quick-action-icon"><i class="fa-solid fa-sitemap text-info"></i></span>
                                     <div class="flex-grow-1">
-                                        <div class="text-white">夥伴預警與沉睡雷達</div>
-                                        <div class="text-secondary" style="font-size: 0.72rem;">經理斷代、合格缺口與三階挽回</div>
+                                        <div class="text-light fw-semibold small">夥伴與組織架構</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">夥伴職級、組織關係與會議培訓</div>
                                     </div>
                                     <i class="fa-solid fa-chevron-right small text-secondary"></i>
                                 </a>
 
-                                <a href="tool-bonus.html" class="quick-action-btn">
-                                    <i class="fa-solid fa-calculator text-secondary fa-lg"></i>
+                                <a href="psi-outbound.html" data-nav-page="psi-outbound.html" class="quick-action-btn">
+                                    <span class="quick-action-icon"><i class="fa-solid fa-warehouse text-warning"></i></span>
                                     <div class="flex-grow-1">
-                                        <div class="text-white">雙國獎金推演沙盒</div>
-                                        <div class="text-secondary" style="font-size: 0.72rem;">台馬制度精算、向上緊縮歸併模擬</div>
+                                        <div class="text-light fw-semibold small">進銷存與庫存作業</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">銷貨出庫、進貨入庫與效期盤點</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right small text-secondary"></i>
+                                </a>
+
+                                <a href="tool-bonus.html" data-nav-page="tool-bonus.html" class="quick-action-btn">
+                                    <span class="quick-action-icon"><i class="fa-solid fa-coins text-success"></i></span>
+                                    <div class="flex-grow-1">
+                                        <div class="text-light fw-semibold small">獎金與職級試算</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">獎金試算、職級推演與健康問卷</div>
                                     </div>
                                     <i class="fa-solid fa-chevron-right small text-secondary"></i>
                                 </a>
@@ -353,10 +399,8 @@
 
                     </div>
                 </div>
+            </section>
 
-            </div>
-
-        </div>
-
+        </main>
     </body>
 </html>

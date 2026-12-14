@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark-blue">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Team Home | Ray's Team - Team Edition</title>
+
+        <!-- Authentication Guard -->
+        <script src="../../assets/js/auth-guard.js"></script>
+
+        <!-- Vendor Libraries Loader -->
+        <script src="../../assets/js/vendor-loader.js"></script>
+
+        <!-- Core Modules & Styles -->
+        <script src="../../assets/js/common.js"></script>
+        <link rel="stylesheet" href="../../assets/css/common.css">
+
+        <!-- Page Specific -->
+        <script src="./js/home.js" defer></script>
+        <link rel="stylesheet" href="./css/home.css">
+    </head>
+
+    <body>
+        <main class="container-fluid p-3 p-md-4">
+
+            <!-- Top Header & Sync Control -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9 col-xl-9">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="fw-bold text-light mb-0">
+                            <i class="fa-solid fa-house text-primary me-1"></i>Team Strategic Home
+                        </h4>
+                        <span class="badge badge-info-subtle" id="badgeVisibilityScope">Loading Scope...</span>
+                    </div>
+                    <p class="text-secondary small mb-0 mt-1" id="textLastSyncAt">
+                        <i class="fa-regular fa-clock me-1"></i>Preparing to sync cloud database...
+                    </p>
+                </div>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center justify-content-end g-3">
+                        <div class="col-12 col-sm-6">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>Sync Database
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Hero Banner & Latest Announcement Ticker -->
+            <section class="glass-panel home-hero-panel p-3 p-md-4 mb-3">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-7">
+                        <h3 class="fw-bold text-light mb-2" id="heroGreetingTitle">Welcome back to Ray's Team Workspace</h3>
+                        <p class="text-secondary small mb-0">
+                            Centralizing official and team announcements, upcoming training calendars, organization overview, and daily calculation tools to keep every partner aligned.
+                        </p>
+                    </div>
+                    <div class="col-lg-5 text-lg-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <a href="../tuto-basics.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-graduation-cap me-1"></i>Getting Started
+                            </a>
+                            <a href="tool-bonus.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-calculator me-1"></i>Bonus Calculator
+                            </a>
+                            <a href="brd-calendar.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-calendar-days me-1"></i>Team Calendar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcement Ticker -->
+                <div class="home-ticker-bar d-flex align-items-center justify-content-between gap-2 mt-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 text-truncate flex-grow-1">
+                        <span class="badge badge-danger-subtle flex-shrink-0">
+                            <i class="fa-solid fa-bullhorn me-1"></i>Latest Update
+                        </span>
+                        <a href="brd-announcements.html" class="home-ticker-link small fw-semibold text-truncate" id="homeTickerLink">
+                            Loading latest pinned announcement...
+                        </a>
+                    </div>
+                    <span class="text-secondary small flex-shrink-0" id="homeTickerDate">--</span>
+                </div>
+            </section>
+
+            <!-- Performance Calendar Reminder & Personal Qualification/Training Summary -->
+            <section class="row g-3 mb-3" aria-label="Performance Calendar and Personal Summary">
+                <div class="col-12 col-xl-6">
+                    <div class="glass-panel home-perf-panel p-3 h-100 d-flex flex-column justify-content-between" id="panelPerfCalendarBanner">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-warning-subtle"><i class="fa-solid fa-calendar-check me-1"></i>Performance Calendar</span>
+                                <span class="fw-bold text-light" id="perfCalendarTitle">Loading monthly schedule...</span>
+                            </div>
+                            <span class="badge badge-info-subtle" id="perfCalendarMarketBadge">TW Market</span>
+                        </div>
+                        <div class="row g-2 my-1" id="perfCalendarDatesRow">
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">Closing Date</span>
+                                    <div class="fw-bold text-warning" id="perfClosingDateText">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">Supplement Cutoff</span>
+                                    <div class="fw-bold text-info" id="perfSuppDateText">--</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            <span class="text-secondary small text-truncate home-footer-slot" id="perfCalendarHintText">Please note the monthly closing and supplement deadlines for order planning.</span>
+                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                <a href="../tool-qualification.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-clipboard-check me-1"></i>Qualification Check
+                                </a>
+                                <a href="tool-order.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-cart-shopping me-1"></i>Order Calculator
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="glass-panel home-personal-panel p-3 h-100 d-flex flex-column justify-content-between" id="panelPersonalSummary">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-info-subtle"><i class="fa-solid fa-user-shield me-1"></i>Rank &amp; SV Progress</span>
+                                <span class="fw-bold text-light" id="personalSummaryName">Loading partner profile...</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1" id="personalRankBadges">
+                                <span class="badge badge-secondary-subtle">--</span>
+                            </div>
+                        </div>
+                        <div class="row g-2 my-1">
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">Active Line (160 SV)</span>
+                                    <div class="fw-bold text-info" id="personalSv160Text">0 / 160 SV</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">Manager Line (3,200 SV)</span>
+                                    <div class="fw-bold text-success" id="personalSv3200Text">0 / 3,200 SV</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            <div class="row g-2 w-100 m-0 align-items-center home-footer-slot">
+                                <div class="col-6 ps-0">
+                                    <div class="progress home-progress-thin w-100">
+                                        <div class="progress-bar bg-info" id="personalSv160Bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                <div class="col-6 pe-0">
+                                    <div class="progress home-progress-thin w-100">
+                                        <div class="progress-bar bg-success" id="personalSv3200Bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                <a href="tool-rank.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-ranking-star me-1"></i>Rank Simulator
+                                </a>
+                                <a href="team-members.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-sitemap me-1"></i>Org View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HUD KPI Bar -->
+            <section class="glass-panel hud-bar mb-4" aria-label="Team Key Metrics">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-users text-info me-1"></i>Visible Partners</span>
+                            <span class="fw-bold text-info fs-6" id="statVisiblePartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-bolt text-success me-1"></i>Active Members</span>
+                            <span class="fw-bold text-success fs-6" id="statActivePartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-moon text-warning me-1"></i>Dormant / Stagnant</span>
+                            <span class="fw-bold text-warning fs-6" id="statDormantPartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-bullhorn text-primary me-1"></i>Announcements</span>
+                            <span class="fw-bold text-primary fs-6" id="statActiveAnnouncements">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-calendar-check text-info me-1"></i>Upcoming Events</span>
+                            <span class="fw-bold text-info fs-6" id="statUpcomingEvents">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-cloud-arrow-down text-secondary me-1"></i>Cloud Resources</span>
+                            <span class="fw-bold text-secondary fs-6" id="statCloudResources">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Organization Charts (All Doughnut Charts) -->
+            <section class="row g-3 mb-4" aria-label="Organization Statistics Charts">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-chart-pie text-info me-1"></i>Rank Distribution
+                            </h5>
+                            <a href="team-members.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-users me-1"></i>Members
+                            </a>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartRankDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-heart-pulse text-success me-1"></i>Operation Status
+                            </h5>
+                            <span class="badge badge-secondary-subtle">Visible Scope</span>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartTeamStatus"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-map-location-dot text-primary me-1"></i>Residence Regions
+                            </h5>
+                            <span class="badge badge-secondary-subtle">By Current Residence</span>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartRegionDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Latest Announcements Table & Upcoming Events -->
+            <section class="row g-3 mb-4">
+                <div class="col-12 col-xl-8">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-bell text-warning me-1"></i>Latest Company &amp; Team Announcements
+                            </h5>
+                            <a href="brd-announcements.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-list-ul me-1"></i>View All
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tableHomeAnnouncements" class="table table-dark-custom table-hover table-fixed-layout home-announcements-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Publisher</th>
+                                        <th>Title</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-4">
+                    <div class="glass-panel p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-calendar-week text-info me-1"></i>Upcoming Events
+                            </h5>
+                            <a href="brd-events.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-arrow-right me-1"></i>All Events
+                            </a>
+                        </div>
+                        <div id="containerUpcomingEvents" class="d-flex flex-column gap-2 flex-grow-1">
+                            <div class="text-secondary small text-center py-4">Loading upcoming events...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Launch Cards -->
+            <section class="row g-3" aria-label="Quick Launch Tools">
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-info mb-3">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">Onboarding &amp; Guides</h5>
+                            <p class="text-secondary small mb-3">
+                                Step-by-step onboarding essentials, compensation basics, and practical conversation scripts for new partners.
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="../tuto-basics.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-play me-1"></i>Getting Started
+                            </a>
+                            <a href="../tuto-guide.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-comment-dots me-1"></i>Pitch Guide
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-warning mb-3">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">Calculators &amp; Compliance</h5>
+                            <p class="text-secondary small mb-3">
+                                Estimate bonuses, simulate rank promotions, plan orders, and verify marketing copy compliance.
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="tool-bonus.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-coins me-1"></i>Bonus Calculator
+                            </a>
+                            <a href="tool-order.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-cart-shopping me-1"></i>Order Calculator
+                            </a>
+                            <a href="../tool-compliance.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-shield-halved me-1"></i>Compliance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-primary mb-3">
+                                <i class="fa-solid fa-folder-open"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">Resources &amp; Policies</h5>
+                            <p class="text-secondary small mb-3">
+                                Download product decks and materials, track dormant partners, and review company &amp; team rules.
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="../team-resources.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-cloud-arrow-down me-1"></i>Resources
+                            </a>
+                            <a href="team-dormant.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-user-clock me-1"></i>Dormant
+                            </a>
+                            <a href="brd-rules.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-scale-balanced me-1"></i>Rules
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Modal: Announcement Details (Read-Only) -->
+        <div class="modal fade" id="modalHomeAnnouncementDetail" tabindex="-1" aria-labelledby="modalHomeAnnouncementTitle" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content glass-panel border-0">
+                    <div class="modal-header border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex flex-column gap-1">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" id="modalHomeAnnouncementBadges"></div>
+                            <h5 class="modal-title fw-bold text-light mb-0" id="modalHomeAnnouncementTitle">Announcement Title</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3 p-md-4">
+                        <div class="mb-3 d-none" id="modalHomeAnnouncementCoverWrap">
+                            <img src="" alt="Announcement Cover" class="img-fluid rounded-3 w-100 home-announcement-cover" id="modalHomeAnnouncementCover">
+                        </div>
+                        <div class="home-announcement-content" id="modalHomeAnnouncementBody"></div>
+                    </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="brd-announcements.html" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="modalHomeAnnouncementLink">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open Announcements
+                            </a>
+                        </div>
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>Close
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

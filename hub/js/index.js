@@ -297,7 +297,7 @@ function setActiveMenuItem(pageUrl) {
     $('#dynamicMenuContainer .nav-item-link').removeClass('active');
 
     const $targetLink = $('#dynamicMenuContainer .nav-item-link').filter(function () {
-        const href = $(this).attr('href');
+        const href = ($(this).attr('href') || '').replace(/^\.\//, '');
         const onclickAttr = $(this).attr('onclick') || '';
         return href === cleanUrl || onclickAttr.includes(`'${cleanUrl}'`);
     });
@@ -306,6 +306,16 @@ function setActiveMenuItem(pageUrl) {
         $targetLink.addClass('active');
 
         const $parentSubmenus = $targetLink.parents('.submenu-container');
+
+        // 收合其他非所屬的子選單，讓左側選單焦點切換更明確
+        $('#dynamicMenuContainer .submenu-container').not($parentSubmenus).each(function () {
+            $(this).removeClass('show').css('display', 'none');
+            const submenuId = $(this).attr('id');
+            $(`.parent-toggle[data-target="${submenuId}"]`)
+                .find('.submenu-arrow')
+                .removeClass('fa-rotate-180');
+        });
+
         if ($parentSubmenus.length) {
             $parentSubmenus.addClass('show').css('display', 'block');
 
@@ -382,9 +392,46 @@ function loadPage(pageUrl, options = {}) {
     const frame = document.getElementById('portal-subpage-frame');
     if (frame) {
         frame.onload = function () {
+            syncStateFromLoadedIframe(frame);
             autoResizeIframe(frame);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
+    }
+}
+
+/**
+ * 當 iFrame 內部透過一般連結（<a href>）跳轉頁面時，同步更新左側選單高亮、Session 與網址 Hash
+ * @param {HTMLIFrameElement} frame
+ */
+function syncStateFromLoadedIframe(frame) {
+    try {
+        const frameLoc = frame.contentWindow && frame.contentWindow.location;
+        if (!frameLoc || !frameLoc.pathname) return;
+
+        const pathParts = frameLoc.pathname.split('/');
+        const loadedFile = pathParts[pathParts.length - 1] || '';
+        if (!loadedFile || !/\.html$/i.test(loadedFile)) return;
+
+        const queryPart = frameLoc.search || '';
+        const nextPageUrl = `${loadedFile}${queryPart}`;
+        if (currentPageUrl === nextPageUrl) {
+            setActiveMenuItem(loadedFile);
+            return;
+        }
+
+        currentPageUrl = nextPageUrl;
+        setActiveMenuItem(loadedFile);
+
+        const pageKey = loadedFile.replace(/\.html$/i, '');
+        if (pageKey) {
+            sessionStorage.setItem(SESSION_NAME, pageKey);
+            const targetHash = `#${pageKey}${queryPart}`;
+            if (window.location.hash !== targetHash) {
+                history.replaceState(null, '', targetHash);
+            }
+        }
+    } catch (e) {
+        // 忽略跨網域 iframe 存取限制
     }
 }
 

@@ -50,7 +50,7 @@ let isInitialized = false;
 // 2. 系統生命週期與初始化 (Lifecycle & Init)
 // ============================================================================
 window.addEventListener('AppReady', async function () {
-    if (window.SheetAdapter && GAS_DEPLOY_ID.PSN) {
+    if (typeof SheetAdapter !== 'undefined' && GAS_DEPLOY_ID.PSN) {
         SheetAdapter.init(GAS_DEPLOY_ID.PSN);
     }
     if (isInitialized) return;
@@ -253,7 +253,7 @@ function populateFilterDropdowns() {
 }
 
 function populateModalSelects() {
-    if (window.UISelectOptions) {
+    if (typeof UISelectOptions !== 'undefined') {
         UISelectOptions.person.populate({
             target: '#formPersonId',
             persons: personMasterList,
@@ -285,7 +285,7 @@ function escHtml(val) {
 
 function resolvePersonDisplay(personId) {
     if (!personId) return '未指定對象';
-    if (window.EntityResolver && typeof EntityResolver.person === 'function') {
+    if (typeof EntityResolver !== 'undefined' && typeof EntityResolver.person === 'function') {
         return EntityResolver.person(personId, personMasterList, 1);
     }
     const p = personMasterList.find(x => x.person_id === personId);
@@ -294,7 +294,7 @@ function resolvePersonDisplay(personId) {
 
 function resolvePartnerDisplay(partnerId) {
     if (!partnerId) return '未指派';
-    if (window.EntityResolver && typeof EntityResolver.partner === 'function') {
+    if (typeof EntityResolver !== 'undefined' && typeof EntityResolver.partner === 'function') {
         return EntityResolver.partner(partnerId, partnerMasterList, personMasterList, 1);
     }
     const ptn = partnerMasterList.find(x => x.partner_id === partnerId);
@@ -619,7 +619,7 @@ function renderDataTableView(list) {
 }
 
 function renderChartsView(filteredDataset = null) {
-    if (!window.AppChart) return;
+    if (typeof AppChart === 'undefined') return;
     const dataset = filteredDataset || getFilteredFollowLogs();
 
     const buildCountMap = (key, defaultKeys = []) => {
@@ -632,11 +632,11 @@ function renderChartsView(filteredDataset = null) {
         return map;
     };
 
-    const stageMap = buildCountMap('stage_snapshot', ['觀察對象', '潛在對象', '客戶', '夥伴', '夥伴_其他', '已拒絕', '無回應']);
+    const stageMap = buildCountMap('stage_snapshot');
     AppChart.render('chartStageSnapshot', AppChart.createDoughnut({
         labels: Object.keys(stageMap),
         data: Object.values(stageMap),
-        colors: ['#64748b', '#38bdf8', '#10b981', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b'],
+        colors: ['#8b5cf6', '#10b981', '#38bdf8', '#f59e0b', '#ec4899', '#f43f5e', '#64748b'],
         unit: '筆',
         centerKpi: { label: '總紀錄', value: dataset.length.toLocaleString() }
     }));

@@ -1,526 +1,421 @@
 <!DOCTYPE html>
 <html lang="zh-TW" data-bs-theme="dark-blue">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>首頁 | 榮祥葡眾團隊戰略指揮中心</title>
-    
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>團隊首頁 | 榮祥團隊 - 團隊版</title>
+
+        <!-- 認證守衛 -->
         <script src="../assets/js/auth-guard.js"></script>
 
+        <!-- 第三方函式庫載入器 -->
         <script src="../assets/js/vendor-loader.js"></script>
 
+        <!-- 共用核心模組與樣式 -->
         <script src="../assets/js/common.js"></script>
-
         <link rel="stylesheet" href="../assets/css/common.css">
 
-    <style>
-        :root {
-            --bg-dark-primary: #0b1329;
-            --bg-dark-secondary: #0f172a;
-            --bg-card: #1e293b;
-            --bg-card-hover: #24344d;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-            --accent-blue: #38bdf8;
-            --accent-blue-hover: #0284c7;
-            --accent-gold: #facc15;
-            --accent-glow: rgba(56, 189, 248, 0.15);
-        }
+        <!-- 頁面專屬 -->
+        <script src="./js/home.js" defer></script>
+        <link rel="stylesheet" href="./css/home.css">
+    </head>
 
-        body {
-            background-color: var(--bg-dark-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+    <body>
+        <main class="container-fluid p-3 p-md-4">
 
-        /* 導覽列樣式 */
-        .navbar-custom {
-            background-color: var(--bg-dark-secondary);
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-        }
-
-        .navbar-brand {
-            color: var(--accent-blue) !important;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-link {
-            color: var(--text-main) !important;
-            transition: all 0.2s ease-in-out;
-            padding: 0.5rem 0.8rem !important;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            color: var(--accent-blue) !important;
-            background-color: var(--accent-glow);
-            border-radius: 6px;
-        }
-
-        .dropdown-menu-dark {
-            background-color: var(--bg-dark-secondary);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-        }
-
-        .dropdown-item {
-            color: var(--text-main);
-            padding: 0.6rem 1.2rem;
-        }
-
-        .dropdown-item:hover {
-            background-color: var(--bg-card);
-            color: var(--accent-blue);
-        }
-
-        /* 卡片與容器樣式 */
-        .card-custom {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .card-custom:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.12);
-        }
-
-        .hero-banner {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            border: 1px solid var(--border-color);
-            border-left: 4px solid var(--accent-blue);
-            border-radius: 12px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .text-accent-blue {
-            color: var(--accent-blue) !important;
-        }
-
-        .text-accent-gold {
-            color: var(--accent-gold) !important;
-        }
-
-        .btn-accent {
-            background-color: var(--accent-blue);
-            color: #0f172a;
-            font-weight: 600;
-            border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-accent:hover {
-            background-color: var(--accent-blue-hover);
-            color: #ffffff;
-            box-shadow: 0 0 15px var(--accent-glow);
-        }
-
-        .btn-outline-accent {
-            border: 1px solid var(--accent-blue);
-            color: var(--accent-blue);
-            background: transparent;
-            font-weight: 600;
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-outline-accent:hover {
-            background-color: var(--accent-blue);
-            color: #0f172a;
-        }
-
-        /* 跑馬燈元件 */
-        .ticker-wrap {
-            background-color: var(--bg-dark-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.5rem 1rem;
-            overflow: hidden;
-        }
-
-        /* DataTables 深色主題修飾 */
-        .dataTables_wrapper {
-            color: var(--text-main);
-        }
-
-        table.dataTable {
-            color: var(--text-main) !important;
-            border-color: var(--border-color) !important;
-        }
-
-        table.dataTable thead th {
-            background-color: var(--bg-dark-secondary) !important;
-            color: var(--accent-blue) !important;
-            border-bottom: 2px solid var(--border-color) !important;
-        }
-
-        table.dataTable tbody tr {
-            background-color: var(--bg-card) !important;
-        }
-
-        table.dataTable tbody tr:hover {
-            background-color: var(--bg-card-hover) !important;
-        }
-
-        .dataTables_info, .dataTables_paginate, .dataTables_length, .dataTables_filter {
-            color: var(--text-muted) !important;
-            margin-top: 0.8rem;
-            margin-bottom: 0.8rem;
-        }
-
-        .form-select, .form-control {
-            background-color: var(--bg-dark-secondary) !important;
-            border: 1px solid var(--border-color) !important;
-            color: var(--text-main) !important;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: var(--accent-blue) !important;
-            box-shadow: 0 0 8px var(--accent-glow) !important;
-        }
-
-        .page-item .page-link {
-            background-color: var(--bg-dark-secondary);
-            border-color: var(--border-color);
-            color: var(--text-main);
-        }
-
-        .page-item.active .page-link {
-            background-color: var(--accent-blue);
-            border-color: var(--accent-blue);
-            color: #0f172a;
-        }
-
-        /* 頁尾樣式 */
-        footer {
-            background-color: var(--bg-dark-secondary);
-            border-top: 1px solid var(--border-color);
-            margin-top: auto;
-            padding: 2.5rem 0 1.5rem 0;
-        }
-
-        footer a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover {
-            color: var(--accent-blue);
-        }
-
-        .social-icon {
-            font-size: 1.25rem;
-            width: 38px;
-            height: 38px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 50%;
-            color: var(--text-main);
-            transition: all 0.2s ease;
-        }
-
-        .social-icon:hover {
-            background-color: var(--accent-blue);
-            color: #0f172a;
-            transform: translateY(-2px);
-        }
-    </style>
-</head>
-<body>
-    
-    <main class="container-fluid p-3 p-md-4">
-
-        <div class="hero-banner">
-            <div class="row align-items-center">
-                <div class="col-lg-8 mb-3 mb-lg-0">
-                    <span class="badge bg-primary text-dark fw-bold mb-2"><i class="fa-solid fa-circle-check me-1"></i>戰略指揮中心</span>
-                    <h1 class="display-6 fw-bold text-accent-blue mb-2">歡迎回到 榮祥葡眾團隊 內部軍備庫</h1>
-                    <p class="text-muted lead mb-0">專為 Ray's Team 核心夥伴打造的數位支援平台。提供最新公告、團隊資源、產品算式與數據分析，助您精準拓展事業版圖。</p>
-                </div>
-                <div class="col-lg-4 text-lg-end">
-                    <a href="getting-started.html" class="btn btn-accent me-2 mb-2">
-                        <i class="fa-solid fa-paper-plane me-1"></i>進入新手村
-                    </a>
-                    <a href="bonus-calculator.html" class="btn btn-outline-accent mb-2">
-                        <i class="fa-solid fa-calculator me-1"></i>開啟試算工具
-                    </a>
-                </div>
-            </div>
-
-            <div class="ticker-wrap mt-3 d-flex align-items-center">
-                <span class="badge bg-danger me-3"><i class="fa-solid fa-bell me-1"></i>重要通知</span>
-                <marquee class="text-main small" behavior="scroll" direction="left" scrollamount="6">
-                    【最新公告】2026 年 3 月度線上產品研討會將於本週三晚間 20:00 準時召開！請至「最新活動」取得 Zoom 連結。 | 【系統提醒】請夥伴定期下載「雲端資源」之最新簡報檔，確保招商資訊同步更新。
-                </marquee>
-            </div>
-        </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-md-3">
-                <div class="card-custom p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small">團隊夥伴數</span>
-                        <i class="fa-solid fa-users text-accent-blue fs-4"></i>
+            <!-- 頂部標題與同步控制 -->
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-9 col-xl-9">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="fw-bold text-light mb-0">
+                            <i class="fa-solid fa-house text-primary me-1"></i>團隊戰略首頁
+                        </h4>
+                        <span class="badge badge-info-subtle" id="badgeVisibilityScope">組織視角載入中</span>
                     </div>
-                    <h3 class="fw-bold mb-0 text-main">1,280 <small class="fs-6 text-success">+12%</small></h3>
+                    <p class="text-secondary small mb-0 mt-1" id="textLastSyncAt">
+                        <i class="fa-regular fa-clock me-1"></i>準備同步雲端資料庫...
+                    </p>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card-custom p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small">月度 SV 總額</span>
-                        <i class="fa-solid fa-chart-line text-accent-gold fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0 text-main">450,000 <small class="fs-6 text-muted">SV</small></h3>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card-custom p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small">本月培訓活動</span>
-                        <i class="fa-solid fa-calendar-check text-info fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0 text-main">8 <small class="fs-6 text-muted">場次</small></h3>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card-custom p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small">軍備庫素材下載</span>
-                        <i class="fa-solid fa-cloud-arrow-down text-warning fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0 text-main">3,420 <small class="fs-6 text-muted">次</small></h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-4 mb-4">
-            <div class="col-lg-8">
-                <div class="card-custom p-3 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold text-accent-blue mb-0">
-                            <i class="fa-solid fa-arrow-trend-up me-1"></i>組織 SV 成長趨勢
-                        </h5>
-                        <span class="badge bg-secondary">近 8 個月數據</span>
-                    </div>
-                    <div style="position: relative; height: 280px; width: 100%;">
-                        <canvas id="growthChart"></canvas>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center justify-content-end g-3">
+                        <div class="col-12 col-sm-6">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <div class="col-lg-4">
-                <div class="card-custom p-3 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold text-accent-blue mb-0">
-                            <i class="fa-solid fa-chart-pie me-1"></i>組織職級分佈
-                        </h5>
-                        <span class="badge bg-secondary">當月結構</span>
+            <!-- 歡迎橫幅與重要公告快訊 -->
+            <section class="glass-panel home-hero-panel p-3 p-md-4 mb-3">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-7">
+                        <h3 class="fw-bold text-light mb-2" id="heroGreetingTitle">歡迎回到 榮祥團隊工作台</h3>
+                        <p class="text-secondary small mb-0">
+                            整合最新官方與團隊公告、近期培訓行事曆、組織結構概況與常用試算工具，協助夥伴隨時掌握團隊節奏與推廣資源。
+                        </p>
                     </div>
-                    <div style="position: relative; height: 280px; width: 100%;">
-                        <canvas id="rankChart"></canvas>
+                    <div class="col-lg-5 text-lg-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <a href="tuto-basics.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-graduation-cap me-1"></i>新手入門
+                            </a>
+                            <a href="tool-bonus.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-calculator me-1"></i>獎金試算
+                            </a>
+                            <a href="brd-calendar.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-calendar-days me-1"></i>團隊行事曆
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card-custom p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold text-accent-blue mb-0">
-                            <i class="fa-solid fa-bell me-1"></i>最新團隊內部公告
-                        </h5>
-                        <a href="announcements.html" class="btn btn-sm btn-outline-accent">
-                            <i class="fa-solid fa-list me-1"></i>查看全部公告
+                <!-- 重要公告快訊列 -->
+                <div class="home-ticker-bar d-flex align-items-center justify-content-between gap-2 mt-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 text-truncate flex-grow-1">
+                        <span class="badge badge-danger-subtle flex-shrink-0">
+                            <i class="fa-solid fa-bullhorn me-1"></i>最新快訊
+                        </span>
+                        <a href="brd-announcements.html" class="home-ticker-link small fw-semibold text-truncate" id="homeTickerLink">
+                            正在讀取最新置頂公告...
                         </a>
                     </div>
-                    <div class="table-responsive">
-                        <table id="tableAnnouncement" class="table table-dark table-hover align-middle w-100">
-                            <thead>
-                                <tr>
-                                    <th>編號</th>
-                                    <th>分類</th>
-                                    <th>公告標題</th>
-                                    <th>發布日期</th>
-                                    <th>狀態</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                </tbody>
-                        </table>
+                    <span class="text-secondary small flex-shrink-0" id="homeTickerDate">--</span>
+                </div>
+            </section>
+
+            <!-- 本月業績結算／補單倒數提醒 & 個人資格與培訓進度摘要 -->
+            <section class="row g-3 mb-3" aria-label="業績日曆與個人摘要">
+                <div class="col-12 col-xl-6">
+                    <div class="glass-panel home-perf-panel p-3 h-100 d-flex flex-column justify-content-between" id="panelPerfCalendarBanner">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-warning-subtle"><i class="fa-solid fa-calendar-check me-1"></i>業績日曆提醒</span>
+                                <span class="fw-bold text-light" id="perfCalendarTitle">載入本月業績日曆中...</span>
+                            </div>
+                            <span class="badge badge-info-subtle" id="perfCalendarMarketBadge">TW 市場</span>
+                        </div>
+                        <div class="row g-2 my-1" id="perfCalendarDatesRow">
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">本月結算日</span>
+                                    <div class="fw-bold text-warning" id="perfClosingDateText">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">最後補單日</span>
+                                    <div class="fw-bold text-info" id="perfSuppDateText">--</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            <span class="text-secondary small text-truncate home-footer-slot" id="perfCalendarHintText">請留意結算與補單截止時間，提前完成配單規劃。</span>
+                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                <a href="tool-qualification.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-clipboard-check me-1"></i>合格檢核
+                                </a>
+                                <a href="tool-order.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-cart-shopping me-1"></i>配單試算
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="glass-panel home-personal-panel p-3 h-100 d-flex flex-column justify-content-between" id="panelPersonalSummary">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-info-subtle"><i class="fa-solid fa-user-shield me-1"></i>個人資格與業績進度</span>
+                                <span class="fw-bold text-light" id="personalSummaryName">夥伴資料載入中...</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1" id="personalRankBadges">
+                                <span class="badge badge-secondary-subtle">--</span>
+                            </div>
+                        </div>
+                        <div class="row g-2 my-1">
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">活躍門檻 (160 SV)</span>
+                                    <div class="fw-bold text-info" id="personalSv160Text">0 / 160 SV</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="home-mini-stat">
+                                    <span class="text-secondary small">經理門檻 (3,200 SV)</span>
+                                    <div class="fw-bold text-success" id="personalSv3200Text">0 / 3,200 SV</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            <div class="row g-2 w-100 m-0 align-items-center home-footer-slot">
+                                <div class="col-6 ps-0">
+                                    <div class="progress home-progress-thin w-100">
+                                        <div class="progress-bar bg-info" id="personalSv160Bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                <div class="col-6 pe-0">
+                                    <div class="progress home-progress-thin w-100">
+                                        <div class="progress-bar bg-success" id="personalSv3200Bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                <a href="tool-rank.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-ranking-star me-1"></i>晉升試算
+                                </a>
+                                <a href="team-members.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-sitemap me-1"></i>組織視角
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HUD 戰況指標列 -->
+            <section class="glass-panel hud-bar mb-4" aria-label="團隊關鍵指標">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-users text-info me-1"></i>可見夥伴數</span>
+                            <span class="fw-bold text-info fs-6" id="statVisiblePartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-bolt text-success me-1"></i>活躍成員</span>
+                            <span class="fw-bold text-success fs-6" id="statActivePartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-moon text-warning me-1"></i>沉睡／停滯</span>
+                            <span class="fw-bold text-warning fs-6" id="statDormantPartners">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-bullhorn text-primary me-1"></i>有效公告</span>
+                            <span class="fw-bold text-primary fs-6" id="statActiveAnnouncements">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-calendar-check text-info me-1"></i>近期活動</span>
+                            <span class="fw-bold text-info fs-6" id="statUpcomingEvents">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary small"><i class="fa-solid fa-cloud-arrow-down text-secondary me-1"></i>雲端資源</span>
+                            <span class="fw-bold text-secondary fs-6" id="statCloudResources">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 組織統計圖表區（全數採用甜甜圈圖） -->
+            <section class="row g-3 mb-4" aria-label="組織統計圖表">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-chart-pie text-info me-1"></i>組織職級分佈
+                            </h5>
+                            <a href="team-members.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-users me-1"></i>查看成員
+                            </a>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartRankDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-heart-pulse text-success me-1"></i>團隊營運狀態
+                            </h5>
+                            <span class="badge badge-secondary-subtle">依可見組織統計</span>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartTeamStatus"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-4">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-map-location-dot text-primary me-1"></i>駐點區域分佈
+                            </h5>
+                            <span class="badge badge-secondary-subtle">依現居地統計</span>
+                        </div>
+                        <div class="home-chart-box">
+                            <canvas id="chartRegionDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 最新公告表格 & 近期活動預告 -->
+            <section class="row g-3 mb-4">
+                <div class="col-12 col-xl-8">
+                    <div class="glass-panel p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-bell text-warning me-1"></i>最新團隊與公司公告
+                            </h5>
+                            <a href="brd-announcements.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-list-ul me-1"></i>查看全部
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tableHomeAnnouncements" class="table table-dark-custom table-hover table-fixed-layout home-announcements-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>分類</th>
+                                        <th>發布單位</th>
+                                        <th>公告標題</th>
+                                        <th>發布日期</th>
+                                        <th class="text-end">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-4">
+                    <div class="glass-panel p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-light mb-0">
+                                <i class="fa-solid fa-calendar-week text-info me-1"></i>近期活動預告
+                            </h5>
+                            <a href="brd-events.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-arrow-right me-1"></i>活動專區
+                            </a>
+                        </div>
+                        <div id="containerUpcomingEvents" class="d-flex flex-column gap-2 flex-grow-1">
+                            <div class="text-secondary small text-center py-4">正在讀取近期活動...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快速導覽與常用工具區 -->
+            <section class="row g-3" aria-label="常用工具快速導覽">
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-info mb-3">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">新手村與推廣指引</h5>
+                            <p class="text-secondary small mb-3">
+                                從基礎觀念、制度重點到實戰溝通話術，協助新夥伴快速建立正確觀念與節奏。
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="tuto-basics.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-play me-1"></i>新手入門
+                            </a>
+                            <a href="tuto-guide.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-comment-dots me-1"></i>話術指引
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-warning mb-3">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">業務試算與檢核工具</h5>
+                            <p class="text-secondary small mb-3">
+                                涵蓋獎金試算、職級晉升評估、配單計算、合格檢核與文案法規合規檢查。
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="tool-bonus.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-coins me-1"></i>獎金試算
+                            </a>
+                            <a href="tool-order.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-cart-shopping me-1"></i>配單試算
+                            </a>
+                            <a href="tool-compliance.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-shield-halved me-1"></i>合規檢核
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="home-quick-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="home-quick-icon text-primary mb-3">
+                                <i class="fa-solid fa-folder-open"></i>
+                            </div>
+                            <h5 class="fw-bold text-light">雲端軍備庫與團隊規範</h5>
+                            <p class="text-secondary small mb-3">
+                                下載最新產品簡報與素材、查詢可見團隊成員狀態，並掌握公司與團隊營運守則。
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="team-resources.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-cloud-arrow-down me-1"></i>雲端資源
+                            </a>
+                            <a href="team-dormant.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-user-clock me-1"></i>沉睡夥伴
+                            </a>
+                            <a href="brd-rules.html" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-scale-balanced me-1"></i>營運守則
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Modal: 公告詳情（唯讀） -->
+        <div class="modal fade" id="modalHomeAnnouncementDetail" tabindex="-1" aria-labelledby="modalHomeAnnouncementTitle" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content glass-panel border-0">
+                    <div class="modal-header border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex flex-column gap-1">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" id="modalHomeAnnouncementBadges"></div>
+                            <h5 class="modal-title fw-bold text-light mb-0" id="modalHomeAnnouncementTitle">公告標題</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </div>
+                    <div class="modal-body p-3 p-md-4">
+                        <div class="mb-3 d-none" id="modalHomeAnnouncementCoverWrap">
+                            <img src="" alt="公告封面" class="img-fluid rounded-3 w-100 home-announcement-cover" id="modalHomeAnnouncementCover">
+                        </div>
+                        <div class="home-announcement-content" id="modalHomeAnnouncementBody"></div>
+                    </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="brd-announcements.html" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="modalHomeAnnouncementLink">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>前往公告頁
+                            </a>
+                        </div>
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                        </div>
+                    </footer>
+                </div>
             </div>
         </div>
-
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="card-custom p-3 text-center">
-                    <i class="fa-solid fa-book-open text-accent-blue fs-1 mb-2"></i>
-                    <h5 class="fw-bold text-main">新手村指引</h5>
-                    <p class="text-muted small">零基礎快速上手，提供基礎入門與招商開發 SOP 講稿。</p>
-                    <a href="getting-started.html" class="btn btn-sm btn-outline-accent">
-                        <i class="fa-solid fa-arrow-right me-1"></i>開始學習
-                    </a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-custom p-3 text-center">
-                    <i class="fa-solid fa-calculator text-accent-gold fs-1 mb-2"></i>
-                    <h5 class="fw-bold text-main">線上速算小工具</h5>
-                    <p class="text-muted small">包含產品 PV/SV 試算、獎金回饋與職級晉升門檻精算。</p>
-                    <a href="bonus-calculator.html" class="btn btn-sm btn-outline-accent">
-                        <i class="fa-solid fa-arrow-right me-1"></i>立即試算
-                    </a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-custom p-3 text-center">
-                    <i class="fa-solid fa-cloud-arrow-down text-info fs-1 mb-2"></i>
-                    <h5 class="fw-bold text-main">雲端軍備庫</h5>
-                    <p class="text-muted small">下載高解析產品圖、15 分鐘招商 PPT 與創業說明講稿。</p>
-                    <a href="cloud-resources.html" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-download me-1"></i>下載</a>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <script>
-        // 監聽 common.js 發出的全域 AppReady 事件，確保前置js已全部載入完成
-window.addEventListener('AppReady', function () {
-            // 1. 初始化 Chart.js - 組織 SV 成長趨勢圖 (Line Chart)
-            initGrowthChart();
-
-            // 2. 初始化 Chart.js - 組織職級分佈圖 (Doughnut Chart)
-            initRankChart();
-
-            // 3. 載入並初始化 DataTable.js (含 Google 試算表欄位解耦機制)
-            loadAnnouncementData();
-        });
-
-        // 1. 組織 SV 成長趨勢圖
-        function initGrowthChart() {
-            if (typeof AppChart === 'undefined') return;
-            AppChart.render('growthChart', AppChart.createLine({
-                labels: ['8月', '9月', '10月', '11月', '12月', '1月', '2月', '3月'],
-                data: [150000, 180000, 220000, 260000, 310000, 350000, 390000, 450000],
-                datasetLabel: '團隊總 SV 業績',
-                color: '#38bdf8',
-                unit: 'SV'
-            }));
-        }
-
-        // 2. 組織職級分佈圖
-        function initRankChart() {
-            if (typeof AppChart === 'undefined') return;
-            AppChart.render('rankChart', AppChart.createDoughnut({
-                labels: ['會員', '主任', '經理', '專員', '珍珠/翡翠', '藍鑽級'],
-                data: [42, 28, 16, 8, 4, 2],
-                colors: ['#64748b', '#0284c7', '#38bdf8', '#34d399', '#f59e0b', '#a855f7'],
-                unit: '%'
-            }));
-        }
-
-        // 3. Google 試算表欄位解耦機制 (Field Mapping Decoupling Adapter)
-        const SHEET_SCHEMA_MAP = {
-            id: ['id', 'ID', '編號', '公告編號'],
-            category: ['category', 'Category', '分類', '公告分類'],
-            title: ['title', 'Title', '標題', '公告標題'],
-            date: ['date', 'Date', '日期', '發布日期'],
-            priority: ['priority', 'Priority', '狀態', '重要度'],
-            link: ['link', 'Link', '連結', '目標網址']
-        };
-
-        function mapSheetData(rawData) {
-            if (!rawData || rawData.length === 0) return [];
-
-            const headers = Object.keys(rawData[0]);
-            const fieldIndices = {};
-
-            Object.keys(SHEET_SCHEMA_MAP).forEach(key => {
-                const possibleNames = SHEET_SCHEMA_MAP[key];
-                const matchedHeader = headers.find(h => possibleNames.includes(h.trim()));
-                fieldIndices[key] = matchedHeader || null;
-            });
-
-            return rawData.map(row => {
-                return {
-                    id: row[fieldIndices.id] || 'N/A',
-                    category: row[fieldIndices.category] || '團隊公告',
-                    title: row[fieldIndices.title] || '無標題公告',
-                    date: row[fieldIndices.date] || '2026-03-01',
-                    priority: row[fieldIndices.priority] || '一般',
-                    link: row[fieldIndices.link] || '#'
-                };
-            });
-        }
-
-        // 4. 載入公告數據並初始化 DataTable.js
-        function loadAnnouncementData() {
-            // 備用預設數據，確保網路或 API 延遲時系統仍可順暢渲染
-            const fallbackRawData = [
-                { ID: 'ANN-005', 分類: '制度更新', 標題: '2026 年第 2 季業績獎金算式與組織自動補救說明', 日期: '2026-03-15', 狀態: '置頂', 連結: 'announcements.html' },
-                { ID: 'ANN-004', 分類: '活動通知', 標題: '【線上研討會】三月產品優勢與招商話術實戰解析', 日期: '2026-03-12', 狀態: '重要', 連結: 'events.html' },
-                { ID: 'ANN-003', 分類: '系統維護', 標題: '線上訂購試算工具資料庫欄位同步更新完成', 日期: '2026-03-08', 狀態: '一般', 連結: 'order-calculator.html' },
-                { ID: 'ANN-002', 分類: '新手指引', 標題: '雲端軍備庫新增 15 分鐘招商 PPT 與高品質簡報檔', 日期: '2026-03-05', 狀態: '一般', 連結: 'cloud-resources.html' },
-                { ID: 'ANN-001', 分類: '團隊規範', 標題: '榮祥團隊線下聚會與網路引流合格遵守守則', 日期: '2026-03-01', 狀態: '一般', 連結: 'company-rules.html' }
-            ];
-
-            // 執行欄位解耦轉換
-            const cleanData = mapSheetData(fallbackRawData);
-
-            // 初始化 DataTable.js
-            $('#tableAnnouncement').DataTable({
-                data: cleanData,
-                columns: [
-                    { data: 'id', width: '10%' },
-                    { 
-                        data: 'category', 
-                        width: '15%',
-                        render: function(data) {
-                            return '<span class="badge bg-secondary"><i class="fa-solid fa-tag me-1"></i>' + data + '</span>';
-                        }
-                    },
-                    { data: 'title', width: '40%' },
-                    { data: 'date', width: '15%' },
-                    { 
-                        data: 'priority', 
-                        width: '10%',
-                        render: function(data) {
-                            if (data === '置頂' || data === '重要') {
-                                return '<span class="badge bg-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>' + data + '</span>';
-                            }
-                            return '<span class="badge bg-info text-dark"><i class="fa-solid fa-circle-info me-1"></i>' + data + '</span>';
-                        }
-                    },
-                    {
-                        data: 'link',
-                        width: '10%',
-                        render: function(data) {
-                            return '<a href="' + data + '" class="btn btn-sm btn-outline-accent"><i class="fa-solid fa-arrow-right me-1"></i>查看</a>';
-                        }
-                    }
-                ]
-            });
-        }
-    </script>
-</body>
+    </body>
 </html>

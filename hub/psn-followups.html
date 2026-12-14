@@ -250,40 +250,42 @@
 
                     <!-- 視圖 3：統計圖表 -->
                     <div class="tab-pane fade" id="containerChartsView" role="tabpanel">
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6 col-xl-3">
-                                <article class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-layer-group text-primary me-1"></i>當時階段分佈</h6>
-                                    <div class="chart-box">
-                                        <canvas id="chartStageSnapshot"></canvas>
+                        <article class="glass-panel p-3">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6 col-xl-3">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-layer-group text-primary me-1"></i>當時階段分佈</h6>
+                                        <div class="card-chart-container">
+                                            <canvas id="chartStageSnapshot"></canvas>
+                                        </div>
                                     </div>
-                                </article>
-                            </div>
-                            <div class="col-12 col-md-6 col-xl-3">
-                                <article class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-tower-broadcast text-info me-1"></i>接觸方式比例</h6>
-                                    <div class="chart-box">
-                                        <canvas id="chartContactMode"></canvas>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-3">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-tower-broadcast text-info me-1"></i>接觸方式比例</h6>
+                                        <div class="card-chart-container">
+                                            <canvas id="chartContactMode"></canvas>
+                                        </div>
                                     </div>
-                                </article>
-                            </div>
-                            <div class="col-12 col-md-6 col-xl-3">
-                                <article class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-earth-asia text-success me-1"></i>市場別佔比</h6>
-                                    <div class="chart-box">
-                                        <canvas id="chartMarketCode"></canvas>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-3">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-earth-asia text-success me-1"></i>市場別佔比</h6>
+                                        <div class="card-chart-container">
+                                            <canvas id="chartMarketCode"></canvas>
+                                        </div>
                                     </div>
-                                </article>
-                            </div>
-                            <div class="col-12 col-md-6 col-xl-3">
-                                <article class="glass-panel p-3 h-100">
-                                    <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-tags text-warning me-1"></i>談話主題分佈</h6>
-                                    <div class="chart-box">
-                                        <canvas id="chartTopicType"></canvas>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-3">
+                                    <div class="card-chart">
+                                        <h6 class="fw-bold text-light mb-2 small"><i class="fa-solid fa-tags text-warning me-1"></i>談話主題分佈</h6>
+                                        <div class="card-chart-container">
+                                            <canvas id="chartTopicType"></canvas>
+                                        </div>
                                     </div>
-                                </article>
+                                </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 </div>
             </section>

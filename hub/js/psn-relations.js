@@ -53,7 +53,6 @@ let customerByPersonMap = new Map();
 
 let filterDockCtrl = null;
 let dataTableRelations = null;
-let chartInstances = {};
 let graphZoomLevel = 1;
 let currentGraphCenterPersonId = '';
 let currentGraphLayerMode = 'all';
@@ -878,38 +877,34 @@ function buildGraphNodeHtml(person, x, y, isCenter, isDecisionMaker) {
 }
 
 // ============================================================================
-// 10. 視圖 4：Chart.js 統計圖表
+// 10. 視圖 4：AppChart 統計圖表
 // ============================================================================
 function renderCharts(filteredList) {
+    if (typeof AppChart === 'undefined') return;
     const list = filteredList || getFilteredRelations();
-    const chartTextColor = '#f5f3ff';
-    const gridColor = 'rgba(139, 92, 246, 0.15)';
-    const palette = ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#a855f7', '#14b8a6', '#f97316'];
 
-    // 1. 關係類型分佈 (橫條圖)
+    // 1. 人脈關係類型分佈 (水平橫條圖)
     const typeCounts = {};
     list.forEach(f => {
         const t = f.relation_type || '未分類';
         typeCounts[t] = (typeCounts[t] || 0) + 1;
     });
-    drawChart('chartRelationTypes', 'bar', {
-        labels: Object.keys(typeCounts),
-        datasets: [{
-            label: '關係筆數',
-            data: Object.values(typeCounts),
-            backgroundColor: palette[0],
-            borderRadius: 6
-        }]
-    }, {
-        indexAxis: 'y',
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { ticks: { color: chartTextColor, stepSize: 1, precision: 0, font: { size: 12 } }, grid: { color: gridColor } },
-            y: { ticks: { color: chartTextColor, font: { size: 12 } }, grid: { display: false } }
-        }
-    });
+    const sortedTypes = Object.entries(typeCounts).sort((a, b) => b[1] - a[1]);
+    const typeLabels = sortedTypes.map(e => e[0]);
+    const typeData = sortedTypes.map(e => e[1]);
+    const typeColors = typeLabels.map((_, idx) => AppChart.tokens.palette[idx % AppChart.tokens.palette.length]);
 
-    // 2. 同住狀態比例 (Doughnut)
+    AppChart.render('chartRelationTypes', AppChart.createBar({
+        labels: typeLabels,
+        data: typeData,
+        datasetLabel: '關係筆數',
+        colors: typeColors,
+        isHorizontal: true,
+        unit: '筆',
+        yStepInteger: true
+    }));
+
+    // 2. 同住狀態與合併配送比例 (甜甜圈環形圖)
     let cohabY = 0;
     let cohabN = 0;
     let cohabUnset = 0;
@@ -918,18 +913,16 @@ function renderCharts(filteredList) {
         else if (f.is_cohabiting === 'N') cohabN++;
         else cohabUnset++;
     });
-    drawChart('chartCohabitingSplit', 'doughnut', {
-        labels: ['同住（可合併配送）', '非同住', '未設定'],
-        datasets: [{
-            data: [cohabY, cohabN, cohabUnset],
-            backgroundColor: ['#10b981', '#64748b', '#475569'],
-            borderWidth: 0
-        }]
-    }, {
-        plugins: { legend: { position: 'bottom', labels: { color: chartTextColor, font: { size: 12 } } } }
-    });
 
-    // 3. 關聯成員身分結構 (Bar)
+    AppChart.render('chartCohabitingSplit', AppChart.createDoughnut({
+        labels: ['同住（可合併配送）', '非同住', '未設定'],
+        data: [cohabY, cohabN, cohabUnset],
+        colors: ['#10b981', '#38bdf8', '#64748b'],
+        unit: '筆',
+        centerKpi: { label: '總連線', value: list.length.toLocaleString() }
+    }));
+
+    // 3. 關聯成員身分結構 (柱狀圖)
     const memberIds = new Set();
     const dmIds = new Set();
     list.forEach(f => {
@@ -944,52 +937,39 @@ function renderCharts(filteredList) {
         const t = p ? (p.identity_type || '未設定') : '未設定';
         idCounts[t] = (idCounts[t] || 0) + 1;
     });
-    drawChart('chartMemberIdentities', 'bar', {
-        labels: Object.keys(idCounts),
-        datasets: [{
-            label: '人數',
-            data: Object.values(idCounts),
-            backgroundColor: palette[1],
-            borderRadius: 6
-        }]
-    }, {
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { ticks: { color: chartTextColor, font: { size: 12 } }, grid: { display: false } },
-            y: { ticks: { color: chartTextColor, stepSize: 1, precision: 0, font: { size: 12 } }, grid: { color: gridColor } }
-        }
-    });
+    const sortedIdEntries = Object.entries(idCounts).sort((a, b) => b[1] - a[1]);
+    const idLabels = sortedIdEntries.map(e => e[0]);
+    const idData = sortedIdEntries.map(e => e[1]);
+    const idColors = idLabels.map((_, idx) => AppChart.tokens.palette[idx % AppChart.tokens.palette.length]);
 
-    // 4. 保健決策人身分分佈 (Doughnut)
+    AppChart.render('chartMemberIdentities', AppChart.createBar({
+        labels: idLabels,
+        data: idData,
+        datasetLabel: '人數',
+        colors: idColors,
+        unit: '人',
+        yStepInteger: true
+    }));
+
+    // 4. 家戶保健決策人身分分佈 (甜甜圈環形圖)
     const dmRoleCounts = {};
     dmIds.forEach(pid => {
         const p = personMap.get(pid);
         const t = p ? (p.identity_type || '未設定') : '未設定';
         dmRoleCounts[t] = (dmRoleCounts[t] || 0) + 1;
     });
-    drawChart('chartDecisionMakerRoles', 'doughnut', {
-        labels: Object.keys(dmRoleCounts).length > 0 ? Object.keys(dmRoleCounts) : ['尚無資料'],
-        datasets: [{
-            data: Object.keys(dmRoleCounts).length > 0 ? Object.values(dmRoleCounts) : [0],
-            backgroundColor: palette,
-            borderWidth: 0
-        }]
-    }, {
-        plugins: { legend: { position: 'bottom', labels: { color: chartTextColor, font: { size: 12 } } } }
-    });
-}
+    const sortedDmEntries = Object.entries(dmRoleCounts).sort((a, b) => b[1] - a[1]);
+    const dmLabels = sortedDmEntries.map(e => e[0]);
+    const dmData = sortedDmEntries.map(e => e[1]);
+    const dmColors = dmLabels.map((_, idx) => AppChart.tokens.palette[idx % AppChart.tokens.palette.length]);
 
-function drawChart(canvasId, type, data, customOptions) {
-    if (typeof AppChart === 'undefined') return;
-    chartInstances[canvasId] = AppChart.render(canvasId, {
-        type,
-        data,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            ...customOptions
-        }
-    });
+    AppChart.render('chartDecisionMakerRoles', AppChart.createDoughnut({
+        labels: dmLabels,
+        data: dmData,
+        colors: dmColors,
+        unit: '人',
+        centerKpi: { label: '決策人', value: dmIds.size.toLocaleString() }
+    }));
 }
 
 // ============================================================================

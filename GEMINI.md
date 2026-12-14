@@ -45,7 +45,9 @@
     - 編輯：`btn-outline-secondary` 或 `btn-outline-primary` + `fa-solid fa-pen-to-square` / `fa-solid fa-pen`
     - 刪除／移除：`btn-outline-danger` + `fa-solid fa-trash-can`（破壞性動作前須搭配 `AppDialog` 二次確認）
     - 已結案／鎖定狀態之按鈕須加上 `disabled` 與說明性 `title`。
+- **Icon 使用規範**：全站 Icon 一律僅使用 **Font Awesome 免費版（Free）**（如 `fa-solid`、`fa-regular`、`fa-brands` 免費圖示），嚴禁使用需付費 Pro 授權的圖示類別或付費專屬圖示（國旗類 `flag-icon` / `fi-*` 依套件規範使用除外）。
 - **彈出視窗與按鈕樣式一致**：全站彈出視窗（Modal）與按鈕（`btn-sm rounded-pill` 等）的樣式規則須維持一致，實作時比照現有已完成頁面（如 `hub/psn-persons.html`、`hub/psi-outbound.html`、`hub/prd-basic.html`）。
+- **站內連結跳轉與左側選單同步切換**：凡網站內連結（包含卡片、按鈕、表格單號、快捷導覽或跨頁流程）跳轉至對應頁面時，**左側選單必須同步切換並更新為對應頁面的啟用狀態**（包含目標項目 `active` 高亮與所屬父層選單展開狀態）。
 
 ---
 
@@ -87,6 +89,9 @@
     </div>
 </header>
 ```
+
+### 頁面頂部統計指標（`.hud-bar` / `.stat-chip`）標準
+- 頁面頂部 `.hud-bar` 內的 `.stat-chip` 指標卡**純粹作為數據顯示用途，不作為按鈕或超連結**（禁止用 `<a>` 包裹 `.stat-chip` 或綁定點擊跳轉事件），導覽與跳轉統一由頁面右上角操作區、快捷導覽區塊或表格操作欄負責。
 
 ## 篩選區標準規範（篩選條件較多時統一比照「人員管理」`hub/psn-persons.html`）
 
@@ -185,6 +190,9 @@
     </div>
 </header>
 ```
+
+### 頁面頂部統計指標（`.hud-bar` / `.stat-chip`）標準
+- 頁面頂部 `.hud-bar` 內的 `.stat-chip` 指標卡**純粹作為數據顯示用途，不作為按鈕或超連結**（禁止用 `<a>` 包裹 `.stat-chip` 或綁定點擊跳轉事件），導覽與跳轉統一由頁面右上角操作區、快捷導覽區塊或表格操作欄負責。
 
 ---
 
