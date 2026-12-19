@@ -265,14 +265,16 @@ function buildRecursiveMenuHtml(parentId, depth) {
                 ${buildRecursiveMenuHtml(item.id, depth + 1)}
             `;
         } else {
-            const targetAttr = isExternal ? 'target="_blank"' : '';
-            const clickHandler = isExternal ? '' : `onclick="loadPage('${item.link}'); return false;"`;
+            const safeLink = typeof sanitizeMenuUrl === 'function' ? sanitizeMenuUrl(item.link, '#') : item.link;
+            const safeEscLink = typeof escapeHtml === 'function' ? escapeHtml(safeLink) : safeLink;
+            const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+            const clickHandler = isExternal ? '' : `onclick="loadPage('${safeEscLink}'); return false;"`;
 
             html += `
-                <a href="${item.link}" ${targetAttr} ${clickHandler} class="nav-item-link">
+                <a href="${safeEscLink}" ${targetAttr} ${clickHandler} class="nav-item-link">
                     <div class="d-flex align-items-center gap-2 flex-grow-1">
-                        <span class="menu-icon-box"><i class="${item.icon}"></i></span>
-                        <span class="menu-text"> ${item.titleZh}</span>
+                        <span class="menu-icon-box"><i class="${typeof escapeHtml === 'function' ? escapeHtml(item.icon) : item.icon}"></i></span>
+                        <span class="menu-text"> ${typeof escapeHtml === 'function' ? escapeHtml(item.titleZh) : item.titleZh}</span>
                         ${badgeHtml}
                     </div>
                     ${isExternal ? '<i class="fa-solid fa-arrow-up-right-from-square small"></i>' : ''}
@@ -614,14 +616,16 @@ function renderSitemapFooter() {
             children.forEach(child => {
                 if (!child.isVisibleInMenu || child.level === -1 || child.rawParentId === 'hide') return;
 
-                const childExternal = child.link.startsWith('http://') || child.link.startsWith('https://');
-                const targetAttr = childExternal ? 'target="_blank"' : '';
-                const clickHandler = childExternal ? '' : `onclick="loadPage('${child.link}'); return false;"`;
+                const safeChildLink = typeof sanitizeMenuUrl === 'function' ? sanitizeMenuUrl(child.link, '#') : child.link;
+                const safeChildEsc = typeof escapeHtml === 'function' ? escapeHtml(safeChildLink) : safeChildLink;
+                const childExternal = safeChildLink.startsWith('http://') || safeChildLink.startsWith('https://');
+                const targetAttr = childExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                const clickHandler = childExternal ? '' : `onclick="loadPage('${safeChildEsc}'); return false;"`;
 
                 sitemapBlockHtml += `
                     <li>
-                        <a href="${child.link}" ${targetAttr} ${clickHandler}>
-                            <i class="${child.icon} me-1"></i>${child.titleZh}
+                        <a href="${safeChildEsc}" ${targetAttr} ${clickHandler}>
+                            <i class="${typeof escapeHtml === 'function' ? escapeHtml(child.icon) : child.icon} me-1"></i>${typeof escapeHtml === 'function' ? escapeHtml(child.titleZh) : child.titleZh}
                         </a>
                     </li>`;
             });

@@ -1,0 +1,309 @@
+/* hub/css/fin-tax.css */
+/* ==========================================================================
+   1. 核心版極致魅影深紫主題 Design Tokens (CSS Custom Properties)
+   ========================================================================== */
+:root, [data-bs-theme="dark-purple"] {
+    --core-primary: #8b5cf6;
+    --core-primary-rgb: 139, 92, 246;
+    --core-primary-hover: #7c3aed;
+    --core-secondary: #c084fc;
+    --core-secondary-rgb: 192, 132, 252;
+    --core-accent: #ec4899;
+    --core-accent-rgb: 236, 72, 153;
+    --core-cyan: #06b6d4;
+    --core-cyan-rgb: 6, 182, 212;
+    --core-gold: #f59e0b;
+    --core-gold-rgb: 245, 158, 11;
+    --core-success: #10b981;
+    --core-danger: #f43f5e;
+    --core-info: #38bdf8;
+    --core-bg-base: #0a0518;
+    --core-bg-surface: #120926;
+    --core-bg-card: rgba(22, 13, 46, 0.85);
+    --core-bg-card-hover: rgba(36, 18, 76, 0.95);
+    --core-bg-glass: rgba(18, 9, 38, 0.72);
+    --core-border: rgba(139, 92, 246, 0.22);
+    --core-border-glow: rgba(192, 132, 252, 0.45);
+    --core-border-accent: rgba(236, 72, 153, 0.55);
+    --core-text-main: #f3e8ff;
+    --core-text-sub: #c4b5fd;
+    --core-text-muted: #9e8eb3;
+    --core-radius-sm: 8px;
+    --core-radius-md: 14px;
+    --core-radius-lg: 20px;
+    --core-radius-pill: 50rem;
+}
+
+body {
+    background-color: var(--core-bg-base);
+    background-image: 
+        radial-gradient(circle at 5% 10%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 95% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 55%),
+        linear-gradient(180deg, #0a0518 0%, #0e0722 100%);
+    background-attachment: fixed;
+    color: var(--core-text-main);
+    font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.mono-num {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.hub-serif-title {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #ec4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.5px;
+}
+
+/* 玻璃擬態戰術面板 */
+.glass-panel {
+    background: var(--core-bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--core-border);
+    border-radius: var(--core-radius-lg);
+    box-shadow: 0 10px 32px 0 rgba(0, 0, 0, 0.5);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel:hover {
+    border-color: var(--core-border-glow);
+    box-shadow: 0 14px 40px 0 rgba(139, 92, 246, 0.25);
+}
+
+/* 霓虹按鈕體系 */
+.btn-neon-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: var(--core-radius-pill);
+    box-shadow: 0 4px 18px rgba(139, 92, 246, 0.35);
+    transition: all 0.25s ease;
+}
+
+.btn-neon-primary:hover {
+    background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);
+    box-shadow: 0 6px 24px rgba(139, 92, 246, 0.6);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-neon-accent {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: var(--core-radius-pill);
+    box-shadow: 0 4px 18px rgba(236, 72, 153, 0.35);
+    transition: all 0.25s ease;
+}
+
+.btn-neon-accent:hover {
+    background: linear-gradient(135deg, #f43f5e 0%, #be185d 100%);
+    box-shadow: 0 6px 24px rgba(236, 72, 153, 0.55);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-neon-ghost {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    color: var(--core-text-sub);
+    border-radius: var(--core-radius-pill);
+    transition: all 0.25s ease;
+}
+
+.btn-neon-ghost:hover, .btn-neon-ghost.active {
+    background: rgba(139, 92, 246, 0.25);
+    border-color: var(--core-secondary);
+    color: #ffffff;
+}
+
+.btn-outline-purple {
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: var(--core-text-sub);
+    background: rgba(139, 92, 246, 0.08);
+}
+
+.btn-outline-purple:hover, .btn-check:checked + .btn-outline-purple {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: var(--core-secondary);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+}
+
+/* 雙國參數星圖卡片 (Dual-Country Tax Orbit Card) */
+.tax-orbit-card {
+    background: linear-gradient(180deg, rgba(28, 16, 58, 0.9) 0%, rgba(16, 8, 34, 0.9) 100%);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: var(--core-radius-md);
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.tax-orbit-card:hover {
+    border-color: var(--core-secondary);
+    box-shadow: 0 8px 26px rgba(139, 92, 246, 0.3);
+    transform: translateY(-2px);
+}
+
+.tax-orbit-card.orbit-tw {
+    border-top: 4px solid var(--core-primary);
+}
+
+.tax-orbit-card.orbit-my {
+    border-top: 4px solid var(--core-accent);
+}
+
+.tax-orbit-card.orbit-fx {
+    border-top: 4px solid var(--core-gold);
+}
+
+/* 模擬沙盒控制台 (Interactive Sandbox Deck) */
+.sandbox-deck {
+    background: radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, rgba(18, 9, 38, 0.95) 70%);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: var(--core-radius-lg);
+    padding: 1.5rem;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+/* 稅後實拿能量條 */
+.net-pay-meter {
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    position: relative;
+}
+
+.net-pay-fill-tax {
+    background: #f43f5e;
+    height: 100%;
+    transition: width 0.35s ease;
+}
+
+.net-pay-fill-nhi {
+    background: #f59e0b;
+    height: 100%;
+    transition: width 0.35s ease;
+}
+
+.net-pay-fill-net {
+    background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    height: 100%;
+    transition: width 0.35s ease;
+}
+
+/* DataTable 自訂樣式 */
+.table-custom-dark {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--core-text-main);
+    --bs-table-border-color: rgba(139, 92, 246, 0.15);
+    margin-bottom: 0;
+}
+
+.table-custom-dark thead th {
+    background: rgba(18, 9, 38, 0.95);
+    color: var(--core-text-sub);
+    font-size: 0.84rem;
+    font-weight: 600;
+    border-bottom: 2px solid rgba(139, 92, 246, 0.35);
+    text-transform: uppercase;
+    padding: 12px 14px;
+    white-space: nowrap;
+}
+
+.table-custom-dark tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    font-size: 0.875rem;
+}
+
+.table-custom-dark tbody tr:hover td {
+    background-color: rgba(139, 92, 246, 0.08);
+}
+
+/* DataTables 樣式補強 */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    color: var(--core-text-muted) !important;
+    font-size: 0.825rem;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(139, 92, 246, 0.3) !important;
+    color: #ffffff !important;
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+
+.dataTables_wrapper .paginate_button {
+    color: var(--core-text-muted) !important;
+    border-radius: 4px;
+}
+
+.dataTables_wrapper .paginate_button.current {
+    background: var(--core-primary) !important;
+    border-color: var(--core-primary) !important;
+    color: #fff !important;
+}
+
+/* 模態彈窗 (Modals) */
+.modal-content {
+    background-color: #120926;
+    background-image: radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.2) 0%, transparent 60%);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: var(--core-text-main);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    border-radius: var(--core-radius-lg);
+}
+
+.form-control, .form-select {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    color: var(--core-text-main);
+    border-radius: var(--core-radius-sm);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--core-secondary);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.4);
+    color: #ffffff;
+}
+
+.form-select option {
+    background-color: #130a2a;
+    color: #ffffff;
+}
+
+/* 捲動條美化 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.35);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--core-primary);
+}

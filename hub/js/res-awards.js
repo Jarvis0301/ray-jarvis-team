@@ -202,8 +202,8 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [rawMilestones, rawAwards] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.MILESTONES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.AWARDS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.MILESTONES).catch(err => { console.warn('[res-awards] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.AWARDS).catch(err => { console.warn('[res-awards] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         appState.milestones = parseMilestonesTable(rawMilestones);

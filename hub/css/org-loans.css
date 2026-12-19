@@ -1,0 +1,160 @@
+/* hub/css/org-loans.css */
+:root {
+    --bg-base: #0a0714;
+    --bg-surface: #130f24;
+    --bg-surface-elevated: #1d1736;
+    --bg-card: rgba(29, 23, 54, 0.7);
+    --border-color: rgba(168, 85, 247, 0.18);
+    --border-highlight: rgba(192, 132, 252, 0.45);
+    --primary-purple: #9333ea;
+    --primary-light: #a855f7;
+    --neon-accent: #c084fc;
+    --neon-cyan: #06b6d4;
+    --neon-emerald: #10b981;
+    --neon-amber: #f59e0b;
+    --neon-rose: #f43f5e;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    background-image: 
+        radial-gradient(circle at 10% 15%, rgba(147, 51, 234, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 45%);
+    background-attachment: fixed;
+}
+
+/* 戰術控制台玻璃擬態 */
+.glass-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+    border-color: var(--border-highlight);
+    box-shadow: 0 12px 40px 0 rgba(147, 51, 234, 0.2);
+}
+
+/* 頂部戰備抬頭 HUD */
+.hud-title-badge {
+    background: linear-gradient(135deg, rgba(147, 51, 234, 0.3), rgba(6, 182, 212, 0.15));
+    border: 1px solid var(--border-highlight);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    color: var(--neon-accent);
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 互動精算器手柄 */
+.sim-input-box {
+    background: rgba(10, 7, 20, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--neon-accent);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+}
+.sim-input-box:focus {
+    background: rgba(19, 15, 36, 0.95);
+    border-color: var(--neon-accent);
+    box-shadow: 0 0 15px rgba(192, 132, 252, 0.3);
+    color: #fff;
+}
+
+/* 狀態脈衝點 */
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 10px currentColor;
+}
+
+/* 捲動條客製化 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--primary-purple);
+    border-radius: 4px;
+}
+
+/* DataTable 暗紫色主題客製 */
+.dataTables_wrapper {
+    color: var(--text-main);
+}
+table.dataTable {
+    border-color: var(--border-color) !important;
+    margin-top: 15px !important;
+}
+table.dataTable thead th {
+    background: rgba(19, 15, 36, 0.95) !important;
+    color: var(--neon-accent) !important;
+    border-bottom: 1px solid var(--border-highlight) !important;
+    font-weight: 600;
+    padding: 12px 14px;
+}
+table.dataTable tbody td {
+    background: transparent !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-main);
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+table.dataTable tbody tr:hover td {
+    background: rgba(147, 51, 234, 0.15) !important;
+}
+.page-link {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-color) !important;
+    color: var(--neon-accent) !important;
+}
+.page-item.active .page-link {
+    background-color: var(--primary-purple) !important;
+    border-color: var(--neon-accent) !important;
+    color: #fff !important;
+    box-shadow: 0 0 10px rgba(147, 51, 234, 0.5);
+}
+.dataTables_filter input, .dataTables_length select {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    border-radius: 8px;
+    padding: 4px 10px;
+}
+
+/* 快捷徽章按鈕 */
+.chip-btn {
+    background: rgba(147, 51, 234, 0.15);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+.chip-btn:hover, .chip-btn.active {
+    background: var(--primary-purple);
+    border-color: var(--neon-accent);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+}

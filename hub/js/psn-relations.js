@@ -141,11 +141,11 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
     try {
         const [personRows, familyRows, partnerRows, orgRelRows, custRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FAMILY_RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[psn-relations] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FAMILY_RELATIONS).catch(err => { console.warn('[psn-relations] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[psn-relations] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RELATIONS).catch(err => { console.warn('[psn-relations] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(err => { console.warn('[psn-relations] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         personMasterList = personRows.map(r => ({

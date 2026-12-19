@@ -346,11 +346,14 @@ function createEventCardHtml(item) {
         : '';
 
     // 活動地址 / 線上會議連結獨立模組化
-    const isMeetLink = /^https?:\/\//i.test(item.address);
-    const addressHtml = item.address
-        ? (isMeetLink
-            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>會議連結：<a href="${item.address}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${item.address}</a></div></div>`
-            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>活動地址：<span class="highlight">${item.address}</span></div></div>`)
+    const rawAddr = (item.address || '').trim();
+    const safeMeetUrl = typeof sanitizeUrl === 'function'
+        ? sanitizeUrl(rawAddr, '')
+        : (/^https?:\/\//i.test(rawAddr) ? rawAddr : '');
+    const addressHtml = rawAddr
+        ? (safeMeetUrl
+            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>會議連結：<a href="${escapeHtml(safeMeetUrl)}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${escapeHtml(safeMeetUrl)}</a></div></div>`
+            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>活動地址：<span class="highlight">${escapeHtml(rawAddr)}</span></div></div>`)
         : '';
 
     // 主講人獨立模組化

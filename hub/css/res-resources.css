@@ -1,0 +1,253 @@
+/* hub/css/res-resources.css */
+:root {
+    --bg-base: #0b0813;
+    --bg-surface: #15102a;
+    --bg-card: rgba(30, 23, 62, 0.7);
+    --bg-card-hover: rgba(43, 33, 89, 0.85);
+    --border-purple: rgba(168, 85, 247, 0.25);
+    --border-purple-hover: rgba(192, 132, 252, 0.6);
+    --primary-purple: #8b5cf6;
+    --accent-purple: #a855f7;
+    --glow-purple: #c084fc;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+/* 霓虹與玻璃擬態面板 */
+.glass-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-purple);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+    border-color: var(--border-purple-hover);
+    box-shadow: 0 8px 32px 0 rgba(168, 85, 247, 0.15);
+}
+
+/* 標題與光暈 */
+.glow-title {
+    background: linear-gradient(135deg, #ffffff 0%, #d8b4fe 50%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+}
+
+/* 分類篩選按鈕 (Pills) */
+.nav-pills-custom .nav-link {
+    color: var(--text-secondary);
+    background: rgba(21, 16, 42, 0.6);
+    border: 1px solid var(--border-purple);
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.nav-pills-custom .nav-link:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-purple);
+    background: rgba(139, 92, 246, 0.15);
+}
+
+.nav-pills-custom .nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    border-color: var(--glow-purple);
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+}
+
+/* 資源卡片樣式 */
+.res-card {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-purple);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.res-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--glow-purple);
+    box-shadow: 0 12px 28px -5px rgba(147, 51, 234, 0.25);
+}
+
+.res-card-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    background: #0d091a;
+    overflow: hidden;
+}
+
+.res-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.res-card:hover .res-card-img {
+    transform: scale(1.05);
+    opacity: 1;
+}
+
+.res-badge-format {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(8px);
+}
+
+.format-ppt { background: rgba(239, 68, 68, 0.85); color: #fff; }
+.format-pdf { background: rgba(249, 115, 22, 0.85); color: #fff; }
+.format-video { background: rgba(168, 85, 247, 0.85); color: #fff; }
+.format-graphic { background: rgba(14, 165, 233, 0.85); color: #fff; }
+.format-form { background: rgba(16, 185, 129, 0.85); color: #fff; }
+
+.res-badge-rank {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e2e8f0;
+}
+
+/* 鎖定遮罩 */
+.res-lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 8, 19, 0.85);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    z-index: 2;
+}
+
+/* 自訂按鈕 */
+.btn-purple-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+    border: 1px solid var(--glow-purple);
+    color: #ffffff;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.btn-purple-primary:hover {
+    background: linear-gradient(135deg, #6d28d9 0%, #7e22ce 100%);
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+    color: #ffffff;
+}
+
+.btn-purple-outline {
+    background: transparent;
+    border: 1px solid var(--border-purple);
+    color: #d8b4fe;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.btn-purple-outline:hover {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: var(--accent-purple);
+    color: #ffffff;
+}
+
+/* 搜尋輸入框 */
+.custom-search-input {
+    background: rgba(21, 16, 42, 0.8);
+    border: 1px solid var(--border-purple);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 16px 10px 42px;
+}
+
+.custom-search-input:focus {
+    background: rgba(30, 23, 62, 0.9);
+    border-color: var(--glow-purple);
+    box-shadow: 0 0 0 0.25rem rgba(168, 85, 247, 0.25);
+    color: #ffffff;
+}
+
+/* 表格深色適配 */
+.table-dark-custom {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+    --bs-table-hover-bg: rgba(168, 85, 247, 0.08);
+    color: #e2e8f0;
+    border-color: var(--border-purple);
+}
+
+.table-dark-custom th {
+    color: #c084fc;
+    font-weight: 600;
+    border-bottom-color: var(--border-purple);
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-purple) !important;
+    color: #fff !important;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary-purple);
+    border-color: var(--primary-purple);
+}
+
+.page-link {
+    background-color: var(--bg-surface);
+    border-color: var(--border-purple);
+    color: #d8b4fe;
+}
+
+/* 模態彈窗 (Modal) */
+.modal-content-dark {
+    background: #15102a;
+    border: 1px solid var(--border-purple-hover);
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    color: var(--text-primary);
+}

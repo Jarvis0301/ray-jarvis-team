@@ -183,9 +183,9 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [rawCopy, rawProducts, rawCompliance] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.COPYWRITINGS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.COMPLIANCE_KEYWORDS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.COPYWRITINGS).catch(err => { console.warn('[prd-copy] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[prd-copy] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.COMPLIANCE_KEYWORDS).catch(err => { console.warn('[prd-copy] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         productsList = parseProductsTable(rawProducts);

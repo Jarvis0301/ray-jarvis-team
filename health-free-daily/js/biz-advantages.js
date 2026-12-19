@@ -124,11 +124,11 @@ window.addEventListener('AppReady', function () {
         $(this).addClass('active');
 
         $('#calcBadge').text(info.badge);
-        $('#calcTime').html(`<i class="fa-regular fa-clock me-1"></i>${info.time}`);
+        $('#calcTime').html(`<i class="fa-regular fa-clock me-1"></i>${escapeHtml(info.time)}`);
         $('#calcIncome').text(info.title);
         $('#calcDesc').text(info.desc);
         $('#calcMilestones').html(
-            info.chips.map(c => `<span class="milestone-chip">${c}</span>`).join('')
+            info.chips.map(c => `<span class="milestone-chip">${escapeHtml(c)}</span>`).join('')
         );
     });
 });

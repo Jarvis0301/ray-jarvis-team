@@ -1,0 +1,261 @@
+/* hub/css/sys-compliance-kw.css */
+/* ==========================================================================
+   UVACO Design System: 核心版魅影紫 (Dark Purple) 專屬樣式體系
+   ========================================================================== */
+:root {
+    --uvaco-bg-base: #090514;
+    --uvaco-bg-surface: #120b24;
+    --uvaco-bg-card: rgba(26, 16, 51, 0.72);
+    --uvaco-bg-card-hover: rgba(38, 24, 74, 0.85);
+    --uvaco-primary: #8b5cf6;
+    --uvaco-primary-rgb: 139, 92, 246;
+    --uvaco-secondary: #c084fc;
+    --uvaco-accent: #fbbf24;
+    --uvaco-danger: #f43f5e;
+    --uvaco-warning: #fb923c;
+    --uvaco-success: #10b981;
+    --uvaco-info: #38bdf8;
+    --uvaco-text-main: #f3f0ff;
+    --uvaco-text-muted: #a79bbd;
+    --uvaco-border: rgba(139, 92, 246, 0.22);
+    --uvaco-border-glow: rgba(192, 132, 252, 0.45);
+    --uvaco-primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+    --uvaco-danger-gradient: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+}
+
+body {
+    background-color: var(--uvaco-bg-base);
+    color: var(--uvaco-text-main);
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem 1rem;
+    line-height: 1.6;
+}
+
+.text-gradient-purple {
+    background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 50%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 玻璃擬態複合卡片 */
+.cyber-glass-card {
+    background: var(--uvaco-bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cyber-glass-card:hover {
+    border-color: var(--uvaco-border-glow);
+    box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.18);
+}
+
+/* 頂部 HUD 態勢指示計 */
+.hud-metric-pill {
+    background: rgba(18, 11, 36, 0.85);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 50rem;
+    padding: 0.5rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* 智慧掃描編輯區 (Sandbox Playground) */
+.scanner-textarea {
+    background: rgba(14, 8, 28, 0.85);
+    border: 1px solid var(--uvaco-border);
+    color: #fff;
+    font-size: 0.95rem;
+    border-radius: 0.85rem;
+    resize: vertical;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.scanner-textarea:focus {
+    background: rgba(18, 10, 36, 0.95);
+    border-color: var(--uvaco-secondary);
+    color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(139, 92, 246, 0.25);
+}
+
+/* 掃描預覽高亮結果視窗 */
+.scanner-result-box {
+    background: rgba(10, 5, 22, 0.9);
+    border: 1px dashed var(--uvaco-border);
+    border-radius: 0.85rem;
+    padding: 1.25rem;
+    min-height: 140px;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+/* 違規等級標籤染色 */
+.hl-critical {
+    background: rgba(244, 63, 94, 0.25);
+    color: #fda4af;
+    border-bottom: 2px solid var(--uvaco-danger);
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+.hl-warning {
+    background: rgba(251, 146, 60, 0.25);
+    color: #fdba74;
+    border-bottom: 2px solid var(--uvaco-warning);
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+.hl-notice {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde047;
+    border-bottom: 2px dashed var(--uvaco-accent);
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+}
+
+/* 專屬按鈕風格 */
+.btn-purple-primary {
+    background: var(--uvaco-primary-gradient);
+    color: #ffffff;
+    border: none;
+    font-weight: 500;
+    border-radius: 0.75rem;
+    padding: 0.6rem 1.25rem;
+    transition: all 0.25s ease;
+}
+.btn-purple-primary:hover {
+    background: linear-gradient(135deg, #9d71fa 0%, #7579f3 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 18px rgba(139, 92, 246, 0.4);
+    transform: translateY(-1px);
+}
+.btn-purple-subtle {
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--uvaco-secondary);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+.btn-purple-subtle:hover {
+    background: rgba(139, 92, 246, 0.28);
+    color: #fff;
+    border-color: var(--uvaco-secondary);
+}
+
+/* 快速過濾 Chips */
+.filter-chip {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--uvaco-text-muted);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 50rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+}
+.filter-chip:hover {
+    background: rgba(139, 92, 246, 0.25);
+    color: #fff;
+}
+.filter-chip.active {
+    background: var(--uvaco-primary);
+    color: #fff;
+    border-color: var(--uvaco-primary);
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.35);
+}
+
+/* DataTables 深色客製化 */
+.table-compliance {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--uvaco-text-main);
+    border-color: rgba(139, 92, 246, 0.15);
+}
+.table-compliance thead th {
+    background: rgba(30, 18, 59, 0.8);
+    color: var(--uvaco-secondary);
+    border-bottom: 2px solid var(--uvaco-border);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 1rem 0.75rem;
+    white-space: nowrap;
+}
+.table-compliance tbody td {
+    background: transparent;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+    vertical-align: middle;
+    font-size: 0.9rem;
+    padding: 0.85rem 0.75rem;
+}
+.table-compliance tbody tr:hover td {
+    background: rgba(139, 92, 246, 0.08);
+}
+
+/* 標籤 Badge 風格 */
+.badge-severity-critical {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+}
+.badge-severity-warning {
+    background: rgba(251, 146, 60, 0.18);
+    color: #fb923c;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+}
+.badge-severity-notice {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+/* 安全替換徽章 */
+.suggest-pill {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.suggest-pill:hover {
+    background: rgba(16, 185, 129, 0.3);
+    color: #fff;
+}
+
+/* 風險儀表指針動畫 */
+.score-gauge-ring {
+    stroke-dasharray: 283;
+    transition: stroke-dashoffset 0.8s ease-in-out, stroke 0.4s ease;
+}
+
+/* 捲動條美化 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(9, 5, 20, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.3);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.6);
+}

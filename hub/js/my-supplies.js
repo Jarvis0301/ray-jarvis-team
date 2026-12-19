@@ -167,8 +167,8 @@ function populateDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filterTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modalTrip.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filterTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modalTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -180,7 +180,7 @@ function populateDropdowns() {
     const $prd = $('#fieldProductId');
     $prd.html('<option value="">（非產品 / 輔銷品）</option>');
     appState.products.forEach(p => {
-        $prd.append(`<option value="${p.product_code}">[${p.region_code}] ${EntityResolver.product(p.product_code, appState.products, 2)}</option>`);
+        $prd.append(`<option value="${escapeHtml(p.product_code)}">[${escapeHtml(p.region_code)}] ${escapeHtml(EntityResolver.product(p.product_code, appState.products, 2))}</option>`);
     });
 }
 
@@ -246,27 +246,27 @@ function renderHudStats(list) {
 function renderDataTable(list) {
     const formatted = list.map(s => {
         const isPacked = s.is_packed === 'Y';
-        const prdTag = s.product_id ? `<span class="badge badge-cyan-subtle font-monospace me-1">${s.product_id}</span>` : '';
+        const prdTag = s.product_id ? `<span class="badge badge-cyan-subtle font-monospace me-1">${escapeHtml(s.product_id)}</span>` : '';
 
         return {
             packed: `
                 <input type="checkbox" class="form-check-input supply-toggle-check"
                     ${isPacked ? 'checked' : ''}
-                    onchange="toggleSupplyPacked('${s.item_id}', this.checked)"
+                    onchange="toggleSupplyPacked(${escapeHtml(JSON.stringify(s.item_id))}, this.checked)"
                     title="快速切換打包狀態">
             `,
-            trip: `<span class="small text-secondary">${EntityResolver.trip(s.trip_id, appState.trips, 1)}</span>`,
+            trip: `<span class="small text-secondary">${escapeHtml(EntityResolver.trip(s.trip_id, appState.trips, 1))}</span>`,
             item: `
                 <div>
-                    <div><span class="badge badge-primary-subtle me-1">${s.item_category}</span>${prdTag}</div>
-                    <div class="fw-bold ${isPacked ? 'text-success' : 'text-white'} mt-1">${s.item_name}</div>
-                    ${s.customs_memo ? `<div class="small text-warning-emphasis">${s.customs_memo}</div>` : ''}
+                    <div><span class="badge badge-primary-subtle me-1">${escapeHtml(s.item_category)}</span>${prdTag}</div>
+                    <div class="fw-bold ${isPacked ? 'text-success' : 'text-white'} mt-1">${escapeHtml(s.item_name)}</div>
+                    ${s.customs_memo ? `<div class="small text-warning-emphasis">${escapeHtml(s.customs_memo)}</div>` : ''}
                 </div>
             `,
             carry: `
                 <div class="small">
-                    <div>${s.carry_method || '-'}</div>
-                    <div class="text-secondary">${s.owner || '-'}</div>
+                    <div>${escapeHtml(s.carry_method || '-')}</div>
+                    <div class="text-secondary">${escapeHtml(s.owner || '-')}</div>
                 </div>
             `,
             qty: `
@@ -275,19 +275,19 @@ function renderDataTable(list) {
                     <span class="text-warning">${s.packed_qty}</span> /
                     <span class="text-accent">${s.consumed_qty}</span> /
                     <span class="text-secondary">${s.returned_qty}</span>
-                    <span class="ms-1 text-secondary">${s.unit}</span>
+                    <span class="ms-1 text-secondary">${escapeHtml(s.unit)}</span>
                 </div>
             `,
             storage: `
                 <div class="small">
-                    <div>${s.storage_memo || '-'}</div>
-                    ${s.expiry_date ? `<div class="font-monospace text-secondary">效期：${formatDateDisplay(s.expiry_date)}</div>` : ''}
+                    <div>${escapeHtml(s.storage_memo || '-')}</div>
+                    ${s.expiry_date ? `<div class="font-monospace text-secondary">效期：${escapeHtml(formatDateDisplay(s.expiry_date))}</div>` : ''}
                 </div>
             `,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditSupplyModal('${s.item_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplyItem('${s.item_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditSupplyModal(${escapeHtml(JSON.stringify(s.item_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplyItem(${escapeHtml(JSON.stringify(s.item_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
@@ -365,6 +365,7 @@ async function toggleSupplyPacked(itemId, checked) {
         refreshView();
         AppToast.success(checked ? '已標記為打包完成' : '已取消打包標記');
     } catch (err) {
+        console.warn('[MY] 切換打包狀態失敗:', err);
         AppToast.error(`更新失敗：${err.message}`);
         refreshView();
     }
@@ -488,7 +489,7 @@ async function saveSupplyItem() {
 async function deleteSupplyItem(itemId) {
     const s = appState.supplies.find(item => item.item_id === itemId);
     if (!s) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除試用備品「${s.item_name}」（${s.item_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除試用備品「${escapeHtml(s.item_name)}」（${escapeHtml(s.item_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -497,6 +498,7 @@ async function deleteSupplyItem(itemId) {
         refreshView();
         AppToast.success('已刪除試用備品');
     } catch (err) {
+        console.warn('[MY] 刪除試用備品失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

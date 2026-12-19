@@ -626,12 +626,12 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [personRows, contactsRows, langRows, partnersRows, relationsRows, ranksRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.CONTACTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.LANGUAGES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.CONTACTS).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.LANGUAGES).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RELATIONS).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(err => { console.warn('[org-partners] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         if (ranksRows.length > 0) ranksDatabase = parseRanksTable(ranksRows);
@@ -2654,7 +2654,7 @@ async function syncOrgRelationsRecord(descendantId, ancestorId, linkType, gapCou
             r.relation_line === targetLine
         );
         for (const old of oldAncestors) {
-            await SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, old.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(() => {});
+            await SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, old.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(err => { console.warn('[org-partners] 雲端同步異常:', err); });
         }
         orgRelationsList = orgRelationsList.filter(r => !(r.descendant_id === descendantId && r.ancestor_id !== descendantId && r.relation_line === targetLine));
         return;
@@ -2681,7 +2681,7 @@ async function syncOrgRelationsRecord(descendantId, ancestorId, linkType, gapCou
         r.relation_line === targetLine
     );
     for (const old of oldRels) {
-        await SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, old.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(() => {});
+        await SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, old.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(err => { console.warn('[org-partners] 雲端同步異常:', err); });
     }
     orgRelationsList = orgRelationsList.filter(r => !(r.descendant_id === descendantId && r.ancestor_id !== descendantId && r.relation_line === targetLine));
 
@@ -3046,10 +3046,10 @@ async function savePartnerRecord(e) {
         // 1. 清理舊子表記錄 (通訊與語言使用 GAS_DEPLOY_ID.PSN)
         const deletePromises = [];
         personContactsList.filter(c => c.person_id === personId).forEach(c => {
-            if (c.contact_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.CONTACTS, c.contact_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+            if (c.contact_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.CONTACTS, c.contact_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(err => { console.warn('[org-partners] 雲端同步異常:', err); }));
         });
         personLanguagesList.filter(l => l.person_id === personId).forEach(l => {
-            if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+            if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(err => { console.warn('[org-partners] 雲端同步異常:', err); }));
         });
         if (deletePromises.length > 0) await Promise.all(deletePromises);
 
@@ -3165,7 +3165,7 @@ async function deletePartnerRecord(partnerId) {
 
                 // 2. 刪除組織關係閉包表（由 ORG_GAS 執行）
                 orgRelationsList.filter(r => r.ancestor_id === partnerId || r.descendant_id === partnerId).forEach(rel => {
-                    if (rel.id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, rel.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(() => {}));
+                    if (rel.id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.RELATIONS, rel.id, GAS_DEPLOY_ID.ORG, silentOpt).catch(err => { console.warn('[org-partners] 雲端同步異常:', err); }));
                 });
 
                 // 3. 配偶回復寫入（由 ORG_GAS 執行）

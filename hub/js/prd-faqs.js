@@ -116,9 +116,9 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [rawFaqs, rawProducts, rawCategories] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.FAQS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.PRODUCTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.CATEGORIES).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.FAQS).catch(err => { console.warn('[prd-faqs] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[prd-faqs] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID, SHEET_NAMES.CATEGORIES).catch(err => { console.warn('[prd-faqs] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         appState.categories = parseCategoriesTable(rawCategories);

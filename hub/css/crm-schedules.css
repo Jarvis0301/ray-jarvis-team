@@ -1,0 +1,148 @@
+/* hub/css/crm-schedules.css */
+:root[data-bs-theme="dark-purple"] {
+    --bs-body-bg: #0a0518;
+    --bs-body-color: #e5e1f0;
+    --bs-purple-base: #8b5cf6;
+    --bs-purple-neon: #c084fc;
+    --bs-pink-neon: #ec4899;
+    --bs-card-bg: #140c2b;
+    --bs-card-border: rgba(139, 92, 246, 0.22);
+    --bs-glass-bg: rgba(20, 12, 43, 0.78);
+    --bs-yellow: #fde047;
+    --bs-orange: #fb923c;
+    --bs-teal: #2dd4bf;
+    --bs-teal-emphasis: #5eead4;
+    --bs-gray-bg: #1d1338;
+}
+
+body {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-family: 'Noto Sans TC', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.02rem;
+    min-height: 100vh;
+}
+
+/* 戰術控制台自訂卡片與玻璃擬態 */
+.tactical-card {
+    background-color: var(--bs-card-bg);
+    border: 1px solid var(--bs-card-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 8px 24px rgba(5, 2, 12, 0.45);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.tactical-card:hover {
+    border-color: rgba(192, 132, 252, 0.45);
+}
+
+/* 戰情 HUD 晶片 */
+.hud-chip {
+    background: linear-gradient(145deg, #170e33 0%, #100824 100%);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    position: relative;
+    overflow: hidden;
+}
+.hud-chip::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--bs-purple-neon);
+}
+.hud-chip.chip-warning::before {
+    background: var(--bs-orange);
+}
+.hud-chip.chip-success::before {
+    background: var(--bs-teal);
+}
+
+/* 戰術進度條 */
+.quota-progress-track {
+    background-color: #231644;
+    height: 7px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.quota-progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #8b5cf6, #c084fc);
+    transition: width 0.6s ease;
+}
+
+/* 策略徽章 */
+.strategy-badge-early {
+    background-color: rgba(236, 72, 153, 0.15);
+    color: #f472b6;
+    border: 1px solid rgba(236, 72, 153, 0.35);
+}
+.strategy-badge-delay {
+    background-color: rgba(251, 146, 60, 0.15);
+    color: #fb923c;
+    border: 1px solid rgba(251, 146, 60, 0.35);
+}
+.strategy-badge-ontime {
+    background-color: rgba(45, 212, 191, 0.15);
+    color: #2dd4bf;
+    border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+/* 甘特時間槽卡片樣式 */
+.flow-bucket-card {
+    background-color: #120926;
+    border: 1px dashed rgba(139, 92, 246, 0.3);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    min-height: 220px;
+}
+.flow-item-card {
+    background: #1b1038;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.flow-item-card:hover {
+    border-color: var(--bs-purple-neon);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+}
+
+/* DataTables 自訂暗黑紫外觀 */
+.dataTables_wrapper .dataTables_paginate .paginate_button.current, 
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: #8b5cf6 !important;
+    border-color: #8b5cf6 !important;
+    color: #ffffff !important;
+    border-radius: 50%;
+}
+table.dataTable tbody tr {
+    background-color: transparent !important;
+}
+table.dataTable tbody tr:hover {
+    background-color: rgba(139, 92, 246, 0.08) !important;
+}
+.table > :not(caption) > * > * {
+    border-bottom-color: rgba(139, 92, 246, 0.15);
+}
+
+/* 顏色語意 */
+.text-yellow { color: var(--bs-yellow) !important; }
+.text-orange { color: var(--bs-orange) !important; }
+.text-teal { color: var(--bs-teal) !important; }
+.text-teal-emphasis { color: var(--bs-teal-emphasis) !important; }
+.text-purple-neon { color: var(--bs-purple-neon) !important; }
+
+/* 模態彈窗磨砂玻璃 */
+.modal-content {
+    background-color: #150c2e;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    box-shadow: 0 16px 40px rgba(5, 2, 15, 0.85);
+    border-radius: 1rem;
+}

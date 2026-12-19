@@ -197,9 +197,9 @@ function populateDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filterTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $fltTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $trnTrip.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filterTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $fltTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $trnTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -219,7 +219,7 @@ function populateDropdowns() {
     const prevP = $filterPassenger.val() || 'ALL';
     $filterPassenger.html('<option value="ALL">全部人員</option>');
     Array.from(passengers).sort().forEach(p => {
-        $filterPassenger.append(`<option value="${p}">${p}</option>`);
+        $filterPassenger.append(`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`);
     });
     if (prevP !== 'ALL' && passengers.has(prevP)) {
         $filterPassenger.val(prevP);
@@ -261,7 +261,8 @@ function copyText(text, label = '內容') {
     if (!text) return;
     navigator.clipboard.writeText(text).then(() => {
         AppToast.success(`已複製${label}：${text}`);
-    }).catch(() => {
+    }).catch(err => {
+        console.warn('[MY] 剪貼簿複製失敗:', err);
         AppToast.info(`${label}：${text}`);
     });
 }
@@ -326,44 +327,44 @@ function renderFlightCards(list) {
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-2">
                                     ${typeBadge}
-                                    <span class="fw-bold text-white">${f.flight_no || '-'}</span>
-                                    <span class="small text-secondary">${f.airline_name || ''}</span>
+                                    <span class="fw-bold text-white">${escapeHtml(f.flight_no || '-')}</span>
+                                    <span class="small text-secondary">${escapeHtml(f.airline_name || '')}</span>
                                 </div>
-                                <span class="badge badge-primary-subtle">${f.passenger_name || '-'}</span>
+                                <span class="badge badge-primary-subtle">${escapeHtml(f.passenger_name || '-')}</span>
                             </div>
 
                             <div class="flight-route-arc mb-2">
                                 <div>
-                                    <div class="flight-iata text-cyan">${f.dep_airport || '---'}</div>
-                                    <div class="small text-secondary">${f.dep_terminal || ''}</div>
-                                    <div class="small font-monospace text-light">${f.dep_time || '-'}</div>
+                                    <div class="flight-iata text-cyan">${escapeHtml(f.dep_airport || '---')}</div>
+                                    <div class="small text-secondary">${escapeHtml(f.dep_terminal || '')}</div>
+                                    <div class="small font-monospace text-light">${escapeHtml(f.dep_time || '-')}</div>
                                 </div>
                                 <div class="text-center text-primary">
                                     <i class="fa-solid fa-plane"></i>
                                 </div>
                                 <div class="text-end">
-                                    <div class="flight-iata text-yellow">${f.arr_airport || '---'}</div>
-                                    <div class="small text-secondary">${f.arr_terminal || ''}</div>
-                                    <div class="small font-monospace text-light">${f.arr_time || '-'}</div>
+                                    <div class="flight-iata text-yellow">${escapeHtml(f.arr_airport || '---')}</div>
+                                    <div class="small text-secondary">${escapeHtml(f.arr_terminal || '')}</div>
+                                    <div class="small font-monospace text-light">${escapeHtml(f.arr_time || '-')}</div>
                                 </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2 small">
                                 ${f.pnr_code ? `
-                                    <span class="badge badge-info-subtle copy-chip font-monospace" onclick="copyText('${f.pnr_code}', 'PNR 訂位代號')" title="點擊複製 PNR">
-                                        PNR: ${f.pnr_code} <i class="fa-regular fa-copy ms-1"></i>
+                                    <span class="badge badge-info-subtle copy-chip font-monospace" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR 訂位代號')" title="點擊複製 PNR">
+                                        PNR: ${escapeHtml(f.pnr_code)} <i class="fa-regular fa-copy ms-1"></i>
                                     </span>
                                 ` : ''}
-                                ${f.seat_no ? `<span class="badge badge-secondary-subtle font-monospace">座位 ${f.seat_no}</span>` : ''}
-                                ${f.checked_baggage ? `<span class="badge badge-gray-subtle">託運 ${f.checked_baggage}kg</span>` : ''}
+                                ${f.seat_no ? `<span class="badge badge-secondary-subtle font-monospace">座位 ${escapeHtml(f.seat_no)}</span>` : ''}
+                                ${f.checked_baggage ? `<span class="badge badge-gray-subtle">託運 ${escapeHtml(f.checked_baggage)}kg</span>` : ''}
                             </div>
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary">
-                            <span class="small text-secondary text-truncate" style="max-width: 65%;">${tripDisplay}</span>
+                            <span class="small text-secondary text-truncate" style="max-width: 65%;">${escapeHtml(tripDisplay)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal('${f.flight_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -377,34 +378,34 @@ function renderFlightsTable(list) {
     const formatted = list.map(f => ({
         flight: `
             <div>
-                <div>${UIBadges.my.flightType(f.flight_type)} <strong class="text-white font-monospace">${f.flight_no || '-'}</strong></div>
-                <div class="small text-secondary">${f.airline_name || ''} · ${EntityResolver.trip(f.trip_id, appState.trips, 1)}</div>
+                <div>${UIBadges.my.flightType(f.flight_type)} <strong class="text-white font-monospace">${escapeHtml(f.flight_no || '-')}</strong></div>
+                <div class="small text-secondary">${escapeHtml(f.airline_name || '')} · ${escapeHtml(EntityResolver.trip(f.trip_id, appState.trips, 1))}</div>
             </div>
         `,
-        passenger: `<span class="fw-bold text-light">${f.passenger_name || '-'}</span>`,
-        route: `<span class="font-monospace text-cyan">${f.dep_airport || '-'}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i> <span class="font-monospace text-yellow">${f.arr_airport || '-'}</span>`,
+        passenger: `<span class="fw-bold text-light">${escapeHtml(f.passenger_name || '-')}</span>`,
+        route: `<span class="font-monospace text-cyan">${escapeHtml(f.dep_airport || '-')}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i> <span class="font-monospace text-yellow">${escapeHtml(f.arr_airport || '-')}</span>`,
         times: `
             <div class="small font-monospace">
-                <div>起：${f.dep_time || '-'}</div>
-                <div class="text-secondary">抵：${f.arr_time || '-'}</div>
+                <div>起：${escapeHtml(f.dep_time || '-')}</div>
+                <div class="text-secondary">抵：${escapeHtml(f.arr_time || '-')}</div>
             </div>
         `,
         pnr: `
             <div class="small font-monospace">
-                <div>${f.pnr_code ? `<a href="javascript:void(0)" class="text-info text-decoration-none" onclick="copyText('${f.pnr_code}', 'PNR')">${f.pnr_code} <i class="fa-regular fa-copy"></i></a>` : '-'}</div>
-                <div class="text-secondary">座位：${f.seat_no || '-'}</div>
+                <div>${f.pnr_code ? `<a href="javascript:void(0)" class="text-info text-decoration-none" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR')">${escapeHtml(f.pnr_code)} <i class="fa-regular fa-copy"></i></a>` : '-'}</div>
+                <div class="text-secondary">座位：${escapeHtml(f.seat_no || '-')}</div>
             </div>
         `,
         bag_price: `
             <div class="small">
-                <div>託運 ${f.checked_baggage || '-'}kg / 手提 ${f.carryon_baggage || '-'}kg</div>
+                <div>託運 ${escapeHtml(f.checked_baggage || '-')}kg / 手提 ${escapeHtml(f.carryon_baggage || '-')}kg</div>
                 <div class="text-warning font-monospace">${f.ticket_price ? formatCurrency(f.ticket_price, 'TWD') : '-'}</div>
             </div>
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal('${f.flight_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem('${f.flight_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -433,27 +434,28 @@ function renderFlightsTable(list) {
 
 function renderTransitsTable(list) {
     const formatted = list.map(t => {
-        const navUrl = (t.latitude && t.longitude)
+        const rawNavUrl = (t.latitude && t.longitude)
             ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.latitude + ',' + t.longitude)}`
             : (t.full_address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.full_address)}` : '');
+        const navUrl = sanitizeUrl(rawNavUrl, '');
 
         return {
-            trip: `<span class="small text-secondary">${EntityResolver.trip(t.trip_id, appState.trips, 1)}</span>`,
+            trip: `<span class="small text-secondary">${escapeHtml(EntityResolver.trip(t.trip_id, appState.trips, 1))}</span>`,
             point: `
                 <div>
-                    <span class="badge badge-primary-subtle me-1">${t.point_type || '交通'}</span>
+                    <span class="badge badge-primary-subtle me-1">${escapeHtml(t.point_type || '交通')}</span>
                     ${t.is_favorite === 'Y' ? '<i class="fa-solid fa-star text-warning" title="常用點"></i>' : ''}
-                    <div class="fw-bold text-white mt-1">${t.point_name}</div>
+                    <div class="fw-bold text-white mt-1">${escapeHtml(t.point_name)}</div>
                 </div>
             `,
             grab: t.grab_keyword
-                ? `<button class="btn btn-xs btn-outline-success rounded-pill py-0 px-2" onclick="copyText('${t.grab_keyword.replace(/'/g, "\\'")}', 'Grab 關鍵字')"><i class="fa-regular fa-copy me-1"></i>${t.grab_keyword}</button>`
+                ? `<button class="btn btn-xs btn-outline-success rounded-pill py-0 px-2" onclick="copyText(${escapeHtml(JSON.stringify(t.grab_keyword))}, 'Grab 關鍵字')"><i class="fa-regular fa-copy me-1"></i>${escapeHtml(t.grab_keyword)}</button>`
                 : '-',
             address: `
                 <div class="small cell-wrap">
-                    <div class="text-secondary">${t.full_address || '-'}</div>
-                    ${t.route_guide ? `<div class="text-info">${t.route_guide}</div>` : ''}
-                    ${navUrl ? `<a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="small text-cyan text-decoration-none"><i class="fa-solid fa-location-arrow me-1"></i>Google Maps</a>` : ''}
+                    <div class="text-secondary">${escapeHtml(t.full_address || '-')}</div>
+                    ${t.route_guide ? `<div class="text-info">${escapeHtml(t.route_guide)}</div>` : ''}
+                    ${navUrl ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer" class="small text-cyan text-decoration-none"><i class="fa-solid fa-location-arrow me-1"></i>Google Maps</a>` : ''}
                 </div>
             `,
             fare: `
@@ -464,14 +466,14 @@ function renderTransitsTable(list) {
             `,
             memo: `
                 <div class="small text-secondary cell-wrap">
-                    ${t.tng_memo ? `<div><i class="fa-solid fa-credit-card text-info me-1"></i>${t.tng_memo}</div>` : ''}
-                    ${t.memo ? `<div>${t.memo}</div>` : ''}
+                    ${t.tng_memo ? `<div><i class="fa-solid fa-credit-card text-info me-1"></i>${escapeHtml(t.tng_memo)}</div>` : ''}
+                    ${t.memo ? `<div>${escapeHtml(t.memo)}</div>` : ''}
                 </div>
             `,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTransitModal('${t.transit_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTransitItem('${t.transit_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTransitModal(${escapeHtml(JSON.stringify(t.transit_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTransitItem(${escapeHtml(JSON.stringify(t.transit_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
@@ -638,7 +640,7 @@ async function saveFlightItem() {
 async function deleteFlightItem(flightId) {
     const f = appState.flights.find(item => item.flight_id === flightId);
     if (!f) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除航班「${f.flight_no} - ${f.passenger_name}」（${f.flight_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除航班「${escapeHtml(f.flight_no)} - ${escapeHtml(f.passenger_name)}」（${escapeHtml(f.flight_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -648,6 +650,7 @@ async function deleteFlightItem(flightId) {
         refreshView();
         AppToast.success('已刪除航班機票');
     } catch (err) {
+        console.warn('[MY] 刪除航班失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }
@@ -781,7 +784,7 @@ async function saveTransitItem() {
 async function deleteTransitItem(transitId) {
     const t = appState.transits.find(item => item.transit_id === transitId);
     if (!t) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除交通路線「${t.point_name}」（${t.transit_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除交通路線「${escapeHtml(t.point_name)}」（${escapeHtml(t.transit_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -790,6 +793,7 @@ async function deleteTransitItem(transitId) {
         refreshView();
         AppToast.success('已刪除交通路線');
     } catch (err) {
+        console.warn('[MY] 刪除交通路線失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

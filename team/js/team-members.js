@@ -146,11 +146,11 @@ async function loadTeamMembersData() {
     try {
         const [partnersRows, ranksRows, personsRows, contactsRows, relationsRows, permissionsRows] = await Promise.all([
             fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.PARTNERS),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RANKS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON_CONTACTS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.SYS, APP_CONFIG.SHEET_NAMES.SYS.PERMISSIONS).catch(() => [])
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RANKS).catch(err => { console.warn('[team-members] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON).catch(err => { console.warn('[team-members] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON_CONTACTS).catch(err => { console.warn('[team-members] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(err => { console.warn('[team-members] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.SYS, APP_CONFIG.SHEET_NAMES.SYS.PERMISSIONS).catch(err => { console.warn('[team-members] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         const ranksMap = buildRanksMap(ranksRows);

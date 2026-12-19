@@ -76,11 +76,11 @@ async function fetchGoogleSheetsData() {
     
     try {
         const [rawAlertRows, rawThresholdRows, rawStockRows, rawWhRows, rawPrdRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.ALERTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.THRESHOLDS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.STOCKS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.WAREHOUSES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.ALERTS).catch(err => { console.warn('[psi-alerts] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.THRESHOLDS).catch(err => { console.warn('[psi-alerts] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.STOCKS).catch(err => { console.warn('[psi-alerts] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.WAREHOUSES).catch(err => { console.warn('[psi-alerts] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[psi-alerts] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         // 0. 解析庫存主檔 (表 302，供滿足率圖表實質計算)

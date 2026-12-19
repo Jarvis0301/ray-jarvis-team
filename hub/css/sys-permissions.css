@@ -1,0 +1,307 @@
+/* hub/css/sys-permissions.css */
+:root {
+    --bg-base: #090514;
+    --bg-surface: rgba(22, 11, 44, 0.75);
+    --bg-surface-elevated: rgba(33, 17, 66, 0.85);
+    --bg-card-hover: rgba(48, 25, 94, 0.6);
+    --primary-purple: #8b5cf6;
+    --primary-light: #c084fc;
+    --primary-dark: #6d28d9;
+    --accent-pink: #f472b6;
+    --accent-rose: #fb7185;
+    --accent-amber: #fbbf24;
+    --accent-emerald: #34d399;
+    --accent-cyan: #38bdf8;
+    --border-glow: rgba(139, 92, 246, 0.25);
+    --border-glow-active: rgba(192, 132, 252, 0.6);
+    --text-main: #f8fafc;
+    --text-muted: #a78bfa;
+    --font-main: 'Noto Sans TC', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+    background-color: var(--bg-base);
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(244, 114, 182, 0.1) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(15, 7, 34, 0.9) 0px, transparent 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* 玻璃擬態微光面板 */
+.cyber-glass-panel {
+    background: var(--bg-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glow);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.cyber-glass-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+    opacity: 0.4;
+}
+
+.cyber-glass-panel:hover {
+    border-color: var(--border-glow-active);
+    box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.25);
+}
+
+/* 戰情 HUD 資料指標膠囊 */
+.hud-stat-capsule {
+    background: rgba(15, 7, 34, 0.6);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 0.85rem;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hud-stat-capsule:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-light);
+    background: rgba(26, 13, 56, 0.8);
+}
+
+.hud-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* 霓虹按鈕體系 */
+.btn-cyber-primary {
+    background: linear-gradient(135deg, var(--primary-purple) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    border: 1px solid var(--primary-light);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    font-weight: 600;
+    border-radius: 0.6rem;
+    padding: 0.55rem 1.25rem;
+    transition: all 0.25s ease;
+}
+
+.btn-cyber-primary:hover {
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-purple) 100%);
+    box-shadow: 0 0 25px rgba(192, 132, 252, 0.7);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-cyber-outline {
+    background: rgba(26, 13, 56, 0.5);
+    border: 1px solid var(--border-glow);
+    color: var(--text-main);
+    border-radius: 0.6rem;
+    padding: 0.55rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-cyber-outline:hover {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: var(--primary-light);
+    color: #ffffff;
+}
+
+.btn-cyber-danger {
+    background: rgba(251, 113, 133, 0.15);
+    border: 1px solid var(--accent-rose);
+    color: var(--accent-rose);
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-cyber-danger:hover {
+    background: var(--accent-rose);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(251, 113, 133, 0.5);
+}
+
+/* 角色權限矩陣卡片 (Role Cards) */
+.user-matrix-card {
+    background: rgba(17, 8, 38, 0.65);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 0.85rem;
+    transition: all 0.25s ease;
+}
+
+.user-matrix-card:hover {
+    background: rgba(30, 15, 66, 0.75);
+    border-color: var(--primary-light);
+    transform: translateX(4px);
+}
+
+.user-matrix-card.role-founder {
+    border-left: 4px solid var(--accent-amber);
+}
+
+.user-matrix-card.role-admin {
+    border-left: 4px solid var(--accent-cyan);
+}
+
+.user-matrix-card.role-partner {
+    border-left: 4px solid var(--primary-purple);
+}
+
+/* 權限開關 Pill Badge */
+.perm-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.4rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    margin: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+}
+
+.perm-badge.active {
+    background: rgba(139, 92, 246, 0.25);
+    border-color: var(--primary-light);
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(139, 92, 246, 0.3);
+}
+
+.perm-badge.active.badge-danger {
+    background: rgba(251, 113, 133, 0.25);
+    border-color: var(--accent-rose);
+    color: #ffffff;
+}
+
+/* 表格自訂美化 */
+.table-cyber {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-main);
+    border-collapse: separate;
+    border-spacing: 0 0.4rem;
+}
+
+.table-cyber thead th {
+    background: rgba(15, 7, 34, 0.8);
+    border-bottom: 1px solid var(--border-glow);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1rem;
+}
+
+.table-cyber tbody tr {
+    background: rgba(19, 9, 43, 0.6);
+    transition: background 0.2s ease;
+}
+
+.table-cyber tbody tr:hover {
+    background: rgba(38, 19, 82, 0.7) !important;
+}
+
+.table-cyber tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-top: 1px solid rgba(139, 92, 246, 0.1);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    font-size: 0.9rem;
+}
+
+.table-cyber tbody td:first-child {
+    border-left: 1px solid rgba(139, 92, 246, 0.1);
+    border-top-left-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+}
+
+.table-cyber tbody td:last-child {
+    border-right: 1px solid rgba(139, 92, 246, 0.1);
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+
+/* DataTables 搜尋框與分頁客製化 */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    background: rgba(15, 7, 34, 0.8);
+    border: 1px solid var(--border-glow);
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    outline: none;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+}
+
+.page-link {
+    background: rgba(22, 11, 44, 0.8);
+    border-color: var(--border-glow);
+    color: var(--text-muted);
+}
+
+.page-link:hover, .page-item.active .page-link {
+    background: var(--primary-purple);
+    border-color: var(--primary-light);
+    color: #ffffff;
+}
+
+/* 模態框 Modal 樣式 */
+.modal-cyber .modal-content {
+    background: var(--bg-surface-elevated);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--primary-light);
+    box-shadow: 0 0 50px rgba(139, 92, 246, 0.35);
+    border-radius: 1rem;
+    color: var(--text-main);
+}
+
+.modal-cyber .modal-header, .modal-cyber .modal-footer {
+    border-color: var(--border-glow);
+}
+
+.form-control-cyber, .form-select-cyber {
+    background: rgba(12, 6, 26, 0.8);
+    border: 1px solid var(--border-glow);
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.85rem;
+}
+
+.form-control-cyber:focus, .form-select-cyber:focus {
+    background: rgba(18, 9, 38, 0.95);
+    border-color: var(--primary-light);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}

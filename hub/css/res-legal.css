@@ -1,0 +1,291 @@
+/* hub/css/res-legal.css */
+/* ==========================================================================
+   核心版：魅影深紫 (Phantom Cyber Purple) Design System Tokens
+   ========================================================================== */
+:root {
+    --core-bg-main: #0a0518;
+    --core-bg-secondary: #120824;
+    --core-bg-card: #150a2a;
+    --core-bg-hover: #1e0f3d;
+    --core-bg-inner: #0d061f;
+    --core-bg-input: #170b2e;
+    
+    --core-primary: #8b5cf6;
+    --core-secondary: #c084fc;
+    --core-accent: #ec4899;
+    --core-cyan: #06b6d4;
+    --core-emerald: #10b981;
+    --core-amber: #f59e0b;
+    --core-rose: #f43f5e;
+    
+    --core-border: rgba(139, 92, 246, 0.25);
+    --core-border-glow: rgba(139, 92, 246, 0.5);
+    --core-glow-sm: 0 0 15px rgba(139, 92, 246, 0.25);
+    --core-glow-lg: 0 0 30px rgba(139, 92, 246, 0.4);
+    
+    --core-text-main: #faf5ff;
+    --core-text-muted: #9e8eb3;
+    --core-text-secondary: #c084fc;
+}
+
+body {
+    background-color: var(--core-bg-main);
+    color: var(--core-text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* 背景微光光暈 */
+.ambient-glow-wrapper {
+    background: 
+        radial-gradient(circle at 10% 15%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(236, 72, 153, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 60%),
+        var(--core-bg-main);
+    min-height: 100vh;
+}
+
+/* 磨砂玻璃容器 */
+.glass-panel {
+    background: rgba(21, 10, 42, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--core-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel:hover {
+    border-color: var(--core-border-glow);
+}
+
+/* 統計指標方塊 */
+.metric-stat-card {
+    background: linear-gradient(135deg, rgba(21, 10, 42, 0.9), rgba(18, 8, 36, 0.8));
+    border: 1px solid var(--core-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.metric-stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--core-primary);
+}
+
+.metric-stat-card.stat-emerald::after { background: var(--core-emerald); }
+.metric-stat-card.stat-cyan::after { background: var(--core-cyan); }
+.metric-stat-card.stat-amber::after { background: var(--core-amber); }
+
+.metric-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--core-glow-sm);
+}
+
+/* 篩選膠囊按鈕 */
+.nav-pill-custom .btn {
+    background: var(--core-bg-card);
+    border: 1px solid var(--core-border);
+    color: var(--core-text-muted);
+    border-radius: 10px;
+    font-size: 0.875rem;
+    padding: 0.5rem 1.15rem;
+    transition: all 0.25s ease;
+}
+
+.nav-pill-custom .btn:hover {
+    color: var(--core-text-main);
+    border-color: var(--core-secondary);
+    background: var(--core-bg-hover);
+}
+
+.nav-pill-custom .btn.active {
+    background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    color: #ffffff;
+    border-color: #c084fc;
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.5);
+}
+
+/* 合格憑證卡片 (Compliance Certificate Grid) */
+.cert-card {
+    background: var(--core-bg-card);
+    border: 1px solid var(--core-border);
+    border-radius: 16px;
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cert-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--core-secondary);
+    box-shadow: var(--core-glow-lg);
+    background: var(--core-bg-hover);
+}
+
+.cert-authority-seal {
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+    border-radius: 8px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.75rem;
+    color: var(--core-text-secondary);
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 類別徽章 */
+.cat-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.cat-badge-compliance {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c084fc;
+    border: 1px solid rgba(192, 132, 252, 0.4);
+}
+.cat-badge-contract {
+    background: rgba(6, 182, 212, 0.2);
+    color: #22d3ee;
+    border: 1px solid rgba(34, 211, 238, 0.4);
+}
+.cat-badge-privacy {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.cat-badge-disclaimer {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.status-badge-effective {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid #10b981;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+}
+
+.status-badge-superseded {
+    background: rgba(158, 142, 179, 0.15);
+    color: var(--core-text-muted);
+    border: 1px solid #64748b;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+}
+
+.cert-summary-box {
+    background: var(--core-bg-inner);
+    border-left: 3px solid var(--core-primary);
+    border-radius: 0 10px 10px 0;
+    padding: 0.85rem;
+    font-size: 0.85rem;
+    color: #d8b4fe;
+    line-height: 1.6;
+}
+
+/* 搜尋與表單元件 */
+.form-control-custom, .form-select-custom {
+    background: var(--core-bg-input);
+    border: 1px solid var(--core-border);
+    color: var(--core-text-main);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.form-control-custom:focus, .form-select-custom:focus {
+    background: var(--core-bg-hover);
+    border-color: var(--core-secondary);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+    color: #ffffff;
+}
+
+/* DataTable 自訂魅影深紫外觀 */
+table.dataTable {
+    border-collapse: collapse !important;
+    background: var(--core-bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--core-border);
+}
+
+table.dataTable thead th {
+    background: rgba(30, 15, 61, 0.95);
+    color: var(--core-text-secondary);
+    border-bottom: 1px solid var(--core-border) !important;
+    font-weight: 600;
+    padding: 12px 16px;
+}
+
+table.dataTable tbody td {
+    background: transparent;
+    color: #e9d5ff;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    padding: 12px 16px;
+    vertical-align: middle;
+}
+
+table.dataTable tbody tr:hover td {
+    background: rgba(139, 92, 246, 0.12) !important;
+}
+
+.dataTables_info, .dataTables_paginate {
+    color: var(--core-text-muted) !important;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+}
+
+.page-item .page-link {
+    background: var(--core-bg-card);
+    border-color: var(--core-border);
+    color: var(--core-text-muted);
+}
+
+.page-item.active .page-link {
+    background: var(--core-primary);
+    border-color: var(--core-secondary);
+    color: #ffffff;
+}
+
+/* Modal 視窗定制 */
+.modal-content-core {
+    background: var(--core-bg-card);
+    border: 1px solid var(--core-secondary);
+    border-radius: 18px;
+    color: var(--core-text-main);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+}
+
+.modal-header-core {
+    border-bottom: 1px solid var(--core-border);
+    background: var(--core-bg-secondary);
+}
+
+.modal-footer-core {
+    border-top: 1px solid var(--core-border);
+    background: var(--core-bg-secondary);
+}

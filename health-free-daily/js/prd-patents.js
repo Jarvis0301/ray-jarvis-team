@@ -208,15 +208,21 @@ function mapPatentRows(rows) {
 }
 
 // 8. Google Drive 圖片分享網址智慧轉化為 CDN 直連網址
+const DEFAULT_PATENT_IMG = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';
+
 function parseGoogleDriveUrl(url) {
-    if (!url) {
-        return 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';
+    const raw = String(url ?? '').trim();
+    if (!raw) {
+        return DEFAULT_PATENT_IMG;
     }
-    const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    const fileIdMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/id=([a-zA-Z0-9_-]+)/);
     if (fileIdMatch && fileIdMatch[1]) {
         return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}`;
     }
-    return url;
+    if (/^(?:\.\.?\/|\/(?!\/)|assets\/)/.test(raw) && !/[\u0000-\u001F\u007F\\]/.test(raw)) {
+        return raw;
+    }
+    return sanitizeUrl(raw, DEFAULT_PATENT_IMG);
 }
 
 // 9. 動態渲染分類篩選按鈕
@@ -226,12 +232,12 @@ function renderTypeFilterButtons() {
     appState.typeList.forEach((t, index) => {
         // 判斷是否為目前選中的分類
         const isChecked = appState.currentFilter === t.code ? 'checked' : '';
-        const inputId = `filter-type-${t.code}`; // 為每個 Input 建立唯一的 id
+        const inputId = `filter-type-${index}`; // 為每個 Input 建立唯一的 id
 
         html += `
-            <input type="radio" class="btn-check" name="type-filter" id="${inputId}" value="${t.code}" autocomplete="off" ${isChecked}>
+            <input type="radio" class="btn-check" name="type-filter" id="${inputId}" value="${escapeHtml(t.code)}" autocomplete="off" ${isChecked}>
             <label class="btn btn-outline-primary btn-sm rounded-pill" for="${inputId}">
-                <i class="${t.icon} me-1"></i>${t.name}
+                <i class="${escapeHtml(t.icon)} me-1"></i>${escapeHtml(t.name)}
             </label>
         `;
     });
@@ -261,7 +267,7 @@ function renderPatents() {
         return;
     }
 
-    filtered.forEach(item => {
+    filtered.forEach((item, idx) => {
         const typeObj = appState.typeList.find(t => t.code === item.category) || {
             name: '專利認證',
             icon: 'fa-solid fa-certificate',
@@ -269,35 +275,37 @@ function renderPatents() {
             bg: 'rgba(52, 211, 153, 0.15)'
         };
 
-        const modalId = `modal_${item.id}`;
+        const safeIdPart = String(item.id || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const modalId = `modal_${safeIdPart || 'patent'}_${idx}`;
+        const safeImgUrl = parseGoogleDriveUrl(item.imgUrl);
 
         // 生成卡片 HTML
         gridHtml += `
         <div class="col-12 col-md-6 col-lg-4 patent-item">
             <div class="patent-card">
                 <div class="patent-img-wrapper" data-bs-toggle="modal" data-bs-target="#${modalId}">
-                    <img src="${item.imgUrl}" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80'">
+                    <img src="${escapeHtml(safeImgUrl)}" alt="${escapeHtml(item.title)}" onerror="this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80'">
                     <div class="patent-img-overlay">
                         <span class="img-zoom-hint"><i class="fa-solid fa-magnifying-glass-plus me-1"></i>點擊查看證書</span>
                     </div>
                 </div>
                 <div class="patent-header">
-                    <span class="patent-category-tag" style="color: ${typeObj.color}; background-color: ${typeObj.bg}; border: 1px solid ${typeObj.color}44;">
-                        <i class="${typeObj.icon} me-1"></i>${typeObj.name}
+                    <span class="patent-category-tag" style="color: ${escapeHtml(typeObj.color)}; background-color: ${escapeHtml(typeObj.bg)}; border: 1px solid ${escapeHtml(typeObj.color)}44;">
+                        <i class="${escapeHtml(typeObj.icon)} me-1"></i>${escapeHtml(typeObj.name)}
                     </span>
-                    <h3 class="patent-title">${item.title}</h3>
-                    <div class="patent-no"><i class="fa-solid fa-award me-1"></i>${item.patentNo || '國際專利認證'}</div>
+                    <h3 class="patent-title">${escapeHtml(item.title)}</h3>
+                    <div class="patent-no"><i class="fa-solid fa-award me-1"></i>${escapeHtml(item.patentNo || '國際專利認證')}</div>
                 </div>
                 <div class="patent-body">
-                    <p class="patent-desc">${item.desc}</p>
+                    <p class="patent-desc">${escapeHtml(item.desc)}</p>
                     <ul class="feature-list">
-                        ${item.feature1 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${item.feature1}</li>` : ''}
-                        ${item.feature2 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${item.feature2}</li>` : ''}
-                        ${item.feature3 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${item.feature3}</li>` : ''}
+                        ${item.feature1 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${escapeHtml(item.feature1)}</li>` : ''}
+                        ${item.feature2 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${escapeHtml(item.feature2)}</li>` : ''}
+                        ${item.feature3 ? `<li><i class="fa-solid fa-circle-check me-1"></i>${escapeHtml(item.feature3)}</li>` : ''}
                     </ul>
                 </div>
                 <div class="patent-footer">
-                    <span class="award-badge"><i class="fa-solid fa-trophy me-1"></i>${item.awardBadge || '權威背書'}</span>
+                    <span class="award-badge"><i class="fa-solid fa-trophy me-1"></i>${escapeHtml(item.awardBadge || '權威背書')}</span>
                     <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#${modalId}"><i class="fa-solid fa-file-contract me-1"></i>查看證書</button>
                 </div>
             </div>
@@ -309,20 +317,20 @@ function renderPatents() {
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title text-mint"><i class="fa-solid fa-certificate me-1"></i>${item.title}</h5>
+                        <h5 class="modal-title text-mint"><i class="fa-solid fa-certificate me-1"></i>${escapeHtml(item.title)}</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4">
-                        <img src="${item.imgUrl}" alt="${item.title}" class="modal-patent-img" onerror="this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80'">
-                        <div class="badge badge-success mb-2"><i class="fa-solid fa-shield me-1"></i>${item.patentNo || '專利號碼與認證'}</div>
-                        <h4 class="h5 text-white mb-3">${item.title}</h4>
-                        <p class="text-main">${item.detailDesc || item.desc}</p>
+                        <img src="${escapeHtml(safeImgUrl)}" alt="${escapeHtml(item.title)}" class="modal-patent-img" onerror="this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80'">
+                        <div class="badge badge-success mb-2"><i class="fa-solid fa-shield me-1"></i>${escapeHtml(item.patentNo || '專利號碼與認證')}</div>
+                        <h4 class="h5 text-white mb-3">${escapeHtml(item.title)}</h4>
+                        <p class="text-main">${escapeHtml(item.detailDesc || item.desc)}</p>
                         <hr class="border-secondary">
                         <h6 class="text-warning"><i class="fa-solid fa-trophy me-1"></i>權威認證與亮點：</h6>
                         <ul class="text-light opacity-75 small mb-0">
-                            ${item.feature1 ? `<li>${item.feature1}</li>` : ''}
-                            ${item.feature2 ? `<li>${item.feature2}</li>` : ''}
-                            ${item.feature3 ? `<li>${item.feature3}</li>` : ''}
+                            ${item.feature1 ? `<li>${escapeHtml(item.feature1)}</li>` : ''}
+                            ${item.feature2 ? `<li>${escapeHtml(item.feature2)}</li>` : ''}
+                            ${item.feature3 ? `<li>${escapeHtml(item.feature3)}</li>` : ''}
                         </ul>
                     </div>
                     <div class="modal-footer">

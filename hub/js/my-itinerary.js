@@ -202,8 +202,8 @@ function populateDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filterTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modalTrip.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filterTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modalTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -215,13 +215,13 @@ function populateDropdowns() {
     const $partner = $('#fieldPartnerId');
     $partner.html('<option value="">（無關聯夥伴）</option>');
     appState.partners.forEach(p => {
-        $partner.append(`<option value="${p.partner_id}">${EntityResolver.partner(p, appState.partners, appState.persons, 2)}</option>`);
+        $partner.append(`<option value="${escapeHtml(p.partner_id)}">${escapeHtml(EntityResolver.partner(p, appState.partners, appState.persons, 2))}</option>`);
     });
 
     const $customer = $('#fieldCustomerId');
     $customer.html('<option value="">（無關聯客戶）</option>');
     appState.customers.forEach(c => {
-        $customer.append(`<option value="${c.customer_id}">${EntityResolver.customer(c, appState.customers, appState.persons, 2)}</option>`);
+        $customer.append(`<option value="${escapeHtml(c.customer_id)}">${escapeHtml(EntityResolver.customer(c, appState.customers, appState.persons, 2))}</option>`);
     });
 }
 
@@ -297,8 +297,8 @@ function renderDateScrubber(baseList) {
     Array.from(dateSet).sort().forEach(d => {
         const count = baseList.filter(s => normalizeDateForInput(s.itinerary_date) === d).length;
         $scrubber.append(`
-            <div class="date-pill ${appState.dateFilter === d ? 'active' : ''}" onclick="selectDateFilter('${d}')">
-                <div class="small font-monospace">${d.slice(5)}</div>
+            <div class="date-pill ${appState.dateFilter === d ? 'active' : ''}" onclick="selectDateFilter(${escapeHtml(JSON.stringify(d))})">
+                <div class="small font-monospace">${escapeHtml(d.slice(5))}</div>
                 <div class="fw-bold">${count} 筆</div>
             </div>
         `);
@@ -360,33 +360,33 @@ function renderTimeline(list) {
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <span class="badge badge-cyan-subtle font-monospace">
-                                    ${s.start_time || '--:--'}${s.end_time ? ` ～ ${s.end_time}` : ''}
+                                    ${escapeHtml(s.start_time || '--:--')}${s.end_time ? ` ～ ${escapeHtml(s.end_time)}` : ''}
                                 </span>
-                                <span class="badge badge-primary-subtle">${s.schedule_type || '行程'}</span>
+                                <span class="badge badge-primary-subtle">${escapeHtml(s.schedule_type || '行程')}</span>
                                 ${UIBadges.my.scheduleStatus(s.status)}
                             </div>
                             <div class="d-flex gap-1">
-                                <a href="${noteUrl}" class="btn btn-sm btn-outline-info" title="填寫考察筆記">
+                                <a href="${escapeHtml(noteUrl)}" class="btn btn-sm btn-outline-info" title="填寫考察筆記">
                                     <i class="fa-solid fa-clipboard me-1"></i>筆記
                                 </a>
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal('${s.schedule_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
 
-                        <h6 class="fw-bold text-white mb-1">${s.subject}</h6>
+                        <h6 class="fw-bold text-white mb-1">${escapeHtml(s.subject)}</h6>
                         <div class="small text-secondary mb-1">
-                            <i class="fa-solid fa-location-dot text-accent me-1"></i>${s.location_name || '-'}
-                            ${s.location_address ? `<span class="ms-2 opacity-75">(${s.location_address})</span>` : ''}
+                            <i class="fa-solid fa-location-dot text-accent me-1"></i>${escapeHtml(s.location_name || '-')}
+                            ${s.location_address ? `<span class="ms-2 opacity-75">(${escapeHtml(s.location_address)})</span>` : ''}
                         </div>
 
                         <div class="d-flex flex-wrap gap-3 small text-secondary">
-                            ${partnerName ? `<span><i class="fa-solid fa-handshake text-warning me-1"></i>夥伴：${partnerName}</span>` : ''}
-                            ${customerName ? `<span><i class="fa-solid fa-user-tie text-cyan me-1"></i>客戶：${customerName}</span>` : ''}
-                            ${s.attendees ? `<span><i class="fa-solid fa-users me-1"></i>${s.attendees}</span>` : ''}
-                            ${s.transit_method ? `<span><i class="fa-solid fa-taxi text-yellow me-1"></i>${s.transit_method}${s.estimated_fare ? ` (${formatCurrency(s.estimated_fare, 'MYR')})` : ''}</span>` : ''}
+                            ${partnerName ? `<span><i class="fa-solid fa-handshake text-warning me-1"></i>夥伴：${escapeHtml(partnerName)}</span>` : ''}
+                            ${customerName ? `<span><i class="fa-solid fa-user-tie text-cyan me-1"></i>客戶：${escapeHtml(customerName)}</span>` : ''}
+                            ${s.attendees ? `<span><i class="fa-solid fa-users me-1"></i>${escapeHtml(s.attendees)}</span>` : ''}
+                            ${s.transit_method ? `<span><i class="fa-solid fa-taxi text-yellow me-1"></i>${escapeHtml(s.transit_method)}${s.estimated_fare ? ` (${formatCurrency(s.estimated_fare, 'MYR')})` : ''}</span>` : ''}
                         </div>
-                        ${s.agenda ? `<div class="small text-light opacity-75 mt-2">${s.agenda}</div>` : ''}
+                        ${s.agenda ? `<div class="small text-light opacity-75 mt-2">${escapeHtml(s.agenda)}</div>` : ''}
                     </div>
                 </div>
             `;
@@ -395,7 +395,7 @@ function renderTimeline(list) {
         $container.append(`
             <div class="mb-4">
                 <h6 class="fw-bold text-primary font-monospace mb-2">
-                    <i class="fa-solid fa-calendar-day me-1"></i>${dateKey} (${items.length} 項)
+                    <i class="fa-solid fa-calendar-day me-1"></i>${escapeHtml(dateKey)} (${items.length} 項)
                 </h6>
                 <div class="timeline-day-group">${cardsHtml}</div>
             </div>
@@ -411,32 +411,32 @@ function renderDataTable(list) {
         return {
             datetime: `
                 <div class="small font-monospace">
-                    <div class="text-white">${formatDateDisplay(s.itinerary_date)}</div>
-                    <div class="text-cyan">${s.start_time || '--:--'}${s.end_time ? `～${s.end_time}` : ''}</div>
+                    <div class="text-white">${escapeHtml(formatDateDisplay(s.itinerary_date))}</div>
+                    <div class="text-cyan">${escapeHtml(s.start_time || '--:--')}${s.end_time ? `～${escapeHtml(s.end_time)}` : ''}</div>
                 </div>
             `,
             subject: `
                 <div class="cell-wrap">
-                    <span class="badge badge-primary-subtle me-1">${s.schedule_type}</span>
-                    <strong class="text-white">${s.subject}</strong>
-                    <div class="small text-secondary">${EntityResolver.trip(s.trip_id, appState.trips, 1)}</div>
+                    <span class="badge badge-primary-subtle me-1">${escapeHtml(s.schedule_type)}</span>
+                    <strong class="text-white">${escapeHtml(s.subject)}</strong>
+                    <div class="small text-secondary">${escapeHtml(EntityResolver.trip(s.trip_id, appState.trips, 1))}</div>
                 </div>
             `,
-            location: `<div class="cell-wrap"><div class="small">${s.location_name || '-'}</div><div class="small text-secondary">${s.location_address || ''}</div></div>`,
+            location: `<div class="cell-wrap"><div class="small">${escapeHtml(s.location_name || '-')}</div><div class="small text-secondary">${escapeHtml(s.location_address || '')}</div></div>`,
             targets: `
                 <div class="small">
-                    ${partnerName ? `<div>夥伴：${partnerName}</div>` : ''}
-                    ${customerName ? `<div>客戶：${customerName}</div>` : ''}
-                    ${!partnerName && !customerName ? (s.attendees || '-') : ''}
+                    ${partnerName ? `<div>夥伴：${escapeHtml(partnerName)}</div>` : ''}
+                    ${customerName ? `<div>客戶：${escapeHtml(customerName)}</div>` : ''}
+                    ${!partnerName && !customerName ? escapeHtml(s.attendees || '-') : ''}
                 </div>
             `,
-            transit: `<div class="small">${s.transit_method || '-'}<div class="text-yellow font-monospace">${s.estimated_fare ? formatCurrency(s.estimated_fare, 'MYR') : ''}</div></div>`,
+            transit: `<div class="small">${escapeHtml(s.transit_method || '-')}<div class="text-yellow font-monospace">${s.estimated_fare ? formatCurrency(s.estimated_fare, 'MYR') : ''}</div></div>`,
             status: UIBadges.my.scheduleStatus(s.status),
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <a href="my-notes.html?trip_id=${encodeURIComponent(s.trip_id)}&schedule_id=${encodeURIComponent(s.schedule_id)}" class="btn btn-sm btn-outline-info" title="考察筆記"><i class="fa-solid fa-clipboard"></i></a>
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal('${s.schedule_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem('${s.schedule_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
@@ -593,7 +593,7 @@ async function saveScheduleItem() {
 async function deleteScheduleItem(scheduleId) {
     const s = appState.itineraries.find(item => item.schedule_id === scheduleId);
     if (!s) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除行程「${s.subject}」（${s.schedule_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除行程「${escapeHtml(s.subject)}」（${escapeHtml(s.schedule_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -602,6 +602,7 @@ async function deleteScheduleItem(scheduleId) {
         refreshView();
         AppToast.success('已刪除行程排程');
     } catch (err) {
+        console.warn('[MY] 刪除行程排程失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

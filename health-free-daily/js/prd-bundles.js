@@ -65,9 +65,9 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-leaf text-success me-1"></i>載入精選調理方案...', '正在同步最新產品組合...');
     try {
         const [rawBundles, rawBundleItems, rawProducts] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(err => { console.warn('[PORTAL] 載入產品組合失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(err => { console.warn('[PORTAL] 載入產品組合明細失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[PORTAL] 載入產品主檔失敗:', err); return []; })
         ]);
 
         const products = rawProducts.map(r => ({
@@ -142,8 +142,10 @@ function restoreFromUrl() {
     const dim = params.get('dim') || '';
     if (dim) {
         appState.activeDimension = dim;
-        $('#publicDimensionPills .filter-pill-btn').removeClass('active');
-        $(`#publicDimensionPills .filter-pill-btn[data-dimension="${dim}"]`).addClass('active');
+        $('#publicDimensionPills .filter-pill-btn')
+            .removeClass('active')
+            .filter((_, el) => $(el).attr('data-dimension') === dim)
+            .addClass('active');
     }
     const bundle = params.get('bundle');
     if (bundle) {
@@ -185,19 +187,20 @@ function renderBundles() {
         const isHighlighted = appState.highlightBundleId && (String(b.bundle_id) === String(appState.highlightBundleId) || b.bundle_code === appState.highlightBundleId);
         const dailyCost = b.days_supply > 0 ? Math.round(b.bundle_price / b.days_supply) : 0;
         const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
-            `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${d}</span>`
+            `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 me-1">${escapeHtml(d)}</span>`
         ).join('');
 
         const itemsHtml = b.items.map(it => `
             <div class="public-item-row d-flex justify-content-between align-items-center mb-2">
                 <div>
-                    <div class="text-light small fw-bold">${it.product_name}</div>
-                    <div class="text-muted" style="font-size:0.75rem;">${it.package_spec || '標準規格'} ・ 建議 ${it.suggested_days} 天</div>
+                    <div class="text-light small fw-bold">${escapeHtml(it.product_name)}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">${escapeHtml(it.package_spec || '標準規格')} ・ 建議 ${escapeHtml(it.suggested_days)} 天</div>
                 </div>
-                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">× ${it.qty}</span>
+                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">× ${escapeHtml(it.qty)}</span>
             </div>
         `).join('') || '<div class="text-muted small">請洽健康顧問取得搭配明細</div>';
 
+        const safeBundleIdJs = escapeHtml(String(b.bundle_id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
         $grid.append(`
             <div class="col-12 col-lg-6">
                 <article class="card public-bundle-card h-100 ${isHighlighted ? 'highlighted' : ''}">
@@ -207,26 +210,26 @@ function renderBundles() {
                                 <div>${dimsHtml}</div>
                                 ${isHighlighted ? '<span class="badge bg-warning text-dark">問卷推薦方案</span>' : ''}
                             </div>
-                            <h4 class="fw-bold text-light mb-1">${b.name_zh}</h4>
-                            <p class="text-muted small mb-3">${b.summary || '專為日常健康保養調配之協同配方。'}</p>
+                            <h4 class="fw-bold text-light mb-1">${escapeHtml(b.name_zh)}</h4>
+                            <p class="text-muted small mb-3">${escapeHtml(b.summary || '專為日常健康保養調配之協同配方。')}</p>
                             <div class="mb-3">${itemsHtml}</div>
                         </div>
                         <div class="border-top border-secondary border-opacity-25 pt-3">
                             <div class="d-flex justify-content-between align-items-end mb-3">
                                 <div>
                                     <div class="text-muted small">組合優惠價</div>
-                                    <div class="h4 fw-bold text-warning mb-0">${formatCurrency(b.bundle_price, b.currency)}</div>
+                                    <div class="h4 fw-bold text-warning mb-0">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</div>
                                 </div>
                                 <div class="text-end">
                                     <div class="text-muted small">平均每日</div>
-                                    <div class="fw-bold text-success">${formatCurrency(dailyCost, b.currency)} / 天</div>
+                                    <div class="fw-bold text-success">${escapeHtml(formatCurrency(dailyCost, b.currency))} / 天</div>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-outline-success btn-sm flex-grow-1 rounded-pill" onclick="openPublicBundleDetail('${b.bundle_id}')">
+                                <button class="btn btn-outline-success btn-sm flex-grow-1 rounded-pill" onclick="openPublicBundleDetail('${safeBundleIdJs}')">
                                     <i class="fa-solid fa-circle-info me-1"></i>查看搭配詳情
                                 </button>
-                                <a href="./ctc-consultation.html?bundle=${encodeURIComponent(b.bundle_id)}" class="btn btn-success btn-sm flex-grow-1 rounded-pill">
+                                <a href="./ctc-consultation.html?bundle=${escapeHtml(encodeURIComponent(b.bundle_id))}" class="btn btn-success btn-sm flex-grow-1 rounded-pill">
                                     <i class="fa-solid fa-comments me-1"></i>諮詢此方案
                                 </a>
                             </div>
@@ -247,15 +250,15 @@ function openPublicBundleDetail(bundleId) {
     $('#modalPublicModalTitle').text(b.name_zh);
     const itemsRows = b.items.map(it => `
         <tr>
-            <td class="fw-bold text-light">${it.product_name}</td>
-            <td>${it.package_spec || '-'}</td>
-            <td>${it.qty}</td>
-            <td>${it.suggested_days} 天</td>
+            <td class="fw-bold text-light">${escapeHtml(it.product_name)}</td>
+            <td>${escapeHtml(it.package_spec || '-')}</td>
+            <td>${escapeHtml(it.qty)}</td>
+            <td>${escapeHtml(it.suggested_days)} 天</td>
         </tr>
     `).join('');
 
     $('#modalPublicModalBody').html(`
-        <p class="text-muted">${b.summary || ''}</p>
+        <p class="text-muted">${escapeHtml(b.summary || '')}</p>
         <div class="table-responsive mb-3">
             <table class="table table-sm table-bordered align-middle">
                 <thead><tr><th>產品名稱</th><th>規格</th><th>數量</th><th>建議食用天數</th></tr></thead>

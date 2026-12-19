@@ -109,9 +109,9 @@ async function fetchGoogleSheetsData() {
     try {
         const [interRows, custRows, personRows, partnerRows] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.INTERACTIONS),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(err => { console.warn('[CRM-Interactions] 讀取客戶主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[CRM-Interactions] 讀取個人主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[CRM-Interactions] 讀取夥伴主檔失敗:', err); return []; })
         ]);
 
         interactionsList = parseInteractionsTable(interRows);
@@ -191,7 +191,7 @@ function populateFilterDropdowns() {
     $custFilter.empty().append('<option value="ALL">全部對象</option>');
     const custIds = Array.from(new Set(interactionsList.map(x => x.customer_id).filter(Boolean)));
     custIds.forEach(cid => {
-        $custFilter.append(`<option value="${escHtml(cid)}">${escHtml(resolveCustomerDisplay(cid))}</option>`);
+        $custFilter.append(`<option value="${escapeHtml(cid)}">${escapeHtml(resolveCustomerDisplay(cid))}</option>`);
     });
     if ($custFilter.find(`option[value="${CSS.escape(prevCust)}"]`).length) {
         $custFilter.val(prevCust);
@@ -203,7 +203,7 @@ function populateFilterDropdowns() {
     $partnerFilter.empty().append('<option value="ALL">全部夥伴</option>');
     const partnerIds = Array.from(new Set(interactionsList.map(x => x.partner_id).filter(Boolean)));
     partnerIds.forEach(ptnId => {
-        $partnerFilter.append(`<option value="${escHtml(ptnId)}">${escHtml(resolvePartnerDisplay(ptnId))}</option>`);
+        $partnerFilter.append(`<option value="${escapeHtml(ptnId)}">${escapeHtml(resolvePartnerDisplay(ptnId))}</option>`);
     });
     if ($partnerFilter.find(`option[value="${CSS.escape(prevPartner)}"]`).length) {
         $partnerFilter.val(prevPartner);
@@ -223,9 +223,9 @@ function syncChoiceFilter(selector, allLabel, baseList, actualList) {
     });
     const $el = $(selector);
     const prev = $el.val() || 'ALL';
-    $el.empty().append(`<option value="ALL">${escHtml(allLabel)}</option>`);
+    $el.empty().append(`<option value="ALL">${escapeHtml(allLabel)}</option>`);
     Array.from(set).forEach(v => {
-        $el.append(`<option value="${escHtml(v)}">${escHtml(v)}</option>`);
+        $el.append(`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
     });
     if ($el.find(`option[value="${CSS.escape(prev)}"]`).length) {
         $el.val(prev);
@@ -270,7 +270,7 @@ function populateTagSelect(selector, baseList, actualList) {
     }
     $el.empty();
     merged.forEach(v => {
-        $el.append(`<option value="${escHtml(v)}">${escHtml(v)}</option>`);
+        $el.append(`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
     });
     $el.select2({
         theme: 'bootstrap-5',
@@ -278,15 +278,6 @@ function populateTagSelect(selector, baseList, actualList) {
         width: '100%',
         dropdownParent: $('#modalInteractionEdit')
     });
-}
-
-function escHtml(val) {
-    return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }
 
 function resolveCustomerDisplay(customerId) {
@@ -370,12 +361,12 @@ function generateNextInteractionId() {
 // ============================================================================
 function getTypeBadge(type) {
     const val = String(type || '').trim();
-    if (val.includes('文字')) return `<span class="badge badge-info-subtle"><i class="fa-solid fa-comment-dots me-1"></i> ${escHtml(val)}</span>`;
-    if (val.includes('電話')) return `<span class="badge badge-primary-subtle"><i class="fa-solid fa-phone me-1"></i> ${escHtml(val)}</span>`;
-    if (val.includes('線下') || val.includes('拜訪')) return `<span class="badge badge-success-subtle"><i class="fa-solid fa-location-dot me-1"></i> ${escHtml(val)}</span>`;
-    if (val.includes('茶會')) return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-mug-hot me-1"></i> ${escHtml(val)}</span>`;
-    if (val.includes('線上')) return `<span class="badge badge-secondary-subtle"><i class="fa-solid fa-video me-1"></i> ${escHtml(val)}</span>`;
-    return `<span class="badge badge-gray-subtle">${escHtml(val || '未設定')}</span>`;
+    if (val.includes('文字')) return `<span class="badge badge-info-subtle"><i class="fa-solid fa-comment-dots me-1"></i> ${escapeHtml(val)}</span>`;
+    if (val.includes('電話')) return `<span class="badge badge-primary-subtle"><i class="fa-solid fa-phone me-1"></i> ${escapeHtml(val)}</span>`;
+    if (val.includes('線下') || val.includes('拜訪')) return `<span class="badge badge-success-subtle"><i class="fa-solid fa-location-dot me-1"></i> ${escapeHtml(val)}</span>`;
+    if (val.includes('茶會')) return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-mug-hot me-1"></i> ${escapeHtml(val)}</span>`;
+    if (val.includes('線上')) return `<span class="badge badge-secondary-subtle"><i class="fa-solid fa-video me-1"></i> ${escapeHtml(val)}</span>`;
+    return `<span class="badge badge-gray-subtle">${escapeHtml(val || '未設定')}</span>`;
 }
 
 function getPurposeBadge(purpose) {
@@ -386,21 +377,21 @@ function getPurposeBadge(purpose) {
     else if (val.includes('試用') || val.includes('回訪')) cls = 'badge-info-subtle';
     else if (val.includes('好轉')) cls = 'badge-warning-subtle';
     else if (val.includes('破冰') || val.includes('常規')) cls = 'badge-primary-subtle';
-    return `<span class="badge ${cls}">${escHtml(val || '未設定')}</span>`;
+    return `<span class="badge ${cls}">${escapeHtml(val || '未設定')}</span>`;
 }
 
 function getMoodBadge(mood) {
     const val = String(mood || '').trim();
     if (val === '正向' || val === '滿意正面') {
-        return `<span class="badge badge-success-subtle"><i class="fa-solid fa-face-laugh-beam me-1"></i> ${escHtml(val)}</span>`;
+        return `<span class="badge badge-success-subtle"><i class="fa-solid fa-face-laugh-beam me-1"></i> ${escapeHtml(val)}</span>`;
     }
     if (val === '觀望' || val === '產生疑慮') {
-        return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-circle-question me-1"></i> ${escHtml(val)}</span>`;
+        return `<span class="badge badge-warning-subtle"><i class="fa-solid fa-circle-question me-1"></i> ${escapeHtml(val)}</span>`;
     }
     if (val === '抱怨客訴' || val === '負面') {
-        return `<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i> ${escHtml(val)}</span>`;
+        return `<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i> ${escapeHtml(val)}</span>`;
     }
-    return `<span class="badge badge-secondary-subtle"><i class="fa-solid fa-face-meh me-1"></i> ${escHtml(val || '中性')}</span>`;
+    return `<span class="badge badge-secondary-subtle"><i class="fa-solid fa-face-meh me-1"></i> ${escapeHtml(val || '中性')}</span>`;
 }
 
 function getScheduleBadge(nextDate) {
@@ -408,9 +399,9 @@ function getScheduleBadge(nextDate) {
     if (status === 'NONE') return '<span class="text-muted small">無排程</span>';
     const disp = AppDate.toDisplay(nextDate, '-');
     if (status === 'OVERDUE') {
-        return `<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i> 逾期 ${escHtml(disp)}</span>`;
+        return `<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i> 逾期 ${escapeHtml(disp)}</span>`;
     }
-    return `<span class="badge badge-warning-subtle"><i class="fa-regular fa-clock me-1"></i> ${escHtml(disp)}</span>`;
+    return `<span class="badge badge-warning-subtle"><i class="fa-regular fa-clock me-1"></i> ${escapeHtml(disp)}</span>`;
 }
 
 // ============================================================================
@@ -503,7 +494,7 @@ function refreshView() {
     if (presetCustomerId) {
         const cName = resolveCustomerDisplay(presetCustomerId);
         $banner.removeClass('d-none').html(
-            `已鎖定對象：<strong class="text-info">${escHtml(cName)}</strong> <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-warning" onclick="clearPresetCustomerFilter()">顯示全部</button>`
+            `已鎖定對象：<strong class="text-info">${escapeHtml(cName)}</strong> <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-warning" onclick="clearPresetCustomerFilter()">顯示全部</button>`
         );
     } else {
         $banner.addClass('d-none').empty();
@@ -550,20 +541,20 @@ function renderCardsView(list) {
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <div class="overflow-hidden">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h5 class="fw-bold text-white mb-0 text-truncate">${escHtml(custName)}</h5>
+                                <h5 class="fw-bold text-white mb-0 text-truncate">${escapeHtml(custName)}</h5>
                                 ${isPinned ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i> 置頂</span>' : ''}
                             </div>
                             <div class="small text-secondary mt-1">
-                                <span class="text-key">${escHtml(item.interaction_id)}</span>
+                                <span class="text-key">${escapeHtml(item.interaction_id)}</span>
                                 <span class="mx-1">·</span>
-                                <span>${escHtml(timeDisp)}</span>
+                                <span>${escapeHtml(timeDisp)}</span>
                             </div>
                         </div>
                         <div class="btn-group btn-group-sm flex-shrink-0">
-                            <button type="button" class="btn ${isPinned ? 'btn-warning' : 'btn-outline-warning'} py-1 px-2" title="${isPinned ? '取消置頂' : '設為置頂'}" onclick="togglePinInteraction('${escHtml(item.interaction_id)}')"><i class="fa-solid fa-thumbtack"></i></button>
-                            <button type="button" class="btn btn-outline-info py-1 px-2" title="檢視詳情" onclick="openInteractionDetailModal('${escHtml(item.interaction_id)}')"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openInteractionModalForEdit('${escHtml(item.interaction_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
-                            <button type="button" class="btn btn-outline-danger py-1 px-2" title="刪除" onclick="deleteInteractionRecord('${escHtml(item.interaction_id)}')"><i class="fa-solid fa-trash-can"></i></button>
+                            <button type="button" class="btn ${isPinned ? 'btn-warning' : 'btn-outline-warning'} py-1 px-2" title="${isPinned ? '取消置頂' : '設為置頂'}" onclick="togglePinInteraction('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-thumbtack"></i></button>
+                            <button type="button" class="btn btn-outline-info py-1 px-2" title="檢視詳情" onclick="openInteractionDetailModal('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-outline-danger py-1 px-2" title="刪除" onclick="deleteInteractionRecord('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
 
@@ -573,20 +564,20 @@ function renderCardsView(list) {
                         ${getMoodBadge(item.customer_mood)}
                     </div>
 
-                    <div class="small fw-semibold text-light mb-2 text-truncate" title="${escHtml(item.summary || '')}">${escHtml(item.summary || '（無主旨）')}</div>
+                    <div class="small fw-semibold text-light mb-2 text-truncate" title="${escapeHtml(item.summary || '')}">${escapeHtml(item.summary || '（無主旨）')}</div>
 
-                    <div class="interaction-summary-box mb-2">${escHtml(notePreview)}</div>
+                    <div class="interaction-summary-box mb-2">${escapeHtml(notePreview)}</div>
 
                     <div class="small mb-2 mt-auto pt-1">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             ${getScheduleBadge(item.next_followup_date)}
-                            ${item.next_followup_topic ? `<span class="text-info text-truncate">${escHtml(item.next_followup_topic)}</span>` : ''}
+                            ${item.next_followup_topic ? `<span class="text-info text-truncate">${escapeHtml(item.next_followup_topic)}</span>` : ''}
                         </div>
                     </div>
 
                     <div class="pt-2 border-top border-primary border-opacity-25 d-flex justify-content-between align-items-center">
-                        <span class="small text-secondary"><i class="fa-solid fa-user-tie me-1"></i> ${escHtml(partName)}</span>
-                        <span class="small text-muted">${escHtml(item.customer_id)}</span>
+                        <span class="small text-secondary"><i class="fa-solid fa-user-tie me-1"></i> ${escapeHtml(partName)}</span>
+                        <span class="small text-muted">${escapeHtml(item.customer_id)}</span>
                     </div>
                 </article>
             </div>
@@ -596,20 +587,20 @@ function renderCardsView(list) {
 
 function renderDataTableView(list) {
     const formatted = list.map(item => ({
-        interaction_id: `<span class="text-key">${escHtml(item.interaction_id)}</span>`,
-        customer: `<strong class="text-white">${escHtml(resolveCustomerDisplay(item.customer_id))}</strong>`,
+        interaction_id: `<span class="text-key">${escapeHtml(item.interaction_id)}</span>`,
+        customer: `<strong class="text-white">${escapeHtml(resolveCustomerDisplay(item.customer_id))}</strong>`,
         type: getTypeBadge(item.interaction_type),
         purpose: getPurposeBadge(item.interaction_purpose),
         mood: getMoodBadge(item.customer_mood),
-        interaction_time: `${escHtml(formatInteractionTimeDisp(item.interaction_time))}`,
-        summary: `<div class="small cell-wrap">${escHtml(item.summary || '-')}</div>`,
+        interaction_time: `${escapeHtml(formatInteractionTimeDisp(item.interaction_time))}`,
+        summary: `<div class="small cell-wrap">${escapeHtml(item.summary || '-')}</div>`,
         next_followup_date: getScheduleBadge(item.next_followup_date),
-        partner: `<span class="text-info fw-bold">${escHtml(resolvePartnerDisplay(item.partner_id))}</span>`,
+        partner: `<span class="text-info fw-bold">${escapeHtml(resolvePartnerDisplay(item.partner_id))}</span>`,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openInteractionDetailModal('${escHtml(item.interaction_id)}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openInteractionModalForEdit('${escHtml(item.interaction_id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteInteractionRecord('${escHtml(item.interaction_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openInteractionDetailModal('${escapeHtml(item.interaction_id)}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteInteractionRecord('${escapeHtml(item.interaction_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -912,7 +903,7 @@ async function deleteInteractionRecord(interactionId) {
 
     const custName = resolveCustomerDisplay(item.customer_id);
     AppDialog.confirm(
-        `確定要刪除【${custName}】的關懷紀錄（${interactionId}）嗎？此動作無法復原。`,
+        `確定要刪除【${escapeHtml(custName)}】的關懷紀錄（${escapeHtml(interactionId)}）嗎？此動作無法復原。`,
         async function () {
             try {
                 await SheetAdapter.deleteRow(SHEET_NAMES.INTERACTIONS, interactionId, GAS_DEPLOY_ID.CRM);

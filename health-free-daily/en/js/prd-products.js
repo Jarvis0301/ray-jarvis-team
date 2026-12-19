@@ -137,13 +137,27 @@ function syncFiltersToUrl() {
 // ==========================================
 // 4. Fetch & Parse Google Sheets Data
 // ==========================================
+function sanitizeAssetUrl(url) {
+    const raw = String(url ?? '').trim();
+    if (!raw) return '';
+    if (/^(?:\.\.?\/|\/(?!\/)|assets\/)/.test(raw) && !/[\u0000-\u001F\u007F\\]/.test(raw)) {
+        return raw;
+    }
+    return sanitizeUrl(raw, '');
+}
+
+function escapeJsSingleQuoted(val) {
+    return escapeHtml(String(val ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+}
+
 function parseImageUrl(url) {
-    if (!url) return '';
-    const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    const raw = String(url ?? '').trim();
+    if (!raw) return '';
+    const fileIdMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/id=([a-zA-Z0-9_-]+)/);
     if (fileIdMatch && fileIdMatch[1]) {
         return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}`;
     }
-    return url;
+    return sanitizeAssetUrl(raw);
 }
 
 async function fetchGoogleSheetsData() {
@@ -512,8 +526,8 @@ function renderTypeFilterButtons() {
         const isActive = appState.productType === t.type_code ? 'active' : '';
         html += `
             <div class="col">
-                <button class="filter-pill-btn ${isActive}" data-type="${t.type_code}">
-                    <i class="${typeInfo.icon} me-1"></i>${typeInfo.name}
+                <button class="filter-pill-btn ${isActive}" data-type="${escapeHtml(t.type_code)}">
+                    <i class="${escapeHtml(typeInfo.icon)} me-1"></i>${escapeHtml(typeInfo.name)}
                 </button>
             </div>
         `;
@@ -720,12 +734,13 @@ function renderProducts() {
                 .split(/[,，、]+/)
                 .map(c => c.trim())
                 .filter(Boolean)
-                .map(c => `<span class="badge badge-info">${c}</span>`)
+                .map(c => `<span class="badge badge-info">${escapeHtml(c)}</span>`)
                 .join('');
             const certSectionHtml = certBadges
                 ? `<div class="d-flex flex-wrap gap-1 mb-3">${certBadges}</div>`
                 : '';
 
+            const safeCardImgUrl = sanitizeAssetUrl(parseImageUrl(item.primary_image_url));
             const col = document.createElement('div');
             col.className = 'col col-12 col-sm-6 col-md-4 col-xl-3 mb-4';
             col.innerHTML = `
@@ -737,26 +752,26 @@ function renderProducts() {
                         ${topRightTag}
                     </div>
                     <div class="img-container" style="height: 220px;">
-                        <img src="${item.primary_image_url}" class="img-detail" alt="${item.name}" loading="lazy" onerror="window.imgError(this, 'fa-solid fa-boxes-stacked', 220, 220)">
+                        <img src="${escapeHtml(safeCardImgUrl)}" class="img-detail" alt="${escapeHtml(item.name)}" loading="lazy" onerror="window.imgError(this, 'fa-solid fa-boxes-stacked', 220, 220)">
                     </div>
                     <div class="card-body d-flex flex-column p-3">
-                        <h5 class="fw-bold text-light mb-2">${item.name}</h5>
-                        <p class="small text-muted mb-2 product-summary-clamp">${item.short_summary || 'No summary available'}</p>
+                        <h5 class="fw-bold text-light mb-2">${escapeHtml(item.name)}</h5>
+                        <p class="small text-muted mb-2 product-summary-clamp">${escapeHtml(item.short_summary || 'No summary available')}</p>
                         ${certSectionHtml}
                         <div class="mt-auto">
                             <div class="product-metrics mb-3 rounded-3 p-2">
                                 <div class="row g-0 align-items-center text-center">
                                     <div class="col-6 border-end border-secondary border-opacity-25 pe-2">
                                         <div class="metric-label text-muted">Retail Price</div>
-                                        <div class="text-price-unit fw-bold fs-6">${formattedPrice}</div>
+                                        <div class="text-price-unit fw-bold fs-6">${escapeHtml(formattedPrice)}</div>
                                     </div>
                                     <div class="col-6 ps-2">
                                         <div class="metric-label text-muted">Global SV</div>
-                                        <div class="text-sv-unit fw-bold fs-6">${formattedSv}</div>
+                                        <div class="text-sv-unit fw-bold fs-6">${escapeHtml(formattedSv)}</div>
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-outline-primary w-100 text-center fw-bold" onclick="openProductDetailModal('${item.product_code}', '${item.region_code}')">
+                            <button type="button" class="btn btn-outline-primary w-100 text-center fw-bold" onclick="openProductDetailModal('${escapeJsSingleQuoted(item.product_code)}', '${escapeJsSingleQuoted(item.region_code)}')">
                                 <i class="fa-solid fa-magnifying-glass me-1"></i>View Details
                             </button>
                         </div>
@@ -782,20 +797,21 @@ function renderProducts() {
                 .split(/[,，、]+/)
                 .map(c => c.trim())
                 .filter(Boolean)
-                .map(c => `<span class="badge badge-info">${c}</span>`)
+                .map(c => `<span class="badge badge-info">${escapeHtml(c)}</span>`)
                 .join('');
+            const safeThumbImgUrl = sanitizeAssetUrl(parseImageUrl(item.primary_image_url));
 
             return {
-                thumb: `<img src="${item.primary_image_url}" alt="${item.name}" class="img-thumb-preview" loading="lazy" onerror="window.imgError(this, 'product', 42, 42)">`,
+                thumb: `<img src="${escapeHtml(safeThumbImgUrl)}" alt="${escapeHtml(item.name)}" class="img-thumb-preview" loading="lazy" onerror="window.imgError(this, 'product', 42, 42)">`,
                 code: `
                     <div>
                         <div>${UIBadges.common.country(item.region_code)}</div>
-                        <div class="fw-bold text-light mt-1">${item.product_code}</div>
+                        <div class="fw-bold text-light mt-1">${escapeHtml(item.product_code)}</div>
                     </div>
                 `,
                 name: `
-                    <div class="fw-bold text-light">${item.name}${star}</div>
-                    ${subTitle ? `<div class="text-primary-emphasis small">${subTitle}</div>` : ''}
+                    <div class="fw-bold text-light">${escapeHtml(item.name)}${star}</div>
+                    ${subTitle ? `<div class="text-primary-emphasis small">${escapeHtml(subTitle)}</div>` : ''}
                 `,
                 category: `
                     <div>
@@ -806,20 +822,20 @@ function renderProducts() {
                 type_spec: `
                     <div>
                         <div>${UIBadges.product.type(typeInfo, 'en')}</div>
-                        <div class="text-info">${item.package_spec || '-'}</div>
+                        <div class="text-info">${escapeHtml(item.package_spec || '-')}</div>
                     </div>
                 `,
                 price_sv: `
                     <div>
-                        <div class="text-price-unit">${formattedPrice}</div>
-                        <div class="text-sv-unit">${formattedSv}</div>
+                        <div class="text-price-unit">${escapeHtml(formattedPrice)}</div>
+                        <div class="text-sv-unit">${escapeHtml(formattedSv)}</div>
                     </div>
                 `,
                 certifications: certBadges
                     ? `<div class="d-flex flex-column align-items-start gap-1">${certBadges}</div>`
                     : '<span class="text-muted small">-</span>',
                 actions: `
-                    <button type="button" class="btn btn-outline-info btn-sm text-nowrap" onclick="openProductDetailModal('${item.product_code}', '${item.region_code}')" title="View Product Details">
+                    <button type="button" class="btn btn-outline-info btn-sm text-nowrap" onclick="openProductDetailModal('${escapeJsSingleQuoted(item.product_code)}', '${escapeJsSingleQuoted(item.region_code)}')" title="View Product Details">
                         <i class="fa-solid fa-magnifying-glass me-1"></i>View Details
                     </button>
                 `
@@ -861,12 +877,12 @@ function openProductDetailModal(productCode, regionCode) {
     const subInfo = getSubcategoryInfo(item.subcategory_code);
     const typeInfo = getTypeInfo(item.type_code);
 
-    const hdImg = detail.hd_image_url;
-    const primaryImg = parseImageUrl(item.primary_image_url);
+    const hdImg = sanitizeAssetUrl(detail.hd_image_url);
+    const primaryImg = sanitizeAssetUrl(parseImageUrl(item.primary_image_url));
     const targetImgSrc = hdImg || primaryImg || '';
 
     const $imgWrapper = $('#viewPrdImageWrapper');
-    $imgWrapper.html(`<img id="viewPrdImage" src="" alt="${item.name}" class="img-fluid rounded" style="max-height: 240px; object-fit: contain;">`);
+    $imgWrapper.html(`<img id="viewPrdImage" src="" alt="${escapeHtml(item.name)}" class="img-fluid rounded" style="max-height: 240px; object-fit: contain;">`);
     const $img = $('#viewPrdImage');
     if (targetImgSrc) {
         $img.off('error').on('error', function () {
@@ -892,7 +908,7 @@ function openProductDetailModal(productCode, regionCode) {
             .split(/[,，、;；#＃\n]+/)
             .map(tag => tag.trim())
             .filter(Boolean)
-            .map(tag => `<span class="badge badge-info">${tag}</span>`)
+            .map(tag => `<span class="badge badge-info">${escapeHtml(tag)}</span>`)
             .join('');
         if (tagsHtml) {
             $('#viewPrdPhraseTags').html(tagsHtml).removeClass('d-none');
@@ -932,7 +948,7 @@ function openProductDetailModal(productCode, regionCode) {
         const certBadges = detail.certifications.split(/[,，、]+/)
             .map(c => c.trim())
             .filter(Boolean)
-            .map(c => `<span class="badge badge-info me-1 mb-1">${c}</span>`)
+            .map(c => `<span class="badge badge-info me-1 mb-1">${escapeHtml(c)}</span>`)
             .join('');
         $('#viewPrdCertifications').html(certBadges || '<span class="text-muted">None listed</span>');
     } else {
@@ -944,10 +960,11 @@ function openProductDetailModal(productCode, regionCode) {
         bootstrap.Tab.getOrCreateInstance(firstTabBtn).show();
     }
 
-    $('#viewPrdDescription').html(detail.detailed_description || item.short_summary || '<span class="text-muted">No detailed description available.</span>');
-    $('#viewPrdFeatures').html(detail.features_and_functions || '<span class="text-muted">No features & benefits listed.</span>');
-    $('#viewPrdIngredients').html(detail.ingredients || '<span class="text-muted">Please refer to the product packaging label.</span>');
-    $('#viewPrdUsageScenarios').html(detail.usage_scenarios || '<span class="text-muted">Please follow the usage instructions on the package or consult a specialist.</span>');
+    const descText = detail.detailed_description || item.short_summary;
+    $('#viewPrdDescription').html(descText ? escapeHtml(descText) : '<span class="text-muted">No detailed description available.</span>');
+    $('#viewPrdFeatures').html(detail.features_and_functions ? escapeHtml(detail.features_and_functions) : '<span class="text-muted">No features & benefits listed.</span>');
+    $('#viewPrdIngredients').html(detail.ingredients ? escapeHtml(detail.ingredients) : '<span class="text-muted">Please refer to the product packaging label.</span>');
+    $('#viewPrdUsageScenarios').html(detail.usage_scenarios ? escapeHtml(detail.usage_scenarios) : '<span class="text-muted">Please follow the usage instructions on the package or consult a specialist.</span>');
 
     const codeUpper = (item.product_code || '').toUpperCase().trim();
     const baseUpper = (item.base_code || '').toUpperCase().trim();
@@ -962,14 +979,14 @@ function openProductDetailModal(productCode, regionCode) {
             tabsHtml += `
                 <li class="nav-item" role="presentation">
                     <button class="nav-link ${isActive} btn-sm py-1 px-3 me-2" id="${tabId}-tab" data-bs-toggle="pill" data-bs-target="#${tabId}" type="button">
-                        <i class="fa-solid fa-bullhorn me-1"></i>${c.copy_type || c.title}
+                        <i class="fa-solid fa-bullhorn me-1"></i>${escapeHtml(c.copy_type || c.title)}
                     </button>
                 </li>
             `;
             contentHtml += `
                 <div class="tab-pane fade ${idx === 0 ? 'show active' : ''}" id="${tabId}">
-                    <h6 class="fw-bold text-warning mb-2">${c.title}</h6>
-                    <div class="text-light-subtle small lh-lg" style="white-space: pre-wrap;">${c.content}</div>
+                    <h6 class="fw-bold text-warning mb-2">${escapeHtml(c.title)}</h6>
+                    <div class="text-light-subtle small lh-lg" style="white-space: pre-wrap;">${escapeHtml(c.content)}</div>
                 </div>
             `;
         });
@@ -989,12 +1006,12 @@ function openProductDetailModal(productCode, regionCode) {
                 <div class="accordion-item bg-dark border border-secondary border-opacity-50 mb-2 rounded overflow-hidden">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed bg-dark text-light small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
-                            <i class="fa-solid fa-circle-question text-info me-1"></i>${f.question}
+                            <i class="fa-solid fa-circle-question text-info me-1"></i>${escapeHtml(f.question)}
                         </button>
                     </h2>
                     <div id="${collapseId}" class="accordion-collapse collapse" data-bs-parent="#viewPrdFaqAccordion">
                         <div class="accordion-body small text-white lh-base">
-                            ${f.answer}
+                            ${escapeHtml(f.answer)}
                         </div>
                     </div>
                 </div>
@@ -1006,8 +1023,9 @@ function openProductDetailModal(productCode, regionCode) {
         $('#viewPrdFaqContainer').addClass('d-none');
     }
 
-    if (detail.official_site_url && detail.official_site_url.startsWith('http')) {
-        $('#btnViewPrdOfficial').attr('href', detail.official_site_url).removeClass('d-none');
+    const safeOfficialUrl = sanitizeUrl(detail.official_site_url, '');
+    if (safeOfficialUrl) {
+        $('#btnViewPrdOfficial').attr('href', safeOfficialUrl).removeClass('d-none');
     } else {
         $('#btnViewPrdOfficial').addClass('d-none');
     }

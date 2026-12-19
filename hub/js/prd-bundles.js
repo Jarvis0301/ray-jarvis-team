@@ -111,10 +111,10 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步產品組合資料庫...', '讀取產品組合、組合明細與產品主檔...');
     try {
         const [rawBundles, rawBundleItems, rawProducts, rawCategories] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.CATEGORIES).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(err => { console.warn('[PRD-Bundles] 讀取產品組合失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(err => { console.warn('[PRD-Bundles] 讀取產品組合明細失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[PRD-Bundles] 讀取產品主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.CATEGORIES).catch(err => { console.warn('[PRD-Bundles] 讀取產品主系列失敗:', err); return []; })
         ]);
 
         appState.categories = parseCategoriesTable(rawCategories);
@@ -230,7 +230,7 @@ function populateCategoryDropdown() {
     $sel.empty().append('<option value="ALL">ALL（跨系列組合）</option>');
     appState.categories.forEach(c => {
         if (c.category_id === 'ALL') return;
-        $sel.append(`<option value="${c.category_id}">${c.category_id} - ${c.name_zh}</option>`);
+        $sel.append(`<option value="${escapeHtml(c.category_id)}">${escapeHtml(c.category_id)} - ${escapeHtml(c.name_zh)}</option>`);
     });
 }
 
@@ -268,7 +268,7 @@ function refreshView() {
 function renderDimensionBadges(tagStr) {
     if (!tagStr) return '<span class="badge bg-secondary bg-opacity-25 text-secondary">通用調理</span>';
     return tagStr.split(/[,、\s]+/).filter(Boolean).map(tag => {
-        return `<span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 me-1">${tag}</span>`;
+        return `<span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 me-1">${escapeHtml(tag)}</span>`;
     }).join('');
 }
 
@@ -292,8 +292,8 @@ function renderBundleCards(list) {
         const itemsHtml = b.items.length
             ? b.items.map(it => `
                 <div class="bundle-item-chip d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-light">${it.product_name}</span>
-                    <span class="badge bg-secondary bg-opacity-25 text-info">${it.qty} 份 / ${it.suggested_days} 天</span>
+                    <span class="text-light">${escapeHtml(it.product_name)}</span>
+                    <span class="badge bg-secondary bg-opacity-25 text-info">${escapeHtml(it.qty)} 份 / ${escapeHtml(it.suggested_days)} 天</span>
                 </div>
             `).join('')
             : '<div class="text-muted small fst-italic">尚未綁定單品明細</div>';
@@ -309,15 +309,15 @@ function renderBundleCards(list) {
                         <div>
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div class="d-flex align-items-center gap-1 flex-wrap">
-                                    <span class="badge bg-secondary bg-opacity-25 text-muted">${b.bundle_code || b.bundle_id}</span>
-                                    <span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25 text-info">${b.region_code || 'TW'}</span>
+                                    <span class="badge bg-secondary bg-opacity-25 text-muted">${escapeHtml(b.bundle_code || b.bundle_id)}</span>
+                                    <span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25 text-info">${escapeHtml(b.region_code || 'TW')}</span>
                                 </div>
                                 ${statusBadge}
                             </div>
-                            <h5 class="fw-bold text-light mb-1">${b.name_zh}</h5>
-                            ${b.name_en ? `<div class="text-muted small mb-2">${b.name_en}</div>` : ''}
+                            <h5 class="fw-bold text-light mb-1">${escapeHtml(b.name_zh)}</h5>
+                            ${b.name_en ? `<div class="text-muted small mb-2">${escapeHtml(b.name_en)}</div>` : ''}
                             <div class="mb-2">${renderDimensionBadges(b.target_health_tag)}</div>
-                            <p class="text-muted small mb-3">${b.summary || '尚未填寫調理訴求簡介'}</p>
+                            <p class="text-muted small mb-3">${escapeHtml(b.summary || '尚未填寫調理訴求簡介')}</p>
                             <div class="mb-3">
                                 <div class="small text-muted mb-1"><i class="fa-solid fa-cubes me-1"></i>組合內容 (${b.items.length} 項)</div>
                                 ${itemsHtml}
@@ -327,21 +327,21 @@ function renderBundleCards(list) {
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <div>
                                     <div class="text-muted small">專案優惠價</div>
-                                    <div class="h5 fw-bold text-warning mb-0">${formatCurrency(b.bundle_price, b.currency)}</div>
+                                    <div class="h5 fw-bold text-warning mb-0">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</div>
                                 </div>
                                 <div class="text-end">
                                     <div class="text-muted small">累積積分</div>
-                                    <span class="badge bg-primary fs-6">${formatSV(b.bundle_sv)} SV</span>
+                                    <span class="badge bg-primary fs-6">${escapeHtml(formatSV(b.bundle_sv))} SV</span>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-outline-info btn-sm flex-grow-1 rounded-pill" onclick="viewBundleDetail('${b.bundle_id}')">
+                                <button class="btn btn-outline-info btn-sm flex-grow-1 rounded-pill" onclick="viewBundleDetail('${escapeHtml(b.bundle_id)}')">
                                     <i class="fa-solid fa-eye me-1"></i>明細
                                 </button>
-                                <button class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="openBundleModal('${b.bundle_id}')">
+                                <button class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="openBundleModal('${escapeHtml(b.bundle_id)}')">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteBundle('${b.bundle_id}')">
+                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteBundle('${escapeHtml(b.bundle_id)}')">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -359,26 +359,26 @@ function renderBundleTable(list) {
     }
     const $tbody = $('#bundlesTableBody').empty();
     list.forEach(b => {
-        const itemsSummary = b.items.map(i => `${i.product_name} × ${i.qty}`).join('<br>') || '-';
+        const itemsSummary = b.items.map(i => `${escapeHtml(i.product_name)} × ${escapeHtml(i.qty)}`).join('<br>') || '-';
         $tbody.append(`
             <tr>
-                <td><span class="font-monospace text-info">${b.bundle_code || b.bundle_id}</span></td>
+                <td><span class="font-monospace text-info">${escapeHtml(b.bundle_code || b.bundle_id)}</span></td>
                 <td>
                     <div class="cell-wrap">
-                        <div class="fw-bold text-light">${b.name_zh}</div>
-                        <div class="small text-muted">${b.summary || ''}</div>
+                        <div class="fw-bold text-light">${escapeHtml(b.name_zh)}</div>
+                        <div class="small text-muted">${escapeHtml(b.summary || '')}</div>
                     </div>
                 </td>
                 <td>${renderDimensionBadges(b.target_health_tag)}</td>
                 <td class="small"><div class="cell-wrap">${itemsSummary}</div></td>
-                <td class="fw-bold text-warning">${formatCurrency(b.bundle_price, b.currency)}</td>
-                <td><span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span></td>
-                <td>${b.sort_order}</td>
+                <td class="fw-bold text-warning">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</td>
+                <td><span class="badge bg-primary">${escapeHtml(formatSV(b.bundle_sv))} SV</span></td>
+                <td>${escapeHtml(b.sort_order)}</td>
                 <td>${b.is_valid === 'Y' ? '<span class="badge bg-success">有效</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-info me-1" onclick="viewBundleDetail('${b.bundle_id}')"><i class="fa-solid fa-eye"></i></button>
-                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openBundleModal('${b.bundle_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBundle('${b.bundle_id}')"><i class="fa-solid fa-trash"></i></button>
+                    <button class="btn btn-sm btn-outline-info me-1" onclick="viewBundleDetail('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-eye"></i></button>
+                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openBundleModal('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBundle('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-trash"></i></button>
                 </td>
             </tr>
         `);
@@ -410,20 +410,20 @@ function viewBundleDetail(bundleId) {
     const itemsHtml = b.items.length
         ? b.items.map(it => `
             <tr>
-                <td class="font-monospace text-info">${it.product_code}</td>
-                <td class="fw-bold text-light">${it.product_name}</td>
-                <td>${it.package_spec || '-'}</td>
-                <td>${it.qty}</td>
-                <td>${it.suggested_days} 天</td>
+                <td class="font-monospace text-info">${escapeHtml(it.product_code)}</td>
+                <td class="fw-bold text-light">${escapeHtml(it.product_name)}</td>
+                <td>${escapeHtml(it.package_spec || '-')}</td>
+                <td>${escapeHtml(it.qty)}</td>
+                <td>${escapeHtml(it.suggested_days)} 天</td>
             </tr>
         `).join('')
         : '<tr><td colspan="5" class="text-center text-muted">無明細資料</td></tr>';
 
     $('#modalDetailModalBody').html(`
-        <p class="text-muted">${b.summary || ''}</p>
+        <p class="text-muted">${escapeHtml(b.summary || '')}</p>
         <div class="d-flex gap-3 mb-3">
-            <div>售價：<strong class="text-warning">${formatCurrency(b.bundle_price, b.currency)}</strong></div>
-            <div>積分：<strong class="text-info">${formatSV(b.bundle_sv)} SV</strong></div>
+            <div>售價：<strong class="text-warning">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</strong></div>
+            <div>積分：<strong class="text-info">${escapeHtml(formatSV(b.bundle_sv))} SV</strong></div>
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle">
@@ -478,7 +478,7 @@ function openBundleModal(bundleId = null, prefillItems = null) {
 function addBundleItemRow(item = {}) {
     const optionsHtml = appState.products.map(p => {
         const selected = p.product_code === item.product_code ? 'selected' : '';
-        return `<option value="${p.product_code}" ${selected}>${p.short_name || p.name} (${p.product_code}) - ${formatCurrency(p.price, p.currency)}</option>`;
+        return `<option value="${escapeHtml(p.product_code)}" ${selected}>${escapeHtml(p.short_name || p.name)} (${escapeHtml(p.product_code)}) - ${escapeHtml(formatCurrency(p.price, p.currency))}</option>`;
     }).join('');
 
     const $row = $(`
@@ -490,13 +490,13 @@ function addBundleItemRow(item = {}) {
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="number" class="form-control form-control-sm item-qty-input" value="${item.qty || 1}" min="1" placeholder="數量" required>
+                <input type="number" class="form-control form-control-sm item-qty-input" value="${escapeHtml(item.qty || 1)}" min="1" placeholder="數量" required>
             </div>
             <div class="col-md-2">
-                <input type="number" class="form-control form-control-sm item-days-input" value="${item.suggested_days || 30}" min="1" placeholder="天數" required>
+                <input type="number" class="form-control form-control-sm item-days-input" value="${escapeHtml(item.suggested_days || 30)}" min="1" placeholder="天數" required>
             </div>
             <div class="col-md-2">
-                <input type="number" class="form-control form-control-sm item-sort-input" value="${item.sort_order || 1}" min="1" placeholder="順序">
+                <input type="number" class="form-control form-control-sm item-sort-input" value="${escapeHtml(item.sort_order || 1)}" min="1" placeholder="順序">
             </div>
             <div class="col-md-1 text-end">
                 <button type="button" class="btn btn-outline-danger btn-sm btn-remove-item-row"><i class="fa-solid fa-xmark"></i></button>
@@ -561,7 +561,7 @@ async function handleSaveBundle(e) {
         if (mode === 'UPDATE') {
             await SheetAdapter.updateRow(SHEET_NAMES.BUNDLES, bundleId, bundleRow, GAS_DEPLOY_ID.PRD, { silent: true });
             // 清除舊明細後重建
-            await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
+            await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[PRD-Bundles] 清除舊組合明細失敗:', err); });
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.BUNDLES, bundleId, bundleRow, GAS_DEPLOY_ID.PRD, { silent: true });
         }
@@ -582,12 +582,12 @@ async function handleSaveBundle(e) {
 
 function deleteBundle(bundleId) {
     AppDialog.confirm(
-        `確定要自 Google 試算表中刪除產品組合【${bundleId}】嗎？`,
+        `確定要自 Google 試算表中刪除產品組合【${escapeHtml(bundleId)}】嗎？`,
         async function () {
             try {
                 AppLoading.show('刪除中...', `正在移除 ${bundleId}`);
                 await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLES, bundleId, GAS_DEPLOY_ID.PRD, { silent: true });
-                await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
+                await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[PRD-Bundles] 刪除組合明細失敗:', err); });
                 AppToast.success('已刪除該產品組合');
                 await fetchGoogleSheetsData();
             } catch (err) {
@@ -620,14 +620,14 @@ function renderSandboxPool() {
     filtered.forEach(p => {
         $pool.append(`
             <div class="col-12 col-sm-6">
-                <button type="button" class="sandbox-prod-btn" onclick="addSandboxProduct('${p.product_code}')">
+                <button type="button" class="sandbox-prod-btn" onclick="addSandboxProduct('${escapeHtml(p.product_code)}')">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold text-light small">${p.short_name || p.name}</span>
-                        <span class="badge bg-primary bg-opacity-25 text-info">${formatSV(p.sv_point)} SV</span>
+                        <span class="fw-bold text-light small">${escapeHtml(p.short_name || p.name)}</span>
+                        <span class="badge bg-primary bg-opacity-25 text-info">${escapeHtml(formatSV(p.sv_point))} SV</span>
                     </div>
                     <div class="d-flex justify-content-between text-muted mt-1" style="font-size:0.75rem;">
-                        <span>${p.product_code}</span>
-                        <span>${formatCurrency(p.price, p.currency)}</span>
+                        <span>${escapeHtml(p.product_code)}</span>
+                        <span>${escapeHtml(formatCurrency(p.price, p.currency))}</span>
                     </div>
                 </button>
             </div>
@@ -669,8 +669,8 @@ function renderSandboxSummary() {
         $list.append(`
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-10">
                 <div>
-                    <div class="text-light small fw-bold">${item.short_name || item.name}</div>
-                    <div class="text-muted" style="font-size:0.75rem;">${formatCurrency(item.price, item.currency)} × ${item.qty}</div>
+                    <div class="text-light small fw-bold">${escapeHtml(item.short_name || item.name)}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">${escapeHtml(formatCurrency(item.price, item.currency))} × ${escapeHtml(item.qty)}</div>
                 </div>
                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="removeSandboxProduct(${idx})">
                     <i class="fa-solid fa-trash-can"></i>

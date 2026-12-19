@@ -1,0 +1,272 @@
+/* hub/css/off-trends.css */
+/* ==========================================================================
+   魅影深紫主題變數 (Dark Purple Theme System - UVACO Design System)
+   ========================================================================== */
+:root, [data-bs-theme="dark-purple"] {
+    --uvaco-bg-base: #0d0714;
+    --uvaco-bg-surface: #150a21;
+    --uvaco-bg-card: #1c0d2e;
+    --uvaco-bg-card-hover: #26123e;
+    --uvaco-bg-glass: rgba(28, 13, 46, 0.78);
+    --uvaco-border: #3b1d60;
+    --uvaco-border-subtle: #28143f;
+    --uvaco-border-glow: rgba(168, 85, 247, 0.45);
+    --uvaco-primary: #a855f7;
+    --uvaco-primary-hover: #9333ea;
+    --uvaco-primary-light: #c084fc;
+    --uvaco-secondary: #ec4899;
+    --uvaco-accent: #fbbf24;
+    --uvaco-accent-gold: #fde047;
+    --uvaco-info: #38bdf8;
+    --uvaco-success: #34d399;
+    --uvaco-danger: #fb7185;
+    
+    --uvaco-text-main: #faf5ff;
+    --uvaco-text-muted: #9e8eb3;
+    --uvaco-text-bright: #ffffff;
+    --uvaco-gradient-primary: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    --uvaco-gradient-gold: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+body {
+    background-color: var(--uvaco-bg-base);
+    color: var(--uvaco-text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    margin: 0;
+    overflow-x: hidden;
+    background-image: 
+        radial-gradient(circle at 12% 18%, rgba(168, 85, 247, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.07) 0%, transparent 45%);
+    background-attachment: fixed;
+}
+
+/* 玻璃擬態與微光容器 */
+.glass-panel {
+    background: var(--uvaco-bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-panel:hover {
+    border-color: var(--uvaco-primary-light);
+    box-shadow: 0 10px 40px 0 rgba(168, 85, 247, 0.2);
+}
+
+.panel-glow-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--uvaco-gradient-primary);
+    box-shadow: 0 0 12px var(--uvaco-primary);
+}
+
+/* 頂部戰略橫幅 */
+.hero-banner {
+    border-left: 5px solid var(--uvaco-primary);
+}
+
+/* 核心指標趨勢卡片 */
+.kpi-card {
+    background: linear-gradient(145deg, var(--uvaco-bg-surface) 0%, var(--uvaco-bg-card) 100%);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 0.875rem;
+    padding: 1.25rem 1rem;
+    position: relative;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--uvaco-primary);
+}
+
+.kpi-label {
+    font-size: 0.8125rem;
+    color: var(--uvaco-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--uvaco-text-bright);
+    line-height: 1.1;
+    font-feature-settings: "tnum";
+}
+
+.kpi-sub {
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+    color: var(--uvaco-text-muted);
+}
+
+/* 大趨勢風口脈衝膠囊 (Mega Trends Matrix) */
+.trend-pill-card {
+    background: rgba(21, 10, 33, 0.75);
+    border: 1px solid var(--uvaco-border-subtle);
+    border-radius: 0.875rem;
+    padding: 1.2rem 1rem;
+    height: 100%;
+    transition: all 0.25s ease;
+    position: relative;
+}
+
+.trend-pill-card:hover {
+    background: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-primary-light);
+    transform: translateY(-3px);
+}
+
+.trend-icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 0.85rem;
+}
+
+/* 戰術背書話術卡片 (Pitch Deck Cards) */
+.pitch-card {
+    background: rgba(21, 10, 33, 0.85);
+    border: 1px solid var(--uvaco-border-subtle);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    border-top: 3px solid var(--uvaco-secondary);
+    height: 100%;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.pitch-card:hover {
+    border-top-color: var(--uvaco-accent-gold);
+    background: var(--uvaco-bg-card-hover);
+    transform: translateY(-2px);
+}
+
+/* 自訂按鈕群 */
+.btn-purple {
+    background: linear-gradient(135deg, var(--uvaco-primary) 0%, #7e22ce 100%);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+    transition: all 0.25s ease;
+}
+
+.btn-purple:hover, .btn-purple:focus {
+    background: linear-gradient(135deg, #c084fc 0%, var(--uvaco-primary) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-outline-purple {
+    border: 1px solid var(--uvaco-primary);
+    color: var(--uvaco-primary-light);
+    background: transparent;
+}
+
+.btn-outline-purple:hover, .btn-outline-purple.active {
+    background: var(--uvaco-primary);
+    color: #ffffff;
+}
+
+.copy-pill {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.75rem;
+}
+
+.copy-pill:hover {
+    opacity: 0.85;
+    transform: scale(0.98);
+}
+
+/* DataTables 深色主題自訂適配 */
+.dataTables_wrapper {
+    color: var(--uvaco-text-main);
+    padding: 0.5rem 0;
+}
+
+table.dataTable {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    width: 100% !important;
+    margin-top: 1rem !important;
+    border: 1px solid var(--uvaco-border) !important;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+table.dataTable thead th {
+    background-color: #200f35 !important;
+    color: var(--uvaco-text-bright) !important;
+    border-bottom: 2px solid var(--uvaco-primary) !important;
+    padding: 0.85rem 0.75rem !important;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+table.dataTable tbody td {
+    background-color: transparent !important;
+    color: var(--uvaco-text-main) !important;
+    border-bottom: 1px solid var(--uvaco-border-subtle) !important;
+    padding: 0.75rem !important;
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+table.dataTable tbody tr:hover td {
+    background-color: rgba(168, 85, 247, 0.12) !important;
+}
+
+.page-item.active .page-link {
+    background-color: var(--uvaco-primary) !important;
+    border-color: var(--uvaco-primary) !important;
+    color: #ffffff !important;
+}
+
+.page-link {
+    background-color: var(--uvaco-bg-surface) !important;
+    border-color: var(--uvaco-border) !important;
+    color: var(--uvaco-text-muted) !important;
+}
+
+.dataTables_filter input, .dataTables_length select {
+    background-color: var(--uvaco-bg-surface) !important;
+    border: 1px solid var(--uvaco-border) !important;
+    color: #ffffff !important;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+}
+
+/* 圖表容器 RWD 比例控制 */
+.chart-wrapper {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+@media (max-width: 767.98px) {
+    .chart-wrapper {
+        height: 260px;
+    }
+    .kpi-value {
+        font-size: 1.5rem;
+    }
+}

@@ -1,0 +1,245 @@
+/* hub/css/org-sv-optimizer.css */
+:root {
+    --bg-base: #0a0714;
+    --bg-surface: #120d24;
+    --bg-elevated: #1a1333;
+    --bg-card: #201740;
+    --border-glow: rgba(168, 85, 247, 0.25);
+    --border-active: rgba(168, 85, 247, 0.6);
+    --neon-purple: #a855f7;
+    --neon-violet: #c084fc;
+    --neon-cyan: #06b6d4;
+    --neon-emerald: #10b981;
+    --neon-amber: #f59e0b;
+    --neon-rose: #f43f5e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 1.25rem;
+    overflow-x: hidden;
+    background-image: 
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.06) 0%, transparent 40%);
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* 戰備玻璃質感容器 */
+.tactical-panel {
+    background: linear-gradient(135deg, rgba(26, 19, 51, 0.7) 0%, rgba(18, 13, 36, 0.85) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glow);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    position: relative;
+    overflow: hidden;
+}
+
+.tactical-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-purple), transparent);
+}
+
+/* 控制艙 Command Header */
+.command-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-glow);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+}
+
+/* 模式切換按鈕組 */
+.strategy-pill {
+    background: rgba(32, 23, 64, 0.6);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--text-muted);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.strategy-pill:hover {
+    color: var(--text-main);
+    border-color: var(--neon-purple);
+    background: rgba(168, 85, 247, 0.15);
+}
+
+.strategy-pill.active {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3) 0%, rgba(192, 132, 252, 0.2) 100%);
+    border-color: var(--neon-purple);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+}
+
+/* 節點流卡片 (Allocation Node Flow) */
+.node-card {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(168, 85, 247, 0.15);
+    border-radius: 0.85rem;
+    padding: 1.1rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.node-card:hover {
+    border-color: var(--border-active);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.2);
+}
+
+.node-card.priority-p0 {
+    border-left: 4px solid var(--neon-rose);
+}
+
+.node-card.priority-p1 {
+    border-left: 4px solid var(--neon-amber);
+}
+
+.node-card.priority-p2 {
+    border-left: 4px solid var(--neon-emerald);
+}
+
+/* 雙軌進度條 (Dual Progress Bar) */
+.dual-meter-track {
+    background: rgba(10, 7, 20, 0.8);
+    border-radius: 6px;
+    height: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.meter-fill-base {
+    height: 100%;
+    background: #475569;
+    transition: width 0.4s ease;
+}
+
+.meter-fill-boost {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+    box-shadow: 0 0 8px var(--neon-purple);
+    transition: width 0.4s ease;
+}
+
+/* SV 自訂滑桿 Slider */
+.sv-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #2a1f4d;
+    outline: none;
+}
+
+.sv-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--neon-violet);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--neon-purple);
+    border: 2px solid #ffffff;
+}
+
+/* 徽章樣式 */
+.tactical-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.badge-purple {
+    background: rgba(168, 85, 247, 0.15);
+    color: var(--neon-violet);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.badge-cyan {
+    background: rgba(6, 182, 212, 0.15);
+    color: var(--neon-cyan);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.badge-emerald {
+    background: rgba(168, 85, 247, 0.15);
+    color: var(--neon-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--neon-amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* HUD 指標數值 */
+.hud-stat-box {
+    background: rgba(18, 13, 36, 0.6);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+
+.hud-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* 霓虹主按鈕 */
+.btn-neon-action {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #d946ef 100%);
+    color: #ffffff;
+    font-weight: 700;
+    border: none;
+    border-radius: 0.6rem;
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+    transition: all 0.3s ease;
+}
+
+.btn-neon-action:hover {
+    box-shadow: 0 0 30px rgba(217, 70, 239, 0.6);
+    transform: scale(1.02);
+    color: #ffffff;
+}
+
+/* 自訂捲動條 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+    background: #2d1f59;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neon-purple);
+}

@@ -110,10 +110,10 @@ function bindEvents() {
 async function loadReferenceData() {
     try {
         const [rawRules, rawBundles, rawBundleItems, rawProducts] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(err => { console.warn('[PORTAL] 載入問卷規則失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(err => { console.warn('[PORTAL] 載入產品組合失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(err => { console.warn('[PORTAL] 載入產品組合明細失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[PORTAL] 載入產品主檔失敗:', err); return []; })
         ]);
 
         const products = rawProducts.map(r => ({
@@ -240,11 +240,11 @@ function renderResultUI(totalScore, scores, concerns, rule, bundle) {
     if (!concerns.length) {
         $pills.append('<span class="badge bg-success bg-opacity-25 text-success">目前無明顯不適標籤</span>');
     } else {
-        concerns.forEach(c => $pills.append(`<span class="badge bg-warning bg-opacity-25 text-warning">${c}</span>`));
+        concerns.forEach(c => $pills.append(`<span class="badge bg-warning bg-opacity-25 text-warning">${escapeHtml(c)}</span>`));
     }
 
     if (rule && rule.analysis_template) {
-        $('#recEducationBox').removeClass('d-none').html(`<i class="fa-solid fa-user-doctor me-1"></i>${rule.analysis_template}`);
+        $('#recEducationBox').removeClass('d-none').html(`<i class="fa-solid fa-user-doctor me-1"></i>${escapeHtml(rule.analysis_template)}`);
     } else {
         $('#recEducationBox').addClass('d-none');
     }
@@ -259,8 +259,8 @@ function renderResultUI(totalScore, scores, concerns, rule, bundle) {
         bundle.items.forEach(it => {
             $items.append(`
                 <div class="quiz-rec-item d-flex justify-content-between align-items-center p-2">
-                    <span class="text-light small"><i class="fa-solid fa-circle-check text-success me-2"></i>${it.product_name}</span>
-                    <span class="badge bg-success bg-opacity-25 text-success">${it.qty} 份 / ${it.suggested_days} 天</span>
+                    <span class="text-light small"><i class="fa-solid fa-circle-check text-success me-2"></i>${escapeHtml(it.product_name)}</span>
+                    <span class="badge bg-success bg-opacity-25 text-success">${escapeHtml(it.qty)} 份 / ${escapeHtml(it.suggested_days)} 天</span>
                 </div>
             `);
         });

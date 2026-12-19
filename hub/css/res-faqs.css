@@ -1,0 +1,213 @@
+/* hub/css/res-faqs.css */
+:root {
+    --uvaco-bg-base: #090514;
+    --uvaco-bg-surface: rgba(22, 13, 51, 0.7);
+    --uvaco-bg-card: rgba(28, 17, 66, 0.55);
+    --uvaco-bg-card-hover: rgba(38, 24, 88, 0.75);
+    --uvaco-primary: #8b5cf6;
+    --uvaco-primary-rgb: 139, 92, 246;
+    --uvaco-secondary: #c084fc;
+    --uvaco-accent: #ec4899;
+    --uvaco-accent-rgb: 236, 72, 153;
+    --uvaco-success: #10b981;
+    --uvaco-warning: #f59e0b;
+    --uvaco-info: #06b6d4;
+    --uvaco-border: rgba(139, 92, 246, 0.22);
+    --uvaco-border-active: rgba(192, 132, 252, 0.6);
+    --uvaco-text-main: #f8fafc;
+    --uvaco-text-muted: #94a3b8;
+    --uvaco-glow: 0 0 25px rgba(139, 92, 246, 0.3);
+}
+
+body {
+    background-color: var(--uvaco-bg-base);
+    color: var(--uvaco-text-main);
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* 玻璃擬態與霓虹陰影 */
+.glass-panel {
+    background: var(--uvaco-bg-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* HUD 標題與光條 */
+.hub-header {
+    border-left: 4px solid var(--uvaco-accent);
+    padding-left: 1rem;
+    position: relative;
+}
+
+.hub-header::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--uvaco-accent), transparent);
+}
+
+/* 膠囊式過濾按鈕 */
+.btn-filter-pill {
+    background: rgba(22, 13, 51, 0.8);
+    color: var(--uvaco-text-muted);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 50rem;
+    padding: 0.45rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-filter-pill:hover {
+    color: #ffffff;
+    border-color: var(--uvaco-secondary);
+    background: rgba(139, 92, 246, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-filter-pill.active {
+    background: linear-gradient(135deg, var(--uvaco-primary), #6d28d9);
+    color: #ffffff;
+    border-color: var(--uvaco-secondary);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+}
+
+/* 問答卡片流樣式 */
+.faq-matrix-card {
+    background: var(--uvaco-bg-card);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 0.875rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.faq-matrix-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--uvaco-primary);
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.faq-matrix-card:hover {
+    background: var(--uvaco-bg-card-hover);
+    border-color: var(--uvaco-border-active);
+    transform: translateY(-3px);
+    box-shadow: var(--uvaco-glow);
+}
+
+.faq-matrix-card:hover::before {
+    opacity: 1;
+    background: var(--uvaco-accent);
+    box-shadow: 0 0 12px var(--uvaco-accent);
+}
+
+.faq-matrix-card.is-pinned-card::before {
+    background: var(--uvaco-accent);
+    opacity: 1;
+}
+
+/* 標籤微光 Badge */
+.badge-cat-join { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+.badge-cat-sys { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+.badge-cat-return { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+.badge-cat-health { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.badge-cat-order { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+.badge-cat-tax { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+
+/* 霓虹按鈕 */
+.btn-neon-primary {
+    background: linear-gradient(135deg, var(--uvaco-primary), #7c3aed);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+    transition: all 0.25s ease;
+}
+
+.btn-neon-primary:hover {
+    background: linear-gradient(135deg, #9333ea, #6b21a8);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.7);
+    transform: translateY(-1px);
+}
+
+.btn-neon-accent {
+    background: linear-gradient(135deg, var(--uvaco-accent), #db2777);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+}
+
+.btn-neon-accent:hover {
+    background: linear-gradient(135deg, #f472b6, #be185d);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.7);
+}
+
+/* 搜尋輸入框美化 */
+.search-input-hud {
+    background: rgba(14, 8, 33, 0.8) !important;
+    border: 1px solid var(--uvaco-border) !important;
+    color: var(--uvaco-text-main) !important;
+    border-radius: 0.75rem;
+    padding-left: 2.75rem;
+    transition: all 0.25s ease;
+}
+
+.search-input-hud:focus {
+    border-color: var(--uvaco-secondary) !important;
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.4) !important;
+}
+
+/* DataTables 深色適配 */
+.table-dark-custom {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--uvaco-text-main);
+    border-color: var(--uvaco-border);
+}
+
+.table-dark-custom thead th {
+    background: rgba(22, 13, 51, 0.9);
+    color: var(--uvaco-secondary);
+    border-bottom: 2px solid var(--uvaco-primary);
+    font-weight: 600;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: var(--uvaco-primary) !important;
+    border-color: var(--uvaco-primary) !important;
+    color: #ffffff !important;
+    border-radius: 0.4rem;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--uvaco-text-muted) !important;
+}
+
+/* 複製反饋浮動吐司 */
+.copy-toast-badge {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 9999;
+    display: none;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50rem;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+    font-weight: 500;
+}

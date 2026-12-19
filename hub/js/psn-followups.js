@@ -144,9 +144,9 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取跟進談話與人員資料...', '載入中...');
     try {
         const [followRows, personRows, partnerRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FOLLOW_LOGS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FOLLOW_LOGS).catch(err => { console.warn('[PSN-Followups] 讀取跟進談話失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[PSN-Followups] 讀取個人主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[PSN-Followups] 讀取夥伴主檔失敗:', err); return []; })
         ]);
 
         // 解析跟進談話 (17 欄，對齊 01_人員 -> 跟進談話)
@@ -217,7 +217,7 @@ function populateFilterDropdowns() {
     const prevStage = $stageFilter.val() || 'ALL';
     $stageFilter.empty().append('<option value="ALL">全部階段</option>');
     Array.from(stageSet).forEach(s => {
-        $stageFilter.append(`<option value="${escHtml(s)}">${escHtml(s)}</option>`);
+        $stageFilter.append(`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`);
     });
     if ($stageFilter.find(`option[value="${CSS.escape(prevStage)}"]`).length) {
         $stageFilter.val(prevStage);
@@ -232,7 +232,7 @@ function populateFilterDropdowns() {
     const prevTopic = $topicFilter.val() || 'ALL';
     $topicFilter.empty().append('<option value="ALL">全部主題</option>');
     Array.from(topicSet).forEach(t => {
-        $topicFilter.append(`<option value="${escHtml(t)}">${escHtml(t)}</option>`);
+        $topicFilter.append(`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`);
     });
     if ($topicFilter.find(`option[value="${CSS.escape(prevTopic)}"]`).length) {
         $topicFilter.val(prevTopic);
@@ -245,7 +245,7 @@ function populateFilterDropdowns() {
     const ownerIds = Array.from(new Set(followLogsList.map(x => x.owner_partner_id).filter(Boolean)));
     ownerIds.forEach(ptnId => {
         const label = resolvePartnerDisplay(ptnId);
-        $ownerFilter.append(`<option value="${escHtml(ptnId)}">${escHtml(label)}</option>`);
+        $ownerFilter.append(`<option value="${escapeHtml(ptnId)}">${escapeHtml(label)}</option>`);
     });
     if ($ownerFilter.find(`option[value="${CSS.escape(prevOwner)}"]`).length) {
         $ownerFilter.val(prevOwner);
@@ -272,15 +272,6 @@ function populateModalSelects() {
             searchable: true
         });
     }
-}
-
-function escHtml(val) {
-    return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }
 
 function resolvePersonDisplay(personId) {
@@ -353,7 +344,7 @@ function getStageBadge(stage) {
     else if (s.includes('潛在')) cls = 'badge-info-subtle';
     else if (s.includes('客戶')) cls = 'badge-success-subtle';
     else if (s.includes('觀察')) cls = 'badge-secondary-subtle';
-    return `<span class="badge ${cls}">${escHtml(s || '未設定')}</span>`;
+    return `<span class="badge ${cls}">${escapeHtml(s || '未設定')}</span>`;
 }
 
 function getContactModeBadge(mode) {
@@ -368,9 +359,9 @@ function getScheduleBadge(nextDate) {
     if (status === 'NONE') return '<span class="text-muted small">無排程</span>';
     const disp = AppDate.toDisplay(nextDate, '-');
     if (status === 'OVERDUE') {
-        return `<span class="badge badge-danger-subtle font-monospace"><i class="fa-solid fa-triangle-exclamation me-1"></i>逾期 ${escHtml(disp)}</span>`;
+        return `<span class="badge badge-danger-subtle font-monospace"><i class="fa-solid fa-triangle-exclamation me-1"></i>逾期 ${escapeHtml(disp)}</span>`;
     }
-    return `<span class="badge badge-warning-subtle font-monospace"><i class="fa-regular fa-clock me-1"></i>${escHtml(disp)}</span>`;
+    return `<span class="badge badge-warning-subtle font-monospace"><i class="fa-regular fa-clock me-1"></i>${escapeHtml(disp)}</span>`;
 }
 
 // ============================================================================
@@ -460,7 +451,7 @@ function renderAllViews() {
     if (presetPersonId) {
         const pName = resolvePersonDisplay(presetPersonId);
         $banner.removeClass('d-none').html(
-            `已鎖定對象：<strong class="text-info">${escHtml(pName)}</strong> <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-warning" onclick="clearPresetPersonFilter()">顯示全部</button>`
+            `已鎖定對象：<strong class="text-info">${escapeHtml(pName)}</strong> <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-warning" onclick="clearPresetPersonFilter()">顯示全部</button>`
         );
     } else {
         $banner.addClass('d-none').empty();
@@ -508,45 +499,45 @@ function renderCardsView(list) {
                             ${getStageBadge(item.stage_snapshot)}
                             ${getContactModeBadge(item.contact_mode)}
                         </div>
-                        <span class="small font-monospace text-secondary">${escHtml(followDateDisp)}</span>
+                        <span class="small font-monospace text-secondary">${escapeHtml(followDateDisp)}</span>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
-                        <h5 class="fw-bold text-white mb-0 text-truncate">${escHtml(personName)}</h5>
-                        <span class="badge badge-secondary-subtle">${escHtml(item.topic_type || '未分類')}</span>
+                        <h5 class="fw-bold text-white mb-0 text-truncate">${escapeHtml(personName)}</h5>
+                        <span class="badge badge-secondary-subtle">${escapeHtml(item.topic_type || '未分類')}</span>
                     </div>
 
                     <div class="small text-secondary mb-2">
-                        <i class="fa-solid fa-location-dot text-info me-1"></i>${escHtml(item.channel_or_location || '未填管道／地點')}
+                        <i class="fa-solid fa-location-dot text-info me-1"></i>${escapeHtml(item.channel_or_location || '未填管道／地點')}
                         <span class="mx-1">·</span>
-                        <span class="font-monospace text-muted">${escHtml(item.log_id)}</span>
+                        <span class="font-monospace text-muted">${escapeHtml(item.log_id)}</span>
                     </div>
 
-                    <div class="followup-summary-box mb-2">${escHtml(item.summary || '（無談話摘要）')}</div>
+                    <div class="followup-summary-box mb-2">${escapeHtml(item.summary || '（無談話摘要）')}</div>
 
                     ${item.samples_given ? `
                         <div class="small text-success mb-1">
-                            <i class="fa-solid fa-box-open me-1"></i>試用體驗：${escHtml(item.samples_given)}
+                            <i class="fa-solid fa-box-open me-1"></i>試用體驗：${escapeHtml(item.samples_given)}
                         </div>
                     ` : ''}
 
                     <div class="small mb-3 mt-auto pt-1">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             ${getScheduleBadge(item.next_follow_date)}
-                            ${item.next_action_plan ? `<span class="text-info text-truncate">${escHtml(item.next_action_plan)}</span>` : ''}
+                            ${item.next_action_plan ? `<span class="text-info text-truncate">${escapeHtml(item.next_action_plan)}</span>` : ''}
                         </div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary border-opacity-25">
-                        <span class="small text-secondary"><i class="fa-solid fa-user-tie me-1"></i>${escHtml(ownerName)}</span>
+                        <span class="small text-secondary"><i class="fa-solid fa-user-tie me-1"></i>${escapeHtml(ownerName)}</span>
                         <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-info" title="檢視詳情" onclick="openFollowupDetailModal('${escHtml(item.log_id)}')">
+                            <button type="button" class="btn btn-sm btn-outline-info" title="檢視詳情" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary" title="編輯" onclick="openFollowupModalForEdit('${escHtml(item.log_id)}')">
+                            <button type="button" class="btn btn-sm btn-outline-primary" title="編輯" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" title="刪除" onclick="deleteFollowupRecord('${escHtml(item.log_id)}')">
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="刪除" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -560,12 +551,12 @@ function renderCardsView(list) {
 function renderDataTableView(list) {
     const formatted = list.map(item => ({
         date_id: `
-            <div class="font-monospace text-light">${escHtml(AppDate.toDisplay(item.follow_date, '-'))}</div>
-            <div class="small font-monospace text-secondary">${escHtml(item.log_id)}</div>
+            <div class="font-monospace text-light">${escapeHtml(AppDate.toDisplay(item.follow_date, '-'))}</div>
+            <div class="small font-monospace text-secondary">${escapeHtml(item.log_id)}</div>
         `,
         person: `
-            <div class="fw-bold text-white">${escHtml(resolvePersonDisplay(item.person_id))}</div>
-            <div class="small font-monospace text-secondary">${escHtml(item.person_id)}</div>
+            <div class="fw-bold text-white">${escapeHtml(resolvePersonDisplay(item.person_id))}</div>
+            <div class="small font-monospace text-secondary">${escapeHtml(item.person_id)}</div>
         `,
         market_stage: `
             <div class="d-flex flex-wrap gap-1">
@@ -576,24 +567,24 @@ function renderDataTableView(list) {
         channel_topic: `
             <div class="d-flex align-items-center gap-1 mb-1">
                 ${getContactModeBadge(item.contact_mode)}
-                <span class="badge badge-secondary-subtle">${escHtml(item.topic_type || '-')}</span>
+                <span class="badge badge-secondary-subtle">${escapeHtml(item.topic_type || '-')}</span>
             </div>
-            <div class="small text-secondary">${escHtml(item.channel_or_location || '-')}</div>
+            <div class="small text-secondary">${escapeHtml(item.channel_or_location || '-')}</div>
         `,
         summary: `
-            <div class="small text-light cell-wrap">${escHtml(item.summary || '-')}</div>
-            ${item.samples_given ? `<div class="small text-success mt-1 cell-wrap"><i class="fa-solid fa-box-open me-1"></i>${escHtml(item.samples_given)}</div>` : ''}
+            <div class="small text-light cell-wrap">${escapeHtml(item.summary || '-')}</div>
+            ${item.samples_given ? `<div class="small text-success mt-1 cell-wrap"><i class="fa-solid fa-box-open me-1"></i>${escapeHtml(item.samples_given)}</div>` : ''}
         `,
         next_plan: `
             <div>${getScheduleBadge(item.next_follow_date)}</div>
-            <div class="small text-info mt-1 cell-wrap">${escHtml(item.next_action_plan || '')}</div>
+            <div class="small text-info mt-1 cell-wrap">${escapeHtml(item.next_action_plan || '')}</div>
         `,
-        owner: `<span class="small text-secondary">${escHtml(resolvePartnerDisplay(item.owner_partner_id))}</span>`,
+        owner: `<span class="small text-secondary">${escapeHtml(resolvePartnerDisplay(item.owner_partner_id))}</span>`,
         actions: `
             <div class="d-flex justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info" onclick="openFollowupDetailModal('${escHtml(item.log_id)}')"><i class="fa-solid fa-eye"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openFollowupModalForEdit('${escHtml(item.log_id)}')"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFollowupRecord('${escHtml(item.log_id)}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-info" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-eye"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -735,7 +726,7 @@ function openFollowupDetailModal(logId) {
         ${getMarketBadge(item.market_code)}
         ${getStageBadge(item.stage_snapshot)}
         ${getContactModeBadge(item.contact_mode)}
-        <span class="badge badge-secondary-subtle">${escHtml(item.topic_type || '未分類')}</span>
+        <span class="badge badge-secondary-subtle">${escapeHtml(item.topic_type || '未分類')}</span>
     `);
     $('#viewFollowDate').text(AppDate.toDisplay(item.follow_date, '-'));
     $('#viewChannel').text(item.channel_or_location || '-');
@@ -875,7 +866,7 @@ function deleteFollowupRecord(logId) {
 
     const personName = resolvePersonDisplay(item.person_id);
     AppDialog.confirm(
-        `確定要刪除對象【${escHtml(personName)}】的跟進談話紀錄（<span class="font-monospace">${escHtml(logId)}</span>）嗎？`,
+        `確定要刪除對象【${escapeHtml(personName)}】的跟進談話紀錄（<span class="font-monospace">${escapeHtml(logId)}</span>）嗎？`,
         async function () {
             AppLoading.show('<i class="fa-solid fa-spinner fa-spin text-danger me-1"></i>正在刪除跟進紀錄...', '雲端同步處理');
             try {

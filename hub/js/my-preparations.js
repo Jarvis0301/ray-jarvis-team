@@ -157,8 +157,8 @@ function populateTripDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filter.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modal.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filter.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modal.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -252,31 +252,31 @@ function renderDataTable(list) {
             done: `
                 <input type="checkbox" class="form-check-input prep-toggle-check"
                     ${isDone ? 'checked' : ''}
-                    onchange="togglePrepConfirmed('${p.prep_id}', this.checked)"
+                    onchange="togglePrepConfirmed(${escapeHtml(JSON.stringify(p.prep_id))}, this.checked)"
                     title="快速切換完成狀態">
             `,
-            trip: `<span class="small text-secondary">${tripDisplay}</span>`,
-            category: `<span class="badge badge-primary-subtle">${p.category || '其他'}</span>`,
+            trip: `<span class="small text-secondary">${escapeHtml(tripDisplay)}</span>`,
+            category: `<span class="badge badge-primary-subtle">${escapeHtml(p.category || '其他')}</span>`,
             item: `
                 <div class="cell-wrap">
-                    <div class="fw-bold ${isDone ? 'prep-item-done text-secondary' : 'text-white'}">${p.item_name}</div>
-                    ${p.memo ? `<div class="small text-secondary">${p.memo}</div>` : ''}
-                    <div class="text-key small font-monospace">${p.prep_id}</div>
+                    <div class="fw-bold ${isDone ? 'prep-item-done text-secondary' : 'text-white'}">${escapeHtml(p.item_name)}</div>
+                    ${p.memo ? `<div class="small text-secondary">${escapeHtml(p.memo)}</div>` : ''}
+                    <div class="text-key small font-monospace">${escapeHtml(p.prep_id)}</div>
                 </div>
             `,
-            owner: `<span class="small">${p.owner || '-'}</span>`,
+            owner: `<span class="small">${escapeHtml(p.owner || '-')}</span>`,
             due_date: `
                 <span class="font-monospace small ${overdueFlag ? 'text-danger fw-bold' : 'text-secondary'}">
-                    ${formatDateDisplay(p.due_date)}
+                    ${escapeHtml(formatDateDisplay(p.due_date))}
                     ${overdueFlag ? '<i class="fa-solid fa-triangle-exclamation ms-1" title="已逾期"></i>' : ''}
                 </span>
             `,
             status: UIBadges.my.prepStatus(p.status),
-            ref_no: `<span class="font-monospace small text-info">${p.ref_no || '-'}</span>`,
+            ref_no: `<span class="font-monospace small text-info">${escapeHtml(p.ref_no || '-')}</span>`,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditPrepModal('${p.prep_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deletePrepItem('${p.prep_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditPrepModal(${escapeHtml(JSON.stringify(p.prep_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deletePrepItem(${escapeHtml(JSON.stringify(p.prep_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
@@ -470,7 +470,7 @@ async function deletePrepItem(prepId) {
     if (!p) return;
 
     const confirmed = await AppDialog.confirm(
-        `確定要刪除行前準備項目「${p.item_name}」（${p.prep_id}）嗎？`,
+        `確定要刪除行前準備項目「${escapeHtml(p.item_name)}」（${escapeHtml(p.prep_id)}）嗎？`,
         '刪除確認'
     );
     if (!confirmed) return;

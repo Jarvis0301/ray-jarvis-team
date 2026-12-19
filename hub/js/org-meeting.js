@@ -202,10 +202,10 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [meetingRows, partnerRows, personRows, rankRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.MEETINGS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.MEETINGS).catch(err => { console.warn('[org-meeting] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[org-meeting] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[org-meeting] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(err => { console.warn('[org-meeting] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         personMasterList = parsePersonsTable(personRows);

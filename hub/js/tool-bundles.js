@@ -104,9 +104,9 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i> 正在讀取雲端資料庫...', '載入中...');
     try {
         const [rawBundles, rawBundleItems, rawProducts] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(err => { console.warn('[TOOL-BUNDLES] 讀取產品組合失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLE_ITEMS).catch(err => { console.warn('[TOOL-BUNDLES] 讀取產品組合明細失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[TOOL-BUNDLES] 讀取產品主檔失敗:', err); return []; })
         ]);
 
         appState.products = rawProducts.map(r => ({
@@ -248,13 +248,13 @@ function renderBundlesGrid() {
     filtered.forEach(b => {
         const isSelected = appState.selectedBundle && appState.selectedBundle.bundle_id === b.bundle_id;
         const dimsHtml = (b.target_health_tag || '').split(/[,、\s]+/).filter(Boolean).map(d =>
-            `<span class="badge bg-info bg-opacity-25 text-info me-1">${DIMENSION_LABELS[d.toUpperCase()] || d}</span>`
+            `<span class="badge bg-info bg-opacity-25 text-info me-1">${escapeHtml(DIMENSION_LABELS[d.toUpperCase()] || d)}</span>`
         ).join('');
 
         const itemsHtml = b.items.map(it => `
             <div class="d-flex justify-content-between small py-1 border-bottom border-secondary border-opacity-10">
-                <span class="text-light">${it.product_name}</span>
-                <span class="text-info">× ${it.qty}</span>
+                <span class="text-light">${escapeHtml(it.product_name)}</span>
+                <span class="text-info">× ${escapeHtml(it.qty)}</span>
             </div>
         `).join('') || '<div class="text-muted small">無明細</div>';
 
@@ -264,19 +264,19 @@ function renderBundlesGrid() {
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-key small">${b.bundle_code || b.bundle_id}</span>
+                                <span class="text-key small">${escapeHtml(b.bundle_code || b.bundle_id)}</span>
                                 <div>${dimsHtml}</div>
                             </div>
-                            <h5 class="fw-bold text-light mb-1">${b.name_zh}</h5>
-                            <p class="text-muted small mb-3">${b.summary || ''}</p>
+                            <h5 class="fw-bold text-light mb-1">${escapeHtml(b.name_zh)}</h5>
+                            <p class="text-muted small mb-3">${escapeHtml(b.summary || '')}</p>
                             <div class="mb-3">${itemsHtml}</div>
                         </div>
                         <div class="border-top border-secondary border-opacity-25 pt-3">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="h5 fw-bold text-price-total mb-0">${formatCurrency(b.bundle_price, b.currency)}</span>
-                                <span class="badge bg-primary">${formatSV(b.bundle_sv)} SV</span>
+                                <span class="h5 fw-bold text-price-total mb-0">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</span>
+                                <span class="badge bg-primary">${escapeHtml(formatSV(b.bundle_sv))} SV</span>
                             </div>
-                            <button type="button" class="btn ${isSelected ? 'btn-info text-dark fw-bold' : 'btn-outline-info'} btn-sm w-100 rounded-pill" onclick="selectBundle('${b.bundle_id}')">
+                            <button type="button" class="btn ${isSelected ? 'btn-info text-dark fw-bold' : 'btn-outline-info'} btn-sm w-100 rounded-pill" onclick="selectBundle('${escapeHtml(b.bundle_id)}')">
                                 ${isSelected ? '<i class="fa-solid fa-check me-1"></i> 已選用此方案' : '選用並試算'}
                             </button>
                         </div>
@@ -299,12 +299,12 @@ function renderCustomPool() {
     list.forEach(p => {
         $pool.append(`
             <div class="col-12 col-sm-6">
-                <button type="button" class="btn btn-outline-secondary btn-sm w-100 text-start p-2" onclick="addCustomProduct('${p.product_code}')">
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100 text-start p-2" onclick="addCustomProduct('${escapeHtml(p.product_code)}')">
                     <div class="d-flex justify-content-between">
-                        <span class="fw-bold text-light">${p.short_name || p.name}</span>
-                        <span class="text-sv-unit">${formatSV(p.sv_point)} SV</span>
+                        <span class="fw-bold text-light">${escapeHtml(p.short_name || p.name)}</span>
+                        <span class="text-sv-unit">${escapeHtml(formatSV(p.sv_point))} SV</span>
                     </div>
-                    <div class="small text-muted">${p.product_code} ・ ${formatCurrency(p.price, p.currency)}</div>
+                    <div class="small text-muted">${escapeHtml(p.product_code)} ・ ${escapeHtml(formatCurrency(p.price, p.currency))}</div>
                 </button>
             </div>
         `);
@@ -323,12 +323,12 @@ function renderCustomWorkingList() {
         $list.append(`
             <div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary border-opacity-25">
                 <div>
-                    <div class="fw-bold text-light small">${it.product_name}</div>
-                    <div class="text-muted" style="font-size:0.75rem;">${formatCurrency(it.price, it.currency)} / ${formatSV(it.sv_point)} SV</div>
+                    <div class="fw-bold text-light small">${escapeHtml(it.product_name)}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">${escapeHtml(formatCurrency(it.price, it.currency))} / ${escapeHtml(formatSV(it.sv_point))} SV</div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, -1)">-</button>
-                    <span class="fw-bold text-warning">${it.qty}</span>
+                    <span class="fw-bold text-warning">${escapeHtml(it.qty)}</span>
                     <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustCustomQty(${idx}, 1)">+</button>
                 </div>
             </div>
@@ -396,10 +396,10 @@ function openPrescriptionModal() {
     s.items.forEach(it => {
         $tbody.append(`
             <tr>
-                <td class="fw-bold text-light">${it.product_name}</td>
-                <td class="text-end">${it.qty}</td>
-                <td class="text-end">${it.suggested_days || 30} 天</td>
-                <td class="text-end text-price-unit">${formatCurrency((it.price || 0) * it.qty, s.currency)}</td>
+                <td class="fw-bold text-light">${escapeHtml(it.product_name)}</td>
+                <td class="text-end">${escapeHtml(it.qty)}</td>
+                <td class="text-end">${escapeHtml(it.suggested_days || 30)} 天</td>
+                <td class="text-end text-price-unit">${escapeHtml(formatCurrency((it.price || 0) * it.qty, s.currency))}</td>
             </tr>
         `);
     });
@@ -418,7 +418,8 @@ function copyLineScript() {
 
     navigator.clipboard.writeText(script).then(() => {
         AppToast.success('已複製 LINE 推薦話術至剪貼簿');
-    }).catch(() => {
+    }).catch(err => {
+        console.warn('[TOOL-BUNDLES] 複製 LINE 話術至剪貼簿失敗:', err);
         AppToast.warning('複製失敗，請手動複製');
     });
 }

@@ -1,0 +1,218 @@
+/* hub/css/off-dsnrank.css */
+:root {
+    --uvaco-bg-body: #0d0714;
+    --uvaco-bg-surface: #150a21;
+    --uvaco-bg-card: #1c0d2e;
+    --uvaco-bg-card-hover: #26123d;
+    --uvaco-primary: #a855f7;
+    --uvaco-primary-rgb: 168, 85, 247;
+    --uvaco-secondary: #ec4899;
+    --uvaco-accent: #fde047;
+    --uvaco-text-main: #faf5ff;
+    --uvaco-text-muted: #9e8eb3;
+    --uvaco-border: rgba(168, 85, 247, 0.2);
+    --uvaco-border-glow: rgba(168, 85, 247, 0.45);
+    --uvaco-gold: #fbbf24;
+    --uvaco-gradient-primary: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    --uvaco-gradient-gold: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    --uvaco-gradient-dark: linear-gradient(180deg, rgba(28, 13, 46, 0.95) 0%, rgba(21, 10, 33, 0.95) 100%);
+}
+
+body {
+    background-color: var(--uvaco-bg-body);
+    color: var(--uvaco-text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    padding: 1.5rem;
+    min-height: 100vh;
+}
+
+/* 玻璃擬態與發光卡片 */
+.glass-panel {
+    background: var(--uvaco-gradient-dark);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 1.25rem;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-panel:hover {
+    border-color: var(--uvaco-border-glow);
+    box-shadow: 0 8px 30px rgba(168, 85, 247, 0.15);
+}
+
+.panel-glow-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--uvaco-gradient-primary);
+    box-shadow: 0 0 12px var(--uvaco-primary);
+}
+
+/* 榮譽排位首屏 Hero */
+.podium-hero {
+    background: radial-gradient(circle at 50% 20%, rgba(168, 85, 247, 0.18) 0%, rgba(21, 10, 33, 0.8) 70%);
+    border: 1px solid var(--uvaco-border-glow);
+    border-radius: 1.5rem;
+    padding: 2.5rem 1.5rem;
+    position: relative;
+}
+
+.rank-crown-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.25rem;
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid var(--uvaco-gold);
+    border-radius: 50rem;
+    color: var(--uvaco-gold);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.milestone-counter {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    background: var(--uvaco-gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+}
+
+.stat-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.stat-pill:hover {
+    transform: translateY(-3px);
+    background: rgba(168, 85, 247, 0.08);
+    border-color: var(--uvaco-border);
+}
+
+/* 戰術標籤按鈕 */
+.btn-filter-custom {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--uvaco-border);
+    color: var(--uvaco-text-muted);
+    border-radius: 50rem;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-filter-custom:hover,
+.btn-filter-custom.active {
+    background: var(--uvaco-gradient-primary);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35);
+}
+
+/* 招商攻防話術卡片 */
+.pitch-card {
+    background: rgba(21, 10, 33, 0.7);
+    border-left: 4px solid var(--uvaco-primary);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.pitch-card:hover {
+    background: rgba(38, 18, 61, 0.7);
+    transform: translateX(4px);
+}
+
+/* DataTables 客製深色主題 */
+.table-custom {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+    --bs-table-hover-bg: rgba(168, 85, 247, 0.08);
+    color: var(--uvaco-text-main);
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table-custom thead th {
+    background: rgba(21, 10, 33, 0.95);
+    border-bottom: 2px solid var(--uvaco-primary);
+    color: var(--uvaco-text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    padding: 1rem 0.75rem;
+}
+
+.table-custom tbody td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.rank-number {
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.rank-top10 {
+    background: var(--uvaco-gradient-gold);
+    color: #000000;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+}
+
+.rank-pro-partner {
+    background: var(--uvaco-gradient-primary);
+    color: #ffffff;
+    border: 2px solid var(--uvaco-accent);
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+}
+
+.dataTables_wrapper .dataTables_paginate .page-item .page-link {
+    background-color: var(--uvaco-bg-card);
+    border-color: var(--uvaco-border);
+    color: var(--uvaco-text-main);
+}
+
+.dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
+    background: var(--uvaco-gradient-primary);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.dataTables_filter input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--uvaco-border);
+    color: var(--uvaco-text-main) !important;
+    border-radius: 50rem;
+    padding: 0.375rem 1rem;
+}
+
+.dataTables_filter input:focus {
+    border-color: var(--uvaco-primary);
+    outline: none;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+
+/* 複製成功浮動通知 (Toast) */
+.toast-container-custom {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1080;
+}

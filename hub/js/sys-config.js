@@ -74,9 +74,9 @@ async function fetchAllConfigData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步全域配置資料庫...', '讀取業績日曆、全域參數與稅務健保...');
     try {
         const [rawCal, rawGlobal, rawTax] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.PERF_CAL).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.GLOBAL_CFG).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.FIN, SHEET_NAMES.FIN_TAX).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.PERF_CAL).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.GLOBAL_CFG).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.FIN, SHEET_NAMES.FIN_TAX).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         appState.perfCalendars = parsePerfCalRows(rawCal);
@@ -580,15 +580,15 @@ function deleteTaxCfg(configId) {
 // ==========================================================================
 async function runModulesHealthCheck() {
     const targets = [
-        { key: 'PRD (01_產品)', id: APP_CONFIG.SHEETS.PRD, tab: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS },
-        { key: 'TRN (02_培訓)', id: APP_CONFIG.SHEETS.TRN, tab: APP_CONFIG.SHEET_NAMES.TRN.ANNOUNCEMENTS },
-        { key: 'PSI (03_進銷存)', id: APP_CONFIG.SHEETS.PSI, tab: APP_CONFIG.SHEET_NAMES.PSI.WAREHOUSES },
-        { key: 'ORG (04_組織)', id: APP_CONFIG.SHEETS.ORG, tab: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS },
-        { key: 'CRM (05_客戶)', id: APP_CONFIG.SHEETS.CRM, tab: APP_CONFIG.SHEET_NAMES.CRM.CUSTOMERS },
+        { key: 'PSN (01_人員)', id: APP_CONFIG.SHEETS.PSN, tab: APP_CONFIG.SHEET_NAMES.PSN.PERSON },
+        { key: 'ORG (02_組織)', id: APP_CONFIG.SHEETS.ORG, tab: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS },
+        { key: 'CRM (03_客戶)', id: APP_CONFIG.SHEETS.CRM, tab: APP_CONFIG.SHEET_NAMES.CRM.CUSTOMERS },
+        { key: 'PRD (04_產品)', id: APP_CONFIG.SHEETS.PRD, tab: APP_CONFIG.SHEET_NAMES.PRD.PRODUCTS },
+        { key: 'PSI (05_進銷存)', id: APP_CONFIG.SHEETS.PSI, tab: APP_CONFIG.SHEET_NAMES.PSI.WAREHOUSES },
         { key: 'FIN (06_財務)', id: APP_CONFIG.SHEETS.FIN, tab: APP_CONFIG.SHEET_NAMES.FIN.TAX_CONFIGS },
-        { key: 'SYS (07_系統)', id: APP_CONFIG.SHEETS.SYS, tab: APP_CONFIG.SHEET_NAMES.SYS.MENUS },
-        { key: 'MY (08_馬來西亞)', id: APP_CONFIG.SHEETS.MY, tab: APP_CONFIG.SHEET_NAMES.MY.TRIPS },
-        { key: 'PSN (09_人員)', id: APP_CONFIG.SHEETS.PSN, tab: APP_CONFIG.SHEET_NAMES.PSN.PERSON }
+        { key: 'RES (07_資源)', id: APP_CONFIG.SHEETS.RES, tab: APP_CONFIG.SHEET_NAMES.RES.ANNOUNCEMENTS },
+        { key: 'SYS (08_系統)', id: APP_CONFIG.SHEETS.SYS, tab: APP_CONFIG.SHEET_NAMES.SYS.MENUS },
+        { key: 'MY (馬來西亞)', id: APP_CONFIG.SHEETS.MY, tab: APP_CONFIG.SHEET_NAMES.MY.TRIPS }
     ];
 
     const $btn = $('#btnRunHealthProbe').prop('disabled', true);

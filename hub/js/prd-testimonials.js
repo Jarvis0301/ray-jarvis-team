@@ -116,11 +116,11 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步見證資料庫...', '讀取見證主檔、關連產品、見證圖片與合規詞庫...');
     try {
         const [rawTestimonials, rawRels, rawImages, rawProducts, rawKeywords] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIALS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIAL_RELS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIAL_IMAGES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.COMPLIANCE_KEYWORDS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIALS).catch(err => { console.warn('[prd-testimonials] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIAL_RELS).catch(err => { console.warn('[prd-testimonials] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TESTIMONIAL_IMAGES).catch(err => { console.warn('[prd-testimonials] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(err => { console.warn('[prd-testimonials] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.COMPLIANCE_KEYWORDS).catch(err => { console.warn('[prd-testimonials] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         appState.products = parseProductsTable(rawProducts);
@@ -782,8 +782,8 @@ async function executeSaveTestimonial(mode, testimonialId, status) {
         AppLoading.show('儲存中...', '正在寫入《見證主檔》、《見證關連》與《見證圖片》...');
         if (mode === 'UPDATE') {
             await SheetAdapter.updateRow(SHEET_NAMES.TESTIMONIALS, testimonialId, rowData, GAS_DEPLOY_ID.PRD, { silent: true });
-            await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_RELS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
-            await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
+            await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_RELS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
+            await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.TESTIMONIALS, testimonialId, rowData, GAS_DEPLOY_ID.PRD, { silent: true });
         }
@@ -812,8 +812,8 @@ function deleteTestimonial(testimonialId) {
             try {
                 AppLoading.show('刪除中...', `正在移除 ${testimonialId}`);
                 await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIALS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true });
-                await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_RELS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
-                await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(() => {});
+                await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_RELS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
+                await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
                 AppToast.success('已刪除該筆見證案例');
                 await fetchGoogleSheetsData();
             } catch (err) {

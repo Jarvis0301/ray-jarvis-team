@@ -1,0 +1,333 @@
+/* hub/css/tool-formatter.css */
+:root {
+    --uvaco-primary: #8b5cf6;
+    --uvaco-primary-hover: #7c3aed;
+    --uvaco-primary-light: rgba(139, 92, 246, 0.15);
+    --uvaco-secondary: #c084fc;
+    --uvaco-accent: #f472b6;
+    --uvaco-accent-hover: #ec4899;
+    --uvaco-bg-body: #090514;
+    --uvaco-bg-surface: #130924;
+    --uvaco-bg-surface-hover: #1c0f35;
+    --uvaco-bg-glass: rgba(19, 9, 36, 0.75);
+    --uvaco-border: rgba(139, 92, 246, 0.25);
+    --uvaco-border-glow: rgba(192, 132, 252, 0.4);
+    --uvaco-text-main: #f3e8ff;
+    --uvaco-text-muted: #9e8eb3;
+    --line-green: #06c755;
+    --line-bubble-bg: #85e25a;
+    --line-bg: #8c9cad;
+}
+
+body {
+    background-color: var(--uvaco-bg-body);
+    color: var(--uvaco-text-main);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    overflow-x: hidden;
+}
+
+/* 霓光捲動條 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--uvaco-bg-body);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--uvaco-border);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--uvaco-primary);
+}
+
+/* 頂部戰術標題卡 */
+.workspace-hero {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(244, 114, 182, 0.05) 100%);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    backdrop-filter: blur(12px);
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* 核心工作艙卡片 */
+.studio-panel {
+    background: var(--uvaco-bg-surface);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.studio-panel:hover {
+    border-color: var(--uvaco-border-glow);
+    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.15);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--uvaco-border);
+    padding-bottom: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.panel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--uvaco-secondary);
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* 編輯區域核心 */
+.editor-container {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-textarea {
+    width: 100%;
+    flex: 1;
+    min-height: 480px;
+    background-color: rgba(9, 5, 20, 0.85);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 12px;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    padding: 1rem;
+    resize: vertical;
+    transition: all 0.2s ease;
+}
+.main-textarea:focus {
+    outline: none;
+    border-color: var(--uvaco-secondary);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+    background-color: rgba(9, 5, 20, 0.95);
+}
+
+/* 工具微按鈕 */
+.btn-action-tool {
+    background: rgba(139, 92, 246, 0.12);
+    color: var(--uvaco-text-main);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 8px;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.825rem;
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+}
+.btn-action-tool:hover {
+    background: var(--uvaco-primary);
+    color: #ffffff;
+    border-color: var(--uvaco-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+.btn-action-tool:active {
+    transform: translateY(0);
+}
+
+.btn-cta-glow {
+    background: linear-gradient(135deg, var(--uvaco-primary) 0%, var(--uvaco-accent) 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    padding: 0.6rem 1.25rem;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+    transition: all 0.25s ease;
+}
+.btn-cta-glow:hover {
+    box-shadow: 0 6px 20px rgba(244, 114, 182, 0.5);
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+/* 符號與模板標籤徽章 */
+.chip-glyph {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--uvaco-border);
+    color: var(--uvaco-text-main);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-block;
+    margin: 0.2rem;
+    text-align: center;
+}
+.chip-glyph:hover {
+    background: var(--uvaco-accent);
+    color: #ffffff;
+    border-color: var(--uvaco-accent);
+    transform: scale(1.1);
+}
+
+.template-card {
+    background: rgba(9, 5, 20, 0.6);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 0.6rem;
+}
+.template-card:hover {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: var(--uvaco-secondary);
+    transform: translateX(3px);
+}
+
+/* 統計指標膠囊 */
+.stat-badge {
+    background: rgba(9, 5, 20, 0.7);
+    border: 1px solid var(--uvaco-border);
+    border-radius: 8px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--uvaco-secondary);
+}
+
+/* 擬真預覽模擬艙 (LINE / FB) */
+.preview-phone-frame {
+    background: #1e1e24;
+    border: 4px solid #2d2d38;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 520px;
+}
+
+.preview-phone-header {
+    background: #18181f;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.line-screen {
+    background: var(--line-bg);
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.line-message-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.line-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2c3e50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.line-bubble {
+    background-color: var(--line-bubble-bg);
+    color: #111111;
+    border-radius: 14px;
+    border-top-left-radius: 3px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    max-width: 85%;
+    word-break: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    position: relative;
+}
+
+.social-card-screen {
+    background: #18191a;
+    color: #e4e6eb;
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+}
+.social-post-box {
+    background: #242526;
+    border-radius: 12px;
+    padding: 1rem;
+    border: 1px solid #3a3b3c;
+    white-space: pre-wrap;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* 違規詞警告標籤 */
+.compliance-alert-pill {
+    background: rgba(251, 113, 133, 0.15);
+    border: 1px solid #fb7185;
+    color: #fb7185;
+    border-radius: 6px;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    margin: 0.15rem;
+}
+
+/* 複製成功微互動 Toast */
+.toast-notification {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.toast-notification.show {
+    transform: translateY(0);
+    opacity: 1;
+}

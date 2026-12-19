@@ -187,8 +187,8 @@ function populateDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filterTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modalTrip.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filterTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modalTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -204,7 +204,7 @@ function populateDropdowns() {
     const $ch = $('#filterChannel');
     const prev = $ch.val() || 'ALL';
     $ch.html('<option value="ALL">全部渠道</option>');
-    Array.from(channels).sort().forEach(c => $ch.append(`<option value="${c}">${c}</option>`));
+    Array.from(channels).sort().forEach(c => $ch.append(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
     if (prev !== 'ALL' && channels.has(prev)) $ch.val(prev);
 }
 
@@ -248,7 +248,8 @@ function copyText(text, label = '內容') {
     if (!text) return;
     navigator.clipboard.writeText(text).then(() => {
         AppToast.success(`已複製${label}：${text}`);
-    }).catch(() => {
+    }).catch(err => {
+        console.warn('[MY] 剪貼簿複製失敗:', err);
         AppToast.info(`${label}：${text}`);
     });
 }
@@ -307,7 +308,8 @@ function renderGrid(list) {
         const subtitle = (h.custom_name && h.official_name) ? h.official_name : '';
         const payBadge = UIBadges.my.paymentStatus(h.payment_status);
         const tripDisplay = EntityResolver.trip(h.trip_id, appState.trips, 1);
-        const navUrl = h.maps_url || (h.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.address)}` : '');
+        const rawNavUrl = h.maps_url || (h.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.address)}` : '');
+        const navUrl = sanitizeUrl(rawNavUrl, '');
 
         $container.append(`
             <div class="col-12 col-md-6 col-xl-4">
@@ -315,40 +317,40 @@ function renderGrid(list) {
                     <div class="card-body d-flex flex-column justify-content-between gap-2">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge badge-primary-subtle">${h.booking_channel || '訂房'}</span>
+                                <span class="badge badge-primary-subtle">${escapeHtml(h.booking_channel || '訂房')}</span>
                                 ${payBadge}
                             </div>
 
-                            <h5 class="fw-bold text-white mb-1">${title}</h5>
-                            ${subtitle ? `<div class="small text-secondary mb-2">${subtitle}</div>` : ''}
+                            <h5 class="fw-bold text-white mb-1">${escapeHtml(title)}</h5>
+                            ${subtitle ? `<div class="small text-secondary mb-2">${escapeHtml(subtitle)}</div>` : ''}
 
                             <div class="small font-monospace text-cyan mb-2">
                                 <i class="fa-solid fa-calendar-check me-1"></i>
-                                ${formatDateDisplay(h.check_in_date)} ～ ${formatDateDisplay(h.check_out_date)}
+                                ${escapeHtml(formatDateDisplay(h.check_in_date))} ～ ${escapeHtml(formatDateDisplay(h.check_out_date))}
                                 ${h.nights ? `<span class="text-light">（${h.nights} 晚）</span>` : ''}
                             </div>
 
                             ${h.booking_ref ? `
                                 <div class="small mb-1">
                                     <span class="text-secondary">單號：</span>
-                                    <span class="text-info font-monospace copy-chip" onclick="copyText('${h.booking_ref}', '訂房單號')">
-                                        ${h.booking_ref} <i class="fa-regular fa-copy"></i>
+                                    <span class="text-info font-monospace copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.booking_ref))}, '訂房單號')">
+                                        ${escapeHtml(h.booking_ref)} <i class="fa-regular fa-copy"></i>
                                     </span>
                                 </div>
                             ` : ''}
 
                             ${h.address ? `
                                 <div class="small text-secondary mb-2">
-                                    <i class="fa-solid fa-location-dot text-accent me-1"></i>${h.address}
+                                    <i class="fa-solid fa-location-dot text-accent me-1"></i>${escapeHtml(h.address)}
                                 </div>
                             ` : ''}
 
                             ${(h.wifi_ssid || h.wifi_password) ? `
                                 <div class="hotel-wifi-box mb-2">
-                                    <span><i class="fa-solid fa-wifi text-info me-1"></i>${h.wifi_ssid || 'Wi-Fi'}</span>
+                                    <span><i class="fa-solid fa-wifi text-info me-1"></i>${escapeHtml(h.wifi_ssid || 'Wi-Fi')}</span>
                                     ${h.wifi_password ? `
-                                        <span class="text-info font-monospace copy-chip" onclick="copyText('${h.wifi_password}', 'Wi-Fi 密碼')">
-                                            密碼：${h.wifi_password} <i class="fa-regular fa-copy"></i>
+                                        <span class="text-info font-monospace copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.wifi_password))}, 'Wi-Fi 密碼')">
+                                            密碼：${escapeHtml(h.wifi_password)} <i class="fa-regular fa-copy"></i>
                                         </span>
                                     ` : ''}
                                 </div>
@@ -361,21 +363,21 @@ function renderGrid(list) {
                                 </div>
                             ` : ''}
 
-                            ${h.remarks ? `<div class="small text-warning-emphasis mt-1">${h.remarks}</div>` : ''}
+                            ${h.remarks ? `<div class="small text-warning-emphasis mt-1">${escapeHtml(h.remarks)}</div>` : ''}
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary">
                             <div class="d-flex gap-1 align-items-center">
                                 ${navUrl ? `
-                                    <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm py-1 px-2">
+                                    <a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm py-1 px-2">
                                         <i class="fa-solid fa-location-arrow me-1"></i>導航
                                     </a>
                                 ` : ''}
-                                <span class="small text-secondary text-truncate" style="max-width: 140px;">${tripDisplay}</span>
+                                <span class="small text-secondary text-truncate" style="max-width: 140px;">${escapeHtml(tripDisplay)}</span>
                             </div>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal('${h.hotel_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -389,18 +391,18 @@ function renderDataTable(list) {
     const formatted = list.map(h => ({
         name: `
             <div>
-                <div class="fw-bold text-white">${h.custom_name || h.official_name}</div>
-                <div class="small text-secondary">${EntityResolver.trip(h.trip_id, appState.trips, 1)} · ${h.hotel_id}</div>
+                <div class="fw-bold text-white">${escapeHtml(h.custom_name || h.official_name)}</div>
+                <div class="small text-secondary">${escapeHtml(EntityResolver.trip(h.trip_id, appState.trips, 1))} · ${escapeHtml(h.hotel_id)}</div>
             </div>
         `,
         channel: `
             <div class="small">
-                <div><span class="badge badge-primary-subtle">${h.booking_channel || '-'}</span></div>
-                <div class="font-monospace text-info mt-1">${h.booking_ref || '-'}</div>
+                <div><span class="badge badge-primary-subtle">${escapeHtml(h.booking_channel || '-')}</span></div>
+                <div class="font-monospace text-info mt-1">${escapeHtml(h.booking_ref || '-')}</div>
             </div>
         `,
-        dates: `<span class="small font-monospace">${formatDateDisplay(h.check_in_date)} ～ ${formatDateDisplay(h.check_out_date)}</span>`,
-        room: `<span class="small">${h.room_type || '-'} / ${h.room_count || 1} 間 / ${h.nights || '-'} 晚</span>`,
+        dates: `<span class="small font-monospace">${escapeHtml(formatDateDisplay(h.check_in_date))} ～ ${escapeHtml(formatDateDisplay(h.check_out_date))}</span>`,
+        room: `<span class="small">${escapeHtml(h.room_type || '-')} / ${h.room_count || 1} 間 / ${h.nights || '-'} 晚</span>`,
         cost: `
             <div class="small font-monospace">
                 <div class="text-yellow">${formatCurrency(h.cost_myr, 'MYR')}</div>
@@ -410,8 +412,8 @@ function renderDataTable(list) {
         status: UIBadges.my.paymentStatus(h.payment_status),
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal('${h.hotel_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem('${h.hotel_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -583,7 +585,7 @@ async function saveHotelItem() {
 async function deleteHotelItem(hotelId) {
     const h = appState.hotels.find(item => item.hotel_id === hotelId);
     if (!h) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除住宿「${h.custom_name || h.official_name}」（${h.hotel_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除住宿「${escapeHtml(h.custom_name || h.official_name)}」（${escapeHtml(h.hotel_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -593,6 +595,7 @@ async function deleteHotelItem(hotelId) {
         refreshView();
         AppToast.success('已刪除旅店住宿');
     } catch (err) {
+        console.warn('[MY] 刪除旅店住宿失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

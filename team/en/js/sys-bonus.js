@@ -108,12 +108,12 @@ function renderAllBonusCalculations(currency = 'TWD') {
     const fmtMo = (val) => isEn ? `${fmt(val)} / Month` : `${fmt(val)} / 月`;
     const fmtYr = (val) => isEn ? `${fmt(val)} / Year` : `${fmt(val)} / 年`;
 
-    // 3. 例算一：兼差型數據推算 (合格經理)
+    // 3. 例算一：兼差型資料推算 (合格經理)
     const c1Personal = SysCalc.multiply(SysCalc.multiply(400, 0.20, 4), pv, 2); // 個人自購: 400 × 20% × PV
     const c1GroupDiff = SysCalc.multiply(SysCalc.multiply(2800, 0.10, 4), pv, 2); // 小組階差: 2,800 × 10% × PV
     const c1BaseTotal = SysCalc.add(SysCalc.add(c1Personal, c1GroupDiff), dualBonus);
 
-    // 4. 例算二：專職型數據推算 (珍珠經理)
+    // 4. 例算二：專職型資料推算 (珍珠經理)
     // 領導獎金: 3,200 SV × 13 位合格經理 × 6% × 點值 0.70 × PV
     const c2Leadership = SysCalc.multiply(SysCalc.multiply(SysCalc.multiply(41600, 0.06, 4), pointVal, 4), pv, 2);
     // 珍鑽分紅: 7 條實動合格線 (台灣約 6,000 元/線，馬幣依匯率或定額折算)
@@ -131,7 +131,7 @@ function renderAllBonusCalculations(currency = 'TWD') {
     c2Total = SysCalc.add(c2Total, c2Travel);
     c2Total = SysCalc.add(c2Total, c2Excellence);
 
-    // 5. 例算三：事業發展型數據推算 (藍鑽經理)
+    // 5. 例算三：事業發展型資料推算 (藍鑽經理)
     // 領導獎金: 3,200 SV × 22 位合格經理 × 6% × 點值 0.70 × PV
     const c3Leadership = SysCalc.multiply(SysCalc.multiply(SysCalc.multiply(70400, 0.06, 4), pointVal, 4), pv, 2);
     const c3PearlDiv = SysCalc.multiply(10, perLineDiv, 2);

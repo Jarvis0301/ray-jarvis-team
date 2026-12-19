@@ -84,15 +84,15 @@ async function loadHomeDashboardData() {
             resourceRows,
             monthlyPerfRows
         ] = await Promise.all([
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RANKS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.SYS, APP_CONFIG.SHEET_NAMES.SYS.PERMISSIONS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.ANNOUNCEMENTS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.EVENTS).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.RESOURCES).catch(() => []),
-            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.MONTHLY_PERFS).catch(() => [])
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.PARTNERS).catch(err => { console.warn('[PORTAL] 載入夥伴主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RANKS).catch(err => { console.warn('[PORTAL] 載入職級主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.PSN, APP_CONFIG.SHEET_NAMES.PSN.PERSON).catch(err => { console.warn('[PORTAL] 載入人員主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.RELATIONS).catch(err => { console.warn('[PORTAL] 載入組織關聯失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.SYS, APP_CONFIG.SHEET_NAMES.SYS.PERMISSIONS).catch(err => { console.warn('[PORTAL] 載入權限設定失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.ANNOUNCEMENTS).catch(err => { console.warn('[PORTAL] 載入公告資料失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.EVENTS).catch(err => { console.warn('[PORTAL] 載入活動資料失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.RES, APP_CONFIG.SHEET_NAMES.RES.RESOURCES).catch(err => { console.warn('[PORTAL] 載入雲端資源失敗:', err); return []; }),
+            fetchGoogleSheetCsv(APP_CONFIG.SHEETS.ORG, APP_CONFIG.SHEET_NAMES.ORG.MONTHLY_PERFS).catch(err => { console.warn('[PORTAL] 載入月績效資料失敗:', err); return []; })
         ]);
 
         const ranksMap = buildHomeRanksMap(ranksRows);
@@ -548,10 +548,10 @@ function renderPersonalSummary() {
     $('#personalSummaryName').text(displayName);
 
     if (self) {
-        const marketBadge = `<span class="badge badge-secondary-subtle">${escapeHomeHtml(self.countryCode)}</span>`;
-        const currentBadge = `<span class="badge badge-info-subtle">目前：${escapeHomeHtml(self.rankName)}</span>`;
+        const marketBadge = `<span class="badge badge-secondary-subtle">${escapeHtml(self.countryCode)}</span>`;
+        const currentBadge = `<span class="badge badge-info-subtle">目前：${escapeHtml(self.rankName)}</span>`;
         const highestBadge = (self.highestRankName && self.highestRankName !== self.rankName)
-            ? `<span class="badge badge-warning-subtle">最高：${escapeHomeHtml(self.highestRankName)}</span>`
+            ? `<span class="badge badge-warning-subtle">最高：${escapeHtml(self.highestRankName)}</span>`
             : '';
         $('#personalRankBadges').html(`${marketBadge}${currentBadge}${highestBadge}`);
     } else {
@@ -737,7 +737,7 @@ function renderAnnouncementsTable() {
                 width: '90px',
                 render: function (val) {
                     const meta = HOME_ANNOUNCEMENT_CATEGORY_MAP[val] || { label: val || '其他', badgeCls: 'badge-secondary-subtle' };
-                    return `<span class="badge ${meta.badgeCls}">${escapeHomeHtml(meta.label)}</span>`;
+                    return `<span class="badge ${meta.badgeCls}">${escapeHtml(meta.label)}</span>`;
                 }
             },
             {
@@ -755,13 +755,13 @@ function renderAnnouncementsTable() {
                 width: '320px',
                 render: function (val, type, row) {
                     const pinBadge = row.isPinned ? '<span class="badge badge-warning-subtle me-1"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>' : '';
-                    return `<div class="cell-wrap">${pinBadge}${escapeHomeHtml(val)}</div>`;
+                    return `<div class="cell-wrap">${pinBadge}${escapeHtml(val)}</div>`;
                 }
             },
             {
                 data: 'date',
                 width: '105px',
-                render: val => `<span class="text-secondary small">${escapeHomeHtml(val)}</span>`
+                render: val => `<span class="text-secondary small">${escapeHtml(val)}</span>`
             },
             {
                 data: 'announcementId',
@@ -770,7 +770,7 @@ function renderAnnouncementsTable() {
                 className: 'text-end',
                 render: function (id) {
                     return `<div class="d-flex align-items-center justify-content-end gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-view-announcement" data-id="${escapeHomeHtml(id)}" title="檢視詳情">
+                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-view-announcement" data-id="${escapeHtml(id)}" title="檢視詳情">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>`;
@@ -796,15 +796,15 @@ function renderUpcomingEventsList() {
     }
 
     const html = items.map(ev => {
-        const dateText = ev.startTime ? escapeHomeHtml(ev.startTime.replace('T', ' ')) : '時間待定';
-        const speakerText = ev.speaker ? ` · 主講：${escapeHomeHtml(ev.speaker)}` : '';
+        const dateText = ev.startTime ? escapeHtml(ev.startTime.replace('T', ' ')) : '時間待定';
+        const speakerText = ev.speaker ? ` · 主講：${escapeHtml(ev.speaker)}` : '';
         return `
             <a href="brd-calendar.html" class="home-event-item text-decoration-none d-block">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                    <span class="badge badge-info-subtle">${escapeHomeHtml(ev.type)}</span>
-                    <span class="badge badge-secondary-subtle">${escapeHomeHtml(ev.location)}</span>
+                    <span class="badge badge-info-subtle">${escapeHtml(ev.type)}</span>
+                    <span class="badge badge-secondary-subtle">${escapeHtml(ev.location)}</span>
                 </div>
-                <div class="fw-semibold text-light small mb-1">${escapeHomeHtml(ev.title)}</div>
+                <div class="fw-semibold text-light small mb-1">${escapeHtml(ev.title)}</div>
                 <div class="text-secondary small"><i class="fa-regular fa-clock me-1"></i>${dateText}${speakerText}</div>
             </a>
         `;
@@ -826,21 +826,30 @@ function openAnnouncementDetailModal(announcementId) {
         : '<span class="badge badge-info-subtle">團隊自營</span>';
     const pinBadge = item.isPinned ? '<span class="badge badge-warning-subtle"><i class="fa-solid fa-thumbtack me-1"></i>置頂</span>' : '';
 
-    $('#modalHomeAnnouncementBadges').html(`<span class="badge ${catMeta.badgeCls}">${escapeHomeHtml(catMeta.label)}</span>${unitBadge}${pinBadge}`);
+    $('#modalHomeAnnouncementBadges').html(`<span class="badge ${catMeta.badgeCls}">${escapeHtml(catMeta.label)}</span>${unitBadge}${pinBadge}`);
     $('#modalHomeAnnouncementTitle').text(item.title);
 
-    if (item.coverImageUrl) {
-        $('#modalHomeAnnouncementCover').attr('src', item.coverImageUrl);
+    const rawCover = String(item.coverImageUrl || '').trim();
+    const safeCoverUrl = (/^(?:\.\.?\/|\/(?!\/)|assets\/)/.test(rawCover) && !/[\u0000-\u001F\u007F\\]/.test(rawCover))
+        ? rawCover
+        : sanitizeUrl(rawCover, '');
+    if (safeCoverUrl) {
+        $('#modalHomeAnnouncementCover').attr('src', safeCoverUrl);
         $('#modalHomeAnnouncementCoverWrap').removeClass('d-none');
     } else {
+        $('#modalHomeAnnouncementCover').attr('src', '');
         $('#modalHomeAnnouncementCoverWrap').addClass('d-none');
     }
 
-    const bodyHtml = item.contentHtml || `<p class="mb-0">${escapeHomeHtml(item.summary || '請前往公告總覽頁查看完整說明。')}</p>`;
+    const bodyText = item.contentHtml || item.summary || '請前往公告總覽頁查看完整說明。';
+    const bodyHtml = `<p class="mb-0" style="white-space: pre-wrap;">${escapeHtml(bodyText)}</p>`;
     $('#modalHomeAnnouncementBody').html(bodyHtml);
 
-    const targetHref = (item.linkUrl && item.linkUrl !== '#') ? item.linkUrl : 'brd-announcements.html';
-    const isExternal = /^https?:\/\//i.test(targetHref);
+    const rawLink = (item.linkUrl && item.linkUrl !== '#') ? String(item.linkUrl).trim() : '';
+    const safeExternalLink = sanitizeUrl(rawLink, '');
+    const isSafeLocalLink = Boolean(rawLink) && !/[\u0000-\u001F\u007F\\]/.test(rawLink) && !rawLink.startsWith('//') && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(rawLink);
+    const targetHref = safeExternalLink || (isSafeLocalLink ? rawLink : 'brd-announcements.html');
+    const isExternal = Boolean(safeExternalLink && /^https?:\/\//i.test(safeExternalLink));
     $('#modalHomeAnnouncementLink')
         .attr('href', targetHref)
         .attr('target', isExternal ? '_blank' : '_self')
@@ -850,13 +859,4 @@ function openAnnouncementDetailModal(announcementId) {
     if (modalEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
-}
-
-function escapeHomeHtml(str) {
-    return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }

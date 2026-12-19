@@ -197,8 +197,8 @@ function populateTripDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filter.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modal.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filter.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modal.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -270,23 +270,23 @@ function renderDataTable(list) {
     const formatted = list.map(e => ({
         date: `
             <div class="small">
-                <div class="font-monospace text-white">${formatDateDisplay(e.expense_date)} ${e.expense_time || ''}</div>
-                <div class="text-secondary">${EntityResolver.trip(e.trip_id, appState.trips, 1)}</div>
+                <div class="font-monospace text-white">${escapeHtml(formatDateDisplay(e.expense_date))} ${escapeHtml(e.expense_time || '')}</div>
+                <div class="text-secondary">${escapeHtml(EntityResolver.trip(e.trip_id, appState.trips, 1))}</div>
             </div>
         `,
         item: `
             <div class="cell-wrap">
-                <span class="badge badge-primary-subtle me-1">${e.category}</span>
-                <strong class="text-white">${e.description}</strong>
-                ${e.memo ? `<div class="small text-secondary">${e.memo}</div>` : ''}
+                <span class="badge badge-primary-subtle me-1">${escapeHtml(e.category)}</span>
+                <strong class="text-white">${escapeHtml(e.description)}</strong>
+                ${e.memo ? `<div class="small text-secondary">${escapeHtml(e.memo)}</div>` : ''}
             </div>
         `,
         orig: `<span class="font-monospace text-yellow">${formatCurrency(e.amount_original, e.currency)}</span>`,
         twd: `<span class="font-monospace fw-bold text-cyan">${formatCurrency(e.amount_twd, 'TWD')}</span>`,
         payer: `
             <div class="small">
-                <div class="text-light fw-bold">${e.payer_name || '-'}</div>
-                <div class="text-secondary">${e.payment_method || '-'}</div>
+                <div class="text-light fw-bold">${escapeHtml(e.payer_name || '-')}</div>
+                <div class="text-secondary">${escapeHtml(e.payment_method || '-')}</div>
             </div>
         `,
         split: `
@@ -296,14 +296,14 @@ function renderDataTable(list) {
             </div>
         `,
         reconciled: `
-            <span style="cursor:pointer;" onclick="toggleReconciled('${e.expense_id}')">
+            <span style="cursor:pointer;" onclick="toggleReconciled(${escapeHtml(JSON.stringify(e.expense_id))})">
                 ${UIBadges.common.boolean(e.is_reconciled === 'Y', '已結清', '未結清')}
             </span>
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditExpenseModal('${e.expense_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem('${e.expense_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openEditExpenseModal(${escapeHtml(JSON.stringify(e.expense_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem(${escapeHtml(JSON.stringify(e.expense_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -383,6 +383,7 @@ async function toggleReconciled(expenseId) {
         refreshView();
         AppToast.success(nextVal === 'Y' ? '已標記為對帳結清' : '已恢復為未結清');
     } catch (err) {
+        console.warn('[MY] 切換對帳狀態失敗:', err);
         AppToast.error(`更新失敗：${err.message}`);
     }
 }
@@ -512,7 +513,7 @@ async function saveExpenseItem() {
 async function deleteExpenseItem(expenseId) {
     const e = appState.expenses.find(item => item.expense_id === expenseId);
     if (!e) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除費用「${e.description}」（${e.expense_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除費用「${escapeHtml(e.description)}」（${escapeHtml(e.expense_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -521,6 +522,7 @@ async function deleteExpenseItem(expenseId) {
         refreshView();
         AppToast.success('已刪除差旅費用');
     } catch (err) {
+        console.warn('[MY] 刪除差旅費用失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

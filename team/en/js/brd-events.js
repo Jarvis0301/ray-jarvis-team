@@ -417,11 +417,15 @@ function createEventCardHtml(item, index) {
     if (item.isExpired) {
         actionBtnHtml = `<div class="btn btn-muted w-100"><i class="fa-solid fa-lock me-1"></i>Event Ended</div>`;
     } else {
-        const mainBtn = (item.regUrl && item.regUrl.trim() !== '')
-            ? `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>Register Online</a>`
+        const rawRegUrl = (item.regUrl || '').trim();
+        const safeRegUrl = typeof sanitizeUrl === 'function'
+            ? sanitizeUrl(rawRegUrl, '')
+            : (/^https?:\/\//i.test(rawRegUrl) ? rawRegUrl : '');
+        const mainBtn = safeRegUrl
+            ? `<a href="${escapeHtml(safeRegUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>Register Online</a>`
             : `<div class="btn btn-secondary w-100"><i class="fa-solid fa-circle-info me-1"></i>Walk-in / Contact Us</div>`;
 
-        const copyLabel = (item.regUrl && item.regUrl.trim() !== '') ? 'Copy Reg Link' : 'Copy Event Info';
+        const copyLabel = safeRegUrl ? 'Copy Reg Link' : 'Copy Event Info';
         const copyBtn = `<button type="button" class="btn btn-outline-info btn-copy-event" data-event-index="${index}"><i class="fa-regular fa-copy me-1"></i>${copyLabel}</button>`;
 
         actionBtnHtml = `${mainBtn}${copyBtn}`;
@@ -442,11 +446,14 @@ function createEventCardHtml(item, index) {
         ? `<div class="info-item"><i class="fa-solid fa-building me-1"></i><div>Venue: <span class="highlight">${item.venue}</span></div></div>`
         : '';
 
-    const isMeetLink = /^https?:\/\//i.test(item.address);
-    const addressHtml = item.address
-        ? (isMeetLink
-            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>Meeting Link: <a href="${item.address}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${item.address}</a></div></div>`
-            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>Address: <span class="highlight">${item.address}</span></div></div>`)
+    const rawAddr = (item.address || '').trim();
+    const safeMeetUrl = typeof sanitizeUrl === 'function'
+        ? sanitizeUrl(rawAddr, '')
+        : (/^https?:\/\//i.test(rawAddr) ? rawAddr : '');
+    const addressHtml = rawAddr
+        ? (safeMeetUrl
+            ? `<div class="info-item"><i class="fa-solid fa-link me-1"></i><div>Meeting Link: <a href="${escapeHtml(safeMeetUrl)}" target="_blank" rel="noopener noreferrer" class="link-info text-decoration-underline">${escapeHtml(safeMeetUrl)}</a></div></div>`
+            : `<div class="info-item"><i class="fa-solid fa-map-pin me-1"></i><div>Address: <span class="highlight">${escapeHtml(rawAddr)}</span></div></div>`)
         : '';
 
     const speakerHtml = item.speaker

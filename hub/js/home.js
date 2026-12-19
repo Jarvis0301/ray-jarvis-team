@@ -250,6 +250,14 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步核心戰情資料...', '載入中...');
 
     try {
+        const failedSheets = [];
+        const safeFetch = (sheetId, sheetName) =>
+            fetchGoogleSheetCsv(sheetId, sheetName).catch(err => {
+                console.warn(`[HOME] 讀取工作表 ${sheetName} 失敗:`, err);
+                failedSheets.push(sheetName);
+                return [];
+            });
+
         const [
             rawPersons,
             rawPartners,
@@ -268,23 +276,27 @@ async function fetchGoogleSheetsData() {
             rawTrips,
             rawPreparations
         ] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSON).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FOLLOW_LOGS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.INTERACTIONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.WAREHOUSES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.INBOUND_ORDERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.OUTBOUND_ORDERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.ALERTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.FIN, SHEET_NAMES.BONUS_PAYOUTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.ANNOUNCEMENTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.MY, SHEET_NAMES.TRIPS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.MY, SHEET_NAMES.PREPARATIONS).catch(() => [])
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSON),
+            safeFetch(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS),
+            safeFetch(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS),
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.FOLLOW_LOGS),
+            safeFetch(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS),
+            safeFetch(SPREADSHEET_ID.CRM, SHEET_NAMES.INTERACTIONS),
+            safeFetch(SPREADSHEET_ID.PSI, SHEET_NAMES.WAREHOUSES),
+            safeFetch(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS),
+            safeFetch(SPREADSHEET_ID.PSI, SHEET_NAMES.INBOUND_ORDERS),
+            safeFetch(SPREADSHEET_ID.PSI, SHEET_NAMES.OUTBOUND_ORDERS),
+            safeFetch(SPREADSHEET_ID.PSI, SHEET_NAMES.ALERTS),
+            safeFetch(SPREADSHEET_ID.FIN, SHEET_NAMES.BONUS_PAYOUTS),
+            safeFetch(SPREADSHEET_ID.RES, SHEET_NAMES.ANNOUNCEMENTS),
+            safeFetch(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS),
+            safeFetch(SPREADSHEET_ID.MY, SHEET_NAMES.TRIPS),
+            safeFetch(SPREADSHEET_ID.MY, SHEET_NAMES.PREPARATIONS)
         ]);
+
+        if (failedSheets.length > 0 && typeof AppToast !== 'undefined') {
+            AppToast.warning(`部分工作表載入異常（${failedSheets.join('、')}），首頁統計數字可能不完整。`);
+        }
 
         // 解析基礎字典
         appState.personsMap = parsePersonsMap(rawPersons);

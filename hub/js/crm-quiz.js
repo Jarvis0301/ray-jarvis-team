@@ -100,11 +100,11 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步健康問卷與推薦規則...', '載入健康問卷、問卷規則與產品組合...');
     try {
         const [rawAssessments, rawRules, rawBundles, rawPartners, rawPersons] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.HEALTH_ASSESSMENTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.HEALTH_ASSESSMENTS).catch(err => { console.warn('[CRM-Quiz] 讀取健康問卷失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.ASSESSMENT_RULES).catch(err => { console.warn('[CRM-Quiz] 讀取問卷規則失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.BUNDLES).catch(err => { console.warn('[CRM-Quiz] 讀取產品組合失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[CRM-Quiz] 讀取夥伴主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[CRM-Quiz] 讀取個人主檔失敗:', err); return []; })
         ]);
 
         appState.bundles = rawBundles.map(r => ({
@@ -206,7 +206,7 @@ function resolvePartnerName(partnerId) {
 
 function populateDropdowns() {
     const bundleOptions = appState.bundles.map(b =>
-        `<option value="${b.bundle_code}">${b.name_zh} (${b.bundle_code})</option>`
+        `<option value="${escapeHtml(b.bundle_code)}">${escapeHtml(b.name_zh)} (${escapeHtml(b.bundle_code)})</option>`
     ).join('');
 
     $('#formRecommendedBundleCode').html(`<option value="">尚未指定組合</option>${bundleOptions}`);
@@ -214,7 +214,7 @@ function populateDropdowns() {
 
     const partnerOptions = appState.partners.map(p => {
         const name = resolvePartnerName(p.partner_id);
-        return `<option value="${p.partner_id}">${name} (${p.partner_id})</option>`;
+        return `<option value="${escapeHtml(p.partner_id)}">${escapeHtml(name)} (${escapeHtml(p.partner_id)})</option>`;
     }).join('');
     $('#formReferrerPartnerId').html(`<option value="">無指定 / 公開自然流量</option>${partnerOptions}`);
 }
@@ -240,7 +240,7 @@ function getStatusBadge(status) {
         '已轉客戶主檔': '<span class="badge bg-success bg-opacity-25 text-success">已轉客戶主檔</span>',
         '無效名單': '<span class="badge bg-secondary bg-opacity-25 text-secondary">無效名單</span>'
     };
-    return map[status] || `<span class="badge bg-secondary">${status}</span>`;
+    return map[status] || `<span class="badge bg-secondary">${escapeHtml(status)}</span>`;
 }
 
 // ==========================================================================
@@ -283,33 +283,33 @@ function renderAssessmentTiles(list) {
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="font-monospace small text-muted">${a.assessment_id}</span>
+                                <span class="font-monospace small text-muted">${escapeHtml(a.assessment_id)}</span>
                                 ${getStatusBadge(a.lead_status)}
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h5 class="fw-bold text-light mb-0">${a.respondent_name}</h5>
-                                <span class="badge ${scoreClass}">${a.total_score} 分</span>
+                                <h5 class="fw-bold text-light mb-0">${escapeHtml(a.respondent_name)}</h5>
+                                <span class="badge ${scoreClass}">${escapeHtml(a.total_score)} 分</span>
                             </div>
                             <div class="small text-muted mb-2">
-                                <i class="fa-solid fa-phone me-1"></i>${a.phone || '-'}
-                                <span class="ms-2"><i class="fa-brands fa-line me-1"></i>${a.line_id || '-'}</span>
+                                <i class="fa-solid fa-phone me-1"></i>${escapeHtml(a.phone || '-')}
+                                <span class="ms-2"><i class="fa-brands fa-line me-1"></i>${escapeHtml(a.line_id || '-')}</span>
                             </div>
                             <div class="mb-2">
                                 <span class="small text-muted">困擾標籤：</span>
-                                <span class="small text-warning">${a.concern_tags || '無特定標籤'}</span>
+                                <span class="small text-warning">${escapeHtml(a.concern_tags || '無特定標籤')}</span>
                             </div>
                             <div class="assessment-bundle-box p-2 mb-3">
                                 <div class="small text-muted">推薦產品組合</div>
-                                <div class="small fw-bold text-info">${bundleLabel}</div>
+                                <div class="small fw-bold text-info">${escapeHtml(bundleLabel)}</div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
-                            <span class="small text-muted"><i class="fa-solid fa-user-tie me-1"></i>${partnerLabel}</span>
+                            <span class="small text-muted"><i class="fa-solid fa-user-tie me-1"></i>${escapeHtml(partnerLabel)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-outline-warning btn-sm py-0 px-2" onclick="openAssessmentModal('${a.assessment_id}')">
+                                <button class="btn btn-outline-warning btn-sm py-0 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteAssessment('${a.assessment_id}')">
+                                <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -329,21 +329,21 @@ function renderAssessmentsTable(list) {
     list.forEach(a => {
         $tbody.append(`
             <tr>
-                <td class="font-monospace text-info">${a.assessment_id}</td>
+                <td class="font-monospace text-info">${escapeHtml(a.assessment_id)}</td>
                 <td>
-                    <div class="fw-bold text-light">${a.respondent_name}</div>
-                    <div class="small text-muted">${a.phone || '-'} / ${a.line_id || '-'}</div>
+                    <div class="fw-bold text-light">${escapeHtml(a.respondent_name)}</div>
+                    <div class="small text-muted">${escapeHtml(a.phone || '-')} / ${escapeHtml(a.line_id || '-')}</div>
                 </td>
-                <td><span class="fw-bold">${a.total_score}</span></td>
-                <td class="small text-warning"><div class="cell-wrap">${a.concern_tags || '-'}</div></td>
-                <td class="small text-info"><div class="cell-wrap">${resolveBundleName(a.recommended_bundle_code)}</div></td>
-                <td class="small">${resolvePartnerName(a.ref_partner_id)}</td>
+                <td><span class="fw-bold">${escapeHtml(a.total_score)}</span></td>
+                <td class="small text-warning"><div class="cell-wrap">${escapeHtml(a.concern_tags || '-')}</div></td>
+                <td class="small text-info"><div class="cell-wrap">${escapeHtml(resolveBundleName(a.recommended_bundle_code))}</div></td>
+                <td class="small">${escapeHtml(resolvePartnerName(a.ref_partner_id))}</td>
                 <td>${getStatusBadge(a.lead_status)}</td>
-                <td class="small text-muted">${a.created_at || '-'}</td>
+                <td class="small text-muted">${escapeHtml(a.created_at || '-')}</td>
                 <td class="text-end text-nowrap">
                     <div class="d-flex align-items-center justify-content-end gap-1">
-                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openAssessmentModal('${a.assessment_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteAssessment('${a.assessment_id}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </td>
             </tr>
@@ -374,20 +374,20 @@ function renderRulesTable() {
     appState.rules.forEach(r => {
         $tbody.append(`
             <tr>
-                <td><span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25">${r.priority}</span></td>
+                <td><span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25">${escapeHtml(r.priority)}</span></td>
                 <td>
-                    <div class="fw-bold text-light">${r.rule_name}</div>
-                    <div class="small font-monospace text-muted">${r.rule_code || r.rule_id}</div>
+                    <div class="fw-bold text-light">${escapeHtml(r.rule_name)}</div>
+                    <div class="small font-monospace text-muted">${escapeHtml(r.rule_code || r.rule_id)}</div>
                 </td>
-                <td><span class="badge bg-primary bg-opacity-25 text-info">${r.dimension}</span></td>
-                <td>${r.min_score} ～ ${r.max_score}</td>
-                <td class="small text-warning"><div class="cell-wrap">${r.required_tags || '不限'}</div></td>
-                <td class="small text-info fw-bold"><div class="cell-wrap">${resolveBundleName(r.target_bundle_code)}</div></td>
+                <td><span class="badge bg-primary bg-opacity-25 text-info">${escapeHtml(r.dimension)}</span></td>
+                <td>${escapeHtml(r.min_score)} ～ ${escapeHtml(r.max_score)}</td>
+                <td class="small text-warning"><div class="cell-wrap">${escapeHtml(r.required_tags || '不限')}</div></td>
+                <td class="small text-info fw-bold"><div class="cell-wrap">${escapeHtml(resolveBundleName(r.target_bundle_code))}</div></td>
                 <td>${r.is_valid === 'Y' ? '<span class="badge bg-success">啟用</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
                 <td class="text-end text-nowrap">
                     <div class="d-flex align-items-center justify-content-end gap-1">
-                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openRuleModal('${r.rule_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRule('${r.rule_id}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openRuleModal('${escapeHtml(r.rule_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRule('${escapeHtml(r.rule_id)}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </td>
             </tr>
@@ -492,7 +492,7 @@ async function handleSaveAssessment(e) {
 
 function deleteAssessment(id) {
     AppDialog.confirm(
-        `確定要刪除健康問卷【${id}】嗎？`,
+        `確定要刪除健康問卷【${escapeHtml(id)}】嗎？`,
         async function () {
             try {
                 await SheetAdapter.deleteRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, GAS_DEPLOY_ID.CRM);
@@ -567,7 +567,7 @@ async function handleSaveRule(e) {
 
 function deleteRule(id) {
     AppDialog.confirm(
-        `確定要刪除推薦規則【${id}】嗎？`,
+        `確定要刪除推薦規則【${escapeHtml(id)}】嗎？`,
         async function () {
             try {
                 await SheetAdapter.deleteRow(SHEET_NAMES.ASSESSMENT_RULES, id, GAS_DEPLOY_ID.CRM);

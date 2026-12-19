@@ -196,8 +196,8 @@ function populateDropdowns() {
 
     appState.trips.forEach(t => {
         const label = `${t.trip_name} [${t.trip_code || t.trip_id}]`;
-        $filterTrip.append(`<option value="${t.trip_id}">${label}</option>`);
-        $modalTrip.append(`<option value="${t.trip_id}">${label}</option>`);
+        $filterTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
+        $modalTrip.append(`<option value="${escapeHtml(t.trip_id)}">${escapeHtml(label)}</option>`);
     });
 
     if (appState.tripFilter !== 'ALL') {
@@ -209,13 +209,13 @@ function populateDropdowns() {
     const $sch = $('#fieldScheduleId');
     $sch.html('<option value="">（無關聯排程）</option>');
     appState.itineraries.forEach(s => {
-        $sch.append(`<option value="${s.schedule_id}">${s.itinerary_date} · ${s.subject} [${s.schedule_id}]</option>`);
+        $sch.append(`<option value="${escapeHtml(s.schedule_id)}">${escapeHtml(s.itinerary_date)} · ${escapeHtml(s.subject)} [${escapeHtml(s.schedule_id)}]</option>`);
     });
 
     const $cust = $('#fieldCustomerId');
     $cust.html('<option value="">（尚未建檔 / 新對象）</option>');
     appState.customers.forEach(c => {
-        $cust.append(`<option value="${c.customer_id}">${EntityResolver.customer(c, appState.customers, appState.persons, 2)}</option>`);
+        $cust.append(`<option value="${escapeHtml(c.customer_id)}">${escapeHtml(EntityResolver.customer(c, appState.customers, appState.persons, 2))}</option>`);
     });
 }
 
@@ -308,45 +308,45 @@ function renderGrid(list) {
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-1">
                                     ${qualityBadge}
-                                    ${n.target_intent_rank ? `<span class="badge badge-primary-subtle">${n.target_intent_rank}</span>` : ''}
+                                    ${n.target_intent_rank ? `<span class="badge badge-primary-subtle">${escapeHtml(n.target_intent_rank)}</span>` : ''}
                                 </div>
-                                <span style="cursor:pointer;" onclick="toggleSyncCrm('${n.note_id}')" title="點擊切換 CRM 同步狀態">
+                                <span style="cursor:pointer;" onclick="toggleSyncCrm(${escapeHtml(JSON.stringify(n.note_id))})" title="點擊切換 CRM 同步狀態">
                                     ${syncBadge}
                                 </span>
                             </div>
 
-                            <h5 class="fw-bold text-white mb-1">${n.contact_name}</h5>
+                            <h5 class="fw-bold text-white mb-1">${escapeHtml(n.contact_name)}</h5>
                             <div class="small text-secondary mb-2">
-                                ${n.background || '-'}
-                                ${n.contact_phone ? ` · <span class="font-monospace text-info">${n.contact_phone}</span>` : ''}
+                                ${escapeHtml(n.background || '-')}
+                                ${n.contact_phone ? ` · <span class="font-monospace text-info">${escapeHtml(n.contact_phone)}</span>` : ''}
                             </div>
 
                             <div class="note-summary-box mb-2 text-light">
-                                ${n.meeting_summary || '-'}
+                                ${escapeHtml(n.meeting_summary || '-')}
                             </div>
 
                             ${n.pain_points ? `
                                 <div class="small text-warning-emphasis mb-1">
-                                    <i class="fa-solid fa-circle-exclamation me-1"></i>痛點：${n.pain_points}
+                                    <i class="fa-solid fa-circle-exclamation me-1"></i>痛點：${escapeHtml(n.pain_points)}
                                 </div>
                             ` : ''}
                             ${n.action_items ? `
                                 <div class="small text-cyan mb-1">
-                                    <i class="fa-solid fa-list-check me-1"></i>待辦：${n.action_items}
+                                    <i class="fa-solid fa-list-check me-1"></i>待辦：${escapeHtml(n.action_items)}
                                 </div>
                             ` : ''}
                             ${n.next_followup_date ? `
                                 <div class="small font-monospace text-secondary">
-                                    <i class="fa-regular fa-calendar me-1"></i>下次聯繫：${formatDateDisplay(n.next_followup_date)}
+                                    <i class="fa-regular fa-calendar me-1"></i>下次聯繫：${escapeHtml(formatDateDisplay(n.next_followup_date))}
                                 </div>
                             ` : ''}
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary">
-                            <span class="small text-secondary text-truncate" style="max-width: 60%;">${tripDisplay}</span>
+                            <span class="small text-secondary text-truncate" style="max-width: 60%;">${escapeHtml(tripDisplay)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal('${n.note_id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
                     </div>
@@ -360,44 +360,44 @@ function renderDataTable(list) {
     const formatted = list.map(n => ({
         trip: `
             <div class="small">
-                <div class="text-secondary">${EntityResolver.trip(n.trip_id, appState.trips, 1)}</div>
-                <div class="font-monospace text-key">${n.note_id}</div>
+                <div class="text-secondary">${escapeHtml(EntityResolver.trip(n.trip_id, appState.trips, 1))}</div>
+                <div class="font-monospace text-key">${escapeHtml(n.note_id)}</div>
             </div>
         `,
         contact: `
             <div>
-                <div class="fw-bold text-white">${n.contact_name}</div>
-                <div class="small text-secondary">${n.background || ''}</div>
-                <div class="small font-monospace text-info">${n.contact_phone || ''}</div>
+                <div class="fw-bold text-white">${escapeHtml(n.contact_name)}</div>
+                <div class="small text-secondary">${escapeHtml(n.background || '')}</div>
+                <div class="small font-monospace text-info">${escapeHtml(n.contact_phone || '')}</div>
             </div>
         `,
         grade: `
             <div class="d-flex flex-column align-items-center gap-1">
                 ${UIBadges.my.leadQuality(n.lead_quality)}
-                <span class="small text-secondary">${n.target_intent_rank || '-'}</span>
+                <span class="small text-secondary">${escapeHtml(n.target_intent_rank || '-')}</span>
             </div>
         `,
         summary: `
             <div class="small cell-wrap">
-                <div class="text-light">${n.meeting_summary || '-'}</div>
-                ${n.pain_points ? `<div class="text-warning-emphasis mt-1">痛點：${n.pain_points}</div>` : ''}
+                <div class="text-light">${escapeHtml(n.meeting_summary || '-')}</div>
+                ${n.pain_points ? `<div class="text-warning-emphasis mt-1">痛點：${escapeHtml(n.pain_points)}</div>` : ''}
             </div>
         `,
         followup: `
             <div class="small cell-wrap">
-                <div class="text-cyan">${n.action_items || '-'}</div>
-                ${n.next_followup_date ? `<div class="font-monospace text-secondary">${formatDateDisplay(n.next_followup_date)}</div>` : ''}
+                <div class="text-cyan">${escapeHtml(n.action_items || '-')}</div>
+                ${n.next_followup_date ? `<div class="font-monospace text-secondary">${escapeHtml(formatDateDisplay(n.next_followup_date))}</div>` : ''}
             </div>
         `,
         sync: `
-            <span style="cursor:pointer;" onclick="toggleSyncCrm('${n.note_id}')">
+            <span style="cursor:pointer;" onclick="toggleSyncCrm(${escapeHtml(JSON.stringify(n.note_id))})">
                 ${UIBadges.common.boolean(n.sync_to_crm === 'Y', '已同步', '未同步')}
             </span>
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal('${n.note_id}')"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem('${n.note_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -473,6 +473,7 @@ async function toggleSyncCrm(noteId) {
         refreshView();
         AppToast.success(nextVal === 'Y' ? '已標記為同步至 CRM' : '已取消 CRM 同步標記');
     } catch (err) {
+        console.warn('[MY] 切換 CRM 同步狀態失敗:', err);
         AppToast.error(`更新失敗：${err.message}`);
     }
 }
@@ -592,7 +593,7 @@ async function saveNoteItem() {
 async function deleteNoteItem(noteId) {
     const n = appState.notes.find(item => item.note_id === noteId);
     if (!n) return;
-    const confirmed = await AppDialog.confirm(`確定要刪除「${n.contact_name}」的考察筆記（${n.note_id}）嗎？`, '刪除確認');
+    const confirmed = await AppDialog.confirm(`確定要刪除「${escapeHtml(n.contact_name)}」的考察筆記（${escapeHtml(n.note_id)}）嗎？`, '刪除確認');
     if (!confirmed) return;
 
     try {
@@ -601,6 +602,7 @@ async function deleteNoteItem(noteId) {
         refreshView();
         AppToast.success('已刪除考察筆記');
     } catch (err) {
+        console.warn('[MY] 刪除考察筆記失敗:', err);
         AppToast.error(`刪除失敗：${err.message}`);
     }
 }

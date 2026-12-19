@@ -78,7 +78,7 @@ async function resolveUserMarketRegion() {
         const orgSheetId = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEETS?.ORG) ? APP_CONFIG.SHEETS.ORG : '';
         const partnersSheet = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.SHEET_NAMES?.ORG?.PARTNERS) ? APP_CONFIG.SHEET_NAMES.ORG.PARTNERS : '夥伴主檔';
         if (partnerId && orgSheetId && typeof fetchGoogleSheetCsv === 'function') {
-            const rows = await fetchGoogleSheetCsv(orgSheetId, partnersSheet).catch(() => []);
+            const rows = await fetchGoogleSheetCsv(orgSheetId, partnersSheet).catch(err => { console.warn('[brd-calendar] 雲端資料讀取失敗:', err); return []; });
             const matched = rows.find(r => String(r[0] || '').trim() === partnerId);
             if (matched) {
                 const reg = String(matched[1] || '').toUpperCase().trim();

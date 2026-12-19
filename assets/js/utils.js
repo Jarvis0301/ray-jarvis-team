@@ -29,6 +29,24 @@ function sanitizeUrl(url, fallback = '') {
 }
 
 /**
+ * 選單專用安全網址過濾（允許安全相對頁路徑、http/https/mailto/tel，封鎖 javascript:/data:/vbscript: 與 protocol-relative）
+ */
+function sanitizeMenuUrl(url, fallback = '#') {
+    const raw = String(url ?? '').trim();
+    if (!raw || raw === '#') return fallback;
+    if (/[\u0000-\u001F\u007F]/.test(raw) || raw.startsWith('//') || raw.includes('\\')) {
+        return fallback;
+    }
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(raw)) {
+        return raw;
+    }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(raw)) {
+        return fallback;
+    }
+    return raw;
+}
+
+/**
  * 依據既有清單與前綴計算最大流水號 + 1，杜絕刪除舊單後 .length + 1 撞號
  */
 function generateNextSeqId(list, prefix, idField = 'id', padLen = 4) {

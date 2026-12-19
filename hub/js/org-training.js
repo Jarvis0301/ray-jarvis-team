@@ -146,12 +146,12 @@ async function fetchGoogleSheetsData() {
 
     try {
         const [trainingRows, partnerRows, personRows, rankRows, eventRows, resourceRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.TRAINING_PROGRESS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.RESOURCES).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.TRAINING_PROGRESS).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.EVENTS).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.RES, SHEET_NAMES.RESOURCES).catch(err => { console.warn('[org-training] 雲端資料讀取失敗:', err); return []; })
         ]);
 
         personMasterList = parsePersonsTable(personRows);

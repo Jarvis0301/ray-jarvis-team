@@ -54,10 +54,10 @@ async function fetchGoogleSheetsData() {
     
     try {
         const [rankRows, historyRows, partnerRows, personRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.HISTORY).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => [])
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.RANKS).catch(err => { console.warn('[ORG-Ranks] 讀取職級設定失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.HISTORY).catch(err => { console.warn('[ORG-Ranks] 讀取晉升歷程失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(err => { console.warn('[ORG-Ranks] 讀取夥伴主檔失敗:', err); return []; }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(err => { console.warn('[ORG-Ranks] 讀取個人主檔失敗:', err); return []; })
         ]);
 
         appState.ranks = parseRanksTable(rankRows);
@@ -323,12 +323,12 @@ function renderRankOrbit() {
     appState.ranks.forEach(rank => {
         const isSelected = rank.rank_id === appState.selectedRankId ? 'active' : '';
         const html = `
-            <div class="rank-node-btn ${isSelected}" data-rank-id="${rank.rank_id}" onclick="selectRank('${rank.rank_id}')">
-                <div class="rank-badge-icon" style="color: ${rank.badge_color_hex};">
-                    <i class="${rank.badge_icon_class}"></i>
+            <div class="rank-node-btn ${isSelected}" data-rank-id="${escapeHtml(rank.rank_id)}" onclick="selectRank('${escapeHtml(rank.rank_id)}')">
+                <div class="rank-badge-icon" style="color: ${escapeHtml(rank.badge_color_hex)};">
+                    <i class="${escapeHtml(rank.badge_icon_class)}"></i>
                 </div>
-                <div class="fw-bold text-white">${rank.rank_name_zh}</div>
-                <div class="text-muted text-truncate">${rank.rank_code}</div>
+                <div class="fw-bold text-white">${escapeHtml(rank.rank_name_zh)}</div>
+                <div class="text-muted text-truncate">${escapeHtml(rank.rank_code)}</div>
             </div>
         `;
         $container.append(html);
@@ -339,15 +339,15 @@ function renderRankOrbit() {
 function selectRank(rankId) {
     appState.selectedRankId = rankId;
     $('.rank-node-btn').removeClass('active');
-    $(`.rank-node-btn[data-rank-id="${rankId}"]`).addClass('active');
+    $(`.rank-node-btn[data-rank-id="${CSS.escape(rankId)}"]`).addClass('active');
 
     const rank = appState.ranks.find(r => r.rank_id === rankId);
     if (!rank) return;
 
     $('#activeRankCode').text(`代碼：${rank.rank_code}`).css('color', rank.badge_color_hex);
     $('#activeRankName').html(`
-        <i class="${rank.badge_icon_class} me-2" style="color: ${rank.badge_color_hex};"></i>
-        <span>${rank.rank_name_zh} ${rank.rank_name_en ? '(' + rank.rank_name_en + ')' : ''}</span>
+        <i class="${escapeHtml(rank.badge_icon_class)} me-2" style="color: ${escapeHtml(rank.badge_color_hex)};"></i>
+        <span>${escapeHtml(rank.rank_name_zh)} ${rank.rank_name_en ? '(' + escapeHtml(rank.rank_name_en) + ')' : ''}</span>
     `);
     $('#activeRebateRate').text(`${(rank.direct_rebate_rate * 100).toFixed(2)}%`);
 
@@ -366,7 +366,7 @@ function selectRank(rankId) {
         $flags.append(`
             <div class="col-12 col-md-4">
                 <div class="fs-6 p-2 rounded ${badgeClass} d-flex align-items-center gap-2">
-                    <i class="${icon} me-1"></i>${label}
+                    <i class="${escapeHtml(icon)} me-1"></i>${escapeHtml(label)}
                 </div>
             </div>
         `);
@@ -735,12 +735,12 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
         let actionBtns = '';
         if (isDelegated) {
             // 共同經營者採動態同步，提示需至主要經營者處異動
-            actionBtns = `<span class="badge badge-info" title="本歷程同步自 ${primaryDisplayName}"><i class="fa-solid fa-arrows-rotate me-1"></i>共同經營同步</span>`;
+            actionBtns = `<span class="badge badge-info" title="本歷程同步自 ${escapeHtml(primaryDisplayName)}"><i class="fa-solid fa-arrows-rotate me-1"></i>共同經營同步</span>`;
         } else {
             actionBtns = `
                 <div class="d-flex align-items-center justify-content-end gap-1">
-                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${escapeHtml(h.history_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `;
         }
@@ -750,15 +750,15 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
             : '';
 
         return {
-            previous: prevRank ? UIBadges.rank.badge(prevRank) : `<span class="badge badge-gray">${h.previous_rank_id || '-'}</span>`,
-            new_rank: newRank ? UIBadges.rank.badge(newRank) : `<span class="badge badge-purple">${h.new_rank_id || '-'}</span>`,
-            effective_month: `<span class="tabular-nums">${h.effective_month}</span>`,
+            previous: prevRank ? UIBadges.rank.badge(prevRank) : `<span class="badge badge-gray">${escapeHtml(h.previous_rank_id || '-')}</span>`,
+            new_rank: newRank ? UIBadges.rank.badge(newRank) : `<span class="badge badge-purple">${escapeHtml(h.new_rank_id || '-')}</span>`,
+            effective_month: `<span class="tabular-nums">${escapeHtml(h.effective_month)}</span>`,
             consecutive: h.consecutive_qualified_months !== null ? `<span class="tabular-nums">${h.consecutive_qualified_months} 個月</span>` : '-',
             cum_sv: h.cum_group_sv_snapshot !== null ? `<span class="text-sv-total">${h.cum_group_sv_snapshot.toLocaleString()} SV</span>` : '-',
             manager_legs: h.active_manager_legs_count !== null ? `<span class="tabular-nums">${h.active_manager_legs_count} 條</span>` : '-',
             pearl_legs: h.active_pearl_legs_count !== null ? `<span class="tabular-nums">${h.active_pearl_legs_count} 條</span>` : '-',
-            recognition: h.company_recognition_date || '-',
-            notes: `<div class="cell-wrap">${noteSyncTag}<span>${h.notes || '-'}</span></div>`,
+            recognition: escapeHtml(h.company_recognition_date || '-'),
+            notes: `<div class="cell-wrap">${noteSyncTag}<span>${escapeHtml(h.notes || '-')}</span></div>`,
             actions: actionBtns
         };
     });
@@ -799,22 +799,22 @@ function renderHistoryTable() {
 
         const actionBtns = `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${h.history_id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${h.history_id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${escapeHtml(h.history_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `;
 
         return {
-            partner_name: `<strong class="text-white">${EntityResolver.partner(h.partner_id, appState.partners, appState.persons, 2)}</strong>`,
-            previous: prevRank ? UIBadges.rank.badge(prevRank) : `<span class="badge badge-gray">${h.previous_rank_id || '-'}</span>`,
-            new_rank: newRank ? UIBadges.rank.badge(newRank) : `<span class="badge badge-purple">${h.new_rank_id || '-'}</span>`,
-            effective_month: `<span class="tabular-nums">${h.effective_month}</span>`,
+            partner_name: `<strong class="text-white">${escapeHtml(EntityResolver.partner(h.partner_id, appState.partners, appState.persons, 2))}</strong>`,
+            previous: prevRank ? UIBadges.rank.badge(prevRank) : `<span class="badge badge-gray">${escapeHtml(h.previous_rank_id || '-')}</span>`,
+            new_rank: newRank ? UIBadges.rank.badge(newRank) : `<span class="badge badge-purple">${escapeHtml(h.new_rank_id || '-')}</span>`,
+            effective_month: `<span class="tabular-nums">${escapeHtml(h.effective_month)}</span>`,
             consecutive: h.consecutive_qualified_months !== null ? `<span class="tabular-nums">${h.consecutive_qualified_months} 個月</span>` : '-',
             cum_sv: h.cum_group_sv_snapshot !== null ? `<span class="text-sv-total">${h.cum_group_sv_snapshot.toLocaleString()} SV</span>` : '-',
             manager_legs: h.active_manager_legs_count !== null ? `<span class="tabular-nums">${h.active_manager_legs_count} 條</span>` : '-',
             pearl_legs: h.active_pearl_legs_count !== null ? `<span class="tabular-nums">${h.active_pearl_legs_count} 條</span>` : '-',
-            recognition: h.company_recognition_date || '-',
-            notes: `<div class="cell-wrap"><span>${h.notes || '-'}</span></div>`,
+            recognition: escapeHtml(h.company_recognition_date || '-'),
+            notes: `<div class="cell-wrap"><span>${escapeHtml(h.notes || '-')}</span></div>`,
             actions: actionBtns
         };
     });
@@ -1210,7 +1210,7 @@ async function saveRankHistoryItem() {
 }
 
 async function deleteRankHistoryItem(historyId) {
-    const confirmed = await AppDialog.confirm(`確定要刪除晉升紀錄【${historyId}】嗎？`, {
+    const confirmed = await AppDialog.confirm(`確定要刪除晉升紀錄【${escapeHtml(historyId)}】嗎？`, {
         title: '刪除確認',
         confirmText: '確定刪除',
         confirmClass: 'btn-danger'

@@ -180,7 +180,7 @@ function populateYearFilterOptions() {
     const prev = $select.val() || 'ALL';
     $select.html('<option value="ALL">全部年份</option>');
     Array.from(years).sort((a, b) => b.localeCompare(a)).forEach(y => {
-        $select.append(`<option value="${y}">${y} 年</option>`);
+        $select.append(`<option value="${escapeHtml(y)}">${escapeHtml(y)} 年</option>`);
     });
     if (prev !== 'ALL' && years.has(prev)) {
         $select.val(prev);
@@ -267,7 +267,7 @@ function renderGrid(list) {
         const daysText = days ? `（${days} 天）` : '';
 
         const subLinksHtml = SUB_MODULE_LINKS.map(link => `
-            <a href="${link.href}?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-outline-primary btn-sm rounded-pill">
+            <a href="${escapeHtml(link.href)}?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-outline-primary btn-sm rounded-pill">
                 <i class="fa-solid ${link.icon} me-1"></i>${link.label}
             </a>
         `).join('');
@@ -280,27 +280,27 @@ function renderGrid(list) {
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-1">
                                     ${countryBadge}
-                                    <span class="text-key font-monospace">${t.trip_code || t.trip_id}</span>
+                                    <span class="text-key font-monospace">${escapeHtml(t.trip_code || t.trip_id)}</span>
                                 </div>
                                 ${statusBadge}
                             </div>
 
-                            <h5 class="fw-bold text-white mb-2">${t.trip_name || t.trip_id}</h5>
+                            <h5 class="fw-bold text-white mb-2">${escapeHtml(t.trip_name || t.trip_id)}</h5>
 
                             <div class="d-flex flex-wrap gap-2 mb-2">
                                 <span class="trip-meta-pill">
                                     <i class="fa-solid fa-calendar-days text-info"></i>
-                                    ${formatDateDisplay(t.start_date)} ～ ${formatDateDisplay(t.end_date)}${daysText}
+                                    ${escapeHtml(formatDateDisplay(t.start_date))} ～ ${escapeHtml(formatDateDisplay(t.end_date))}${daysText}
                                 </span>
                                 ${t.city ? `
                                     <span class="trip-meta-pill">
-                                        <i class="fa-solid fa-location-dot text-accent"></i>${t.city}
+                                        <i class="fa-solid fa-location-dot text-accent"></i>${escapeHtml(t.city)}
                                     </span>
                                 ` : ''}
                             </div>
 
                             <div class="small text-secondary mb-1">
-                                <i class="fa-solid fa-users text-primary me-1"></i>人員：${t.participants || '未設定'}
+                                <i class="fa-solid fa-users text-primary me-1"></i>人員：${escapeHtml(t.participants || '未設定')}
                             </div>
                             <div class="small text-secondary mb-1">
                                 <i class="fa-solid fa-wallet text-warning me-1"></i>預算：
@@ -309,11 +309,11 @@ function renderGrid(list) {
                             </div>
                             ${t.mdac_status ? `
                                 <div class="small text-secondary mb-1">
-                                    <i class="fa-solid fa-passport text-success me-1"></i>MDAC：${t.mdac_status}
+                                    <i class="fa-solid fa-passport text-success me-1"></i>MDAC：${escapeHtml(t.mdac_status)}
                                 </div>
                             ` : ''}
                             ${t.objectives ? `
-                                <div class="small text-light opacity-75 mt-2">${t.objectives}</div>
+                                <div class="small text-light opacity-75 mt-2">${escapeHtml(t.objectives)}</div>
                             ` : ''}
                         </div>
 
@@ -322,12 +322,12 @@ function renderGrid(list) {
                                 ${subLinksHtml}
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="small text-secondary font-monospace">${t.trip_id}</span>
+                                <span class="small text-secondary font-monospace">${escapeHtml(t.trip_id)}</span>
                                 <div class="d-flex gap-1">
-                                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal('${t.trip_id}')" title="編輯任務">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})" title="編輯任務">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem('${t.trip_id}')" title="刪除任務">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem(${escapeHtml(JSON.stringify(t.trip_id))})" title="刪除任務">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </div>
@@ -357,14 +357,14 @@ function renderDataTable(list) {
         return {
             name: `
                 <div>
-                    <div class="fw-bold text-white">${t.trip_name}</div>
-                    <div class="text-key small font-monospace">${t.trip_code} · ${t.trip_id}</div>
+                    <div class="fw-bold text-white">${escapeHtml(t.trip_name)}</div>
+                    <div class="text-key small font-monospace">${escapeHtml(t.trip_code)} · ${escapeHtml(t.trip_id)}</div>
                 </div>
             `,
-            location: `${UIBadges.common.country(t.country_code)}<span>${t.city || '-'}</span>`,
+            location: `${UIBadges.common.country(t.country_code)}<span>${escapeHtml(t.city || '-')}</span>`,
             dates: `
                 <div class="font-monospace small">
-                    ${formatDateDisplay(t.start_date)} ～ ${formatDateDisplay(t.end_date)}
+                    ${escapeHtml(formatDateDisplay(t.start_date))} ～ ${escapeHtml(formatDateDisplay(t.end_date))}
                     ${days ? `<span class="text-secondary">(${days}天)</span>` : ''}
                 </div>
             `,
@@ -375,12 +375,12 @@ function renderDataTable(list) {
                     <div class="text-yellow">${formatCurrency(t.budget_myr, 'MYR')}</div>
                 </div>
             `,
-            participants: `<span class="small text-secondary">${t.participants || '-'}</span>`,
+            participants: `<span class="small text-secondary">${escapeHtml(t.participants || '-')}</span>`,
             links: quickLinks,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal('${t.trip_id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem('${t.trip_id}')"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem(${escapeHtml(JSON.stringify(t.trip_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
         };
@@ -577,7 +577,7 @@ async function deleteTripItem(tripId) {
     if (!t) return;
 
     const confirmed = await AppDialog.confirm(
-        `確定要刪除出差任務「${t.trip_name}」（${t.trip_id}）嗎？此動作無法復原。`,
+        `確定要刪除出差任務「${escapeHtml(t.trip_name)}」（${escapeHtml(t.trip_id)}）嗎？此動作無法復原。`,
         '刪除確認'
     );
     if (!confirmed) return;
