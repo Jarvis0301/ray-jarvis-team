@@ -60,7 +60,10 @@
 
                             const urlParams = new URLSearchParams(window.location.search);
                             const redirectUrl = urlParams.get('redirect');
-                            window.location.href = (redirectUrl) ? decodeURIComponent(redirectUrl) : 'index.html';
+                            const safeTarget = (typeof window.getSafeRedirectUrl === 'function')
+                                ? window.getSafeRedirectUrl(redirectUrl, 'index.html')
+                                : 'index.html';
+                            window.location.href = safeTarget;
                         } else {
                             showAuthError(res.message || "驗證失敗：核心樞僅開放給獲授權之最高管理員！");
                         }

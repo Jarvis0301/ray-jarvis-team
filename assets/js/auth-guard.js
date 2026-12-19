@@ -36,6 +36,60 @@
     // 偵測是否為本地測試環境（VS Code Live Server）
     const hostname = window.location.hostname;
     const isLocalServer = (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '' || window.location.protocol === 'file:');
+    const hasProjectPrefix = path.includes(`/${PROJECT_NAME.toLowerCase()}/`);
+
+    // 安全的 ?redirect= 驗證函式（供 auth-guard.js 與三軌 login.html 共用）
+    // - 不再呼叫 decodeURIComponent（URLSearchParams.get 已解碼一次）
+    // - 僅允許 http: / https: 協定與嚴格同源網址
+    // - 限定路徑範圍於目前站點內，並禁止跳回 login.html 避免迴圈
+    function getSafeRedirectUrl(raw, fallback = 'index.html') {
+        if (!raw || typeof raw !== 'string') return fallback;
+
+        const trimmed = raw.trim();
+        if (!trimmed) return fallback;
+
+        // 擋掉 protocol-relative (//evil.com)、反斜線 (/\evil.com) 與控制字元
+        if (trimmed.startsWith('//') || trimmed.includes('\\') || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+            return fallback;
+        }
+
+        // 僅允許根相對路徑 (/)、同目錄相對路徑 (./) 或 http(s) 絕對網址
+        if (!(trimmed.startsWith('/') || trimmed.startsWith('./') || /^https?:\/\//i.test(trimmed))) {
+            return fallback;
+        }
+
+        try {
+            const currentOrigin = window.location.origin;
+            if (!currentOrigin || currentOrigin === 'null') return fallback;
+
+            const url = new URL(trimmed, window.location.href);
+
+            if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+                return fallback;
+            }
+
+            if (url.origin !== currentOrigin) {
+                return fallback;
+            }
+
+            const siteFolder = (currentSite === 'public') ? 'health-free-daily' : currentSite;
+            const allowedPrefix = (hasProjectPrefix ? `/${PROJECT_NAME}` : '') + `/${siteFolder}/`;
+            const targetPathLower = url.pathname.toLowerCase();
+
+            if (!targetPathLower.startsWith(allowedPrefix.toLowerCase())) {
+                return fallback;
+            }
+
+            if (targetPathLower.endsWith('/login.html')) {
+                return fallback;
+            }
+
+            return url.pathname + url.search + url.hash;
+        } catch (e) {
+            return fallback;
+        }
+    }
+    window.getSafeRedirectUrl = getSafeRedirectUrl;
 
     // 3. 公開版網站 (public) 完全免驗證，直接放行
     if (currentSite === 'public') {
@@ -46,7 +100,6 @@
     }
 
     // 4. 設定正確的登入頁相對轉址路徑（若網址路徑包含專案名稱，無論本地或正式機皆須加上前綴）
-    const hasProjectPrefix = path.includes(`/${PROJECT_NAME.toLowerCase()}/`);
     if (!isLocalServer || hasProjectPrefix) {
         loginPageUrl = `/${PROJECT_NAME}${loginPageUrl}`;
     }
@@ -83,7 +136,7 @@
         if (isLoginPage) {
             const urlParams = new URLSearchParams(window.location.search);
             const redirectUrl = urlParams.get('redirect');
-            window.location.href = (redirectUrl) ? decodeURIComponent(redirectUrl) : 'index.html';
+            window.location.href = getSafeRedirectUrl(redirectUrl, 'index.html');
             return;
         }
 
@@ -103,8 +156,8 @@
     } else {
         // 阻擋：無有效 Session 或被非法篡改，強制剔除並踢回該站點的 login.html
         if (!isLoginPage) {
-            const targetUrl = encodeURIComponent(window.location.href);
-            window.location.href = loginPageUrl + '?redirect=' + targetUrl;
+            const currentRelUrl = window.location.pathname + window.location.search + window.location.hash;
+            window.location.href = loginPageUrl + '?redirect=' + encodeURIComponent(currentRelUrl);
         } else {
             document.addEventListener('DOMContentLoaded', function() {
                 document.documentElement.style.display = '';
