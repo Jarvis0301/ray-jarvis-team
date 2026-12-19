@@ -564,14 +564,20 @@ function bindEvents() {
         appState.productType = 'ALL';
         appState.certification = 'ALL';
         appState.searchKeyword = '';
+        appState.displayCurrency = 'TWD';
 
-        $("#countrySelect").val('ALL');
-        $("#certificationSelect").val('ALL');
+        $("#countrySelect").val('ALL').trigger('change.select2');
+        $("#certificationSelect").val('ALL').trigger('change.select2');
+        $("#displayCurrencySelect").val('TWD');
+        $("#myRegionBlock").addClass('d-none');
+        $("#twRegionBlock").removeClass('d-none');
         $("#searchInput").val('');
 
         updateSeriesDropdowns();
         renderTypeFilterButtons();
+        renderSubSeriesChartCards();
         renderProducts();
+        updateCartSummary();
         AppToast.info('已重設所有篩選條件');
     });
 
@@ -784,7 +790,7 @@ function renderProducts() {
             } else {
                 $tbody.html(`
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
+                        <td colspan="6" class="text-center text-muted py-4">
                             <i class="fa-solid fa-magnifying-glass-minus fa-2x mb-2 opacity-50 d-block"></i> 未找到符合條件的產品，請調整篩選條件或搜尋關鍵字。
                         </td>
                     </tr>

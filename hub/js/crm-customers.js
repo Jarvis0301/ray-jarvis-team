@@ -1708,7 +1708,11 @@ function openConvertModalFromView() {
     bootstrap.Modal.getInstance(document.getElementById('modalCustomerView'))?.hide();
 
     // 1. 基本轉化資料
-    $('#convertId').val(`CNV-${customer.customer_id}-001`);
+    const convPrefix = `CNV-${customer.customer_id}-`;
+    const nextConvId = typeof generateNextSeqId === 'function'
+        ? generateNextSeqId(conversionsList.filter(cv => String(cv.conversion_id || '').startsWith(convPrefix)), convPrefix, 'conversion_id', 3)
+        : `${convPrefix}001`;
+    $('#convertId').val(nextConvId);
     $('#convertCustomerId').val(customer.customer_id);
     $('#convertPartnerId').val(generateNextPartnerId());
     $('#convertType').val('零售客轉經銷');
@@ -1873,24 +1877,16 @@ async function saveCustomerConversion() {
             conversionRecord.conversion_notes
         ];
 
-        // 2. 封裝表 501「客戶主檔」更新資料列 (身分更迭為已轉夥伴)
-        customer.customer_type = '已轉夥伴';
-        customer.modified_by = currentUser;
-        customer.modified_at = nowStr;
-
+        // 2. 封裝表 501「客戶主檔」更新資料列 (身分更迭為已轉夥伴；待雲端寫入成功後再同步記憶體狀態)
         const custRowArray = [
-            customer.customer_id, customer.person_id, customer.customer_type,
+            customer.customer_id, customer.person_id, '已轉夥伴',
             customer.pipeline_stage, customer.source_channel, customer.source_referrer_id,
             customer.assigned_partner_id, customer.status, customer.first_order_date,
             customer.last_contact_date, customer.customer_tags, customer.notes,
-            customer.created_by, customer.created_at, customer.modified_by, customer.modified_at
+            customer.created_by, customer.created_at, currentUser, nowStr
         ];
 
-        // 3. 封裝表 201「個人主檔」更新資料列 (身分 identity_type 調整為團隊成員)
-        person.identity_type = '團隊成員';
-        person.modified_by = currentUser;
-        person.modified_at = nowStr;
-
+        // 3. 封裝表 201「個人主檔」更新資料列 (身分 identity_type 調整為團隊成員；待雲端寫入成功後再同步記憶體狀態)
         const personRowArray = [
             person.person_id,
             person.name_zh || '',
@@ -1996,7 +1992,13 @@ async function saveCustomerConversion() {
             syncOrgRelationsRecord(newPartnerId, ancestorId, uplineLinkType, gapCount, relationLine, currentUser, nowStr)
         ]);
 
-        // 6. 本地記憶體樂觀快取更新
+        // 6. 本地記憶體快取更新（確認五表寫入皆成功後才變更本地狀態）
+        customer.customer_type = '已轉夥伴';
+        customer.modified_by = currentUser;
+        customer.modified_at = nowStr;
+        person.identity_type = '團隊成員';
+        person.modified_by = currentUser;
+        person.modified_at = nowStr;
         conversionsList.unshift(conversionRecord);
         partnerMasterList.unshift({
             partner_id: newPartnerId,
@@ -2296,9 +2298,13 @@ function renderChartsView(filteredDataset = null) {
         unit: '人'
     }));
 
+    // 依當前篩選後的客戶集合過濾轉化歷程，使圖表 5/6/7/10/11 與篩選器連動
+    const filteredCustomerIds = new Set(dataset.map(c => c.customer_id));
+    const filteredConversions = conversionsList.filter(cv => filteredCustomerIds.has(cv.customer_id));
+
     // 5. 轉化簽約型態佔比
     const convTypeCounts = {};
-    conversionsList.forEach(cv => {
+    filteredConversions.forEach(cv => {
         const t = cv.conversion_type || '零售客轉經銷';
         convTypeCounts[t] = (convTypeCounts[t] || 0) + 1;
     });
@@ -2311,7 +2317,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 6. 轉化累計消費金額級距
     const spendTiers = { '0元': 0, '1~1萬': 0, '1萬~3萬': 0, '3萬~5萬': 0, '5萬~10萬': 0, '10萬以上': 0 };
-    conversionsList.forEach(cv => {
+    filteredConversions.forEach(cv => {
         const s = parseFloat(cv.historical_spend_total) || 0;
         if (s === 0) spendTiers['0元']++;
         else if (s <= 10000) spendTiers['1~1萬']++;
@@ -2328,7 +2334,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 7. 轉化貢獻 SV 點數級距
     const svTiers = { '0 SV': 0, '1~1,000': 0, '1,001~5,000': 0, '5,001~10,000': 0, '10,000 SV以上': 0 };
-    conversionsList.forEach(cv => {
+    filteredConversions.forEach(cv => {
         const v = parseInt(cv.historical_sv_total, 10) || 0;
         if (v === 0) svTiers['0 SV']++;
         else if (v <= 1000) svTiers['1~1,000']++;
@@ -2380,7 +2386,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 10. 轉化引薦人 Top 10 (水平長條圖)
     const convSponsorCounts = {};
-    conversionsList.forEach(cv => {
+    filteredConversions.forEach(cv => {
         if (cv.sponsor_partner_id) {
             const name = EntityResolver.partner(cv.sponsor_partner_id, partnerMasterList, personMasterList, 1);
             convSponsorCounts[name] = (convSponsorCounts[name] || 0) + 1;
@@ -2398,7 +2404,7 @@ function renderChartsView(filteredDataset = null) {
 
     // 11. 轉化簽約年份趨勢 (硬派折線圖)
     const convYearCounts = {};
-    conversionsList.forEach(cv => {
+    filteredConversions.forEach(cv => {
         if (cv.conversion_date && cv.conversion_date.length >= 4) {
             const y = cv.conversion_date.slice(0, 4);
             convYearCounts[y] = (convYearCounts[y] || 0) + 1;

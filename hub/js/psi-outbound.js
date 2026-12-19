@@ -127,7 +127,10 @@ async function syncOutboundOrderToStocks(orderId, actionType, forceReleaseHold =
 
             if (actionType === 'DELIVER') {
                 if (isBox) {
-                    const deductBox = Math.min(targetStock.quantity, remainingQty);
+                    const availableBoxes = shouldRelease
+                        ? targetStock.quantity
+                        : Math.max(0, AppCalc.sub(targetStock.quantity, targetStock.reserved_qty || 0));
+                    const deductBox = Math.min(availableBoxes, remainingQty);
                     targetStock.quantity = Math.max(0, AppCalc.sub(targetStock.quantity, deductBox));
                     if (shouldRelease) {
                         targetStock.reserved_qty = Math.max(0, AppCalc.sub(targetStock.reserved_qty, deductBox));
@@ -161,11 +164,20 @@ async function syncOutboundOrderToStocks(orderId, actionType, forceReleaseHold =
                 }
             } else if (actionType === 'HOLD') {
                 if (isBox) {
-                    targetStock.reserved_qty = AppCalc.add(targetStock.reserved_qty, remainingQty);
+                    const availBoxes = Math.max(0, AppCalc.sub(targetStock.quantity, targetStock.reserved_qty || 0));
+                    const holdBox = Math.min(availBoxes, remainingQty);
+                    if (holdBox > 0) {
+                        targetStock.reserved_qty = AppCalc.add(targetStock.reserved_qty || 0, holdBox);
+                        remainingQty = AppCalc.sub(remainingQty, holdBox);
+                    }
                 } else {
-                    targetStock.reserved_pieces_qty = AppCalc.add(targetStock.reserved_pieces_qty || 0, remainingQty);
+                    const availPieces = Math.max(0, AppCalc.sub(targetStock.pieces_qty || 0, targetStock.reserved_pieces_qty || 0));
+                    const holdPiece = Math.min(availPieces, remainingQty);
+                    if (holdPiece > 0) {
+                        targetStock.reserved_pieces_qty = AppCalc.add(targetStock.reserved_pieces_qty || 0, holdPiece);
+                        remainingQty = AppCalc.sub(remainingQty, holdPiece);
+                    }
                 }
-                remainingQty = 0;
             } else if (actionType === 'RELEASE_HOLD') {
                 if (isBox) {
                     const releaseBox = Math.min(targetStock.reserved_qty, remainingQty);
@@ -867,8 +879,9 @@ function getFilteredData() {
         }
         if (!matchPipeline) return false;
 
-        if (f.startDate && item.order_date && item.order_date < f.startDate) return false;
-        if (f.endDate && item.order_date && item.order_date > f.endDate) return false;
+        const itemDateIso = AppDate.toInput(item.order_date);
+        if (f.startDate && itemDateIso && itemDateIso < f.startDate) return false;
+        if (f.endDate && itemDateIso && itemDateIso > f.endDate) return false;
         if (f.paymentStatus && f.paymentStatus !== 'ALL' && item.payment_status !== f.paymentStatus) return false;
         if (f.warehouseId && f.warehouseId !== 'ALL' && item.warehouse_id !== f.warehouseId) return false;
         if (f.operatorId && f.operatorId !== 'ALL' && item.operator_partner_id !== f.operatorId) return false;
@@ -1071,8 +1084,7 @@ function openAddOutboundModal() {
     $('#formMode').val('add');
     $('#formOutbound')[0].reset();
 
-    const nextSeq = String(appState.outbounds.length + 1).padStart(4, '0');
-    const newId = `OUT-${AppDate.toClean8()}-${nextSeq}`;
+    const newId = generateNextSeqId(appState.outbounds, `OUT-${AppDate.toClean8()}-`, 'id', 4);
 
     $('#fieldId').val(newId);
     $('#fieldOrderCategory').val('零售客銷售');
@@ -1510,6 +1522,7 @@ function onInlineProductSelectChange() {
                 const stockCost = (packMode === 'PIECE' && spec.ratio > 1)
                     ? AppCalc.divide(matchedStock.cost_price, spec.ratio, 2)
                     : matchedStock.cost_price;
+                $('#inlineRawUnitCost').val(stockCost);
                 $('#inlineUnitCost').val(formatCurrency(stockCost, curr));
             }
         } else {
@@ -2163,14 +2176,14 @@ async function saveOutboundOrder() {
         id: orderId,
         order_category: $('#fieldOrderCategory').val(),
         order_center: $('#fieldOrderCenter').val(),
-        order_date: $('#fieldOrderDate').val(),
+        order_date: AppDate.toSheet($('#fieldOrderDate').val()),
         delivery_method: $('#fieldDeliveryMethod').val(),
         warehouse_id: $('#fieldWarehouseId').val(),
         operator_partner_id: $('#fieldOperatorPartnerId').val(),
         recipient_type: $('#fieldRecipientType').val(),
         recipient_customer_id: $('#fieldRecipientCustomerId').val().trim(),
         recipient_partner_id: $('#fieldRecipientPartnerId').val().trim(),
-        outbound_date: $('#fieldOutboundDate').val(),
+        outbound_date: $('#fieldOutboundDate').val() ? AppDate.toSheet($('#fieldOutboundDate').val()) : '',
         currency_code: $('#fieldCurrencyCode').val(),
         product_amount: productAmount,
         shipping_fee: shippingFee,

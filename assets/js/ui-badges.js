@@ -162,7 +162,7 @@ const UIBadges = (function () {
                     case '30天極危效期': return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i>30天極危效期</span>';
                     case '已過期': return '<span class="badge badge-danger"><i class="fa-solid fa-skull me-1"></i>已過期</span>';
                     case '品質鎖定': return '<span class="badge badge-muted-subtle"><i class="fa-solid fa-lock me-1"></i>品質鎖定</span>';
-                    case '日常提示': return '<span class="badge badge-info-subtle"><i class="fa-solid fa-circle-info me-1"></i>品質鎖定</span>';
+                    case '日常提示': return '<span class="badge badge-info-subtle"><i class="fa-solid fa-circle-info me-1"></i>日常提示</span>';
                     default: return `<span class="badge badge-gray-subtle"><i class="fa-solid fa-question me-1"></i>未設定</span>`;
                 }
             },
@@ -187,7 +187,8 @@ const UIBadges = (function () {
                 const s = clean(statusCode);
                 switch (s) {
                     case '已知悉': return '<span class="badge badge-info-subtle">已知悉</span>';
-                    case '已轉促銷/試用': return '<span class="badge badge-warning-subtle">已轉促銷/試用</span>';
+                    case '已轉特惠促銷/試用':
+                    case '已轉促銷/試用': return `<span class="badge badge-warning-subtle">${clean(status, '已轉特惠促銷/試用')}</span>`;
                     case '已結案出清': return '<span class="badge badge-success-subtle">已結案出清</span>';
                     case '未處理': return '<span class="badge badge-muted-subtle">未處理</span>';
                     default: return '<span class="badge badge-gray-subtle">未設定</span>';
@@ -402,13 +403,16 @@ const UIBadges = (function () {
             /**
              * 官方職級徽章
              */
-            badge(rankObj, lang = 'zh-TW') {
+            badge(rankObj, lang) {
+                const resolvedLang = lang || (document.documentElement.lang === 'en' ? 'en' : 'zh-TW');
                 if (!rankObj || !rankObj.rank_id) {
-                    return `<span class="badge badge-gray-subtle">未設定職級</span>`;
+                    return `<span class="badge badge-gray-subtle">${resolvedLang === 'en' ? 'Unset Rank' : '未設定職級'}</span>`;
                 }
                 const hex = rankObj.badge_color_hex || '#8b5cf6';
                 const icon = rankObj.badge_icon_class || 'fa-solid fa-award';
-                const name = lang==='en' ? clean(rankObj.rank_name_en, '未命名職級') : clean(rankObj.rank_name_zh, '未命名職級');
+                const name = resolvedLang === 'en'
+                    ? clean(rankObj.rank_name_en || rankObj.rank_name_zh, 'Unnamed Rank')
+                    : clean(rankObj.rank_name_zh, '未命名職級');
 
                 return `<span class="badge" style="background-color: #130e24; border: 1px solid ${hex}; color: ${hex}; font-weight: 600;"><i class="${icon} me-1"></i>${name}</span>`;
             },
@@ -453,7 +457,7 @@ const UIBadges = (function () {
                 switch (status) {
                     case '已完成': return '<span class="badge badge-success">已完成</span>';
                     case '測試中': return '<span class="badge badge-warning">測試中</span>';
-                    case '修復中': return '<span class="badge badge-danger1">修復中</span>';
+                    case '修復中': return '<span class="badge badge-danger">修復中</span>';
                     default: return `<span class="badge badge-muted">${clean(status, '開發中')}</span>`;
                 }
             }

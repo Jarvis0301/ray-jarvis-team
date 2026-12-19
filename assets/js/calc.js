@@ -44,6 +44,9 @@ const AppCalc = {
      * @param {string} unit 所選單位 ('盒' 或 散裝單位)
      */
     deriveLooseSpec(product, unit) {
+        if (!product || typeof product !== 'object') {
+            return { unitPrice: 0, unitCost: 0, unitSV: 0, isLoose: false, ratio: 1 };
+        }
         const N = Math.max(1, parseInt(product.pieces_per_box, 10) || 1);
         const isLoose = (unit && unit !== product.base_unit && N > 1);
 
@@ -122,8 +125,8 @@ const AppCalc = {
      */
     split5050(totalAmount, oddCentOwner = 'RAY') {
         const total = Math.round((Number(totalAmount) || 0) * 100);
-        const half = Math.floor(total / 2);
-        const remainder = total % 2;
+        const half = Math.trunc(total / 2);
+        const remainder = total - (half * 2);
 
         let rayCent = half;
         let jarvisCent = half;

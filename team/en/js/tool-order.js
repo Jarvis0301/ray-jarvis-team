@@ -716,7 +716,7 @@ function renderProducts() {
             } else {
                 $table.find('tbody').html(`
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
+                        <td colspan="6" class="text-center text-muted py-4">
                             <i class="fa-solid fa-magnifying-glass-minus fa-2x mb-2 opacity-50 d-block"></i> No matching products found. Please adjust filters or search keyword.
                         </td>
                     </tr>
@@ -787,7 +787,7 @@ function renderProducts() {
     }
 
     if (dataTableProduct) {
-        dataTableProduct.on('draw', function () {
+        dataTableProduct.off('draw.syncQty').on('draw.syncQty', function () {
             Object.keys(cartState).forEach(id => {
                 updateQtyInputsUI(id);
             });
@@ -1073,7 +1073,9 @@ function updateCartSummary() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    const isPickup = appState.twRegion === 'PICKUP' || appState.myRegion === 'PICKUP';
+    const isPickup = appState.country === 'MY'
+        ? appState.myRegion === 'PICKUP'
+        : appState.twRegion === 'PICKUP';
 
     $("#totalQtyBadge").text(`${totalItemsCount} Items`);
     $("#summarySubtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);
@@ -1195,7 +1197,9 @@ function updateCartSummaryTotalsOnly() {
         estimatedRebateDisplay = AppCalc.multiply(rawMyrRebate, rate, 2);
     }
 
-    const isPickup = appState.twRegion === 'PICKUP' || appState.myRegion === 'PICKUP';
+    const isPickup = appState.country === 'MY'
+        ? appState.myRegion === 'PICKUP'
+        : appState.twRegion === 'PICKUP';
 
     $("#totalQtyBadge").text(`${totalItemsCount} Items`);
     $("#summarySubtotal").text(`${currSymbol}${Math.round(subtotalDisplay).toLocaleString()}`);

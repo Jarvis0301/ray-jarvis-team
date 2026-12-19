@@ -280,8 +280,10 @@ function triggerConverterFromTWD() {
 }
 
 function updateConverterMetrics(twd, sv, myr) {
+    const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.00;
+    const defaultMyrRatio = (36.46 / rate).toFixed(2);
     const twdRatio = sv > 0 ? (typeof AppCalc !== 'undefined' ? AppCalc.divide(twd, sv, 2).toFixed(2) : (twd / sv).toFixed(2)) : "36.46";
-    const myrRatio = sv > 0 ? (typeof AppCalc !== 'undefined' ? AppCalc.divide(myr, sv, 2).toFixed(2) : (myr / sv).toFixed(2)) : "4.56";
+    const myrRatio = sv > 0 ? (typeof AppCalc !== 'undefined' ? AppCalc.divide(myr, sv, 2).toFixed(2) : (myr / sv).toFixed(2)) : defaultMyrRatio;
 
     $('#ratioTWD').text(`${twdRatio} NT$/SV`);
     $('#ratioMYR').text(`${myrRatio} RM/SV`);
@@ -741,7 +743,10 @@ function copyQuoteToClipboard() {
         const p = appState.products.ALL.find(x => x.product_code === item.product_code);
         if (p) {
             const itemSV = typeof AppCalc !== 'undefined' ? AppCalc.multiply(p.sv_point, item.qty, 0) : (p.sv_point * item.qty);
-            const itemTwdUnitPrice = p.currency === 'TWD' ? p.price : (typeof AppCalc !== 'undefined' ? AppCalc.multiply(p.price, rate, 2) : (p.price * rate));
+            const twProd = appState.products.TW.find(tw => tw.base_code === p.base_code);
+            const itemTwdUnitPrice = twProd
+                ? twProd.price
+                : (p.currency === 'TWD' ? p.price : (typeof AppCalc !== 'undefined' ? AppCalc.multiply(p.price, rate, 2) : (p.price * rate)));
             const itemTWD = typeof AppCalc !== 'undefined' ? AppCalc.multiply(itemTwdUnitPrice, item.qty, 2) : (itemTwdUnitPrice * item.qty);
 
             const myProd = appState.products.MY.find(my => my.base_code === p.base_code);

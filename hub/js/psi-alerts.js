@@ -13,6 +13,7 @@ const GAS_DEPLOY_ID = {
 const SHEET_NAMES = {
     ALERTS: APP_CONFIG.SHEET_NAMES?.PSI?.ALERTS || '庫存預警',
     THRESHOLDS: APP_CONFIG.SHEET_NAMES?.PSI?.SAFETY_THRESHOLDS || '安全門檻',
+    STOCKS: APP_CONFIG.SHEET_NAMES?.PSI?.STOCKS || '庫存主檔',
     WAREHOUSES: APP_CONFIG.SHEET_NAMES?.PSI?.WAREHOUSES || '據點倉儲',
     PRODUCTS: APP_CONFIG.SHEET_NAMES?.PRD?.PRODUCTS || '產品主檔'
 };
@@ -74,12 +75,29 @@ async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
     
     try {
-        const [rawAlertRows, rawThresholdRows, rawWhRows, rawPrdRows] = await Promise.all([
+        const [rawAlertRows, rawThresholdRows, rawStockRows, rawWhRows, rawPrdRows] = await Promise.all([
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.ALERTS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.THRESHOLDS).catch(() => []),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.STOCKS).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PSI, SHEET_NAMES.WAREHOUSES).catch(() => []),
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.PRODUCTS).catch(() => [])
         ]);
+
+        // 0. 解析庫存主檔 (表 302，供滿足率圖表實質計算)
+        appState.stocks = (rawStockRows || []).map(r => {
+            const qty = parseInt(getVal(r, 5, '0'), 10) || 0;
+            const reservedQty = parseInt(getVal(r, 7, '0'), 10) || 0;
+            const availQtyRaw = getVal(r, 9, '');
+            const availableQty = availQtyRaw !== '' ? (parseInt(availQtyRaw, 10) || 0) : Math.max(0, qty - reservedQty);
+            return {
+                id: getVal(r, 0),
+                warehouse_id: getVal(r, 1),
+                product_id: getVal(r, 2),
+                quantity: qty,
+                reserved_qty: reservedQty,
+                available_qty: availableQty
+            };
+        }).filter(s => s.id);
 
         // 1. 解析據點主檔 (表 301)
         appState.warehouses = {};
@@ -219,6 +237,14 @@ function bindUIEvents() {
     // 全選 Checkbox
     $('#checkAllAlerts').on('change', function() {
         $('.alert-item-check').prop('checked', this.checked);
+    });
+
+    // 隱藏分頁切換顯示時強制重算 DataTable 欄寬防錯位
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+        requestAnimationFrame(() => {
+            if (typeof dataTableAlerts !== 'undefined' && dataTableAlerts) dataTableAlerts.columns.adjust().draw(false);
+            if (typeof dataTableThresholds !== 'undefined' && dataTableThresholds) dataTableThresholds.columns.adjust().draw(false);
+        });
     });
 }
 
@@ -947,18 +973,29 @@ function renderAlertCharts() {
         const totalThreshold = prdThresholds.reduce((sum, t) => sum + (Number(t.threshold_qty) || 0), 0);
         thresholdLineData.push(totalThreshold);
 
-        // 累計該產品在庫現有安全現貨與品質/代領預扣鎖定現貨
-        const prdAlerts = filteredAlerts.filter(a => a.product_id === code);
+        // 累計該產品在庫現有安全現貨與代領預扣鎖定現貨（優先讀取 psi_stocks 實質庫存）
+        const matchedStocks = (appState.stocks || []).filter(s =>
+            s.product_id === code &&
+            (appState.filters.warehouse === 'ALL' || s.warehouse_id === appState.filters.warehouse)
+        );
         let lockedQty = 0;
         let currentSafeQty = 0;
 
-        prdAlerts.forEach(a => {
-            if (a.alert_type === '品質鎖定') {
-                lockedQty += (Number(a.current_qty) || 0);
-            } else {
-                currentSafeQty += (Number(a.current_qty) || 0);
-            }
-        });
+        if (matchedStocks.length > 0) {
+            matchedStocks.forEach(s => {
+                currentSafeQty += (Number(s.available_qty) || 0);
+                lockedQty += (Number(s.reserved_qty) || 0);
+            });
+        } else {
+            const prdAlerts = filteredAlerts.filter(a => a.product_id === code);
+            prdAlerts.forEach(a => {
+                if (a.alert_type === '品質鎖定') {
+                    lockedQty += (Number(a.current_qty) || 0);
+                } else {
+                    currentSafeQty += (Number(a.current_qty) || 0);
+                }
+            });
+        }
 
         safeStockData.push(currentSafeQty);
         reservedStockData.push(lockedQty);

@@ -212,6 +212,31 @@ class AppDialog {
         return modalElem;
     }
 
+    static _sanitizeHtml(html) {
+        if (html === null || html === undefined) return '';
+        const tpl = document.createElement('template');
+        tpl.innerHTML = String(html);
+        const blockedTags = 'script,iframe,object,embed,link,style,meta,form,svg,math,base';
+        tpl.content.querySelectorAll(blockedTags).forEach(el => el.remove());
+        tpl.content.querySelectorAll('*').forEach(el => {
+            Array.from(el.attributes).forEach(attr => {
+                const name = attr.name.toLowerCase();
+                const val = String(attr.value || '').trim().toLowerCase();
+                if (name.startsWith('on') || ((name === 'href' || name === 'src' || name === 'action') && (val.startsWith('javascript:') || val.startsWith('data:')))) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return tpl.innerHTML;
+    }
+
+    static _clearActiveHandlers(modalElem, confirmBtn) {
+        if (this._activeCleanup) {
+            this._activeCleanup();
+            this._activeCleanup = null;
+        }
+    }
+
     static alert(message, onConfirmOrOptions, options = {}) {
         let onConfirm = null;
         if (typeof onConfirmOrOptions === 'function') {
@@ -224,6 +249,10 @@ class AppDialog {
         return new Promise((resolve) => {
             const modalElem = this._getOrCreateModal();
             const bsModal = bootstrap.Modal.getOrCreateInstance(modalElem);
+            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
+            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
+
+            this._clearActiveHandlers(modalElem, confirmBtn);
 
             // 雙語預設文字適配
             const isEn = (document.documentElement.lang === 'en');
@@ -234,26 +263,41 @@ class AppDialog {
 
             document.getElementById('globalAppModalTitleText').textContent = title;
             document.getElementById('globalAppModalIcon').className = `${iconClass} me-2`;
-            document.getElementById('globalAppModalBody').innerHTML = message;
-
-            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
-            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
+            document.getElementById('globalAppModalBody').innerHTML = this._sanitizeHtml(message);
 
             cancelBtn.style.display = 'none';
             confirmBtn.className = `btn ${btnClass} btn-sm rounded-pill px-4`;
-            confirmBtn.innerHTML = `<i class="fa-solid fa-check"></i> ${btnText}`;
+            confirmBtn.innerHTML = `<i class="fa-solid fa-check me-1"></i>${this._sanitizeHtml(btnText)}`;
+
+            let settled = false;
+            const cleanup = () => {
+                confirmBtn.removeEventListener('click', handleConfirm);
+                modalElem.removeEventListener('hidden.bs.modal', handleHidden);
+                if (this._activeCleanup === cleanup) this._activeCleanup = null;
+            };
 
             const handleConfirm = () => {
-                confirmBtn.removeEventListener('click', handleConfirm);
+                if (settled) return;
+                settled = true;
+                cleanup();
                 bsModal.hide();
                 if (onConfirm) onConfirm();
                 resolve(true);
             };
 
             const handleHidden = () => {
-                modalElem.removeEventListener('hidden.bs.modal', handleHidden);
-                confirmBtn.removeEventListener('click', handleConfirm);
+                if (settled) return;
+                settled = true;
+                cleanup();
                 resolve(true);
+            };
+
+            this._activeCleanup = () => {
+                cleanup();
+                if (!settled) {
+                    settled = true;
+                    resolve(false);
+                }
             };
 
             confirmBtn.addEventListener('click', handleConfirm);
@@ -275,6 +319,10 @@ class AppDialog {
         return new Promise((resolve) => {
             const modalElem = this._getOrCreateModal();
             const bsModal = bootstrap.Modal.getOrCreateInstance(modalElem);
+            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
+            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
+
+            this._clearActiveHandlers(modalElem, confirmBtn);
 
             // 雙語預設文字適配
             const isEn = (document.documentElement.lang === 'en');
@@ -286,20 +334,25 @@ class AppDialog {
 
             document.getElementById('globalAppModalTitleText').textContent = title;
             document.getElementById('globalAppModalIcon').className = `${iconClass} me-2`;
-            document.getElementById('globalAppModalBody').innerHTML = message;
-
-            const cancelBtn = document.getElementById('btnGlobalAppModalCancel');
-            const confirmBtn = document.getElementById('btnGlobalAppModalConfirm');
+            document.getElementById('globalAppModalBody').innerHTML = this._sanitizeHtml(message);
 
             cancelBtn.style.display = 'inline-block';
-            cancelBtn.innerHTML = `<i class="fa-solid fa-xmark"></i> ${cancelText}`;
+            cancelBtn.innerHTML = `<i class="fa-solid fa-xmark me-1"></i>${this._sanitizeHtml(cancelText)}`;
 
             confirmBtn.className = `btn ${confirmClass} btn-sm rounded-pill px-3`;
-            confirmBtn.innerHTML = `<i class="fa-solid fa-check"></i> ${confirmText}`;
+            confirmBtn.innerHTML = `<i class="fa-solid fa-check me-1"></i>${this._sanitizeHtml(confirmText)}`;
 
             let userChoice = false;
+            let settled = false;
+
+            const cleanup = () => {
+                confirmBtn.removeEventListener('click', handleConfirm);
+                modalElem.removeEventListener('hidden.bs.modal', handleHidden);
+                if (this._activeCleanup === cleanup) this._activeCleanup = null;
+            };
 
             const handleConfirm = () => {
+                if (settled) return;
                 userChoice = true;
                 confirmBtn.removeEventListener('click', handleConfirm);
                 bsModal.hide();
@@ -307,9 +360,18 @@ class AppDialog {
             };
 
             const handleHidden = () => {
-                modalElem.removeEventListener('hidden.bs.modal', handleHidden);
-                confirmBtn.removeEventListener('click', handleConfirm);
+                if (settled) return;
+                settled = true;
+                cleanup();
                 resolve(userChoice);
+            };
+
+            this._activeCleanup = () => {
+                cleanup();
+                if (!settled) {
+                    settled = true;
+                    resolve(false);
+                }
             };
 
             confirmBtn.addEventListener('click', handleConfirm);
@@ -324,25 +386,37 @@ class AppDialog {
 // 全域通用 Toast 通知模組 (AppToast)
 // ==========================================
 class AppToast {
+    static _bindParentListeners(container) {
+        const metrics = AppViewportTracker.getMetrics();
+        if (metrics.parentWin && !this._scrollListener) {
+            this._scrollListener = () => {
+                const m = AppViewportTracker.getMetrics();
+                container.style.top = (m.visibleTop + 20) + 'px';
+                container.style.left = m.toastLeft + 'px';
+            };
+            metrics.parentWin.addEventListener('scroll', this._scrollListener, { passive: true });
+            metrics.parentWin.addEventListener('resize', this._scrollListener, { passive: true });
+        }
+    }
+
+    static _unbindParentListeners() {
+        const metrics = AppViewportTracker.getMetrics();
+        if (metrics.parentWin && this._scrollListener) {
+            metrics.parentWin.removeEventListener('scroll', this._scrollListener);
+            metrics.parentWin.removeEventListener('resize', this._scrollListener);
+            this._scrollListener = null;
+        }
+    }
+
     static _ensureContainer() {
         let container = document.getElementById('globalToastContainer');
         if (!container) {
             const html = `<div id="globalToastContainer" class="toast-container-custom"></div>`;
             document.body.insertAdjacentHTML('beforeend', html);
             container = document.getElementById('globalToastContainer');
-
-            // 綁定父視窗捲動與 RWD 縮放事件，即時維持水平置中與可視頂部
-            const metrics = AppViewportTracker.getMetrics();
-            if (metrics.parentWin) {
-                const updateToastPos = () => {
-                    const m = AppViewportTracker.getMetrics();
-                    container.style.top = (m.visibleTop + 20) + 'px';
-                    container.style.left = m.toastLeft + 'px';
-                };
-                metrics.parentWin.addEventListener('scroll', updateToastPos, { passive: true });
-                metrics.parentWin.addEventListener('resize', updateToastPos, { passive: true });
-            }
         }
+
+        this._bindParentListeners(container);
 
         // 每次彈出前立即校準座標
         const m = AppViewportTracker.getMetrics();
@@ -370,12 +444,13 @@ class AppToast {
             borderClass = 'border-danger-subtle';
         }
 
+        const safeMsg = AppDialog._sanitizeHtml(message);
         const toastHtml = `
         <div id="${toastId}" class="toast align-items-center text-white bg-dark border ${borderClass} shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body d-flex align-items-center">
                     ${iconHtml}
-                    <span>${message}</span>
+                    <span>${safeMsg}</span>
                 </div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
@@ -387,6 +462,9 @@ class AppToast {
 
         toastEl.addEventListener('hidden.bs.toast', () => {
             toastEl.remove();
+            if (!container.querySelector('.toast')) {
+                this._unbindParentListeners();
+            }
         });
 
         bsToast.show();
@@ -446,9 +524,14 @@ class AppLoading {
 
     static show(title = '', desc = '') {
         const $overlay = this._ensureLoadingOverlay();
+        const isEn = (document.documentElement.lang === 'en');
+        const defaultTitle = isEn
+            ? '<i class="fa-solid fa-spinner fa-spin me-1"></i>Loading...'
+            : '<i class="fa-solid fa-spinner fa-spin me-1"></i>資料處理中...';
 
-        if (title) $('#globalLoadingTitle').html(title);
-        if (desc) $('#globalLoadingDesc').text(desc);
+        // 每次顯示均重設標題與副標，避免殘留前次呼叫的舊文字
+        $('#globalLoadingTitle').html(title ? AppDialog._sanitizeHtml(title) : defaultTitle);
+        $('#globalLoadingDesc').text(desc || '');
 
         $overlay.addClass('active');
         this._repositionCard();
@@ -513,6 +596,18 @@ $(document).ready(function () {
                 metrics.parentWin.removeEventListener('resize', activeModalScrollHandler);
                 activeModalScrollHandler = null;
             }
+        }
+    });
+
+    // iFrame 切換或離開頁面時統一釋放所有掛載在 window.parent 的監聽器，防範記憶體洩漏
+    window.addEventListener('pagehide', function () {
+        AppToast._unbindParentListeners();
+        AppLoading.hide();
+        const metrics = AppViewportTracker.getMetrics();
+        if (metrics.parentWin && activeModalScrollHandler) {
+            metrics.parentWin.removeEventListener('scroll', activeModalScrollHandler);
+            metrics.parentWin.removeEventListener('resize', activeModalScrollHandler);
+            activeModalScrollHandler = null;
         }
     });
 });

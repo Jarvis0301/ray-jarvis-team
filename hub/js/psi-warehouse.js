@@ -119,6 +119,9 @@ function bindUIEvents() {
         $('#btnViewGrid').removeClass('active');
         $('#warehouseGridContainer').addClass('d-none');
         $('#warehouseTableContainer').removeClass('d-none');
+        if (dataTableWarehouse) {
+            requestAnimationFrame(() => dataTableWarehouse.columns.adjust().draw(false));
+        }
     });
 }
 
@@ -161,13 +164,6 @@ function renderStats(list) {
     $('#statPrivateCount').text(`${privateCount}`);
     $('#statOverseasCount').text(`${overseasCount}`);
     $('#statActiveCount').text(`${activeCount}`);
-    $('#stat-active-rate').text(`${activeRate}%`);
-
-    $('#count-all').text(list.length);
-    $('#count-official').text(officialCount);
-    $('#count-private').text(privateCount);
-    $('#count-overseas').text(overseasCount);
-    $('#count-transit').text(transitCount);
 }
 
 function renderGridCards(list) {
@@ -191,36 +187,43 @@ function renderGridCards(list) {
         const typeBadge = UIBadges.psi.warehouseType(w.warehouse_type);
         const statusBadge = UIBadges.common.boolean(isActive, '營運中', '已停用');
 
-        const navUrl = w.address
-            ? ((w.latitude && w.longitude)
-                ? `https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}`
-                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.address || w.warehouse_name)}`)
-            : '';
+        const safeId = escapeHtml(w.id);
+        const safeName = escapeHtml(w.warehouse_name);
+        const safeAddr = escapeHtml(w.address);
+        const safePhone = escapeHtml(w.contact_phone);
+        const safeHours = escapeHtml(w.operating_hours);
+        const safeRemarks = escapeHtml(w.remarks);
+
+        const navUrl = (w.latitude && w.longitude)
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${w.latitude},${w.longitude}`)}`
+            : (w.address
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.address || w.warehouse_name)}`
+                : '');
 
         const adminControls = `
-            <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openEditModal('${w.id}')" title="編輯據點">
+            <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯據點">
                 <i class="fa-solid fa-pen"></i>
             </button>
-            <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteWarehouseItem('${w.id}')" title="刪除據點">
+            <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteWarehouseItem('${safeId}')" title="刪除據點">
                 <i class="fa-solid fa-trash-can"></i>
             </button>
         `;
         
         const address = w.address
-            ? `${w.address}`
+            ? `${safeAddr}`
             : `<span class="text-muted">無</span>`;
         
         const contactPhone = w.contact_phone
-            ? `${w.contact_phone}`
+            ? `${safePhone}`
             : `<span class="text-muted">無</span>`;
 
         const operatingHours = w.operating_hours
-            ? `${w.operating_hours}`
+            ? `${safeHours}`
             : `<span class="text-muted">無</span>`;
 
         const remarksHtml = w.remarks ? `
-            <div class="small text-warning-emphasis mb-2 text-truncate" title="${w.remarks}">
-                <i class="fa-solid fa-note-sticky me-1 text-warning me-1"></i>${w.remarks}
+            <div class="small text-warning-emphasis mb-2 text-truncate" title="${safeRemarks}">
+                <i class="fa-solid fa-note-sticky me-1 text-warning"></i>${safeRemarks}
             </div>
         ` : '';
 
@@ -233,7 +236,7 @@ function renderGridCards(list) {
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="flag-icon ${flagClass}"></span>
-                                    <span class="text-key">${w.id}</span>
+                                    <span class="text-key">${safeId}</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-1">
                                     ${typeBadge}
@@ -241,8 +244,8 @@ function renderGridCards(list) {
                                 </div>
                             </div>
 
-                            <h5 class="fw-bold text-white mb-2 text-truncate" title="${w.warehouse_name}">
-                                ${w.warehouse_name}
+                            <h5 class="fw-bold text-white mb-2 text-truncate" title="${safeName}">
+                                ${safeName}
                             </h5>
 
                             <div class="small text-secondary mb-2">
@@ -268,7 +271,7 @@ function renderGridCards(list) {
                                     </a>
                                 ` : ''}
                                 ${w.contact_phone ? `
-                                    <a href="tel:${w.contact_phone}" class="btn btn-outline-secondary btn-sm py-1 px-2" title="撥打專線">
+                                    <a href="tel:${safePhone}" class="btn btn-outline-secondary btn-sm py-1 px-2" title="撥打專線">
                                         <i class="fa-solid fa-phone"></i>
                                     </a>
                                 ` : ''}
@@ -320,10 +323,11 @@ function formatTableRow(w) {
 
     const activePill = UIBadges.common.boolean(w.is_active === 'Y', '營運中', '已停用');
 
+    const safeId = escapeHtml(w.id);
     const actionButtons = `
         <div class="d-flex align-items-center justify-content-end gap-1">
-            <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${w.id}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-            <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteWarehouseItem('${w.id}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+            <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteWarehouseItem('${safeId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
         </div>
     `;
 
@@ -331,8 +335,8 @@ function formatTableRow(w) {
         name: `
                 <div class="d-flex align-items-center gap-2">
                     <div class="overflow-hidden">
-                        <div class="fw-bold text-white">${w.warehouse_name}</div>
-                        <div class="text-key small">${w.id}</div>
+                        <div class="fw-bold text-white">${escapeHtml(w.warehouse_name)}</div>
+                        <div class="text-key small">${safeId}</div>
                     </div>
                 </div>
             `,
@@ -340,11 +344,11 @@ function formatTableRow(w) {
         country: countryBadge,
         phone_address: `
             <div class="cell-wrap">
-                <div>${w.contact_phone || '-'}</div>
-                <div class="text-secondary">${w.address || '-'}</div>
+                <div>${escapeHtml(w.contact_phone || '-')}</div>
+                <div class="text-secondary">${escapeHtml(w.address || '-')}</div>
             </div>
         `,
-        hours: `<div class="text-secondary cell-wrap">${w.operating_hours || '-'}</div>`,
+        hours: `<div class="text-secondary cell-wrap">${escapeHtml(w.operating_hours || '-')}</div>`,
         status: activePill,
         actions: actionButtons
     };

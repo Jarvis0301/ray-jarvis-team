@@ -255,8 +255,10 @@ function triggerConverterFromTWD() {
 }
 
 function updateConverterMetrics(twd, sv, myr) {
+    const rate = appState.exchangeRate > 0 ? appState.exchangeRate : 8.00;
+    const defaultMyrRatio = (36.46 / rate).toFixed(2);
     $('#ratioTWD').text(sv > 0 ? (twd / sv).toFixed(2) + " NT$/SV" : "36.46 NT$/SV");
-    $('#ratioMYR').text(sv > 0 ? (myr / sv).toFixed(2) + " RM/SV" : "5.10 RM/SV");
+    $('#ratioMYR').text(sv > 0 ? (myr / sv).toFixed(2) + " RM/SV" : `${defaultMyrRatio} RM/SV`);
 }
 
 window.setQuickSV = function (targetSV) {
@@ -674,7 +676,10 @@ function copyQuoteToClipboard() {
         const p = appState.products.ALL.find(x => x.product_code === item.product_code);
         if (p) {
             const itemSV = p.sv_point * item.qty;
-            const itemTWD = (p.currency === 'TWD' ? p.price : p.price * rate) * item.qty;
+            const twProd = appState.products.TW.find(tw => tw.base_code === p.base_code);
+            const itemTWD = twProd
+                ? (twProd.price * item.qty)
+                : (p.currency === 'TWD' ? p.price : p.price * rate) * item.qty;
             
             const myProd = appState.products.MY.find(my => my.base_code === p.base_code);
             const itemMYR = myProd ? (myProd.price * item.qty) : Math.round(itemTWD / rate);

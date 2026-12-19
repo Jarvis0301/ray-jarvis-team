@@ -288,8 +288,14 @@ const APP_CONFIG = {
             Promise.all(internalModules.map(src => loadInternalModule(src))),
             waitForDomReady()
         ])
-            .then(() => {
-                // 發送最終全域 READY 事件
+            .then(async () => {
+                // 先完成主題、DataTable 預設、業績日曆與全域參數初始化（設 2.5 秒上限避免離線卡死），再發送 AppReady 消除非同步競態
+                if (typeof window.__INIT_COMMON_CORE__ === 'function') {
+                    await Promise.race([
+                        window.__INIT_COMMON_CORE__(),
+                        new Promise(resolve => setTimeout(resolve, 2500))
+                    ]);
+                }
                 window.__APP_READY__ = true;
                 window.dispatchEvent(new CustomEvent('AppReady'));
             })
@@ -306,22 +312,29 @@ const APP_CONFIG = {
     }
 })();
 
-// 監聽 common.js 發出的全域 AppReady 事件，確保前置 JS 已全部載入完成
+// 共用核心初始化引擎（由 initInternalApp 於派發 AppReady 前執行，避免業績日曆與全域參數非同步競態）
 (function () {
     'use strict';
 
-    window.addEventListener('AppReady', function() {
-        // 初始化共用核心設定（封裝於區域作用域，避免與子頁面全域 init() 衝突）
-        initCommonCore();
-    });
+    let commonCorePromise = null;
+    window.__INIT_COMMON_CORE__ = function () {
+        if (!commonCorePromise) {
+            commonCorePromise = initCommonCore();
+        }
+        return commonCorePromise;
+    };
 
-    function initCommonCore() {
-        UI.initTheme();
+    async function initCommonCore() {
+        if (typeof UI !== 'undefined' && typeof UI.initTheme === 'function') {
+            UI.initTheme();
+        }
 
         setDataTable();
 
-        loadPerformanceCalendar();
-        loadGlobalConfigs();
+        await Promise.allSettled([
+            loadPerformanceCalendar(),
+            loadGlobalConfigs()
+        ]);
     }
 
     // setDataTable

@@ -275,14 +275,25 @@ function bindEvents() {
 async function fetchGoogleSheetsData() {
     AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
     try {
+        const failedSheets = [];
+        const safeFetch = (sheetId, sheetName) =>
+            fetchGoogleSheetCsv(sheetId, sheetName).catch(err => {
+                console.warn(`[PSN] 讀取工作表 ${sheetName} 失敗:`, err);
+                failedSheets.push(sheetName);
+                return [];
+            });
+
         const [personRows, contactRows, langRows, familyRows, partnerRows, custRows] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.CONTACTS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.LANGUAGES).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.PSN, SHEET_NAMES.FAMILY_RELATIONS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS).catch(() => []),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS).catch(() => [])
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.PERSONS),
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.CONTACTS),
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.LANGUAGES),
+            safeFetch(SPREADSHEET_ID.PSN, SHEET_NAMES.FAMILY_RELATIONS),
+            safeFetch(SPREADSHEET_ID.ORG, SHEET_NAMES.PARTNERS),
+            safeFetch(SPREADSHEET_ID.CRM, SHEET_NAMES.CUSTOMERS)
         ]);
+        if (failedSheets.length > 0) {
+            AppToast.warning(`部分工作表載入失敗（${failedSheets.join('、')}），顯示資料可能不完整。`);
+        }
 
         // 解析個人主檔 (表 901，包含索引 32 的通用備註欄位)
         personMasterList = personRows.map(r => ({
@@ -524,7 +535,11 @@ function renderAllViews() {
     const operators = personMasterList.filter(p => p.usage_identity === '經營者').length;
     const consumers = personMasterList.filter(p => p.usage_identity === '消費者').length;
     const partners = personMasterList.filter(p => p.identity_type === '夥伴' || p.identity_type === '團隊成員').length;
-    const crossBorder = personMasterList.filter(p => p.nationality !== '中華民國' && p.nationality !== '台灣').length;
+    const crossBorder = personMasterList.filter(p => {
+        const nat = String(p.nationality || '').trim();
+        if (!nat || nat === '未填') return false;
+        return nat !== '中華民國' && nat !== '台灣' && nat !== '臺灣' && nat.toUpperCase() !== 'TW';
+    }).length;
     const prospects = personMasterList.filter(p => (p.identity_type || '').includes('潛在')).length;
 
     $('#hudTotalPersons').text(total.toLocaleString());
@@ -1068,15 +1083,15 @@ function addFamilyRelationRow(rel = {}) {
 
     const $card = $(`
         <div class="dynamic-family-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25"
-            data-orig-person-id="${rel.person_id || ''}"
-            data-orig-related-id="${rel.related_person_id || ''}"
-            data-created-by="${rel.created_by || ''}"
-            data-created-at="${rel.created_at || ''}">
+            data-orig-person-id="${escapeHtml(rel.person_id || '')}"
+            data-orig-related-id="${escapeHtml(rel.related_person_id || '')}"
+            data-created-by="${escapeHtml(rel.created_by || '')}"
+            data-created-at="${escapeHtml(rel.created_at || '')}">
             <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
                 <div class="d-flex align-items-center gap-2">
                     <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
-                    <span class="badge badge-outline-secondary-subtle family-id-display">${rel.relation_id || '自動配發'}</span>
-                    <input type="hidden" class="family-input-id" value="${rel.relation_id || ''}">
+                    <span class="badge badge-outline-secondary-subtle family-id-display">${escapeHtml(rel.relation_id || '自動配發')}</span>
+                    <input type="hidden" class="family-input-id" value="${escapeHtml(rel.relation_id || '')}">
                 </div>
                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此關係">
                     <i class="fa-solid fa-trash-can me-1"></i>移除
@@ -1113,7 +1128,7 @@ function addFamilyRelationRow(rel = {}) {
             <div class="row g-2">
                 <div class="col-12">
                     <label class="form-label small text-secondary mb-1">家庭互動與健康偏好備忘</label>
-                    <input type="text" class="form-control form-control-sm family-input-notes" value="${rel.notes || ''}" placeholder="例如：夫妻共同經營、替長輩採購保健品...">
+                    <input type="text" class="form-control form-control-sm family-input-notes" value="${escapeHtml(rel.notes || '')}" placeholder="例如：夫妻共同經營、替長輩採購保健品...">
                 </div>
             </div>
         </div>
@@ -1156,8 +1171,8 @@ function addLanguageTableRow(lang = {}) {
             <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
                 <div class="d-flex align-items-center gap-2">
                     <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
-                    <span class="badge badge-outline-secondary-subtle lang-id-display">${lang.lang_id || '自動配發'}</span>
-                    <input type="hidden" class="lang-input-id" value="${lang.lang_id || ''}">
+                    <span class="badge badge-outline-secondary-subtle lang-id-display">${escapeHtml(lang.lang_id || '自動配發')}</span>
+                    <input type="hidden" class="lang-input-id" value="${escapeHtml(lang.lang_id || '')}">
                 </div>
                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此語言">
                     <i class="fa-solid fa-trash-can me-1"></i>移除
@@ -1188,7 +1203,7 @@ function addLanguageTableRow(lang = {}) {
             <div class="row g-2">
                 <div class="col-12">
                     <label class="form-label small text-secondary mb-1">特殊備註</label>
-                    <input type="text" class="form-control form-control-sm lang-input-notes" value="${lang.notes || ''}" placeholder="口音、溝通習慣或特殊備註...">
+                    <input type="text" class="form-control form-control-sm lang-input-notes" value="${escapeHtml(lang.notes || '')}" placeholder="口音、溝通習慣或特殊備註...">
                 </div>
             </div>
         </div>
@@ -1200,175 +1215,6 @@ function addLanguageTableRow(lang = {}) {
     });
     $container.append($card);
     updateDynamicSubTableIds();
-}
-
-/**
- * 產生下一個家庭關係唯一識別代碼 (FAM-0001)
- */
-function generateNextFamilyRelationId(extraIds = []) {
-    const allIds = [
-        ...personFamilyRelationsList.map(f => f.relation_id),
-        ...extraIds
-    ];
-    const seqNumbers = allIds.map(id => {
-        const match = String(id || '').match(/(\d+)$/);
-        return match ? parseInt(match[1], 10) : 0;
-    }).filter(n => !isNaN(n));
-    const maxSeq = seqNumbers.length > 0 ? Math.max(...seqNumbers) : 0;
-    return `FAM-${String(maxSeq + 1).padStart(4, '0')}`;
-}
-
-/**
- * 正規化 Y/N 布林欄位值
- */
-function normalizeYesNoFlag(val) {
-    const s = String(val || '').trim().toUpperCase();
-    if (s === 'Y' || s === 'YES' || s === 'TRUE' || s === '1' || s === '是') return 'Y';
-    if (s === 'N' || s === 'NO' || s === 'FALSE' || s === '0' || s === '否') return 'N';
-    return '';
-}
-
-/**
- * 渲染決策人 Select2 下拉選單（比照組織成員「推薦人」模式，含「雙方共同」選項）
- */
-function populateDecisionMakerSelect($target, selectedValue = '') {
-    const sortedPersons = [...personMasterList].filter(p => p.person_id).map(p => {
-        const name = UISelectOptions.person.resolveName(p);
-        return {
-            _id: p.person_id,
-            _label: `${name} [${p.person_id}]`,
-            _prio: UISelectOptions.person.getSortPriority(p, name)
-        };
-    }).sort((a, b) => {
-        if (a._prio !== b._prio) return a._prio - b._prio;
-        return a._label.localeCompare(b._label, 'zh-TW');
-    });
-
-    const options = [
-        { _id: '雙方共同', _label: '雙方共同 [BOTH]' },
-        ...sortedPersons
-    ];
-
-    UISelectOptions.core.render({
-        target: $target,
-        data: options,
-        valueKey: '_id',
-        textKey: '_label',
-        placeholder: '(未指定)',
-        selectedValue: selectedValue || '',
-        searchable: true,
-        creatable: false,
-        grouped: false,
-        allowClear: true,
-        dropdownParent: '#modalPersonEdit'
-    });
-}
-
-/**
- * 格式化決策人顯示名稱（支援 PSN-xxxxxx 或 雙方共同）
- */
-function formatDecisionMakerDisplay(val) {
-    const v = String(val || '').trim();
-    if (!v) return '';
-    if (v === '雙方共同' || v === 'BOTH') return '雙方共同';
-    const name = EntityResolver.person(v, personMasterList, 1);
-    return name || v;
-}
-
-/**
- * 新增一筆「家庭關係」動態卡片（單筆儲存、雙向皆可直接編輯）
- */
-function addFamilyRelationRow(rel = {}) {
-    const $container = $('#formFamilyDynamicList');
-    const currentPersonId = $('#formPersonId').val().trim();
-
-    let otherPersonId = '';
-    if (rel.person_id && rel.related_person_id) {
-        otherPersonId = (rel.person_id === currentPersonId) ? rel.related_person_id : rel.person_id;
-    }
-
-    const baseTypes = ['配偶', '母子', '母女', '父子', '父女', '兄弟', '姊妹', '兄妹', '姊弟', '祖孫', '婆媳', '岳婿', '親戚', '其他'];
-    const currentType = (rel.relation_type || '').trim();
-    const typeList = (currentType && !baseTypes.includes(currentType)) ? [currentType, ...baseTypes] : baseTypes;
-    const typeOptions = typeList.map(t => `<option value="${t}" ${t === (currentType || '配偶') ? 'selected' : ''}>${t}</option>`).join('');
-
-    const cohabNorm = normalizeYesNoFlag(rel.is_cohabiting);
-
-    const $card = $(`
-        <div class="dynamic-family-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25"
-            data-orig-person-id="${rel.person_id || ''}"
-            data-orig-related-id="${rel.related_person_id || ''}"
-            data-created-by="${rel.created_by || ''}"
-            data-created-at="${rel.created_at || ''}">
-            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-15">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="row-drag-handle text-secondary px-1" style="cursor: grab;" title="拖曳排序"><i class="fa-solid fa-grip-vertical"></i></span>
-                    <span class="badge badge-outline-secondary-subtle family-id-display">${rel.relation_id || '自動配發'}</span>
-                    <input type="hidden" class="family-input-id" value="${rel.relation_id || ''}">
-                </div>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此關係">
-                    <i class="fa-solid fa-trash-can me-1"></i>移除
-                </button>
-            </div>
-            <div class="row g-2 mb-2">
-                <div class="col-12 col-md-6">
-                    <label class="form-label small text-secondary mb-1">關聯親友</label>
-                    <select class="form-select form-select-sm family-input-related-person"></select>
-                </div>
-                <div class="col-6 col-md-3">
-                    <label class="form-label small text-secondary mb-1">關係類型</label>
-                    <select class="form-select form-select-sm family-input-type">${typeOptions}</select>
-                </div>
-                <div class="col-6 col-md-3">
-                    <label class="form-label small text-secondary mb-1">是否同住</label>
-                    <select class="form-select form-select-sm family-input-cohabiting">
-                        <option value="" ${cohabNorm === '' ? 'selected' : ''}>未設定</option>
-                        <option value="Y" ${cohabNorm === 'Y' ? 'selected' : ''}>是（同住）</option>
-                        <option value="N" ${cohabNorm === 'N' ? 'selected' : ''}>否（不同住）</option>
-                    </select>
-                </div>
-            </div>
-            <div class="row g-2 mb-2">
-                <div class="col-12 col-md-6">
-                    <label class="form-label small text-secondary mb-1">戶長 / 主決策者</label>
-                    <select class="form-select form-select-sm family-input-head"></select>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label small text-secondary mb-1">保健品購買決策人</label>
-                    <select class="form-select form-select-sm family-input-health-dm"></select>
-                </div>
-            </div>
-            <div class="row g-2">
-                <div class="col-12">
-                    <label class="form-label small text-secondary mb-1">家庭互動與健康偏好備忘</label>
-                    <input type="text" class="form-control form-control-sm family-input-notes" value="${rel.notes || ''}" placeholder="例如：夫妻共同經營、替長輩採購保健品...">
-                </div>
-            </div>
-        </div>
-    `);
-
-    $card.find('.btn-remove-row').on('click', function () {
-        $card.find('select.select2-hidden-accessible').select2('destroy');
-        $card.remove();
-    });
-
-    $container.append($card);
-
-    // 關聯親友（比照組織成員「推薦人」Select2 模式）
-    UISelectOptions.person.populate({
-        target: $card.find('.family-input-related-person'),
-        persons: personMasterList,
-        displayMode: 2,
-        placeholder: '(請選擇親友)',
-        selectedValue: otherPersonId,
-        searchable: true,
-        dropdownParent: '#modalPersonEdit',
-        filterFn: p => p.person_id !== currentPersonId
-    });
-
-    // 主決策與健康決策（比照 Select2 模式）
-    populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
-    populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_maker_id || '');
 }
 
 // ============================================================================
@@ -1892,18 +1738,28 @@ async function savePersonRecord() {
 
         // 1. 清理舊有通訊、語言子表，以及在介面上被移除的家庭關係紀錄
         const deletePromises = [];
+        const deleteWarnings = [];
+        const safeSubDelete = (sheet, id) =>
+            SheetAdapter.deleteRow(sheet, id, GAS_DEPLOY_ID.PSN, silentOpt).catch(err => {
+                console.warn(`[PSN] 清理子表 ${sheet} (${id}) 失敗:`, err);
+                deleteWarnings.push(`${sheet}:${id}`);
+            });
+
         personContactsList.filter(c => c.person_id === personId).forEach(c => {
-            if (c.contact_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.CONTACTS, c.contact_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+            if (c.contact_id) deletePromises.push(safeSubDelete(SHEET_NAMES.CONTACTS, c.contact_id));
         });
         personLanguagesList.filter(l => l.person_id === personId).forEach(l => {
-            if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+            if (l.lang_id) deletePromises.push(safeSubDelete(SHEET_NAMES.LANGUAGES, l.lang_id));
         });
         personFamilyRelationsList
             .filter(f => (f.person_id === personId || f.related_person_id === personId) && !keptFamilyIds.has(f.relation_id))
             .forEach(f => {
-                if (f.relation_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+                if (f.relation_id) deletePromises.push(safeSubDelete(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id));
             });
         if (deletePromises.length > 0) await Promise.all(deletePromises);
+        if (deleteWarnings.length > 0) {
+            AppToast.warning(`部分舊子表資料清理未完成（${deleteWarnings.length} 筆），建議稍後重新同步確認。`);
+        }
 
         // 2. 寫入個人主檔
         if (mode === 'CREATE') {
@@ -1975,21 +1831,31 @@ async function deletePersonRecord(personId) {
                 deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.PERSONS, personId, GAS_DEPLOY_ID.PSN, silentOpt));
 
                 // 2. 刪除通訊資料子表
+                const subDeleteWarnings = [];
+                const safeCleanup = (sheet, id) =>
+                    SheetAdapter.deleteRow(sheet, id, GAS_DEPLOY_ID.PSN, silentOpt).catch(err => {
+                        console.warn(`[PSN] 刪除子表 ${sheet} (${id}) 失敗:`, err);
+                        subDeleteWarnings.push(`${sheet}:${id}`);
+                    });
+
                 personContactsList.filter(c => c.person_id === personId).forEach(c => {
-                    if (c.contact_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.CONTACTS, c.contact_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+                    if (c.contact_id) deletePromises.push(safeCleanup(SHEET_NAMES.CONTACTS, c.contact_id));
                 });
 
                 // 3. 刪除使用語言子表
                 personLanguagesList.filter(l => l.person_id === personId).forEach(l => {
-                    if (l.lang_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.LANGUAGES, l.lang_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+                    if (l.lang_id) deletePromises.push(safeCleanup(SHEET_NAMES.LANGUAGES, l.lang_id));
                 });
 
                 // 4. 刪除家庭關係子表（包含主動建立與被關聯的紀錄，避免孤兒關聯）
                 personFamilyRelationsList.filter(f => f.person_id === personId || f.related_person_id === personId).forEach(f => {
-                    if (f.relation_id) deletePromises.push(SheetAdapter.deleteRow(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id, GAS_DEPLOY_ID.PSN, silentOpt).catch(() => {}));
+                    if (f.relation_id) deletePromises.push(safeCleanup(SHEET_NAMES.FAMILY_RELATIONS, f.relation_id));
                 });
 
                 await Promise.all(deletePromises);
+                if (subDeleteWarnings.length > 0) {
+                    AppToast.warning(`主檔已刪除，但有 ${subDeleteWarnings.length} 筆子表紀錄清理失敗，請查看主控台紀錄。`);
+                }
 
                 // 5. 前端記憶體樂觀清理
                 personMasterList = personMasterList.filter(p => p.person_id !== personId);

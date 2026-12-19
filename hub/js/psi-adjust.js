@@ -121,8 +121,9 @@ function getFilteredAdjustments() {
     return appState.adjustments.filter(item => {
         const f = appState.filters;
 
-        if (f.startDate && item.adj_date && item.adj_date < f.startDate) return false;
-        if (f.endDate && item.adj_date && item.adj_date > f.endDate) return false;
+        const itemDateIso = AppDate.toInput(item.adj_date);
+        if (f.startDate && itemDateIso && itemDateIso < f.startDate) return false;
+        if (f.endDate && itemDateIso && itemDateIso > f.endDate) return false;
         if (f.fromWh && f.fromWh !== 'ALL' && item.from_warehouse_id !== f.fromWh) return false;
         if (f.toWh && f.toWh !== 'ALL' && item.to_warehouse_id !== f.toWh) return false;
         if (f.productId && f.productId !== 'ALL') {
@@ -449,14 +450,16 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
         const piecesGained = AppCalc.multiply(absQty, piecesPerBox, 0);
 
         if (!isReversal) {
-            if (stock.quantity < absQty) {
-                throw new Error(`庫存不足：批號【${stock.batch_no}】僅剩 ${stock.quantity} 盒，無法拆盒 ${absQty} 盒！`);
+            const availBoxes = Math.max(0, AppCalc.sub(stock.quantity, stock.reserved_qty || 0));
+            if (availBoxes < absQty) {
+                throw new Error(`可用整盒不足：批號【${stock.batch_no}】僅剩 ${availBoxes} 盒可用，無法拆盒 ${absQty} 盒！`);
             }
             stock.quantity = AppCalc.sub(stock.quantity, absQty);
             stock.pieces_qty = AppCalc.add(stock.pieces_qty, piecesGained);
         } else {
-            if (stock.pieces_qty < piecesGained) {
-                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${stock.pieces_qty} 散件，無法回復拆盒 ${piecesGained} 散件！`);
+            const availPieces = Math.max(0, AppCalc.sub(stock.pieces_qty, stock.reserved_pieces_qty || 0));
+            if (availPieces < piecesGained) {
+                throw new Error(`散裝庫存不足：批號【${stock.batch_no}】僅剩 ${availPieces} 散件可用，無法回復拆盒 ${piecesGained} 散件！`);
             }
             stock.quantity = AppCalc.add(stock.quantity, absQty);
             stock.pieces_qty = AppCalc.sub(stock.pieces_qty, piecesGained);
@@ -479,11 +482,13 @@ async function syncAdjustmentToStocks(adj, isReversal = false) {
 
         if (fromStock) {
             if (!isReversal) {
-                if (isBox && fromStock.quantity < absQty) {
-                    throw new Error(`調出倉整盒庫存不足：批號【${fromStock.batch_no}】僅剩 ${fromStock.quantity} 盒，無法調撥 ${absQty} 盒！`);
+                const availBoxes = Math.max(0, AppCalc.sub(fromStock.quantity, fromStock.reserved_qty || 0));
+                const availPieces = Math.max(0, AppCalc.sub(fromStock.pieces_qty, fromStock.reserved_pieces_qty || 0));
+                if (isBox && availBoxes < absQty) {
+                    throw new Error(`調出倉可用整盒不足：批號【${fromStock.batch_no}】僅剩 ${availBoxes} 盒可用，無法調撥 ${absQty} 盒！`);
                 }
-                if (!isBox && fromStock.pieces_qty < absQty) {
-                    throw new Error(`調出倉散裝庫存不足：批號【${fromStock.batch_no}】僅剩 ${fromStock.pieces_qty} 散件，無法調撥 ${absQty} 散件！`);
+                if (!isBox && availPieces < absQty) {
+                    throw new Error(`調出倉可用散裝不足：批號【${fromStock.batch_no}】僅剩 ${availPieces} 散件可用，無法調撥 ${absQty} 散件！`);
                 }
             }
             if (isBox) {
@@ -1706,6 +1711,21 @@ function populateAdjustProductSelectWithStock(targetSelector, warehouseId, selec
 // ==========================================================================
 // 8. 單據儲存與實體庫存寫入 (工作台與 Modal 提交)
 // ==========================================================================
+function resetAuditForm() {
+    $('#auditWarehouseSelect').val('').trigger('change.select2');
+    $('#auditProductSelect').empty().append('<option value="">-- 請先選擇盤點倉儲 --</option>').trigger('change.select2');
+    $('#auditOperatorSelect').val('').trigger('change.select2');
+    $('#auditProspectSelect').val('').trigger('change.select2');
+    $('#auditValBookQty').text('0');
+    $('#auditInputPhysicalQty').val('');
+    $('#auditInputBatchNo').val('');
+    $('#auditInputUnitCost').val('');
+    $('#auditInputUnitSv').val('');
+    $('#auditInputCurrency').val('TWD');
+    $('#auditInputCurrencyText').text('TWD');
+    $('#auditTxtReason').val('');
+}
+
 async function commitAuditRecord() {
     const whId = $('#auditWarehouseSelect').val();
     const prodId = $('#auditProductSelect').val();
@@ -1731,11 +1751,11 @@ async function commitAuditRecord() {
     const adjType = diff >= 0 ? '盤盈' : $('#auditSelAdjType').val();
     const reason = diff === 0 ? '帳實相符例行備忘' : ($('#auditTxtReason').val().trim() || '現場實物盤點差異調整');
 
-    const nextSeq = String(appState.adjustments.length + 1).padStart(4, '0');
-    const adjNo = `ADJ-${AppDate.toClean8()}-${nextSeq}`;
+    const adjNo = generateNextSeqId(appState.adjustments, `ADJ-${AppDate.toClean8()}-`, 'id', 4);
     const currentUser = getCurrentUser();
     const nowStr = AppDate.now('full');
     const todaySheetDate = AppDate.now('sheet');
+    const currency = $('#auditInputCurrency').val() || ((prod && (prod.region_code === 'MY' || String(prod.product_code).startsWith('MY'))) ? 'MYR' : 'TWD');
 
     const stockIdVal = $('#auditProductSelect option:selected').data('stock-id') || '';
     const batchNoVal = $('#auditInputBatchNo').val().trim();
@@ -1746,7 +1766,7 @@ async function commitAuditRecord() {
     const rowDataArray = [
         adjNo, adjType, whId, '', officialCode, prodName, prodId,
         stockIdVal, batchNoVal, expiryDateVal, $('#auditAdjUnit').val(),
-        diff, 'TWD', unitCost, totalCost, unitSv, totalSv,
+        diff, currency, unitCost, totalCost, unitSv, totalSv,
         $('#auditProspectSelect').val() || '', operatorId, todaySheetDate,
         reason, currentUser, nowStr, currentUser, nowStr
     ];
@@ -1756,7 +1776,7 @@ async function commitAuditRecord() {
         official_product_code: officialCode, product_name_snaps: prodName,
         product_id: prodId, stock_id: stockIdVal, batch_no: batchNoVal,
         expiry_date: expiryDateVal, adj_unit: $('#auditAdjUnit').val(), quantity: diff,
-        currency_code: 'TWD', unit_cost: unitCost, total_cost: totalCost,
+        currency_code: currency, unit_cost: unitCost, total_cost: totalCost,
         unit_sv: unitSv, total_sv: totalSv, target_prospect_id: $('#auditProspectSelect').val() || '',
         operator_partner_id: operatorId, adj_date: todaySheetDate, reason_desc: reason,
         created_by: currentUser, created_at: nowStr, modified_by: currentUser, modified_at: nowStr
@@ -1809,12 +1829,18 @@ async function commitTransferOrder() {
     if (!reason) return AppToast.warning("請輸入「調撥事由與物流追蹤說明」！");
 
     const matchedStocks = appState.stocks.filter(s => s.product_id === prodId && s.warehouse_id === fromWh);
-    const availQty = matchedStocks.reduce((sum, s) => sum + (s.available_qty !== undefined ? s.available_qty : (s.quantity || 0)), 0);
     const prod = appState.products.find(p => p.product_code === prodId || p.official_product_code === prodId);
-    const baseUnit = prod ? (prod.base_unit || '盒') : '盒';
+    const trUnit = $('#trAdjUnit').val() || (prod ? (prod.base_unit || '盒') : '盒');
+    const isTransferBox = isMasterPackUnit(trUnit, prodId, prod ? prod.product_code : prodId);
+    const availQty = matchedStocks.reduce((sum, s) => {
+        const val = isTransferBox
+            ? (s.available_qty !== undefined ? s.available_qty : Math.max(0, (s.quantity || 0) - (s.reserved_qty || 0)))
+            : (s.available_pieces_qty !== undefined ? s.available_pieces_qty : Math.max(0, (s.pieces_qty || 0) - (s.reserved_pieces_qty || 0)));
+        return sum + val;
+    }, 0);
 
     if (qty > availQty) {
-        AppToast.error(`【ERR_INSUFFICIENT_STOCK 調撥超額阻斷】調撥數量 (${qty} ${baseUnit}) 超出來源倉可用量 (${availQty} ${baseUnit})！禁止負數移轉。`);
+        AppToast.error(`【ERR_INSUFFICIENT_STOCK 調撥超額阻斷】調撥數量 (${qty} ${trUnit}) 超出來源倉可用量 (${availQty} ${trUnit})！禁止負數移轉。`);
         return;
     }
 
@@ -1826,8 +1852,7 @@ async function commitTransferOrder() {
     const totalCost = AppCalc.multiply(qty, unitCost, 2);
     const totalSv = AppCalc.multiply(qty, unitSv, 2);
 
-    const nextSeq = String(appState.adjustments.length + 1).padStart(4, '0');
-    const adjNo = `ADJ-${AppDate.toClean8()}-${nextSeq}`;
+    const adjNo = generateNextSeqId(appState.adjustments, `ADJ-${AppDate.toClean8()}-`, 'id', 4);
     const currentUser = getCurrentUser();
     const nowStr = AppDate.now('full');
     const todaySheetDate = AppDate.now('sheet');
@@ -1977,10 +2002,9 @@ function openAddAdjustmentModal() {
     $('#formMode').val('add');
     $('#formAdjust')[0].reset();
 
-    const nextSeq = String(appState.adjustments.length + 1).padStart(4, '0');
     const todayIso = AppDate.now('input');
     const dateCode = todayIso.replace(/-/g, '');
-    const adjNo = `ADJ-${dateCode}-${nextSeq}`;
+    const adjNo = generateNextSeqId(appState.adjustments, `ADJ-${dateCode}-`, 'id', 4);
 
     $('#fieldId').val(adjNo);
     $('#fieldAdjDate').val(todayIso);
@@ -2014,11 +2038,14 @@ function openEditAdjustmentModal(id) {
     handleModalAdjTypeChange();
 
     $('#fieldAdjDate').val(AppDate.toInput(adj.adj_date));
-    $('#fieldOperatorPartnerId').val(adj.operator_partner_id);
+    $('#fieldOperatorPartnerId').val(adj.operator_partner_id).trigger('change.select2');
     $('#fieldFromWarehouseId').val(adj.from_warehouse_id).trigger('change.select2');
-    $('#fieldToWarehouseId').val(adj.to_warehouse_id);
+    $('#fieldToWarehouseId').val(adj.to_warehouse_id).trigger('change.select2');
 
     populateAdjustProductSelectWithStock('#fieldProductId', adj.from_warehouse_id, adj.product_id, '#modalAdjust');
+    const isEditBox = isMasterPackUnit(adj.adj_unit, adj.product_id, adj.official_product_code);
+    $(`input[name="modalPackMode"][value="${isEditBox ? 'BOX' : 'PIECE'}"]`).prop('checked', true);
+
     $('#fieldOfficialProductCode').val(adj.official_product_code);
     $('#fieldProductNameSnaps').val(adj.product_name_snaps);
     $('#fieldStockId').val(adj.stock_id);
@@ -2034,7 +2061,7 @@ function openEditAdjustmentModal(id) {
     $('#fieldUnitCost').val(adj.unit_cost);
     $('#fieldUnitSv').val(adj.unit_sv);
 
-    $('#fieldTargetProspectId').val(adj.target_prospect_id);
+    $('#fieldTargetProspectId').val(adj.target_prospect_id).trigger('change.select2');
     $('#fieldReasonDesc').val(adj.reason_desc);
 
     calculateModalTotals();
@@ -2072,8 +2099,17 @@ async function saveAdjustmentRecord() {
     }
 
     const reqQty = Math.abs(rawQtyInput);
-    const availBoxes = parseInt($('#fieldProductId').data('avail-boxes'), 10) || 0;
-    const availPieces = parseInt($('#fieldProductId').data('avail-pieces'), 10) || 0;
+    const existing = appState.adjustments.find(a => a.id === id);
+    let availBoxes = parseInt($('#fieldProductId').data('avail-boxes'), 10) || 0;
+    let availPieces = parseInt($('#fieldProductId').data('avail-pieces'), 10) || 0;
+
+    // 編輯模式下若同倉同品項，預先加回原單據扣減量再檢核，避免誤判存量不足
+    if (mode === 'edit' && existing && existing.from_warehouse_id === fromWh && existing.product_id === prodId && existing.quantity < 0) {
+        const oldIsBox = isMasterPackUnit(existing.adj_unit, existing.product_id, existing.official_product_code);
+        if (oldIsBox) availBoxes = AppCalc.add(availBoxes, Math.abs(existing.quantity));
+        else availPieces = AppCalc.add(availPieces, Math.abs(existing.quantity));
+    }
+
     const currentStockAvail = (packMode === 'BOX') ? availBoxes : availPieces;
 
     const prod = appState.products.find(p => p.product_code === prodId || p.official_product_code === prodId);
@@ -2101,7 +2137,6 @@ async function saveAdjustmentRecord() {
 
     const currentUser = getCurrentUser();
     const nowStr = AppDate.now('full');
-    const existing = appState.adjustments.find(a => a.id === id);
     const createdBy = (mode === 'edit' && existing) ? (existing.created_by || currentUser) : currentUser;
     const createdAt = (mode === 'edit' && existing) ? (existing.created_at || nowStr) : nowStr;
 
@@ -2131,13 +2166,17 @@ async function saveAdjustmentRecord() {
         modified_by: currentUser, modified_at: nowStr
     };
 
-    const $btn =$('#btnSaveAdjust');
+    const $btn = $('#btnSaveAdjust');
+    const stocksBackup = JSON.parse(JSON.stringify(appState.stocks));
+    const adjustmentsBackup = JSON.parse(JSON.stringify(appState.adjustments));
+    let reversedOld = false;
     try {
         $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>寫入中...');
 
         // 1. 若為編輯模式，先逆向回復舊單據的庫存
         if (mode === 'edit' && existing) {
             await syncAdjustmentToStocks(existing, true);
+            reversedOld = true;
         }
 
         // 2. 寫入單據主檔 (表 307)
@@ -2157,6 +2196,11 @@ async function saveAdjustmentRecord() {
         refreshAllViews();
         AppToast.success(`單據【${id}】（${adjType}）已儲存，庫存主檔已同步更新！`);
     } catch (err) {
+        appState.stocks = stocksBackup;
+        appState.adjustments = adjustmentsBackup;
+        if (reversedOld && existing) {
+            try { await syncAdjustmentToStocks(existing, false); } catch (_) {}
+        }
         AppToast.error("寫入失敗：" + err.message);
     } finally {
         $btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1"></i>儲存');

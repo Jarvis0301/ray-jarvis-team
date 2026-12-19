@@ -17,6 +17,34 @@ function escapeHtml(str) {
 }
 
 /**
+ * 安全網址白名單過濾（僅允許 http / https / mailto / tel，防範 javascript: / data: XSS）
+ */
+function sanitizeUrl(url, fallback = '') {
+    const raw = String(url ?? '').trim();
+    if (!raw || raw === '#') return fallback;
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(raw)) {
+        return raw;
+    }
+    return fallback;
+}
+
+/**
+ * 依據既有清單與前綴計算最大流水號 + 1，杜絕刪除舊單後 .length + 1 撞號
+ */
+function generateNextSeqId(list, prefix, idField = 'id', padLen = 4) {
+    let maxSeq = 0;
+    (list || []).forEach(item => {
+        const val = typeof item === 'string' ? item : (item && item[idField]);
+        if (typeof val === 'string' && val.startsWith(prefix)) {
+            const tail = val.slice(prefix.length);
+            const num = parseInt(tail, 10);
+            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+        }
+    });
+    return `${prefix}${String(maxSeq + 1).padStart(padLen, '0')}`;
+}
+
+/**
  * 試算表欄位索引安全取值器 (0-Based 絕對物理順序)
  */
 function getVal(row, colIndex, defaultVal = '') {
@@ -28,24 +56,25 @@ function getVal(row, colIndex, defaultVal = '') {
 }
 
 /**
- * 取得當前登入者身分名稱
+ * 取得當前登入者身分名稱（未登入時回傳 'GUEST'，避免假冒管理員）
  */
 function getCurrentUser() {
     const rawSession = localStorage.getItem('ray_team_auth_session');
-    if (!rawSession) return 'ADMIN';
+    if (!rawSession) return 'GUEST';
     try {
         const session = JSON.parse(rawSession);
-        return session.userName || session.user || 'ADMIN';
+        return session.userName || session.user || 'GUEST';
     } catch (e) {
-        return 'ADMIN';
+        return 'GUEST';
     }
 }
 
 /**
- * 依幣別標準化金額格式 (支援 NT$ 與 RM，靠齊 .toLocaleString 規格)
+ * 依幣別標準化金額格式 (支援 NT$ 與 RM，先清除千分位逗號避免截斷)
  */
 function formatCurrency(amount, currencyCode = 'TWD') {
-    const num = parseFloat(amount) || 0;
+    const cleaned = (typeof amount === 'string') ? amount.replace(/,/g, '').trim() : amount;
+    const num = parseFloat(cleaned) || 0;
     const prefix = String(currencyCode).toUpperCase() === 'MYR' ? 'RM ' : 'NT$ ';
     if (num === 0) {
         return `${prefix}0`;

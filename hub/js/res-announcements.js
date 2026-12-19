@@ -473,7 +473,8 @@ function renderGridCards(list) {
         const statusBadge = getStatusBadge(a.status, expired);
         const pubLabel    = normalizePublisherUnit(a.publisher_unit);
         const scopeLabel  = normalizeTargetScope(a.target_scope);
-        const hasExtLink  = a.link_url && a.link_url !== '#';
+        const safeExtUrl  = sanitizeUrl(a.link_url, '');
+        const hasExtLink  = Boolean(safeExtUrl);
 
         const cardHtml = `
             <div class="col-12 col-md-6 col-xl-4">
@@ -515,7 +516,7 @@ function renderGridCards(list) {
                                     <i class="fa-solid fa-thumbtack me-1"></i>${a.is_pinned ? '已置頂' : '置頂'}
                                 </button>
                                 ${hasExtLink ? `
-                                    <a href="${escapeHtml(a.link_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-1 px-2" title="開啟外部連結">
+                                    <a href="${escapeHtml(safeExtUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-1 px-2" title="開啟外部連結">
                                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                     </a>
                                 ` : ''}

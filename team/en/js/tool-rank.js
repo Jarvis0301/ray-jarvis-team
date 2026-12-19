@@ -884,7 +884,7 @@ function renderRankDataTable() {
 
         const rankName = r.rank_name_en || r.rank_name_zh;
         const badgeHtml = (typeof UIBadges !== 'undefined' && UIBadges.rank && UIBadges.rank.badge)
-            ? UIBadges.rank.badge(r)
+            ? UIBadges.rank.badge(r, 'en')
             : `<span class="badge" style="background-color: ${r.badge_color_hex || '#6c757d'}">${rankName}</span>`;
 
         return {

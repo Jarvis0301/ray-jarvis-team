@@ -309,12 +309,16 @@ function createEventCardHtml(item) {
         ? `<span class="badge badge-accent"><i class="fa-solid fa-microphone-lines me-1"></i>藝人：${item.performer}</span>`
         : '';
 
-    // 按鈕邏輯
+    // 按鈕邏輯（強制通訊協定白名單防範 javascript: / data: XSS）
+    const rawRegUrl = (item.regUrl || '').trim();
+    const safeRegUrl = typeof sanitizeUrl === 'function'
+        ? sanitizeUrl(rawRegUrl, '')
+        : (/^https?:\/\//i.test(rawRegUrl) ? rawRegUrl : '');
     let actionBtnHtml = '';
     if (item.isExpired) {
         actionBtnHtml = `<div class="btn btn-muted w-100"><i class="fa-solid fa-lock me-1"></i>活動已結束</div>`;
-    } else if (item.regUrl && item.regUrl.trim() !== '') {
-        actionBtnHtml = `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>立即線上報名</a>`;
+    } else if (safeRegUrl) {
+        actionBtnHtml = `<a href="${escapeHtml(safeRegUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>立即線上報名</a>`;
     } else {
         actionBtnHtml = `<div class="btn btn-secondary w-100"><i class="fa-solid fa-circle-info me-1"></i>現場自由入場 / 聯繫我們</div>`;
     }

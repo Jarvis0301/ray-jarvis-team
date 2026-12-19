@@ -744,8 +744,8 @@ function renderCardsView() {
             : '';
 
         const highestRankBadge = (typeof UIBadges !== 'undefined' && UIBadges.rank?.badge)
-            ? UIBadges.rank.badge(highestRank)
-            : `<span class="badge badge-info-subtle">${escapeHtml(highestRank.rank_name_zh)}</span>`;
+            ? UIBadges.rank.badge(highestRank, 'en')
+            : `<span class="badge badge-info-subtle">${escapeHtml(highestRank.rank_name_en || highestRank.rank_name_zh)}</span>`;
 
         const relationBadge = renderComputedRelationBadge(p.computed_relation_type);
 
@@ -766,7 +766,7 @@ function renderCardsView() {
                                 <div class="partner-avatar-wrap">
                                     <img src="${escapeHtml(avatarUrl)}" class="partner-avatar" alt="${escapeHtml(p.name)}" onerror="this.src='${fallback}'">
                                     <span class="rank-badge-floating" style="background-color: #0b1329; border: 1px solid ${escapeHtml(currentRank.badge_color_hex)}; color: ${escapeHtml(currentRank.badge_color_hex)};">
-                                        <i class="${escapeHtml(currentRank.badge_icon_class)} me-1"></i>${escapeHtml(currentRank.rank_name_zh)}
+                                        <i class="${escapeHtml(currentRank.badge_icon_class)} me-1"></i>${escapeHtml(currentRank.rank_name_en || currentRank.rank_name_zh)}
                                     </span>
                                 </div>
                                 <div>
@@ -838,8 +838,8 @@ function renderTableView() {
             : `<span class="badge badge-info-subtle">${escapeHtml(p.country_code)}</span>`;
 
         const highBadge = (typeof UIBadges !== 'undefined' && UIBadges.rank?.badge)
-            ? UIBadges.rank.badge(p.highest_rank)
-            : `<span class="badge badge-warning-subtle">${escapeHtml(p.highest_rank.rank_name_zh)}</span>`;
+            ? UIBadges.rank.badge(p.highest_rank, 'en')
+            : `<span class="badge badge-warning-subtle">${escapeHtml(p.highest_rank.rank_name_en || p.highest_rank.rank_name_zh)}</span>`;
 
         const relationBadge = renderComputedRelationBadge(p.computed_relation_type);
 
@@ -937,8 +937,8 @@ function renderTreeView() {
             : '';
         const relationBadge = renderComputedRelationBadge(partner.computed_relation_type);
         const highBadge = (typeof UIBadges !== 'undefined' && UIBadges.rank?.badge)
-            ? UIBadges.rank.badge(partner.highest_rank)
-            : `<span class="badge badge-warning-subtle">${escapeHtml(partner.highest_rank.rank_name_zh)}</span>`;
+            ? UIBadges.rank.badge(partner.highest_rank, 'en')
+            : `<span class="badge badge-warning-subtle">${escapeHtml(partner.highest_rank.rank_name_en || partner.highest_rank.rank_name_zh)}</span>`;
 
         return `
             <div class="org-couple-col">

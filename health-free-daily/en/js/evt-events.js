@@ -308,11 +308,15 @@ function createEventCardHtml(item) {
         ? `<span class="badge badge-accent"><i class="fa-solid fa-microphone-lines me-1"></i>Guest: ${item.performer}</span>`
         : '';
 
+    const rawRegUrl = (item.regUrl || '').trim();
+    const safeRegUrl = typeof sanitizeUrl === 'function'
+        ? sanitizeUrl(rawRegUrl, '')
+        : (/^https?:\/\//i.test(rawRegUrl) ? rawRegUrl : '');
     let actionBtnHtml = '';
     if (item.isExpired) {
         actionBtnHtml = `<div class="btn btn-muted w-100"><i class="fa-solid fa-lock me-1"></i>Event Ended</div>`;
-    } else if (item.regUrl && item.regUrl.trim() !== '') {
-        actionBtnHtml = `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>Register Online</a>`;
+    } else if (safeRegUrl) {
+        actionBtnHtml = `<a href="${escapeHtml(safeRegUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i>Register Online</a>`;
     } else {
         actionBtnHtml = `<div class="btn btn-secondary w-100"><i class="fa-solid fa-circle-info me-1"></i>Walk-in / Contact Us</div>`;
     }

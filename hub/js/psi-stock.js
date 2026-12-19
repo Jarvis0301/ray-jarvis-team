@@ -22,10 +22,7 @@ const SHEET_NAMES = {
 function generateStockId() {
     const todayStr = AppDate.toClean8();
     const prefix = `STK-${todayStr}-`;
-
-    const todayCount = appState.stocks.filter(s => s.id && s.id.startsWith(prefix)).length;
-    const seq = String(todayCount + 1).padStart(4, '0');
-    return `${prefix}${seq}`;
+    return generateNextSeqId(appState.stocks, prefix, 'id', 4);
 }
 
 // ==========================================================================

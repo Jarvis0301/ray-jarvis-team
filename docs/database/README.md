@@ -40,7 +40,7 @@ erDiagram
 | 03 | `CRM` — 03_客戶 | 9 | 已部署 | [erd-03-crm.md](./diagrams/erd-03-crm.md) | [03-crm-customers.md](./schema/03-crm-customers.md) |
 | 04 | `PRD` — 04_產品 | 14 | 已部署 | [erd-04-prd.md](./diagrams/erd-04-prd.md) | [04-prd-product.md](./schema/04-prd-product.md) |
 | 05 | `PSI` — 05_進銷存 | 9 | 已部署 | [erd-05-psi.md](./diagrams/erd-05-psi.md) | [05-psi-inventory.md](./schema/05-psi-inventory.md) |
-| 06 | `FIN` — 06_財務 | 7 | 待部署 | [erd-06-fin.md](./diagrams/erd-06-fin.md) | [06-fin-financials.md](./schema/06-fin-financials.md) |
-| 07 | `RES` — 07_資源 | 8 | 待部署 | [erd-07-res.md](./diagrams/erd-07-res.md) | [07-res-resources.md](./schema/07-res-resources.md) |
+| 06 | `FIN` — 06_財務 | 7 | 已部署 | [erd-06-fin.md](./diagrams/erd-06-fin.md) | [06-fin-financials.md](./schema/06-fin-financials.md) |
+| 07 | `RES` — 07_資源 | 8 | 已部署 | [erd-07-res.md](./diagrams/erd-07-res.md) | [07-res-resources.md](./schema/07-res-resources.md) |
 | 08 | `SYS` — 08_系統 | 9 | 已部署 | [erd-08-sys.md](./diagrams/erd-08-sys.md) | [08-sys-system.md](./schema/08-sys-system.md) |
 | MY | `MY` — MY_馬來西亞 | 9 | 已部署 | [erd-my.md](./diagrams/erd-my.md) | [my-malaysia.md](./schema/my-malaysia.md) |

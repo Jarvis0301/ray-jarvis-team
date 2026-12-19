@@ -1452,7 +1452,15 @@ function renderPartnerSubColumnHtml(partner, isSpouse = false) {
 function getRelationGapInfo(parentPartner, childPartner) {
     if (!parentPartner || !childPartner) return { isUnknown: false, gapCount: 0 };
 
+    const targetLines = currentTreeLineMode === 'sponsor'
+        ? ['推薦線', '推薦血緣']
+        : (currentTreeLineMode === 'mentor' ? ['輔導線', '安置排線'] : ['安置排線']);
+
     const directRel = orgRelationsList.find(r =>
+        r.ancestor_id === parentPartner.partner_id &&
+        r.descendant_id === childPartner.partner_id &&
+        targetLines.includes(r.relation_line || '安置排線')
+    ) || orgRelationsList.find(r =>
         r.ancestor_id === parentPartner.partner_id &&
         r.descendant_id === childPartner.partner_id
     );
@@ -2381,7 +2389,16 @@ function openPartnerModalForEdit(partnerId) {
     $('#formLeaderTitle').val(partner.leader_title || '');
     $('#formAccountHolderType').val(partner.account_holder_type || '個人經營者');
     $('#formOperationMode').val(partner.operation_mode || '個人經營');
-    $('#formUplineLinkType').val(partner.upline_link_type || '直屬已知');
+    $('#formUplineLinkType').val(partner.upline_link_type || '直屬已知').trigger('change');
+    if (partner.upline_link_type === '已知人數斷層') {
+        const parentId = partner.placement_id || partner.sponsor_id;
+        const directRel = orgRelationsList.find(r =>
+            r.ancestor_id === parentId &&
+            r.descendant_id === partner.partner_id &&
+            r.depth > 1
+        );
+        $('#formGapCount').val(directRel ? (directRel.depth - 1) : 1);
+    }
     $('#formNodeNature').val(partner.node_nature || '常態夥伴');
     $('#formCurrentRankId').val(partner.current_rank_id || '').trigger('change');
     $('#formHighestRankId').val(partner.highest_rank_id || '').trigger('change');
@@ -3056,14 +3073,17 @@ async function savePartnerRecord(e) {
             if (spousePartner) {
                 let targetSpouseHolderType = (accountHolderType === '共同經營者') ? '主要經營者' : '共同經營者';
                 let targetSpouseMode = '共同經營';
+                let targetSpouseOfficialId = (targetSpouseHolderType === '主要經營者') ? spousePartner.partner_id : partnerId;
 
                 if (spousePartner.spouse_partner_id !== partnerId || 
                     spousePartner.account_holder_type !== targetSpouseHolderType || 
-                    spousePartner.operation_mode !== targetSpouseMode) {
+                    spousePartner.operation_mode !== targetSpouseMode ||
+                    spousePartner.official_account_partner_id !== targetSpouseOfficialId) {
                     
                     spousePartner.spouse_partner_id = partnerId;
                     spousePartner.account_holder_type = targetSpouseHolderType;
                     spousePartner.operation_mode = targetSpouseMode;
+                    spousePartner.official_account_partner_id = targetSpouseOfficialId;
                     spousePartner.modified_by = currentUser;
                     spousePartner.modified_at = nowStr;
 

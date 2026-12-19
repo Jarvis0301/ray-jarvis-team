@@ -188,10 +188,10 @@ function parseDetailsTable(rows) {
         features_and_functions: getVal(r, 6, ''),
         ingredients: getVal(r, 7, ''),
         official_site_url: getVal(r, 8, ''),
-        created_by: getVal(r, 9, 'SYSTEM'),
-        created_at: getVal(r, 10, '2026-01-01 00:00:00'),
-        modified_by: getVal(r, 11, 'SYSTEM'),
-        modified_at: getVal(r, 12, '2026-01-01 00:00:00')
+        detail_created_by: getVal(r, 9, 'SYSTEM'),
+        detail_created_at: getVal(r, 10, '2026-01-01 00:00:00'),
+        detail_modified_by: getVal(r, 11, 'SYSTEM'),
+        detail_modified_at: getVal(r, 12, '2026-01-01 00:00:00')
     }));
 }
 
@@ -624,7 +624,7 @@ function getFilteredMasterProducts() {
                 subcatEntity.name_en,
                 typeEntity.name_zh,
                 typeEntity.name_en,
-                launchStatusObj.label
+                launchStatusObj.text
             ]
                 .filter(v => v !== null && v !== undefined && v !== '')
                 .map(v => String(v))
@@ -824,7 +824,7 @@ function formatMasterTableRow(p) {
         type_spec: `
             <div>
                 <div>${UIBadges.product.type(getTypeByCode(p.type_code))}</div>
-                <div class="text-info">${escapeHtml(p.package_spec || '-')}</div>
+                ${specHtml}
             </div>
         `,
         price_sv: `
@@ -1476,7 +1476,7 @@ function renderAnalyticsCharts() {
     }));
 
     // 5. 供貨現貨狀態分佈
-    const statusCounts = { '現貨': 0, '缺貨': 0, '預購': 0 };
+    const statusCounts = { '現貨': 0, '缺貨': 0, '預購': 0, '未設定': 0 };
     dataset.forEach(p => {
         if (p.stock_status === '現貨') statusCounts['現貨']++;
         else if (p.stock_status === '缺貨') statusCounts['缺貨']++;
@@ -1843,7 +1843,9 @@ async function saveProductItem() {
         nowStr                                                      // 30: modified_at
     ];
 
-    // 2. prd_item_details 規格陣列 (13 欄位維持原樣)
+    // 2. prd_item_details 規格陣列 (13 欄位，獨立保留明細表原建立者與建立時間)
+    const detailCreatedBy = (mode === 'edit' && existingNode?.detail_created_by) ? existingNode.detail_created_by : createdBy;
+    const detailCreatedAt = (mode === 'edit' && existingNode?.detail_created_at) ? existingNode.detail_created_at : createdAt;
     const detailsRowArray = [
         productCode,
         form.elements['hd_image_url'].value.trim(),
@@ -1854,8 +1856,8 @@ async function saveProductItem() {
         form.elements['features_and_functions'] ? form.elements['features_and_functions'].value.trim() : '',
         form.elements['ingredients'].value.trim(),
         form.elements['official_site_url'].value.trim(),
-        createdBy,
-        createdAt,
+        detailCreatedBy,
+        detailCreatedAt,
         currentUser,
         nowStr
     ];

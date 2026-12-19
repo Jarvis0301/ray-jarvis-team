@@ -201,8 +201,12 @@ function renderAllBonusCalculations(currency = 'TWD') {
     $('.val-c2-total-tbl').text(`≒ ${fmt(c2Total)}`);
 
     // 例算三：事業發展型 (藍鑽經理)
+    $('.val-case-base-total-mo').text(fmtMo(c1BaseTotal));
     $('.val-c3-leadership').text(`≒ ${fmt(c3Leadership)}`);
-    $('.val-c3-pearldiv').text(fmt(c3PearlDiv));$('.val-c3-travel').text(`≒ ${fmt(c3Travel)}`);
+    $('.val-c3-leadership-mo').text(`≒ ${fmtMo(c3Leadership)}`);
+    $('.val-c3-pearldiv').text(fmt(c3PearlDiv));
+    $('.val-c3-pearldiv-mo').text(fmtMo(c3PearlDiv));
+    $('.val-c3-travel').text(`≒ ${fmt(c3Travel)}`);
     $('.val-c3-travel-mo').text(fmtMo(c3Travel));$('.val-c3-excellence').text(`≒ ${fmt(c3Excellence)}`);
     $('.val-c3-excellence-mo').text(fmtMo(c3Excellence));
     $('.val-c3-travel-excel-sum').text(fmtMo(SysCalc.add(c3Travel, c3Excellence)));$('.val-c3-car-monthly').text(`≒ ${fmt(carMonthly)}`);

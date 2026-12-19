@@ -128,7 +128,8 @@ const UISelectOptions = (function () {
             grouped = false,
             allowClear = true, // 調整：新增可選參數，預設為 true
             dropdownParent = null,
-            onCustomCreate = null
+            onCustomCreate = null,
+            onChange = null
         }) {
             const $select = $(target);
             if (!$select.length) return;
@@ -230,6 +231,13 @@ const UISelectOptions = (function () {
                 if (currentVal !== '') {
                     $select.trigger('change.select2');
                 }
+            }
+
+            $select.off('change.uiSelectOptions');
+            if (typeof onChange === 'function') {
+                $select.on('change.uiSelectOptions', function (e) {
+                    onChange($(this).val(), $(this), e);
+                });
             }
         }
     };

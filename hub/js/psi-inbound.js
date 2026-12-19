@@ -558,8 +558,9 @@ function getFilteredData() {
         const matchPipeline = (appState.activePipelineFilter === 'ALL') || (item.status === appState.activePipelineFilter);
         if (!matchPipeline) return false;
 
-        if (f.startDate && item.order_date && item.order_date < f.startDate) return false;
-        if (f.endDate && item.order_date && item.order_date > f.endDate) return false;
+        const itemDateIso = AppDate.toInput(item.order_date);
+        if (f.startDate && itemDateIso && itemDateIso < f.startDate) return false;
+        if (f.endDate && itemDateIso && itemDateIso > f.endDate) return false;
         if (f.performanceMonth && item.performance_month !== f.performanceMonth) return false;
         if (f.warehouseId && f.warehouseId !== 'ALL' && item.warehouse_id !== f.warehouseId) return false;
         if (f.purchaserId && f.purchaserId !== 'ALL' && item.purchaser_partner_id !== f.purchaserId) return false;
@@ -727,8 +728,7 @@ function openAddInboundModal() {
     $('#formMode').val('add');
     $('#formInbound')[0].reset();
 
-    const nextSeq = String(appState.inbounds.length + 1).padStart(4, '0');
-    const newId = `INB-${AppDate.toClean8()}-${nextSeq}`;
+    const newId = generateNextSeqId(appState.inbounds, `INB-${AppDate.toClean8()}-`, 'id', 4);
 
     $('#fieldId').val(newId);
     $('#fieldOrderCategory').val('本人訂購');
@@ -1829,12 +1829,12 @@ async function saveInboundItem() {
         order_category: $('#fieldOrderCategory').val(),
         order_center: $('#fieldOrderCenter').val(),
         performance_month: $('#fieldPerformanceMonth').val(),
-        order_date: $('#fieldOrderDate').val(),
+        order_date: AppDate.toSheet($('#fieldOrderDate').val()),
         delivery_method: $('#fieldDeliveryMethod').val(),
         warehouse_id: $('#fieldWarehouseId').val(),
         purchaser_partner_id: $('#fieldPurchaserPartnerId').val(),
         sv_owner_partner_id: $('#fieldSvOwnerPartnerId').val(),
-        inbound_date: $('#fieldInboundDate').val(),
+        inbound_date: $('#fieldInboundDate').val() ? AppDate.toSheet($('#fieldInboundDate').val()) : '',
         currency_code: $('#fieldCurrencyCode').val(),
         product_amount: productAmountVal,
         shipping_fee: shippingFeeVal,
@@ -1842,7 +1842,7 @@ async function saveInboundItem() {
         total_sv: totalSvVal,
         total_boxes: parseInt($('#fieldTotalBoxes').val(), 10) || 0,
         official_shipping_no: $('#fieldOfficialShippingNo').val().trim(),
-        shipping_date: $('#fieldShippingDate').val(),
+        shipping_date: $('#fieldShippingDate').val() ? AppDate.toSheet($('#fieldShippingDate').val()) : '',
         status: newStatus,
         remarks: $('#fieldRemarks').val().trim(),
         created_by: createdBy,
