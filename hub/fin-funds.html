@@ -57,7 +57,7 @@
                         <i class="fa-solid fa-calculator me-1"></i>月度利潤提撥試算
                     </button>
                     <button class="btn btn-neon-accent btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalNewFundLog">
-                        <i class="fa-solid fa-plus-circle me-1"></i>登錄公款異動單
+                        <i class="fa-solid fa-plus me-1"></i>登錄公款異動單
                     </button>
                 </div>
             </div>
@@ -97,7 +97,7 @@
                         <div class="row g-2">
                             <div class="col-4">
                                 <div class="p-2.5 rounded-3" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(16,185,129,0.25);">
-                                    <span class="small text-muted d-block"><i class="fa-solid fa-arrow-trend-up text-success me-1"></i>當期撥入/注資</span>
+                                    <span class="small text-muted d-block"><i class="fa-solid fa-chart-line text-success me-1"></i>當期撥入/注資</span>
                                     <div class="h5 mono-num text-success fw-bold mb-0 mt-1" id="statPeriodInflow">+NT$ 42,000</div>
                                     <small class="text-muted" style="font-size: 0.75rem;">含對帳利潤提撥</small>
                                 </div>
@@ -323,7 +323,7 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formNewFundLog">
+                    <form id="formNewFundLog" novalidate>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
                                 <label class="form-label small text-muted">異動單號 (Log No) <span class="text-danger">*</span></label>
@@ -411,7 +411,7 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="p-3 rounded-3 mb-3" style="background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3);">
-                        <div class="small text-info fw-semibold mb-1"><i class="fa-solid fa-info-circle me-1"></i>團隊 50/50 分潤公積金制度</div>
+                        <div class="small text-info fw-semibold mb-1"><i class="fa-solid fa-circle-info me-1"></i>團隊 50/50 分潤公積金制度</div>
                         <p class="small text-muted mb-0">
                             每月 20 號核銷後，自總利潤扣減營運成本後之淨利，依約定比例提撥入庫，作為團隊公共儲備池基金。
                         </p>
@@ -440,7 +440,7 @@
                 <div class="modal-footer border-secondary border-opacity-25">
                     <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                     <button type="button" class="btn btn-sm btn-neon-cyan" id="btnApplyReserveCalculation">
-                        <i class="fa-solid fa-arrow-down-to-bracket me-1"></i>帶入異動表單
+                        <i class="fa-solid fa-download me-1"></i>帶入異動表單
                     </button>
                 </div>
             </div>

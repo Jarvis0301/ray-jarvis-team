@@ -22,89 +22,122 @@
 
     <body>
         <main class="container-fluid p-3 p-md-4">
-            <header class="glass-panel hud-bar g-3 mb-3">
-                <div class="row align-items-center g-3">
-                    <div class="col-12 col-md-8 col-xl-8">
-                        <h4 class="fw-bold text-light mb-0">
-                            <i class="fa-solid fa-truck-ramp-box text-primary me-1"></i>進貨入庫
-                        </h4>
+            <header class="row align-items-center g-3 mb-3">
+                <div class="col-12 col-md-8 col-xl-8">
+                    <h4 class="fw-bold text-light mb-0">
+                        <i class="fa-solid fa-truck-ramp-box text-primary me-1"></i>進貨入庫
+                    </h4>
+                </div>
+
+                <div class="col-12 col-md-4 col-xl-4 text-md-end">
+                    <div class="row align-items-center g-3">
+                        <div class="col-12 col-md col-xl">
+                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill w-100" id="btnExportCsv" onclick="exportInboundCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載 CSV</button>
+                        </div>
+                        <div class="col">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openAddInboundModal()">
+                                <i class="fa-solid fa-plus me-1"></i>新增進貨
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="d-flex flex-column" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
+                        <div class="row align-items-end g-3">
+                            <!-- 1. 訂購日期起 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterOrderDateStart">
+                                    <i class="fa-regular fa-calendar text-primary me-1"></i>訂購日期起
+                                </label>
+                                <input type="date" class="form-control form-control-sm form-filter-control" id="filterOrderDateStart">
+                            </div>
+
+                            <!-- 2. 訂購日期迄 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterOrderDateEnd">
+                                    <i class="fa-solid fa-calendar-check text-primary me-1"></i>訂購日期迄
+                                </label>
+                                <input type="date" class="form-control form-control-sm form-filter-control" id="filterOrderDateEnd">
+                            </div>
+
+                            <!-- 3. 業績月份 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterPerformanceMonth">
+                                    <i class="fa-solid fa-calendar-days text-primary me-1"></i>業績月份
+                                </label>
+                                <input type="month" class="form-control form-control-sm form-filter-control" id="filterPerformanceMonth">
+                            </div>
+
+                            <!-- 4. 全部收貨倉庫 (Select2) -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterWarehouse">
+                                    <i class="fa-solid fa-warehouse text-primary me-1"></i>收貨倉庫
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterWarehouse">
+                                    <option value="ALL">全部收貨倉庫</option>
+                                </select>
+                            </div>
+
+                            <!-- 5. 出資夥伴 (Select2) -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterPurchaser">
+                                    <i class="fa-solid fa-credit-card text-success me-1"></i>出資夥伴
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterPurchaser">
+                                    <option value="ALL">全部出資夥伴</option>
+                                </select>
+                            </div>
+
+                            <!-- 6. 掛點人 (Select2) -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small fw-bold mb-1" for="filterSvOwner">
+                                    <i class="fa-solid fa-award text-warning me-1"></i>掛點人
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterSvOwner">
+                                    <option value="ALL">全部掛點人</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-12 col-md-4 col-xl-4 text-md-end">
-                        <div class="row align-items-center g-3">
-                            <div class="col-12 col-md col-xl">
-                                <button class="btn btn-outline-success btn-sm rounded-pill w-100" onclick="exportInboundCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載 CSV</button>
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block" for="filterKeyword">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入單號、官方單號、倉庫、夥伴或備註搜尋...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col">
-                                <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
-                                    <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col">
-                                <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenAddModal" onclick="openAddInboundModal()">
-                                    <i class="fa-solid fa-plus me-1"></i>新增進貨單據
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
-
-                <div class="row align-items-end g-2 mt-2 pt-2 border-top border-primary">
-                    <!-- 1. 訂購日期起 -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterOrderDateStart">
-                            <i class="fa-regular fa-calendar text-primary me-1"></i>訂購日期起
-                        </label>
-                        <input type="date" class="form-control form-control-sm" id="filterOrderDateStart">
-                    </div>
-
-                    <!-- 2. 訂購日期迄 -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterOrderDateEnd">
-                            <i class="fa-regular fa-calendar-check text-primary me-1"></i>訂購日期迄
-                        </label>
-                        <input type="date" class="form-control form-control-sm" id="filterOrderDateEnd">
-                    </div>
-
-                    <!-- 3. 業績月份 -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterPerformanceMonth">
-                            <i class="fa-solid fa-calendar-days text-primary me-1"></i>業績月份
-                        </label>
-                        <input type="month" class="form-control form-control-sm" id="filterPerformanceMonth">
-                    </div>
-
-                    <!-- 4. 全部收貨倉庫 (Select2) -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterWarehouse">
-                            <i class="fa-solid fa-warehouse text-primary me-1"></i>收貨倉庫
-                        </label>
-                        <select class="form-select form-select-sm" id="filterWarehouse">
-                            <option value="ALL">全部收貨倉庫</option>
-                        </select>
-                    </div>
-
-                    <!-- 5. 出資夥伴 (Select2) -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterPurchaser">
-                            <i class="fa-solid fa-credit-card text-success me-1"></i>出資夥伴
-                        </label>
-                        <select class="form-select form-select-sm" id="filterPurchaser">
-                            <option value="ALL">全部出資夥伴</option>
-                        </select>
-                    </div>
-
-                    <!-- 6. 掛點人 (Select2) -->
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <label class="form-label small fw-bold mb-1" for="filterSvOwner">
-                            <i class="fa-solid fa-award text-warning me-1"></i>掛點人
-                        </label>
-                        <select class="form-select form-select-sm" id="filterSvOwner">
-                            <option value="ALL">全部掛點人</option>
-                        </select>
-                    </div>
-                </div>
-            </header>
+            </section>
 
             <section class="glass-panel p-2 p-md-3 mb-4">
                 <div class="row g-2 pipeline-stepper">
@@ -197,7 +230,7 @@
 
             <section class="views-wrapper">
                 <nav aria-label="進貨入庫工作區頁籤" class="mb-3">
-                    <ul class="nav nav-tabs" id="inboundViewTabs" role="tablist">
+                    <ul class="nav nav-tabs flex-nowrap overflow-x-auto" id="inboundViewTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tabOrders" data-bs-toggle="tab" data-bs-target="#containerOrdersView" type="button" role="tab" aria-controls="containerOrdersView" aria-selected="true">
                                 <i class="fa-solid fa-file-invoice-dollar me-1"></i>進貨單據
@@ -229,7 +262,7 @@
                                     </header>
 
                                     <div class="table-responsive">
-                                        <table id="tableInbound" class="table table-dark-custom">
+                                        <table id="tableInbound" class="table table-dark-custom table-fixed-layout" style="min-width: 1280px;">
                                             <thead>
                                                 <tr>
                                                     <th>進貨單號 / 官方單號</th>
@@ -305,7 +338,7 @@
                                             <span class="small text-secondary fw-bold">
                                                 <i class="fa-solid fa-store text-warning me-1"></i>官方訂購中心佔比
                                             </span>
-                                            <span class="badge badge-warning-subtle">商流渠道</span>
+                                            <span class="badge badge-warning-subtle">商流通路</span>
                                         </div>
                                         <div class="card-chart-container"><canvas id="chartCenterShare"></canvas></div>
                                     </div>
@@ -470,13 +503,15 @@
                             </div>
                         </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveInbound" onclick="saveInboundItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnSaveInbound" onclick="saveInboundItem()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>
@@ -537,10 +572,10 @@
 
                         <!-- 行內折疊式明細新增/編輯抽屜 (免去彈窗疊彈窗) -->
                         <div class="collapse mb-3" id="itemInlineFormCollapse">
-                            <div class="card p-3 border-purple border-opacity-50" style="background: rgba(28, 15, 48, 0.7);">
+                            <div class="card p-3 bg-dark-subtle border-secondary border-opacity-50">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="fw-bold text-white small" id="inlineFormTitle">
-                                        <i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯明細項目
+                                        <i class="fa-solid fa-pen text-primary me-1"></i>編輯明細項目
                                     </span>
                                     <button type="button" class="btn-close btn-close-white small" onclick="closeInlineItemForm()"></button>
                                 </div>
@@ -592,7 +627,7 @@
                                                 <i class="fa-solid fa-xmark me-1"></i>取消
                                             </button>
                                             <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveInlineItem" onclick="saveInlineItem()">
-                                                <i class="fa-solid fa-check me-1"></i>確認明細
+                                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存明細
                                             </button>
                                         </div>
                                     </div>
@@ -648,13 +683,15 @@
                             </div>
                         </footer>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>關閉
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" id="btnSaveAllInboundItems" onclick="saveAllInboundItems()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存進貨明細
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 flex-fill flex-sm-grow-0" id="btnSaveAllInboundItems" onclick="saveAllInboundItems()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存進貨明細
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>
@@ -676,16 +713,20 @@
                     <div class="modal-body p-3 p-md-4" id="modalInboundMasterDetailBody">
                         <!-- 由 JavaScript openInboundMasterDetailModal() 動態注入 -->
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>關閉
-                        </button>
-                        <button type="button" class="btn btn-info btn-sm rounded-pill px-3" id="btnDetailViewItemsInbound">
-                            <i class="fa-solid fa-list-ul me-1"></i>查看明細
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEditInbound">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailViewItemsInbound">
+                                <i class="fa-solid fa-list-ul me-1"></i>查看明細
+                            </button>
+                        </div>
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailEditInbound">
+                                <i class="fa-solid fa-pen me-1"></i>編輯
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

@@ -195,7 +195,7 @@ function showMobileReceiptModal(orderData) {
                     <div class="modal-footer border-secondary flex-column flex-sm-row gap-2">
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnDownloadReceiptHtml"><i class="fa-solid fa-file-code me-1"></i>下載單據檔 HTML</button>
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnCopyReceiptText">
-                            <i class="fa-solid fa-copy me-1"></i>複製文字明細
+                            <i class="fa-regular fa-copy me-1"></i>複製文字明細
                         </button>
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnTryMobilePrint"><i class="fa-solid fa-file-pdf me-1"></i>下載 PDF</button>
                     </div>

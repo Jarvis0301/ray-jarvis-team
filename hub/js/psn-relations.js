@@ -103,7 +103,9 @@ function bindEvents() {
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
         if (target === '#containerTableView' && dataTableRelations) {
-            dataTableRelations.columns.adjust();
+            requestAnimationFrame(() => {
+                dataTableRelations.columns.adjust().draw(false);
+            });
         } else if (target === '#containerGraphView') {
             renderRelationGraph();
         } else if (target === '#containerChartsView') {
@@ -554,7 +556,7 @@ function renderHouseholdCards(filteredList) {
                     ${getCohabitingBadgeHtml(rel.is_cohabiting)}
                     <div class="btn-group btn-group-sm ms-1">
                         <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openRelationViewModal('${escapeHtml(rel.relation_id)}')" title="檢視詳情"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(rel.relation_id)}')" title="編輯關係"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(rel.relation_id)}')" title="編輯關係"><i class="fa-solid fa-pen"></i></button>
                         <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteRelation('${escapeHtml(rel.relation_id)}')" title="刪除關係"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
@@ -618,19 +620,16 @@ function renderRelationsDataTable(filteredList) {
 
     if ($.fn.DataTable.isDataTable('#tableRelations')) {
         dataTableRelations.clear().rows.add(tableData).draw(false);
-        dataTableRelations.columns.adjust();
+        requestAnimationFrame(() => {
+            dataTableRelations.columns.adjust().draw(false);
+        });
         return;
     }
 
     dataTableRelations = $('#tableRelations').DataTable({
         data: tableData,
-        scrollX: true,
         autoWidth: false,
-        responsive: false,
         order: [[0, 'desc']],
-        language: {
-            url: 'https://cdn.datatables.net/plug-ins/2.0.3/i18n/zh-HANT.json'
-        },
         columns: [
             {
                 data: 'relation_id',
@@ -698,7 +697,7 @@ function renderRelationsDataTable(filteredList) {
                 render: (id) => `
                     <div class="d-flex align-items-center justify-content-end gap-1">
                         <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openRelationViewModal('${escapeHtml(id)}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openRelationModalForEdit('${escapeHtml(id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                         <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRelation('${escapeHtml(id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `
@@ -883,7 +882,7 @@ function renderCharts(filteredList) {
     if (typeof AppChart === 'undefined') return;
     const list = filteredList || getFilteredRelations();
 
-    // 1. 人脈關係類型分佈 (水平橫條圖)
+    // 1. 人脈關係類型分佈 (甜甜圈環形圖)
     const typeCounts = {};
     list.forEach(f => {
         const t = f.relation_type || '未分類';
@@ -894,14 +893,12 @@ function renderCharts(filteredList) {
     const typeData = sortedTypes.map(e => e[1]);
     const typeColors = typeLabels.map((_, idx) => AppChart.tokens.palette[idx % AppChart.tokens.palette.length]);
 
-    AppChart.render('chartRelationTypes', AppChart.createBar({
+    AppChart.render('chartRelationTypes', AppChart.createDoughnut({
         labels: typeLabels,
         data: typeData,
-        datasetLabel: '關係筆數',
         colors: typeColors,
-        isHorizontal: true,
         unit: '筆',
-        yStepInteger: true
+        centerKpi: { label: '總連線', value: list.length.toLocaleString() }
     }));
 
     // 2. 同住狀態與合併配送比例 (甜甜圈環形圖)
@@ -922,7 +919,7 @@ function renderCharts(filteredList) {
         centerKpi: { label: '總連線', value: list.length.toLocaleString() }
     }));
 
-    // 3. 關聯成員身分結構 (柱狀圖)
+    // 3. 關聯成員身分結構 (甜甜圈環形圖)
     const memberIds = new Set();
     const dmIds = new Set();
     list.forEach(f => {
@@ -942,13 +939,12 @@ function renderCharts(filteredList) {
     const idData = sortedIdEntries.map(e => e[1]);
     const idColors = idLabels.map((_, idx) => AppChart.tokens.palette[idx % AppChart.tokens.palette.length]);
 
-    AppChart.render('chartMemberIdentities', AppChart.createBar({
+    AppChart.render('chartMemberIdentities', AppChart.createDoughnut({
         labels: idLabels,
         data: idData,
-        datasetLabel: '人數',
         colors: idColors,
         unit: '人',
-        yStepInteger: true
+        centerKpi: { label: '總人數', value: memberIds.size.toLocaleString() }
     }));
 
     // 4. 家戶保健決策人身分分佈 (甜甜圈環形圖)
@@ -1022,7 +1018,7 @@ function openRelationModalForEdit(relationId) {
     }
 
     $('#editMode').val('UPDATE');
-    $('#modalRelationEditModalLabel').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i> 編輯人脈關係（${escapeHtml(rel.relation_id)}）`);
+    $('#modalRelationEditModalLabel').html(`<i class="fa-solid fa-pen text-warning me-1"></i> 編輯人脈關係（${escapeHtml(rel.relation_id)}）`);
     $('#formRelationId').val(rel.relation_id);
     $('#formRelationType').val(rel.relation_type);
     $('#formIsCohabiting').val(rel.is_cohabiting);

@@ -175,7 +175,7 @@ let transactionsDatabase = [
     }
 ];
 
-let dataTableInstance = null;
+let dataTableTransactions = null;
 let categoryChartInstance = null;
 let paymentChartInstance = null;
 
@@ -270,7 +270,7 @@ function initCharts(stats) {
  * =========================================================================
  */
 function initDataTable() {
-    dataTableInstance = $("#tableTransactions").DataTable({
+    dataTableTransactions = $("#tableTransactions").DataTable({
         data: [],
         autoWidth: false,
         columns: [
@@ -309,7 +309,7 @@ function initDataTable() {
 }
 
 function reloadDataTable() {
-    if (!dataTableInstance) return;
+    if (!dataTableTransactions) return;
 
     const rowsData = transactionsDatabase.map(item => {
         const categoryBadge = getCategoryBadge(item.category);
@@ -317,7 +317,7 @@ function reloadDataTable() {
             ? '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>已核銷</span>'
             : item.status === "VOID"
             ? '<span class="badge bg-danger">已作廢</span>'
-            : '<span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i>待平帳</span>';
+            : '<span class="badge bg-warning text-dark"><i class="fa-regular fa-clock me-1"></i>待平帳</span>';
 
         const isFundBadge = item.is_operating_fund === "Y"
             ? '<span class="badge bg-info bg-opacity-25 text-info border border-info">公款直付</span>'
@@ -329,8 +329,8 @@ function reloadDataTable() {
 
         const actionBtns = `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="editTransaction(${item.trans_id})" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deleteTransaction(${item.trans_id})" title="作廢"><i class="fa-solid fa-trash"></i></button>
+                <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="editTransaction(${item.trans_id})" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="deleteTransaction(${item.trans_id})" title="作廢"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `;
 
@@ -351,7 +351,7 @@ function reloadDataTable() {
         };
     });
 
-    dataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableTransactions.clear().rows.add(rowsData).draw();
     renderVoucherCards();
 }
 
@@ -413,7 +413,7 @@ function renderVoucherCards() {
  * 6. 事件監聽器與互動綁定 (Event Listeners)
  * =========================================================================
  */
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     const stats = calculateStatistics();
     initCharts(stats);
     initDataTable();
@@ -424,7 +424,7 @@ $(document).ready(function() {
         $("#btnViewCards").removeClass("active");
         $("#viewLedgerContainer").removeClass("d-none");
         $("#viewCardsContainer").addClass("d-none");
-        if (dataTableInstance) dataTableInstance.columns.adjust().responsive.recalc();
+        if (dataTableTransactions) dataTableTransactions.columns.adjust().responsive.recalc();
     });
 
     $("#btnViewCards").on("click", function() {
@@ -440,9 +440,9 @@ $(document).ready(function() {
         $(this).addClass("active");
         const cat = $(this).data("category");
         if (cat === "ALL") {
-            dataTableInstance.column(3).search("").draw();
+            dataTableTransactions.column(3).search("").draw();
         } else {
-            dataTableInstance.column(3).search(cat).draw();
+            dataTableTransactions.column(3).search(cat).draw();
         }
     });
 
@@ -532,7 +532,7 @@ $(document).ready(function() {
 
             bootstrap.Modal.getInstance($("#modalNewTransaction")[0]).hide();
             form.reset();
-            alert(`✅ 單據「${transNo}」已成功登錄！\n折合台幣：NT$ ${amountTwd.toLocaleString()}`);
+            AppDialog.alert(`單據「${transNo}」已成功登錄！\n折合台幣：NT$ ${amountTwd.toLocaleString()}`);
         } else {
             form.reportValidity();
         }
@@ -550,7 +550,7 @@ $(document).ready(function() {
 
     // 批次核銷
     $("#btnBatchReconcile").on("click", function() {
-        if (confirm("確認將當前所有 PENDING (待平帳) 單據標記為與 8/20 對帳單核銷？")) {
+        AppDialog.confirm("確認將當前所有 PENDING (待平帳) 單據標記為與 8/20 對帳單核銷？", function () {
             transactionsDatabase.forEach(t => {
                 if (t.status === "PENDING") {
                     t.status = "RECONCILED";
@@ -560,8 +560,8 @@ $(document).ready(function() {
             const updatedStats = calculateStatistics();
             initCharts(updatedStats);
             reloadDataTable();
-            alert("✅ 所有待平帳單據已全數完成勾稽核銷！");
-        }
+            AppToast.info("所有待平帳單據已全數完成勾稽核銷！");
+        });
     });
 });
 
@@ -580,11 +580,11 @@ function previewVoucher(transNo) {
 }
 
 function editTransaction(transId) {
-    alert(`進入單據 ID [${transId}] 編輯流程...`);
+    AppToast.info(`進入單據 ID [${transId}] 編輯流程...`);
 }
 
 function deleteTransaction(transId) {
-    if (confirm(`確定作廢此筆收支單據 (ID：${transId})？`)) {
+    AppDialog.confirm(`確定作廢此筆收支單據 (ID：${transId})？`, function () {
         const target = transactionsDatabase.find(t => t.trans_id === transId);
         if (target) {
             target.status = "VOID";
@@ -592,9 +592,9 @@ function deleteTransaction(transId) {
             initCharts(updatedStats);
             reloadDataTable();
         }
-    }
+    });
 }
 
 function exportTransactionsCsv() {
-    alert("正在生成 fin_transactions 收支明細 CSV 審計匯出檔...");
+    AppToast.info("正在生成 fin_transactions 收支明細 CSV 審計匯出檔...");
 }

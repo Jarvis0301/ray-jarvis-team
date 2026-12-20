@@ -461,7 +461,7 @@ function createEventCardHtml(item, index) {
         : '';
 
     const deadlineHtml = (!item.isExpired && item.regDeadline)
-        ? `<div class="info-item"><i class="fa-regular fa-calendar-check me-1"></i><div>Reg. Deadline: <span class="highlight">${item.regDeadline}</span></div></div>`
+        ? `<div class="info-item"><i class="fa-solid fa-calendar-check me-1"></i><div>Reg. Deadline: <span class="highlight">${item.regDeadline}</span></div></div>`
         : '';
 
     const html = `

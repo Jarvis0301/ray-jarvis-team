@@ -8,54 +8,44 @@
     <!-- 認證守衛 -->
     <script src="../assets/js/auth-guard.js"></script>
 
-    <!-- Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- DataTables Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <!-- 第三方函式庫載入器 -->
+    <script src="../assets/js/vendor-loader.js"></script>
 
-    <!-- 頁面專屬樣式 -->
+    <!-- 共用核心模組 -->
+    <script src="../assets/js/common.js"></script>
+    <link rel="stylesheet" href="../assets/css/common.css">
+
+    <!-- 頁面專屬 -->
+    <script src="./js/crm-schedules.js" defer></script>
     <link rel="stylesheet" href="./css/crm-schedules.css">
 </head>
 <body>
 
 <main class="container-fluid p-3 p-md-4">
     
-    <!-- 頂部戰術指揮列 -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge rounded-pill bg-primary bg-opacity-25 text-purple-neon px-3 py-1 border border-primary border-opacity-50">
-                    <i class="fa-solid fa-crosshairs me-1"></i>H52000 控制台
-                </span>
-                <span class="badge rounded-pill bg-dark border border-secondary border-opacity-50 text-muted px-2 py-1">
-                    表 505 crm_schedules
-                </span>
-            </div>
-            <h2 class="h4 fw-bold mt-2 mb-0 d-flex align-items-center">
-                <i class="fa-solid fa-calendar-days text-purple-neon me-1"></i>採購協調戰術控制台
-            </h2>
-            <small class="text-secondary">Ray 專屬戰術：協調自用客戶先買／延買排程，對沖經理 160 / 12,000 SV 門檻缺口</small>
+    <!-- 頂部標題與操作列 -->
+    <header class="row align-items-center g-3 mb-3">
+        <div class="col-12 col-md-9 col-xl-9">
+            <h4 class="fw-bold text-light mb-0">
+                <i class="fa-solid fa-calendar-days text-primary me-1"></i>採購協調
+            </h4>
         </div>
 
-        <!-- 戰術快捷工具按鈕組 -->
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <div class="input-group input-group-sm" style="width: 170px;">
-                <span class="input-group-text bg-dark border-secondary border-opacity-50 text-secondary">
-                    <i class="fa-solid fa-calendar me-1"></i>月份
-                </span>
-                <input type="month" id="filterTargetMonth" class="form-control form-control-sm bg-dark border-secondary border-opacity-50 text-white" value="2026-09" onchange="filterTacticalData()">
+        <div class="col-12 col-md-3 col-xl-3 text-md-end">
+            <div class="row align-items-center g-3">
+                <div class="col">
+                    <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                    </button>
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateSchedule" onclick="openCreateScheduleModal()">
+                        <i class="fa-solid fa-plus me-1"></i>新增排程
+                    </button>
+                </div>
             </div>
-            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
-                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-            </button>
-            <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow" onclick="openCreateScheduleModal()">
-                <i class="fa-solid fa-plus me-1"></i>新增協調排程
-            </button>
         </div>
-    </div>
+    </header>
 
     <!-- 戰術決策 HUD 晶片群組 -->
     <div class="row g-3 mb-4">
@@ -64,12 +54,12 @@
             <div class="hud-chip">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-secondary fw-semibold">
-                        <i class="fa-solid fa-shield-halved me-1 text-primary me-1"></i>經理合格 SV 缺口
+                        <i class="fa-solid fa-shield-halved text-primary me-1"></i>經理合格 SV 缺口
                     </small>
                     <span class="badge rounded-pill bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25" id="hudManagerStatus">缺口警戒</span>
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-4 fw-bold text-white font-monospace" id="hudCurrentTotalSv">2,480</span>
+                    <span class="fs-4 fw-bold text-white" id="hudCurrentTotalSv">2,480</span>
                     <span class="text-muted small">/ 3,200 SV</span>
                 </div>
                 <div class="quota-progress-track mt-2">
@@ -87,12 +77,12 @@
             <div class="hud-chip chip-warning">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-secondary fw-semibold">
-                        <i class="fa-solid fa-forward me-1 text-pink-neon me-1"></i>提前下單對沖額
+                        <i class="fa-solid fa-forward text-pink-neon me-1"></i>提前下單對沖額
                     </small>
                     <span class="badge rounded-pill bg-pink-neon bg-opacity-10 text-pink-neon border border-pink-neon border-opacity-25" id="hudEarlyCount">4 筆協商</span>
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-4 fw-bold text-teal font-monospace" id="hudEarlySv">+ 580</span>
+                    <span class="fs-4 fw-bold text-teal" id="hudEarlySv">+ 580</span>
                     <span class="text-teal small">SV</span>
                 </div>
                 <small class="text-secondary d-block mt-2" style="font-size: 0.75rem;">
@@ -106,12 +96,12 @@
             <div class="hud-chip chip-success">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-secondary fw-semibold">
-                        <i class="fa-solid fa-hourglass-half me-1 text-warning me-1"></i>延後下單蓄水池
+                        <i class="fa-solid fa-hourglass-half text-warning me-1"></i>延後下單蓄水池
                     </small>
                     <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" id="hudDelayCount">3 筆協調</span>
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-4 fw-bold text-orange font-monospace" id="hudDelaySv">360</span>
+                    <span class="fs-4 fw-bold text-orange" id="hudDelaySv">360</span>
                     <span class="text-orange small">SV 預留</span>
                 </div>
                 <small class="text-secondary d-block mt-2" style="font-size: 0.75rem;">
@@ -125,12 +115,12 @@
             <div class="hud-chip">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-secondary fw-semibold">
-                        <i class="fa-solid fa-gift me-1 text-info me-1"></i>促銷誘因投放數
+                        <i class="fa-solid fa-gift text-info me-1"></i>促銷誘因投放數
                     </small>
                     <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25">活躍激勵</span>
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-4 fw-bold text-yellow font-monospace" id="hudIncentiveCount">6</span>
+                    <span class="fs-4 fw-bold text-yellow" id="hudIncentiveCount">6</span>
                     <span class="text-muted small">份贈禮約定</span>
                 </div>
                 <small class="text-secondary d-block mt-2" style="font-size: 0.75rem;">
@@ -218,15 +208,15 @@
                 <div class="border-top border-secondary border-opacity-25 pt-2 mt-2" style="font-size: 0.78rem;">
                     <div class="d-flex justify-content-between text-muted mb-1">
                         <span><i class="fa-solid fa-circle text-primary me-1"></i>贈搖搖杯/周邊</span>
-                        <span class="text-teal font-monospace" id="chartLabel1">320 SV</span>
+                        <span class="text-teal" id="chartLabel1">320 SV</span>
                     </div>
                     <div class="d-flex justify-content-between text-muted mb-1">
                         <span><i class="fa-solid fa-circle text-pink-neon me-1"></i>贈體驗包加碼</span>
-                        <span class="text-teal font-monospace" id="chartLabel2">280 SV</span>
+                        <span class="text-teal" id="chartLabel2">280 SV</span>
                     </div>
                     <div class="d-flex justify-content-between text-muted">
                         <span><i class="fa-solid fa-circle text-warning me-1"></i>免運特惠回饋</span>
-                        <span class="text-teal font-monospace" id="chartLabel3">160 SV</span>
+                        <span class="text-teal" id="chartLabel3">160 SV</span>
                     </div>
                 </div>
             </div>
@@ -242,8 +232,14 @@
                 </h3>
                 <small class="text-secondary">精確追蹤約定下單日、受益經銷夥伴與直接結轉銷貨出庫</small>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <select id="filterCoordStatus" class="form-select form-select-sm bg-dark border-secondary border-opacity-50 text-white" onchange="filterTacticalData()">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="input-group input-group-sm" style="width: 170px;">
+                    <span class="input-group-text bg-dark border-secondary border-opacity-50 text-secondary">
+                        <i class="fa-regular fa-calendar me-1"></i>月份
+                    </span>
+                    <input type="month" id="filterTargetMonth" class="form-control form-control-sm bg-dark border-secondary border-opacity-50 text-white" value="2026-09" onchange="filterTacticalData()">
+                </div>
+                <select id="filterCoordStatus" class="form-select form-select-sm bg-dark border-secondary border-opacity-50 text-white w-auto" onchange="filterTacticalData()">
                     <option value="">所有協調狀態</option>
                     <option value="協商中">協商中</option>
                     <option value="顧客同意">顧客同意</option>
@@ -254,7 +250,7 @@
         </div>
 
         <div class="table-responsive">
-            <table id="tableSchedule" class="table table-dark table-hover table-fixed-layout align-middle w-100" style="font-size: 0.88rem; min-width: 1410px;">
+            <table id="tableSchedule" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1410px;">
                 <thead>
                     <tr class="text-secondary border-secondary border-opacity-25">
                         <th>排程單號</th>
@@ -280,11 +276,11 @@
 </main>
 
 <!-- 新增/編輯採購協調排程 Modal -->
-<div class="modal fade" id="modalSchedule" tabindex="-1" aria-labelledby="modalScheduleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalSchedule" tabindex="-1" aria-labelledby="modalScheduleLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <section class="modal-content">
             <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalScheduleModalLabel">
+                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalScheduleLabel">
                     <i class="fa-solid fa-calendar-plus text-purple-neon me-1"></i><span id="modalActionTitle">新增採購協調排程</span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -419,24 +415,26 @@
                     </div>
                 </form>
             </div>
-            <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark me-1"></i>取消
-                </button>
-                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow" onclick="saveScheduleRecord()">
-                    <i class="fa-solid fa-floppy-disk me-1"></i>儲存排程
-                </button>
+            <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                <div class="d-flex gap-2 ms-sm-auto">
+                    <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                        <i class="fa-solid fa-xmark me-1"></i>取消
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="saveScheduleRecord()">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>儲存排程
+                    </button>
+                </div>
             </footer>
         </section>
     </div>
 </div>
 
-<!-- 一鍵轉為銷貨出庫單 Modal -->
-<div class="modal fade" id="modalConvertOutbound" tabindex="-1" aria-labelledby="modalConvertModalLabel" aria-hidden="true">
+<!-- 結轉銷貨出庫單 Modal -->
+<div class="modal fade" id="modalConvertOutbound" tabindex="-1" aria-labelledby="modalConvertLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <section class="modal-content">
             <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalConvertModalLabel">
+                <h5 class="modal-title h6 fw-bold text-white d-flex align-items-center" id="modalConvertLabel">
                     <i class="fa-solid fa-cart-flatbed text-purple-neon me-1"></i>結轉銷貨出庫單 (psi_outbound_orders)
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -451,7 +449,7 @@
                 <div class="row g-2 mb-2">
                     <div class="col-6">
                         <small class="text-secondary d-block">來源排程單號</small>
-                        <span class="text-white font-monospace" id="convScheduleId">-</span>
+                        <span class="text-white text-key" id="convScheduleId">-</span>
                     </div>
                     <div class="col-6">
                         <small class="text-secondary d-block">協調顧客</small>
@@ -483,27 +481,19 @@
                     </div>
                 </div>
             </div>
-            <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                    <i class="fa-solid fa-xmark me-1"></i>取消
-                </button>
-                <button type="button" class="btn btn-success btn-sm rounded-pill px-3 shadow" onclick="executeConvertToOutbound()">
-                    <i class="fa-solid fa-check me-1"></i>確認生成出貨單
-                </button>
+            <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                <div class="d-flex gap-2 ms-sm-auto">
+                    <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                        <i class="fa-solid fa-xmark me-1"></i>取消
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="executeConvertToOutbound()">
+                        <i class="fa-solid fa-check me-1"></i>確認生成出貨單
+                    </button>
+                </div>
             </footer>
         </section>
     </div>
 </div>
 
-<!-- Vendor Scripts -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-
-<!-- 頁面專屬腳本 -->
-    <script src="./js/crm-schedules.js"></script>
 </body>
 </html>

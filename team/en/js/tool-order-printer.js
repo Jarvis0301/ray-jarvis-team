@@ -194,7 +194,7 @@ function showMobileReceiptModal(orderData) {
                             <i class="fa-solid fa-file-code me-1"></i>Download Receipt HTML
                         </button>
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnCopyReceiptText">
-                            <i class="fa-solid fa-copy me-1"></i> Copy Text Summary
+                            <i class="fa-regular fa-copy me-1"></i> Copy Text Summary
                         </button>
                         <button type="button" class="btn btn-outline-success btn-sm w-100 w-sm-auto rounded-pill" id="btnTryMobilePrint">
                             <i class="fa-solid fa-file-pdf me-1"></i>Download PDF

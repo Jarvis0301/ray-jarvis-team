@@ -28,7 +28,7 @@
                             <span class="badge bg-purple-subtle text-purple px-2 py-1" style="background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3);">
                                 <i class="fa-solid fa-shield-halved me-1"></i>模組二：培訓中台
                             </span>
-                            <span class="text-secondary small font-monospace">H220000 / prd-faqs.html</span>
+                            <span class="text-secondary small">H220000 / prd-faqs.html</span>
                         </div>
                         <h2 class="h3 fw-bold mt-2 mb-0 text-white tracking-wide">
                             <i class="fa-solid fa-messages-question text-purple me-1"></i>通用問答知識庫
@@ -121,12 +121,12 @@
             <div class="modal-content glass-panel text-light border-0" style="background: rgba(18, 10, 42, 0.96);">
                 <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
                     <h5 class="modal-title fw-bold" id="modalTitle">
-                        <i class="fa-solid fa-pen-to-square text-purple me-1"></i>編輯通用問答 (res_general_faqs)
+                        <i class="fa-solid fa-pen text-purple me-1"></i>編輯通用問答 (res_general_faqs)
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
-                    <form id="formFaq">
+                    <form id="formFaq" novalidate>
                         <input type="hidden" id="formFaqId">
                         
                         <div class="row g-3">
@@ -154,7 +154,7 @@
 
                             <div class="col-12">
                                 <label class="form-label small fw-bold">標準解答 / 推薦應答話術 (answer) <span class="text-danger">*</span></label>
-                                <textarea class="form-control form-control-sm search-input-hud font-monospace" id="formAnswer" rows="5" placeholder="輸入富文本或條列式標準解答話術..." required></textarea>
+                                <textarea class="form-control form-control-sm search-input-hud" id="formAnswer" rows="5" placeholder="輸入富文本或條列式標準解答話術..." required></textarea>
                             </div>
 
                             <div class="col-12">

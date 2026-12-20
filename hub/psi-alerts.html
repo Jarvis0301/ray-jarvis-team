@@ -40,7 +40,7 @@
                             </button>
                         </div>
                         <div class="col">
-                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenAddThreshold" onclick="openAddThresholdModal()">
+                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openAddThresholdModal()">
                                 <i class="fa-solid fa-plus me-1"></i>新增門檻規則
                             </button>
                         </div>
@@ -85,7 +85,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-skull text-accent me-1"></i>已過期</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-calendar-xmark text-accent me-1"></i>已過期</span>
                                     <span class="text-accent fs-6 fw-bold" id="statExpiredCount">0</span>
                                 </div>
                             </div>
@@ -93,99 +93,134 @@
                     </div>
                 </div>
 
-                <div class="row align-items-center g-3 mt-2 border-top border-primary">
-                    <!-- 1. 據點倉儲 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterWarehouse">
-                            <i class="fa-solid fa-warehouse text-primary me-1"></i>據點倉儲
-                        </label>
-                        <select class="form-select form-select-sm" id="filterWarehouse">
-                            <option value="ALL">全部據點倉儲</option>
-                        </select>
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
+                        <div class="row align-items-center g-3">
+                            <!-- 1. 據點倉儲 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterWarehouse">
+                                    <i class="fa-solid fa-warehouse text-primary me-1"></i>據點倉儲
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterWarehouse">
+                                    <option value="ALL">全部據點倉儲</option>
+                                </select>
+                            </div>
+                            <!-- 2. 產品品項 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterProduct">
+                                    <i class="fa-solid fa-box text-info me-1"></i>產品品項
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterProduct">
+                                    <option value="ALL">全部產品品項</option>
+                                </select>
+                            </div>
+                            <!-- 3. 預警類型 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterAlertType">
+                                    <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>預警類型
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterAlertType">
+                                    <option value="ALL">全部預警類型</option>
+                                    <option value="低於安全水位">低於安全水位</option>
+                                    <option value="90天近效期">90天近效期</option>
+                                    <option value="30天極危效期">30天極危效期</option>
+                                    <option value="已過期">已過期</option>
+                                    <option value="品質鎖定">品質鎖定</option>
+                                </select>
+                            </div>
+                            <!-- 4. 嚴重性 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterAlertLevel">
+                                    <i class="fa-solid fa-circle-exclamation text-danger me-1"></i>嚴重性
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterAlertLevel">
+                                    <option value="ALL">全部嚴重性</option>
+                                    <option value="緊急">緊急</option>
+                                    <option value="注意">注意</option>
+                                    <option value="一般">一般</option>
+                                </select>
+                            </div>
+                            <!-- 5. 處置狀態 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterStatus">
+                                    <i class="fa-solid fa-list-check text-success me-1"></i>處置狀態
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterStatus">
+                                    <option value="ALL">全部處置狀態</option>
+                                    <option value="未處理">未處理</option>
+                                    <option value="已知悉">已知悉</option>
+                                    <option value="已轉特惠促銷/試用">已轉特惠促銷/試用</option>
+                                    <option value="已結案出清">已結案出清</option>
+                                </select>
+                            </div>
+                            <!-- 6. 監控狀態 -->
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label small text-secondary mb-1" for="filterMonitored">
+                                    <i class="fa-solid fa-bell text-secondary me-1"></i>監控狀態
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterMonitored">
+                                    <option value="ALL">全部監控狀態</option>
+                                    <option value="Y">啟動監控中</option>
+                                    <option value="N">暫停掃描</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <!-- 2. 產品品項 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterProduct">
-                            <i class="fa-solid fa-box text-info me-1"></i>產品品項
-                        </label>
-                        <select class="form-select form-select-sm" id="filterProduct">
-                            <option value="ALL">全部產品品項</option>
-                        </select>
+
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block" for="filterKeyword">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入單號、批號、產品或據點搜尋...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <!-- 3. 預警類型 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterAlertType">
-                            <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>預警類型
-                        </label>
-                        <select class="form-select form-select-sm" id="filterAlertType">
-                            <option value="ALL">全部預警類型</option>
-                            <option value="低於安全水位">低於安全水位</option>
-                            <option value="90天近效期">90天近效期</option>
-                            <option value="30天極危效期">30天極危效期</option>
-                            <option value="已過期">已過期</option>
-                            <option value="品質鎖定">品質鎖定</option>
-                        </select>
-                    </div>
-                    <!-- 4. 嚴重性 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterAlertLevel">
-                            <i class="fa-solid fa-circle-exclamation text-danger me-1"></i>嚴重性
-                        </label>
-                        <select class="form-select form-select-sm" id="filterAlertLevel">
-                            <option value="ALL">全部嚴重性</option>
-                            <option value="緊急">緊急</option>
-                            <option value="注意">注意</option>
-                            <option value="一般">一般</option>
-                        </select>
-                    </div>
-                    <!-- 5. 處置狀態 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterStatus">
-                            <i class="fa-solid fa-list-check text-success me-1"></i>處置狀態
-                        </label>
-                        <select class="form-select form-select-sm" id="filterStatus">
-                            <option value="ALL">全部處置狀態</option>
-                            <option value="未處理">未處理</option>
-                            <option value="已知悉">已知悉</option>
-                            <option value="已轉特惠促銷/試用">已轉特惠促銷/試用</option>
-                            <option value="已結案出清">已結案出清</option>
-                        </select>
-                    </div>
-                    <!-- 6. 監控狀態 -->
-                    <div class="col-12 col-sm-6 col-xl-2">
-                        <label class="form-label small text-secondary mb-1" for="filterMonitored">
-                            <i class="fa-solid fa-bell text-secondary me-1"></i>監控狀態
-                        </label>
-                        <select class="form-select form-select-sm" id="filterMonitored">
-                            <option value="ALL">全部監控狀態</option>
-                            <option value="Y">啟動監控中</option>
-                            <option value="N">暫停掃描</option>
-                        </select>
-                    </div>
+
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
             <!-- 2. 主視圖切換頁籤 -->
             <nav aria-label="庫存預警工作區頁籤" class="mb-3">
-                <ul class="nav nav-tabs" id="psiAlertTabs" role="tablist">
+                <ul class="nav nav-tabs flex-nowrap overflow-x-auto" id="psiAlertTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link active" id="tabAlerts" onclick="switchMainWorkspace('ALERTS')" role="tab">
+                        <button type="button" class="nav-link active" id="tabAlerts" data-bs-toggle="tab" data-bs-target="#paneAlerts" role="tab" aria-controls="paneAlerts" aria-selected="true">
                             <i class="fa-solid fa-triangle-exclamation me-1"></i>即時預警
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link" id="tabThresholds" onclick="switchMainWorkspace('THRESHOLDS')" role="tab">
+                        <button type="button" class="nav-link" id="tabThresholds" data-bs-toggle="tab" data-bs-target="#paneThresholds" role="tab" aria-controls="paneThresholds" aria-selected="false">
                             <i class="fa-solid fa-sliders me-1"></i>門檻規則
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button type="button" class="nav-link" id="tabCharts" onclick="switchMainWorkspace('CHARTS')" role="tab">
+                        <button type="button" class="nav-link" id="tabCharts" data-bs-toggle="tab" data-bs-target="#paneCharts" role="tab" aria-controls="paneCharts" aria-selected="false">
                             <i class="fa-solid fa-chart-pie me-1"></i>統計圖表
                         </button>
                     </li>
                 </ul>
             </nav>
 
+            <div class="tab-content" id="psiAlertTabContent">
+            <div class="tab-pane fade show active" id="paneAlerts" role="tabpanel" aria-labelledby="tabAlerts">
             <section id="workspaceAlerts" class="glass-panel p-3 mb-4">
                 <div class="row align-items-center g-3 pb-3 border-bottom">
                     <div class="col-12 col-md-12 col-xl-10">
@@ -212,7 +247,7 @@
                             </div>
                             <div class="col">
                                 <button type="button" class="filter-pill-btn w-100" data-alert-filter="已過期">
-                                    <i class="fa-solid fa-skull me-1"></i>已過期
+                                    <i class="fa-solid fa-calendar-xmark me-1"></i>已過期
                                 </button>
                             </div>
                             <div class="col">
@@ -231,7 +266,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table id="tableAlerts" class="table table-dark-custom">
+                    <table id="tableAlerts" class="table table-dark-custom table-fixed-layout" style="min-width: 1200px;">
                         <thead>
                             <tr>
                                 <th style="width: 40px;"><input type="checkbox" id="checkAllAlerts" class="form-check-input"></th>
@@ -252,24 +287,26 @@
                     </table>
                 </div>
             </section>
+            </div>
 
-            <section id="workspaceThresholds" class="glass-panel p-3 mb-4 d-none">
+            <div class="tab-pane fade" id="paneThresholds" role="tabpanel" aria-labelledby="tabThresholds">
+            <section id="workspaceThresholds" class="glass-panel p-3 mb-4">
                 <div class="row align-items-center g-3 pb-3 border-bottom">
                     <div class="col-12">
                         <h5 class="fw-bold text-white mb-0">
                             <i class="fa-solid fa-sliders text-primary me-1"></i>各據點安全水位門檻規則
                         </h5>
                         <div class="text-secondary small mt-1">
-                            <i class="fa-solid fa-info-circle me-1"></i>自由可用庫存 &le; 門檻值時自動觸發告警，支援隨時啟動/暫停即時掃描。
+                            <i class="fa-solid fa-circle-info me-1"></i>自由可用庫存 &le; 門檻值時自動觸發告警，支援隨時啟動/暫停即時掃描。
                         </div>
                     </div>
                 </div>
 
                 <div class="table-responsive">
-                    <table id="tableThresholds" class="table table-dark-custom">
+                    <table id="tableThresholds" class="table table-dark-custom table-fixed-layout" style="min-width: 820px;">
                         <thead>
                             <tr>
-                                <th>門檻代碼</th>
+                                <th>門檻代號</th>
                                 <th>據點倉儲</th>
                                 <th>產品品項</th>
                                 <th>安全門檻盒數</th>
@@ -282,8 +319,10 @@
                     </table>
                 </div>
             </section>
+            </div>
 
-            <section id="workspaceCharts" class="glass-panel p-3 mb-4 d-none" aria-label="統計圖表工作區">
+            <div class="tab-pane fade" id="paneCharts" role="tabpanel" aria-labelledby="tabCharts">
+            <section id="workspaceCharts" class="glass-panel p-3 mb-4" aria-label="統計圖表工作區">
                 <header class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
                     <div>
                         <h5 class="fw-bold text-white mb-0">
@@ -375,6 +414,8 @@
                     </div>
                 </div>
             </section>
+            </div>
+            </div>
 
         </main>
 
@@ -382,7 +423,7 @@
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="modalThresholdModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalThresholdLabel">
                             <i class="fa-solid fa-sliders text-primary me-1"></i>門檻規則調整
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -436,13 +477,15 @@
                             </div>
                         </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="saveThresholdItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="saveThresholdItem()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>
@@ -458,45 +501,49 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-3 p-md-4">
-                        <input type="hidden" id="resolveAlertId" value="">
-                        
-                        <div class="card p-3 mb-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-secondary">預警項目：</span>
-                                <span class="text-white fw-bold" id="resolveAlertItemText">-</span>
+                        <form id="formResolveAlert" novalidate>
+                            <input type="hidden" id="resolveAlertId" value="">
+                            
+                            <div class="card p-3 mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">預警項目：</span>
+                                    <span class="text-white fw-bold" id="resolveAlertItemText">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">所屬據點：</span>
+                                    <span class="text-info" id="resolveAlertWhText">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-secondary">建議處置：</span>
+                                    <span class="text-warning" id="resolveAlertSuggestedText">-</span>
+                                </div>
                             </div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-secondary">所屬據點：</span>
-                                <span class="text-info" id="resolveAlertWhText">-</span>
-                            </div>
-                            <div class="d-flex justify-content-between">
-                                <span class="text-secondary">建議處置：</span>
-                                <span class="text-warning" id="resolveAlertSuggestedText">-</span>
-                            </div>
-                        </div>
 
-                        <div class="mb-3">
-                            <label class="form-label"><i class="fa-solid fa-code-branch me-1"></i>變更處理狀態 (status)</label>
-                            <select class="form-select form-select-sm" id="resolveStatusSelect">
-                                <option value="已知悉">已知悉 (排入日常監控)</option>
-                                <option value="已轉特惠促銷/試用">已轉特惠促銷/試用 (優先消化)</option>
-                                <option value="已結案出清">已結案出清 (調撥完成/已補貨)</option>
-                                <option value="未處理">重設為未處理</option>
-                            </select>
-                        </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="selectResolveStatus"><i class="fa-solid fa-code-branch me-1"></i>變更處理狀態 (status)</label>
+                                <select class="form-select form-select-sm" id="selectResolveStatus">
+                                    <option value="已知悉">已知悉 (排入日常監控)</option>
+                                    <option value="已轉特惠促銷/試用">已轉特惠促銷/試用 (優先消化)</option>
+                                    <option value="已結案出清">已結案出清 (調撥完成/已補貨)</option>
+                                    <option value="未處理">重設為未處理</option>
+                                </select>
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label"><i class="fa-solid fa-comment-dots me-1"></i>結案備註或調度說明</label>
-                            <input type="text" class="form-control form-control-sm" id="resolveRemarksInput" placeholder="輸入處置動作例如：已自台北總倉調撥 30 盒至大馬...">
-                        </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="inputResolveRemarks"><i class="fa-solid fa-comment-dots me-1"></i>結案備註或調度說明</label>
+                                <input type="text" class="form-control form-control-sm" id="inputResolveRemarks" placeholder="輸入處置動作例如：已自台北總倉調撥 30 盒至大馬...">
+                            </div>
+                        </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="saveAlertResolution()">
-                            <i class="fa-solid fa-check me-1"></i>確認處置並回寫
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="saveAlertResolution()">
+                                <i class="fa-solid fa-check me-1"></i>確認處置
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

@@ -196,7 +196,7 @@ let swapsDatabase = [
     }
 ];
 
-let dataTableInstance = null;
+let dataTableSwaps = null;
 let stageChartInstance = null;
 let svChartInstance = null;
 
@@ -382,7 +382,7 @@ function getStageBadge(stage) {
  * =========================================================================
  */
 function initDataTable() {
-    dataTableInstance = $("#tableSwaps").DataTable({
+    dataTableSwaps = $("#tableSwaps").DataTable({
         data: [],
         columns: [
             { data: 'swap_no' },
@@ -419,14 +419,14 @@ function initDataTable() {
 }
 
 function reloadDataTable() {
-    if (!dataTableInstance) return;
+    if (!dataTableSwaps) return;
 
     const rowsData = swapsDatabase.map(item => {
         const stageBadge = getStageBadge(item.swap_stage);
         const actionBtns = `
             <div class="d-flex align-items-center justify-content-end gap-1">
                 <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="previewSwap('${item.swap_no}')" title="審驗"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deleteSwap(${item.id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deleteSwap(${item.id})" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `;
 
@@ -446,7 +446,7 @@ function reloadDataTable() {
         };
     });
 
-    dataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableSwaps.clear().rows.add(rowsData).draw();
     renderKanban();
     renderCardsGrid();
 }
@@ -456,7 +456,7 @@ function reloadDataTable() {
  * 6. 事件監聽器與互動綁定 (Event Listeners)
  * =========================================================================
  */
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     const stats = calculateStatistics();
     initCharts(stats);
     initDataTable();
@@ -472,7 +472,7 @@ $(document).ready(function() {
         $(this).addClass("active").siblings().removeClass("active");
         $("#viewTableContainer").removeClass("d-none");
         $("#viewKanbanContainer, #viewCardsContainer").addClass("d-none");
-        if (dataTableInstance) dataTableInstance.columns.adjust().responsive.recalc();
+        if (dataTableSwaps) dataTableSwaps.columns.adjust().responsive.recalc();
     });
 
     $("#btnViewCards").on("click", function() {
@@ -487,9 +487,9 @@ $(document).ready(function() {
         $(this).addClass("active");
         const stage = $(this).data("stage");
         if (stage === "ALL") {
-            dataTableInstance.column(10).search("").draw();
+            dataTableSwaps.column(10).search("").draw();
         } else {
-            dataTableInstance.column(10).search(stage).draw();
+            dataTableSwaps.column(10).search(stage).draw();
         }
     });
 
@@ -564,7 +564,7 @@ $(document).ready(function() {
 
             bootstrap.Modal.getInstance($("#modalNewSwap")[0]).hide();
             form.reset();
-            alert(`✅ 跨境對沖單「${newSwap.swap_no}」已成功開立！\n目標 SV：${targetSv} SV`);
+            AppDialog.alert(`跨境對沖單「${newSwap.swap_no}」已成功開立！\n目標 SV：${targetSv} SV`);
         } else {
             form.reportValidity();
         }
@@ -582,7 +582,7 @@ $(document).ready(function() {
 
     // 批次核銷
     $("#btnBatchSettle").on("click", function() {
-        if (confirm("確認將所有「STAGE3_BALANCED (帳目兩平)」單據批次結案並鎖定？")) {
+        AppDialog.confirm("確認將所有「STAGE3_BALANCED (帳目兩平)」單據批次結案並鎖定？", function () {
             swapsDatabase.forEach(s => {
                 if (s.swap_stage === "STAGE3_BALANCED") {
                     s.swap_stage = "SETTLED";
@@ -592,8 +592,8 @@ $(document).ready(function() {
             const updatedStats = calculateStatistics();
             initCharts(updatedStats);
             reloadDataTable();
-            alert("✅ 所有兩平單據已全數完成結案歸檔！");
-        }
+            AppToast.info("所有兩平單據已全數完成結案歸檔！");
+        });
     });
 });
 
@@ -631,19 +631,19 @@ $("#btnAdvanceStage").on("click", function() {
         initCharts(updatedStats);
         reloadDataTable();
         bootstrap.Modal.getInstance(document.getElementById("modalSwapDetail")).hide();
-        alert(`✅ 單據「${currentViewingSwap.swap_no}」進度已推進至：${currentViewingSwap.swap_stage}`);
+        AppToast.info(`單據「${currentViewingSwap.swap_no}」進度已推進至：${currentViewingSwap.swap_stage}`);
     }
 });
 
 function deleteSwap(id) {
-    if (confirm(`確定刪除此筆跨境對沖單 (ID：${id})？`)) {
+    AppDialog.confirm(`確定刪除此筆跨境對沖單 (ID：${id})？`, function () {
         swapsDatabase = swapsDatabase.filter(s => s.id !== id);
         const updatedStats = calculateStatistics();
         initCharts(updatedStats);
         reloadDataTable();
-    }
+    });
 }
 
 function exportSwapsCsv() {
-    alert("正在生成 fin_cross_border_swaps 跨境對沖總帳 CSV 審計匯出檔...");
+    AppToast.info("正在生成 fin_cross_border_swaps 跨境對沖總帳 CSV 審計匯出檔...");
 }

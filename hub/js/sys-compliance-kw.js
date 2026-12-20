@@ -111,7 +111,7 @@ const SysComplianceNexus = (function ($) {
         }
     ];
 
-    let dataTableInstance = null;
+    let dataTableCompliance = null;
     let radarChartInstance = null;
 
     // 3. 測試違規文案樣本庫
@@ -210,10 +210,10 @@ const SysComplianceNexus = (function ($) {
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
                             <button class="btn btn-sm btn-link text-purple-subtle py-1 px-2" title="編輯此詞條" onclick="SysComplianceNexus.editKeyword('${item.id}')">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                                <i class="fa-solid fa-pen"></i>
                             </button>
                             <button class="btn btn-outline-danger btn-sm py-1 px-2" title="刪除此詞條" onclick="SysComplianceNexus.deleteKeyword('${item.id}')">
-                                <i class="fa-solid fa-trash"></i>
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </td>
@@ -222,7 +222,7 @@ const SysComplianceNexus = (function ($) {
             tbody.append(rowHtml);
         });
 
-        dataTableInstance = $('#tableCompliance').DataTable({
+        dataTableCompliance = $('#tableCompliance').DataTable({
             language: {
                 search: '<i class="fa-solid fa-magnifying-glass"></i>',
                 searchPlaceholder: '搜尋違規詞、法規或替代用語...',
@@ -517,9 +517,9 @@ const SysComplianceNexus = (function ($) {
 
             const category = $(this).data('category');
             if (category === 'ALL') {
-                dataTableInstance.column(2).search('').draw();
+                dataTableCompliance.column(2).search('').draw();
             } else {
-                dataTableInstance.column(2).search(category).draw();
+                dataTableCompliance.column(2).search(category).draw();
             }
         });
 
@@ -540,7 +540,7 @@ const SysComplianceNexus = (function ($) {
         $('#btnSaveKeyword').on('click', function () {
             const kw = $('#modalInputKeyword').val().trim();
             if (!kw) {
-                alert('請輸入敏感關鍵字！');
+                AppToast.warning('請輸入敏感關鍵字！');
                 return;
             }
 
@@ -583,17 +583,17 @@ const SysComplianceNexus = (function ($) {
             }
         },
         deleteKeyword: function (id) {
-            if (confirm(`確定要將規則 ${id} 移除嗎？`)) {
+            AppDialog.confirm(`確定要將規則 ${id} 移除嗎？`, function () {
                 complianceLexicon = complianceLexicon.filter(k => k.id !== id);
                 initDataTable(complianceLexicon);
                 scanTextContent();
-            }
+            });
         }
     };
 
 })(jQuery);
 
 // 頁面就緒後啟動中樞
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     SysComplianceNexus.init();
 });

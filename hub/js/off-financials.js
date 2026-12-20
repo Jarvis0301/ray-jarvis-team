@@ -33,7 +33,7 @@ const FinancialEngine = (function() {
     let activeDataset = [];
     let revenueChartInstance = null;
     let epsChartInstance = null;
-    let dataTableInstance = null;
+    let dataTableFinancial = null;
     let currentChartMode = 'all';
 
     // 初始化入口
@@ -242,11 +242,11 @@ const FinancialEngine = (function() {
             tbody.append(tr);
         });
 
-        if (dataTableInstance) {
-            dataTableInstance.destroy();
+        if (dataTableFinancial) {
+            dataTableFinancial.destroy();
         }
 
-        dataTableInstance = $('#tableFinancial').DataTable({
+        dataTableFinancial = $('#tableFinancial').DataTable({
             scrollX: true,
             autoWidth: true,
             responsive: false,
@@ -336,6 +336,6 @@ const FinancialEngine = (function() {
 })();
 
 // DOM 載入後啟動引擎
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     FinancialEngine.init();
 });

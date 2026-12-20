@@ -41,7 +41,7 @@
                             </button>
                         </div>
                         <div class="col">
-                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenAddModal" onclick="openAddStockModal()">
+                            <button class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openAddStockModal()">
                                 <i class="fa-solid fa-plus me-1"></i>新增庫存
                             </button>
                         </div>
@@ -94,52 +94,85 @@
                     </div>
                 </div>
 
-                <div class="row align-items-center g-3 mt-2 border-top border-primary">
-                    <!-- 1. 據點下拉 -->
-                    <div class="col-12 col-md-3 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="filterWarehouse">
-                            <i class="fa-solid fa-warehouse text-primary me-1"></i>據點倉儲
-                        </label>
-                        <select class="form-select form-select-sm" id="filterWarehouse">
-                            <option value="ALL">全部據點倉儲</option>
-                        </select>
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
+                        <div class="row align-items-center g-3">
+                            <!-- 1. 據點下拉 -->
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <label class="form-label fw-bold mb-1" for="filterWarehouse">
+                                    <i class="fa-solid fa-warehouse text-primary me-1"></i>據點倉儲
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterWarehouse">
+                                    <option value="ALL">全部據點倉儲</option>
+                                </select>
+                            </div>
+
+                            <!-- 2. 產品下拉 -->
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <label class="form-label fw-bold mb-1" for="filterProduct">
+                                    <i class="fa-solid fa-box text-info me-1"></i>產品品項
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterProduct">
+                                    <option value="ALL">全部產品品項</option>
+                                </select>
+                            </div>
+
+                            <!-- 3. 時效下拉 -->
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <label class="form-label fw-bold mb-1" for="filterExpiry">
+                                    <i class="fa-solid fa-hourglass-half text-warning me-1"></i>時效區間
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterExpiry">
+                                    <option value="ALL">全部時效</option>
+                                    <option value="NORMAL">效期充裕 (&gt;90天)</option>
+                                    <option value="WARNING">近效期 (&le;90天)</option>
+                                    <option value="DANGER">極限警示 (&le;30天)</option>
+                                    <option value="EXPIRED">已逾期 (&le;0天)</option>
+                                </select>
+                            </div>
+
+                            <!-- 4. 狀態下拉 -->
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <label class="form-label fw-bold mb-1" for="filterStatus">
+                                    <i class="fa-solid fa-shield-halved text-success me-1"></i>庫存狀態
+                                </label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterStatus">
+                                    <option value="ALL">全部狀態</option>
+                                    <option value="NORMAL">自由流通</option>
+                                    <option value="LOCKED">盤點/異常凍結</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- 2. 產品下拉 -->
-                    <div class="col-12 col-md-3 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="filterProduct">
-                            <i class="fa-solid fa-box text-info me-1"></i>產品品項
-                        </label>
-                        <select class="form-select form-select-sm" id="filterProduct">
-                            <option value="ALL">全部產品品項</option>
-                        </select>
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block" for="filterKeyword">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入單號、批號、產品或據點搜尋...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- 3. 時效下拉 -->
-                    <div class="col-6 col-md-3 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="filterExpiry">
-                            <i class="fa-solid fa-hourglass-half text-warning me-1"></i>時效區間
-                        </label>
-                        <select class="form-select form-select-sm" id="filterExpiry">
-                            <option value="ALL">全部時效</option>
-                            <option value="NORMAL">效期充裕 (&gt;90天)</option>
-                            <option value="WARNING">近效期 (&le;90天)</option>
-                            <option value="DANGER">極限警示 (&le;30天)</option>
-                            <option value="EXPIRED">已逾期 (&le;0天)</option>
-                        </select>
-                    </div>
-
-                    <!-- 4. 狀態下拉 -->
-                    <div class="col-6 col-md-3 col-xl-3">
-                        <label class="form-label fw-bold mb-1" for="filterStatus">
-                            <i class="fa-solid fa-shield-halved text-success me-1"></i>庫存狀態
-                        </label>
-                        <select class="form-select form-select-sm" id="filterStatus">
-                            <option value="ALL">全部狀態</option>
-                            <option value="NORMAL">自由流通</option>
-                            <option value="LOCKED">盤點/異常凍結</option>
-                        </select>
-                    </div>
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
@@ -148,7 +181,7 @@
                 ========================================================================== -->
             <section class="views-wrapper">
                 <nav aria-label="庫存工作區頁籤" class="mb-3">
-                    <ul class="nav nav-tabs" id="stockViewTabs" role="tablist">
+                    <ul class="nav nav-tabs flex-nowrap overflow-x-auto" id="stockViewTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tabTable" data-bs-toggle="tab" data-bs-target="#containerTableView" type="button" role="tab" aria-controls="containerTableView" aria-selected="true">
                                 <i class="fa-solid fa-table-list me-1"></i>庫存列表
@@ -175,7 +208,7 @@
                             </header>
 
                             <div class="table-responsive">
-                                <table id="tableStockMaster" class="table table-dark-custom">
+                                <table id="tableStockMaster" class="table table-dark-custom table-fixed-layout" style="min-width: 1220px;">
                                     <thead>
                                         <tr>
                                             <th>庫存單號</th>
@@ -348,7 +381,7 @@
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-white" id="modalStockModalLabel">
+                        <h5 class="modal-title fw-bold text-white" id="modalStockLabel">
                             <i class="fa-solid fa-box-archive text-primary me-1"></i>庫存批號主檔編輯
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -361,7 +394,7 @@
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-xl-4">
-                                    <label class="form-label" for="fieldId">庫存唯一代碼 <span class="badge badge-secondary-subtle small">自動生成</span></label>
+                                    <label class="form-label" for="fieldId">庫存唯一代號 <span class="badge badge-secondary-subtle small">自動生成</span></label>
                                     <input type="text" class="form-control form-control-sm" id="fieldId" readonly required>
                                 </div>
                                 <div class="col-12 col-xl-4">
@@ -440,7 +473,7 @@
                                 <div class="col-6 col-xl-3">
                                     <label class="form-label" for="fieldCostPrice">成本單價 <span class="text-danger">*</span> <span class="badge badge-secondary-subtle small">自動帶入</span></label>
                                     <div class="input-group input-group-sm">
-                                        <span class="input-group-text font-monospace" id="fieldCurrencyCodeText">TWD</span>
+                                        <span class="input-group-text" id="fieldCurrencyCodeText">TWD</span>
                                         <input type="hidden" id="fieldCurrencyCode" value="TWD">
                                         <input type="number" class="form-control form-control-sm text-end" id="fieldCostPrice" min="0" step="10" required>
                                     </div>
@@ -467,13 +500,15 @@
                             </div>
                         </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="saveStockItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="saveStockItem()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

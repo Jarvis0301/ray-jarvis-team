@@ -51,14 +51,14 @@ let accessLogsData = [
     { logId: 'LOG-88905', timestamp: '2026-08-20 10:12:09', userEmail: 'admin.ops@rayteam.com', roleName: 'ADMIN', moduleCode: 'H11000 產品主檔', actionName: 'MUTATION_INSERT', clientIp: '118.163.80.5', location: '台灣 台北', statusCode: 200, riskLevel: 'LOW' }
 ];
 
-let logsDataTableInstance = null;
+let dataTableAccessLogs = null;
 let securityChartInstance = null;
 let currentRoleFilter = 'ALL';
 
 /**
  * 3. DOM Ready 初始化引擎
  */
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     renderPermissionCards();
     initAccessLogsTable();
     initSecurityTrendsChart();
@@ -115,9 +115,9 @@ function renderPermissionCards() {
                     </div>
                     <div class="d-flex gap-1">
                         <button class="btn btn-sm btn-cyber-outline py-1 px-2 btn-edit-perm" data-id="${item.id}" title="細粒度設定">
-                            <i class="fa-solid fa-pen-to-square"></i>
+                            <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button class="btn btn-sm ${item.isActive ? 'btn-cyber-danger' : 'btn-cyber-outline'} py-1 px-2 btn-toggle-status" data-id="${item.id}" title="切換啟用/停用">
+                        <button class="btn btn-sm btn-outline-warning py-1 px-2 btn-toggle-status" data-id="${item.id}" title="切換啟用/停用">
                             <i class="fa-solid ${item.isActive ? 'fa-user-xmark' : 'fa-user-check'}"></i>
                         </button>
                     </div>
@@ -128,7 +128,7 @@ function renderPermissionCards() {
                     <span class="perm-badge ${item.canView ? 'active' : ''}" data-type="canView" data-id="${item.id}"><i class="fa-solid fa-eye me-1"></i>檢視</span>
                     <span class="perm-badge ${item.canCreate ? 'active' : ''}" data-type="canCreate" data-id="${item.id}"><i class="fa-solid fa-plus me-1"></i>新增</span>
                     <span class="perm-badge ${item.canUpdate ? 'active' : ''}" data-type="canUpdate" data-id="${item.id}"><i class="fa-solid fa-pen me-1"></i>編輯</span>
-                    <span class="perm-badge ${item.canDelete ? 'active badge-danger' : ''}" data-type="canDelete" data-id="${item.id}"><i class="fa-solid fa-trash me-1"></i>刪除</span>
+                    <span class="perm-badge ${item.canDelete ? 'active badge-danger' : ''}" data-type="canDelete" data-id="${item.id}"><i class="fa-solid fa-trash-can me-1"></i>刪除</span>
                     <span class="perm-badge ${item.canExport ? 'active' : ''}" data-type="canExport" data-id="${item.id}"><i class="fa-solid fa-file-export me-1"></i>匯出</span>
                     <span class="ms-auto text-muted font-mono" style="font-size: 0.7rem;">更新：${item.updatedAt}</span>
                 </div>
@@ -145,7 +145,7 @@ function renderPermissionCards() {
  * 5. 初始化 702 存取安全日誌 DataTable.js
  */
 function initAccessLogsTable() {
-    logsDataTableInstance = $('#tableAccessLogs').DataTable({
+    dataTableAccessLogs = $('#tableAccessLogs').DataTable({
         data: accessLogsData,
         scrollX: true,
         autoWidth: true,
@@ -223,7 +223,7 @@ function initAccessLogsTable() {
                 orderable: false,
                 render: function (data, type, row) {
                     if (row.riskLevel === 'CRITICAL' || row.statusCode === 403) {
-                        return `<button class="btn btn-sm btn-cyber-danger py-0 px-2 btn-block-ip" data-ip="${row.clientIp}" title="立即全域封鎖此 IP"><i class="fa-solid fa-shield-slash me-1"></i>封鎖</button>`;
+                        return `<button class="btn btn-sm btn-outline-danger py-0 px-2 btn-block-ip" data-ip="${row.clientIp}" title="立即全域封鎖此 IP"><i class="fa-solid fa-ban me-1"></i>封鎖</button>`;
                     }
                     return `<span class="text-muted font-mono" style="font-size:0.75rem;"><i class="fa-solid fa-check me-1"></i>放行</span>`;
                 }
@@ -382,7 +382,7 @@ function bindEventHandlers() {
         const email = $('#permUserEmail').val().trim();
         const name = $('#permUserName').val().trim();
         if (!email || !name) {
-            alert('請完整填寫 Google 帳號與夥伴名稱！');
+            AppToast.warning('請完整填寫 Google 帳號與夥伴名稱！');
             return;
         }
 
@@ -430,17 +430,17 @@ function bindEventHandlers() {
     // 刪除白名單
     $('#btnDeletePerm').on('click', function () {
         const id = $('#permRecordId').val();
-        if (confirm('確定要從白名單移除此帳號？此操作將立即撤銷其所有系統存取權！')) {
+        AppDialog.confirm('確定要從白名單移除此帳號？此操作將立即撤銷其所有系統存取權！', function () {
             permissionsData = permissionsData.filter(u => u.id !== id);
             $('#modalPermissionEdit').modal('hide');
             renderPermissionCards();
-        }
+        });
     });
 
     // 封鎖 IP 處置
     $(document).on('click', '.btn-block-ip', function () {
         const ip = $(this).data('ip');
-        alert(`【資安指令執行】\n已將來源 IP [ ${ip} ] 寫入雲端防火牆黑名單，該 IP 所有跨域請求已即刻熔斷！`);
+        AppDialog.alert(`【資安指令執行】\n已將來源 IP [ ${ip} ] 寫入雲端防火牆黑名單，該 IP 所有跨域請求已即刻熔斷！`);
         $(this).replaceWith('<span class="badge bg-danger"><i class="fa-solid fa-ban me-1"></i>已封鎖</span>');
     });
 
@@ -451,12 +451,12 @@ function bindEventHandlers() {
 
         setTimeout(() => {
             btn.prop('disabled', false).html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫');
-            alert('【Google 試算表連線成功】\n透過 PermissionsFieldMap 與 AccessLogsFieldMap 字典，成功從 Google Sheets 重新載入最新白名單與存取稽核日誌，欄位名稱解耦無誤！');
+            AppDialog.alert('【Google 試算表連線成功】\n透過 PermissionsFieldMap 與 AccessLogsFieldMap 字典，成功從 Google Sheets 重新載入最新白名單與存取稽核日誌，欄位名稱解耦無誤！');
         }, 800);
     });
 
     // 匯出稽核清單
     $('#btnExportAudit').on('click', function () {
-        alert('正在匯出「701 權限白名單」與「702 存取稽核日誌」為安全鑑識 CSV 檔...');
+        AppToast.info('正在匯出「701 權限白名單」與「702 存取稽核日誌」為安全鑑識 CSV 檔...');
     });
 }

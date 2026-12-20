@@ -1,8 +1,8 @@
 // ==========================================================================
 // 核心版：全域配置中台 (hub/js/sys-config.js)
 // 管理資料表：
-//   - 07_系統 -> 業績日曆 (sys_performance_calendars, 14 欄)
-//   - 07_系統 -> 全域參數 (sys_global_configs, 13 欄)
+//   - 08_系統 -> 業績日曆 (sys_performance_calendars, 14 欄)
+//   - 08_系統 -> 全域參數 (sys_global_configs, 13 欄)
 //   - 06_財務 -> 稅務健保 (fin_tax_configs, 16 欄)
 // ==========================================================================
 
@@ -25,16 +25,21 @@ const SHEET_NAMES = {
 let appState = {
     perfCalendars: [],
     globalConfigs: [],
-    taxConfigs: []
+    taxConfigs: [],
+    healthResults: []
 };
 
+let dataTablePerfCal = null;
+let dataTableGlobalCfg = null;
+let dataTableTaxCfg = null;
+let dataTableConnHealth = null;
 let isInitialized = false;
 
 window.addEventListener('AppReady', async () => {
     if (isInitialized) return;
     isInitialized = true;
     bindUIEvents();
-    await fetchAllConfigData();
+    await fetchGoogleSheetsData();
     renderSessionAndCacheInfo();
 });
 
@@ -43,60 +48,161 @@ function bindUIEvents() {
     $('#filterGlobalCfgGroup, #filterGlobalCfgRegion').on('change', renderGlobalCfgTable);
     $('#filterTaxCountry').on('change', renderTaxCfgTable);
 
-    $('#calClosingDate').on('change', function () {
-        const d = $(this).val();
-        if (d && !$('#calClosingCutoff').val()) {
-            $('#calClosingCutoff').val(`${d.replace(/-/g, '/')} 20:00:00`);
+    $('#inputCalClosingDate').on('change', function () {
+        const val = $(this).val();
+        if (val && !$('#inputCalClosingCutoff').val()) {
+            $('#inputCalClosingCutoff').val(`${val.replace(/-/g, '/')} 20:00:00`);
         }
     });
 
-    $('#calSuppDate').on('change', function () {
-        const d = $(this).val();
-        if (d && !$('#calSuppCutoff').val()) {
-            $('#calSuppCutoff').val(`${d.replace(/-/g, '/')} 20:00:00`);
+    $('#inputCalSuppDate').on('change', function () {
+        const val = $(this).val();
+        if (val && !$('#inputCalSuppCutoff').val()) {
+            $('#inputCalSuppCutoff').val(`${val.replace(/-/g, '/')} 20:00:00`);
+        }
+    });
+
+    $('#selectCalRegion, #inputCalMonth').on('change', function () {
+        if ($('#inputPerfCalMode').val() === 'add') {
+            $('#inputCalId').val(generateCalendarId($('#selectCalRegion').val(), $('#inputCalMonth').val()));
+        }
+    });
+
+    // 隱藏分頁延遲初始化 DataTable，並在切換時校準欄寬
+    $('#tabNavSysConfig button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        const target = $(e.target).attr('data-bs-target');
+        if (target === '#panePerfCal') {
+            renderPerfCalTable();
+            if (dataTablePerfCal) {
+                requestAnimationFrame(() => dataTablePerfCal.columns.adjust().draw(false));
+            }
+        } else if (target === '#paneGlobalCfg') {
+            renderGlobalCfgTable();
+            if (dataTableGlobalCfg) {
+                requestAnimationFrame(() => dataTableGlobalCfg.columns.adjust().draw(false));
+            }
+        } else if (target === '#paneFinTax') {
+            renderTaxCfgTable();
+            if (dataTableTaxCfg) {
+                requestAnimationFrame(() => dataTableTaxCfg.columns.adjust().draw(false));
+            }
+        } else if (target === '#paneConnHealth') {
+            renderConnHealthTable();
+            if (dataTableConnHealth) {
+                requestAnimationFrame(() => dataTableConnHealth.columns.adjust().draw(false));
+            }
+        } else if (target === '#paneSessionCache') {
+            renderSessionAndCacheInfo();
         }
     });
 }
 
-async function manualSyncSheetsData(btn) {
-    const $btn = $(btn);
-    const $icon = $btn.find('i');
-    $icon.addClass('fa-spin');
-    try {
-        await fetchAllConfigData();
-        AppToast.success('已完成全域配置資料庫同步');
-    } finally {
-        $icon.removeClass('fa-spin');
-    }
-}
-
-async function fetchAllConfigData() {
-    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步全域配置資料庫...', '讀取業績日曆、全域參數與稅務健保...');
+async function fetchGoogleSheetsData() {
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在讀取雲端資料庫...', '載入中...');
     try {
         const [rawCal, rawGlobal, rawTax] = await Promise.all([
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.PERF_CAL).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; }),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.GLOBAL_CFG).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; }),
-            fetchGoogleSheetCsv(SPREADSHEET_ID.FIN, SHEET_NAMES.FIN_TAX).catch(err => { console.warn('[sys-config] 雲端資料讀取失敗:', err); return []; })
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.PERF_CAL).catch(err => {
+                console.warn('[sys-config] 業績日曆讀取失敗:', err);
+                return [];
+            }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.SYS, SHEET_NAMES.GLOBAL_CFG).catch(err => {
+                console.warn('[sys-config] 全域參數讀取失敗:', err);
+                return [];
+            }),
+            fetchGoogleSheetCsv(SPREADSHEET_ID.FIN, SHEET_NAMES.FIN_TAX).catch(err => {
+                console.warn('[sys-config] 稅務健保讀取失敗:', err);
+                return [];
+            })
         ]);
 
         appState.perfCalendars = parsePerfCalRows(rawCal);
         appState.globalConfigs = parseGlobalCfgRows(rawGlobal);
         appState.taxConfigs = parseTaxCfgRows(rawTax);
 
-        if (window.AppDate && typeof AppDate.initPerfCalendars === 'function') {
-            AppDate.initPerfCalendars(appState.perfCalendars);
-        }
-        window.APP_GLOBAL_CONFIGS = appState.globalConfigs;
-
-        renderPerfCalTable();
-        renderGlobalCfgTable();
-        renderTaxCfgTable();
+        syncSharedRuntimeCaches();
+        refreshView();
     } catch (err) {
-        console.error('讀取全域配置資料失敗:', err);
+        console.error('[sys-config] 讀取雲端資料失敗:', err);
         AppToast.error('無法讀取雲端試算表，請檢查連線與權限設定');
     } finally {
         AppLoading.hide();
     }
+}
+
+function syncSharedRuntimeCaches() {
+    if (window.AppDate && typeof AppDate.initPerfCalendars === 'function') {
+        AppDate.initPerfCalendars(appState.perfCalendars.map(c => ({
+            calendar_id: c.calendarId,
+            region_code: c.regionCode,
+            calc_month: c.calcMonth,
+            period_start_at: c.periodStartAt,
+            closing_date: c.closingDate,
+            closing_cutoff_at: c.closingCutoffAt,
+            supp_date: c.suppDate,
+            supp_cutoff_at: c.suppCutoffAt,
+            holiday_notes: c.holidayNotes,
+            is_sealed: c.isSealed
+        })));
+    }
+
+    window.APP_GLOBAL_CONFIGS = appState.globalConfigs.map(c => ({
+        config_id: c.configId,
+        config_group: c.configGroup,
+        region_code: c.regionCode,
+        config_key: c.configKey,
+        config_value: c.configValue,
+        value_type: c.valueType,
+        unit_label: c.unitLabel,
+        description: c.description,
+        is_active: c.isActive
+    }));
+}
+
+function refreshHudStats() {
+    const twCount = appState.perfCalendars.filter(c => c.regionCode === 'TW').length;
+    const myCount = appState.perfCalendars.filter(c => c.regionCode === 'MY').length;
+    $('#hudTotalCalendars').text(appState.perfCalendars.length);
+    $('#hudTwCalendars').text(twCount);
+    $('#hudMyCalendars').text(myCount);
+    $('#hudTotalGlobalCfg').text(appState.globalConfigs.length);
+    $('#hudTotalTaxCfg').text(appState.taxConfigs.length);
+    $('#hudTotalModules').text(Object.keys(APP_CONFIG.SHEETS || {}).length);
+}
+
+function refreshView() {
+    refreshHudStats();
+    renderPerfCalTable();
+    if ($('#paneGlobalCfg').hasClass('active') || dataTableGlobalCfg) {
+        renderGlobalCfgTable();
+    }
+    if ($('#paneFinTax').hasClass('active') || dataTableTaxCfg) {
+        renderTaxCfgTable();
+    }
+    if ($('#paneConnHealth').hasClass('active') || dataTableConnHealth) {
+        renderConnHealthTable();
+    }
+}
+
+function renderMarketBadge(regionCode) {
+    const code = String(regionCode || 'TW').toUpperCase();
+    if (code === 'ALL') {
+        return '<span class="badge badge-gray-subtle">ALL</span>';
+    }
+    if (window.UIBadges && UIBadges.common && typeof UIBadges.common.country === 'function') {
+        return UIBadges.common.country(code);
+    }
+    return code === 'MY'
+        ? '<span class="badge badge-yellow-subtle">MY</span>'
+        : '<span class="badge badge-cyan-subtle">TW</span>';
+}
+
+function renderBooleanBadge(val, trueText, falseText) {
+    if (window.UIBadges && UIBadges.common && typeof UIBadges.common.boolean === 'function') {
+        return UIBadges.common.boolean(val, trueText, falseText);
+    }
+    return val === 'Y'
+        ? `<span class="badge badge-success-subtle">${trueText}</span>`
+        : `<span class="badge badge-danger-subtle">${falseText}</span>`;
 }
 
 // ==========================================================================
@@ -104,134 +210,215 @@ async function fetchAllConfigData() {
 // ==========================================================================
 function parsePerfCalRows(rows) {
     return rows.map(r => ({
-        calendar_id:       getVal(r, 0, ''),
-        region_code:       (getVal(r, 1, 'TW') || 'TW').toUpperCase(),
-        calc_month:        getVal(r, 2, ''),
-        period_start_at:   getVal(r, 3, ''),
-        closing_date:      getVal(r, 4, ''),
-        closing_cutoff_at: getVal(r, 5, ''),
-        supp_date:         getVal(r, 6, ''),
-        supp_cutoff_at:    getVal(r, 7, ''),
-        holiday_notes:     getVal(r, 8, ''),
-        is_sealed:         (getVal(r, 9, 'N') || 'N').toUpperCase(),
-        created_by:        getVal(r, 10, ''),
-        created_at:        getVal(r, 11, ''),
-        modified_by:       getVal(r, 12, ''),
-        modified_at:       getVal(r, 13, '')
-    })).filter(c => c.calendar_id && /^\d{4}-\d{2}$/.test(c.calc_month));
+        calendarId:      getVal(r, 0, ''),
+        regionCode:      (getVal(r, 1, 'TW') || 'TW').toUpperCase(),
+        calcMonth:       getVal(r, 2, ''),
+        periodStartAt:   getVal(r, 3, ''),
+        closingDate:     getVal(r, 4, ''),
+        closingCutoffAt: getVal(r, 5, ''),
+        suppDate:        getVal(r, 6, ''),
+        suppCutoffAt:    getVal(r, 7, ''),
+        holidayNotes:    getVal(r, 8, ''),
+        isSealed:        (getVal(r, 9, 'N') || 'N').toUpperCase(),
+        createdBy:       getVal(r, 10, ''),
+        createdAt:       getVal(r, 11, ''),
+        modifiedBy:      getVal(r, 12, ''),
+        modifiedAt:      getVal(r, 13, '')
+    })).filter(c => c.calendarId && /^\d{4}-\d{2}$/.test(c.calcMonth));
+}
+
+function formatPerfCalRow(c) {
+    const sealed = c.isSealed === 'Y';
+    const sealBadge = sealed
+        ? '<span class="badge badge-secondary-subtle"><i class="fa-solid fa-lock me-1"></i>已封存</span>'
+        : '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>營運中</span>';
+    const safeId = escapeHtml(c.calendarId);
+    const deleteTitle = sealed ? '已封存鎖定，無法刪除' : '刪除';
+
+    return {
+        region: renderMarketBadge(c.regionCode),
+        calendarId: `<span class="text-key">${safeId}</span>`,
+        calcMonth: `<span class="fw-semibold text-light">${escapeHtml(c.calcMonth)}</span>`,
+        periodStartAt: `<span class="small text-secondary">${escapeHtml(c.periodStartAt || '-')}</span>`,
+        closingDate: `<span class="text-info">${escapeHtml(AppDate.toDisplay(c.closingDate) || '-')}</span>`,
+        suppDate: `<span class="text-warning">${escapeHtml(AppDate.toDisplay(c.suppDate) || '-')}</span>`,
+        sealedStatus: sealBadge,
+        holidayNotes: `<div class="cell-wrap small text-muted">${escapeHtml(c.holidayNotes || '-')}</div>`,
+        actions: `<div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openPerfCalModal('${safeId}')">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="${deleteTitle}" ${sealed ? 'disabled' : `onclick="deletePerfCal('${safeId}')"`}>
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>`
+    };
 }
 
 function renderPerfCalTable() {
+    if (!$('#panePerfCal').hasClass('active') && !dataTablePerfCal) return;
+
     const regionFilter = $('#filterPerfCalRegion').val() || 'ALL';
     const list = appState.perfCalendars
-        .filter(c => regionFilter === 'ALL' || c.region_code === regionFilter)
-        .sort((a, b) => b.calc_month.localeCompare(a.calc_month) || a.region_code.localeCompare(b.region_code));
+        .filter(c => regionFilter === 'ALL' || c.regionCode === regionFilter)
+        .sort((a, b) => b.calcMonth.localeCompare(a.calcMonth) || a.regionCode.localeCompare(b.regionCode));
 
-    const $tbody = $('#perfCalTableBody').empty();
-    if (!list.length) {
-        $tbody.html('<tr><td colspan="8" class="text-center text-muted py-4">此市場目前尚無業績日曆設定，請點擊右上方「新增業績日曆」建立</td></tr>');
+    const formatted = list.map(formatPerfCalRow);
+
+    if (dataTablePerfCal) {
+        dataTablePerfCal.clear().rows.add(formatted).draw();
         return;
     }
 
-    list.forEach(c => {
-        const regBadge = c.region_code === 'MY'
-            ? '<span class="badge badge-warning-subtle">MY 馬來西亞</span>'
-            : '<span class="badge badge-info-subtle">TW 台灣</span>';
-        const sealBadge = c.is_sealed === 'Y'
-            ? '<span class="badge badge-secondary-subtle">已封存</span>'
-            : '<span class="badge badge-success-subtle">營運中</span>';
-
-        $tbody.append(`
-            <tr>
-                <td>${regBadge}</td>
-                <td class="fw-bold font-monospace text-light">${escapeHtml(c.calc_month)}</td>
-                <td class="font-monospace small">${escapeHtml(c.period_start_at)}</td>
-                <td class="font-monospace text-info">${escapeHtml(c.closing_date)}</td>
-                <td class="font-monospace text-warning">${escapeHtml(c.supp_date)}</td>
-                <td>${sealBadge}</td>
-                <td class="small text-muted">${escapeHtml(c.holiday_notes || '-')}</td>
-                <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-outline-warning btn-sm me-1" onclick="openPerfCalModal('${escapeHtml(c.calendar_id)}')">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deletePerfCal('${escapeHtml(c.calendar_id)}')">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </td>
-            </tr>
-        `);
+    dataTablePerfCal = $('#tablePerfCal').DataTable({
+        data: formatted,
+        autoWidth: false,
+        order: [[2, 'desc']],
+        columns: [
+            { data: 'region', className: 'text-center', width: '72px' },
+            { data: 'calendarId', width: '150px' },
+            { data: 'calcMonth', className: 'text-center', width: '96px' },
+            { data: 'periodStartAt', width: '165px' },
+            { data: 'closingDate', width: '110px' },
+            { data: 'suppDate', width: '110px' },
+            { data: 'sealedStatus', className: 'text-center', width: '96px' },
+            { data: 'holidayNotes', width: '240px' },
+            { data: 'actions', className: 'text-end', width: '96px', orderable: false }
+        ]
     });
 }
 
-function generateUuidLike() {
-    if (window.crypto && typeof crypto.randomUUID === 'function') {
-        return crypto.randomUUID();
+function generateCalendarId(regionCode, calcMonth) {
+    const reg = String(regionCode || 'TW').toUpperCase().trim();
+    const ym = String(calcMonth || AppDate.now('month')).replace(/[^0-9]/g, '').slice(0, 6);
+    if (/^\d{6}$/.test(ym)) {
+        return `CAL-${reg}-${ym}`;
     }
-    return `CAL-${AppDate.toClean8()}-${String(Date.now()).slice(-6)}`;
+    return `CAL-${reg}-${AppDate.toClean8()}`;
 }
 
 function openPerfCalModal(calendarId = null) {
     const isEdit = Boolean(calendarId);
-    const c = isEdit ? appState.perfCalendars.find(x => x.calendar_id === calendarId) : null;
+    const c = isEdit ? appState.perfCalendars.find(x => x.calendarId === calendarId) : null;
     const defaultRegion = $('#filterPerfCalRegion').val() === 'MY' ? 'MY' : 'TW';
+    const defaultMonth = AppDate.now('month');
 
-    $('#perfCalMode').val(isEdit ? 'edit' : 'add');
-    $('#modalPerfCalModalTitle').text(isEdit ? `編輯業績日曆 (${c.region_code} ${c.calc_month})` : '新增業績日曆');
-    $('#calId').val(isEdit ? c.calendar_id : generateUuidLike());
-    $('#calRegion').val(isEdit ? c.region_code : defaultRegion);
-    $('#calMonth').val(isEdit ? c.calc_month : AppDate.now('month'));
-    $('#calStartAt').val(isEdit ? c.period_start_at : '');
-    $('#calClosingDate').val(isEdit ? AppDate.toInput(c.closing_date) : '');
-    $('#calClosingCutoff').val(isEdit ? c.closing_cutoff_at : '');
-    $('#calSuppDate').val(isEdit ? AppDate.toInput(c.supp_date) : '');
-    $('#calSuppCutoff').val(isEdit ? c.supp_cutoff_at : '');
-    $('#calIsSealed').val(isEdit ? c.is_sealed : 'N');
-    $('#calNotes').val(isEdit ? c.holiday_notes : '');
+    $('#inputPerfCalMode').val(isEdit ? 'edit' : 'add');
+    $('#titleModalPerfCal').text(isEdit ? `編輯業績日曆 (${c.regionCode} ${c.calcMonth})` : '新增業績日曆');
+    $('#inputCalId').val(isEdit ? c.calendarId : generateCalendarId(defaultRegion, defaultMonth));
+    $('#selectCalRegion').val(isEdit ? c.regionCode : defaultRegion);
+    $('#inputCalMonth').val(isEdit ? c.calcMonth : defaultMonth);
+    $('#inputCalStartAt').val(isEdit ? c.periodStartAt : '');
+    $('#inputCalClosingDate').val(isEdit ? AppDate.toInput(c.closingDate) : '');
+    $('#inputCalClosingCutoff').val(isEdit ? c.closingCutoffAt : '');
+    $('#inputCalSuppDate').val(isEdit ? AppDate.toInput(c.suppDate) : '');
+    $('#inputCalSuppCutoff').val(isEdit ? c.suppCutoffAt : '');
+    $('#selectCalIsSealed').val(isEdit ? c.isSealed : 'N');
+    $('#inputCalNotes').val(isEdit ? c.holidayNotes : '');
 
     new bootstrap.Modal(document.getElementById('modalPerfCal')).show();
 }
 
 async function savePerfCal() {
-    const form = document.getElementById('formPerfCal');
-    if (!form.checkValidity()) {
-        form.reportValidity();
+    const calId = $('#inputCalId').val().trim();
+    const regionCode = $('#selectCalRegion').val();
+    const calcMonth = $('#inputCalMonth').val().trim();
+    const periodStartAt = $('#inputCalStartAt').val().trim();
+    const closingInput = $('#inputCalClosingDate').val().trim();
+    const closingCutoffAt = $('#inputCalClosingCutoff').val().trim();
+    const suppInput = $('#inputCalSuppDate').val().trim();
+    const suppCutoffAt = $('#inputCalSuppCutoff').val().trim();
+
+    if (!calcMonth) {
+        AppToast.warning('請選擇業績結算年月');
+        $('#inputCalMonth').focus();
         return;
     }
-    const mode = $('#perfCalMode').val();
-    const calId = $('#calId').val().trim();
-    const region = $('#calRegion').val();
-    const calcMonth = $('#calMonth').val();
-    const existing = appState.perfCalendars.find(x => x.calendar_id === calId);
+    if (!periodStartAt) {
+        AppToast.warning('請輸入計算起日時間');
+        $('#inputCalStartAt').focus();
+        return;
+    }
+    if (!closingInput) {
+        AppToast.warning('請選擇結業績日');
+        $('#inputCalClosingDate').focus();
+        return;
+    }
+    if (!closingCutoffAt) {
+        AppToast.warning('請輸入常態收單截止時間');
+        $('#inputCalClosingCutoff').focus();
+        return;
+    }
+    if (!suppInput) {
+        AppToast.warning('請選擇補業績日');
+        $('#inputCalSuppDate').focus();
+        return;
+    }
+    if (!suppCutoffAt) {
+        AppToast.warning('請輸入補單截止時間');
+        $('#inputCalSuppCutoff').focus();
+        return;
+    }
+
+    const mode = $('#inputPerfCalMode').val();
+    const existing = appState.perfCalendars.find(x => x.calendarId === calId);
     const user = getCurrentUser();
     const nowStr = AppDate.now('full');
+    const closingDate = AppDate.toDisplay(closingInput);
+    const suppDate = AppDate.toDisplay(suppInput);
+    const holidayNotes = $('#inputCalNotes').val().trim();
+    const isSealed = $('#selectCalIsSealed').val();
+    const createdBy = existing ? (existing.createdBy || user) : user;
+    const createdAt = existing ? (existing.createdAt || nowStr) : nowStr;
 
     const row = [
         calId,
-        region,
+        regionCode,
         calcMonth,
-        $('#calStartAt').val().trim(),
-        AppDate.toDisplay($('#calClosingDate').val()),
-        $('#calClosingCutoff').val().trim(),
-        AppDate.toDisplay($('#calSuppDate').val()),
-        $('#calSuppCutoff').val().trim(),
-        $('#calNotes').val().trim(),
-        $('#calIsSealed').val(),
-        existing ? (existing.created_by || user) : user,
-        existing ? (existing.created_at || nowStr) : nowStr,
+        periodStartAt,
+        closingDate,
+        closingCutoffAt,
+        suppDate,
+        suppCutoffAt,
+        holidayNotes,
+        isSealed,
+        createdBy,
+        createdAt,
         user,
         nowStr
     ];
 
+    const record = {
+        calendarId: calId,
+        regionCode,
+        calcMonth,
+        periodStartAt,
+        closingDate,
+        closingCutoffAt,
+        suppDate,
+        suppCutoffAt,
+        holidayNotes,
+        isSealed,
+        createdBy,
+        createdAt,
+        modifiedBy: user,
+        modifiedAt: nowStr
+    };
+
     try {
-        AppLoading.show('寫入中...', '正在更新業績日曆...');
+        AppLoading.show('寫入中...', '正在儲存業績日曆...');
         if (mode === 'edit') {
             await SheetAdapter.updateRow(SHEET_NAMES.PERF_CAL, calId, row, GAS_DEPLOY_ID.SYS, { silent: true });
+            const idx = appState.perfCalendars.findIndex(x => x.calendarId === calId);
+            if (idx !== -1) appState.perfCalendars[idx] = record;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.PERF_CAL, calId, row, GAS_DEPLOY_ID.SYS, { silent: true });
+            appState.perfCalendars.unshift(record);
         }
+        syncSharedRuntimeCaches();
+        refreshView();
         bootstrap.Modal.getInstance(document.getElementById('modalPerfCal')).hide();
-        AppToast.success('業績日曆已成功儲存');
-        await fetchAllConfigData();
+        AppToast.success('業績日曆已儲存');
     } catch (err) {
         AppToast.error(err.message || '儲存業績日曆失敗');
     } finally {
@@ -240,14 +427,22 @@ async function savePerfCal() {
 }
 
 function deletePerfCal(calendarId) {
+    const target = appState.perfCalendars.find(x => x.calendarId === calendarId);
+    if (target && target.isSealed === 'Y') {
+        AppToast.warning('此月份已封存鎖定，無法刪除');
+        return;
+    }
+
     AppDialog.confirm(
         `確定要刪除業績日曆 ${calendarId} 嗎？`,
         async function () {
             try {
-                AppLoading.show('刪除中...', '正在移除業績日曆...');
+                AppLoading.show('刪除中...', '正在刪除業績日曆...');
                 await SheetAdapter.deleteRow(SHEET_NAMES.PERF_CAL, calendarId, GAS_DEPLOY_ID.SYS, { silent: true });
-                AppToast.success('已刪除該筆業績日曆');
-                await fetchAllConfigData();
+                appState.perfCalendars = appState.perfCalendars.filter(x => x.calendarId !== calendarId);
+                syncSharedRuntimeCaches();
+                refreshView();
+                AppToast.success('已刪除業績日曆');
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             } finally {
@@ -263,131 +458,179 @@ function deletePerfCal(calendarId) {
 // ==========================================================================
 function parseGlobalCfgRows(rows) {
     return rows.map(r => ({
-        config_id:    getVal(r, 0, ''),
-        config_group: (getVal(r, 1, 'SYS') || 'SYS').toUpperCase(),
-        region_code:  (getVal(r, 2, 'ALL') || 'ALL').toUpperCase(),
-        config_key:   getVal(r, 3, ''),
-        config_value: getVal(r, 4, ''),
-        value_type:   (getVal(r, 5, 'STRING') || 'STRING').toUpperCase(),
-        unit_label:   getVal(r, 6, ''),
-        description:  getVal(r, 7, ''),
-        is_active:    (getVal(r, 8, 'Y') || 'Y').toUpperCase(),
-        created_by:   getVal(r, 9, ''),
-        created_at:   getVal(r, 10, ''),
-        modified_by:  getVal(r, 11, ''),
-        modified_at:  getVal(r, 12, '')
-    })).filter(c => c.config_id && c.config_id !== 'config_id' && c.config_key);
+        configId:    getVal(r, 0, ''),
+        configGroup: (getVal(r, 1, 'SYS') || 'SYS').toUpperCase(),
+        regionCode:  (getVal(r, 2, 'ALL') || 'ALL').toUpperCase(),
+        configKey:   getVal(r, 3, ''),
+        configValue: getVal(r, 4, ''),
+        valueType:   (getVal(r, 5, 'STRING') || 'STRING').toUpperCase(),
+        unitLabel:   getVal(r, 6, ''),
+        description: getVal(r, 7, ''),
+        isActive:    (getVal(r, 8, 'Y') || 'Y').toUpperCase(),
+        createdBy:   getVal(r, 9, ''),
+        createdAt:   getVal(r, 10, ''),
+        modifiedBy:  getVal(r, 11, ''),
+        modifiedAt:  getVal(r, 12, '')
+    })).filter(c => c.configId && /^CFG-/.test(c.configId) && c.configKey);
+}
+
+function formatGlobalCfgRow(c) {
+    const safeId = escapeHtml(c.configId);
+    return {
+        configId: `<span class="text-key">${safeId}</span>`,
+        configGroup: `<span class="badge badge-primary-subtle">${escapeHtml(c.configGroup)}</span>`,
+        region: renderMarketBadge(c.regionCode),
+        configKey: `<span class="text-key fw-semibold">${escapeHtml(c.configKey)}</span>`,
+        configValue: `<span class="text-price-unit fw-bold">${escapeHtml(c.configValue)}</span> <span class="text-muted small">${escapeHtml(c.unitLabel)}</span>`,
+        description: `<div class="cell-wrap small text-muted">${escapeHtml(c.description || '-')}</div>`,
+        status: renderBooleanBadge(c.isActive, '啟用', '停用'),
+        actions: `<div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openGlobalCfgModal('${safeId}')">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteGlobalCfg('${safeId}')">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>`
+    };
 }
 
 function renderGlobalCfgTable() {
+    if (!$('#paneGlobalCfg').hasClass('active') && !dataTableGlobalCfg) return;
+
     const groupFilter = $('#filterGlobalCfgGroup').val() || 'ALL';
     const regFilter = $('#filterGlobalCfgRegion').val() || 'ALL_REGIONS';
     const list = appState.globalConfigs.filter(c => {
-        if (groupFilter !== 'ALL' && c.config_group !== groupFilter) return false;
-        if (regFilter !== 'ALL_REGIONS' && c.region_code !== regFilter) return false;
+        if (groupFilter !== 'ALL' && c.configGroup !== groupFilter) return false;
+        if (regFilter !== 'ALL_REGIONS' && c.regionCode !== regFilter) return false;
         return true;
     });
 
-    const $tbody = $('#globalCfgTableBody').empty();
-    if (!list.length) {
-        $tbody.html('<tr><td colspan="8" class="text-center text-muted py-4">尚無符合條件的全域業務參數</td></tr>');
+    const formatted = list.map(formatGlobalCfgRow);
+
+    if (dataTableGlobalCfg) {
+        dataTableGlobalCfg.clear().rows.add(formatted).draw();
         return;
     }
 
-    list.forEach(c => {
-        const regBadge = c.region_code === 'MY'
-            ? '<span class="badge badge-warning-subtle">MY</span>'
-            : (c.region_code === 'TW' ? '<span class="badge badge-info-subtle">TW</span>' : '<span class="badge badge-secondary-subtle">ALL</span>');
-        const activeBadge = c.is_active === 'Y'
-            ? '<span class="badge badge-success-subtle">啟用</span>'
-            : '<span class="badge badge-secondary-subtle">停用</span>';
-
-        $tbody.append(`
-            <tr>
-                <td class="font-monospace text-secondary">${escapeHtml(c.config_id)}</td>
-                <td><span class="badge badge-primary-subtle">${escapeHtml(c.config_group)}</span></td>
-                <td>${regBadge}</td>
-                <td class="font-monospace fw-bold text-light">${escapeHtml(c.config_key)}</td>
-                <td class="fw-bold text-warning">${escapeHtml(c.config_value)} <span class="text-muted small">${escapeHtml(c.unit_label)}</span></td>
-                <td class="small text-muted">${escapeHtml(c.description || '-')}</td>
-                <td>${activeBadge}</td>
-                <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-outline-warning btn-sm me-1" onclick="openGlobalCfgModal('${escapeHtml(c.config_id)}')">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteGlobalCfg('${escapeHtml(c.config_id)}')">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </td>
-            </tr>
-        `);
+    dataTableGlobalCfg = $('#tableGlobalCfg').DataTable({
+        data: formatted,
+        autoWidth: false,
+        order: [[0, 'asc']],
+        columns: [
+            { data: 'configId', width: '96px' },
+            { data: 'configGroup', className: 'text-center', width: '80px' },
+            { data: 'region', className: 'text-center', width: '76px' },
+            { data: 'configKey', width: '190px' },
+            { data: 'configValue', className: 'text-end', width: '130px' },
+            { data: 'description', width: '280px' },
+            { data: 'status', className: 'text-center', width: '92px' },
+            { data: 'actions', className: 'text-end', width: '96px', orderable: false }
+        ]
     });
 }
 
 function generateNextCfgId() {
     const nums = appState.globalConfigs
-        .map(c => parseInt(String(c.config_id).replace(/\D+/g, ''), 10) || 0);
+        .map(c => parseInt(String(c.configId).replace(/\D+/g, ''), 10) || 0);
     const next = (nums.length ? Math.max(...nums) : 0) + 1;
     return `CFG-${String(next).padStart(3, '0')}`;
 }
 
 function openGlobalCfgModal(configId = null) {
     const isEdit = Boolean(configId);
-    const c = isEdit ? appState.globalConfigs.find(x => x.config_id === configId) : null;
+    const c = isEdit ? appState.globalConfigs.find(x => x.configId === configId) : null;
 
-    $('#cfgMode').val(isEdit ? 'edit' : 'add');
-    $('#modalGlobalCfgModalTitle').text(isEdit ? `編輯全域參數 (${c.config_key})` : '新增全域參數');
-    $('#cfgId').val(isEdit ? c.config_id : generateNextCfgId());
-    $('#cfgGroup').val(isEdit ? c.config_group : 'SYS');
-    $('#cfgRegion').val(isEdit ? c.region_code : 'ALL');
-    $('#cfgKey').val(isEdit ? c.config_key : '');
-    $('#cfgValue').val(isEdit ? c.config_value : '');
-    $('#cfgType').val(isEdit ? c.value_type : 'NUMBER');
-    $('#cfgUnit').val(isEdit ? c.unit_label : '');
-    $('#cfgDesc').val(isEdit ? c.description : '');
-    $('#cfgActive').val(isEdit ? c.is_active : 'Y');
+    $('#inputCfgMode').val(isEdit ? 'edit' : 'add');
+    $('#titleModalGlobalCfg').text(isEdit ? `編輯全域參數 (${c.configKey})` : '新增全域參數');
+    $('#inputCfgId').val(isEdit ? c.configId : generateNextCfgId());
+    $('#selectCfgGroup').val(isEdit ? c.configGroup : 'SYS');
+    $('#selectCfgRegion').val(isEdit ? c.regionCode : 'ALL');
+    $('#inputCfgKey').val(isEdit ? c.configKey : '');
+    $('#inputCfgValue').val(isEdit ? c.configValue : '');
+    $('#selectCfgType').val(isEdit ? c.valueType : 'NUMBER');
+    $('#inputCfgUnit').val(isEdit ? c.unitLabel : '');
+    $('#inputCfgDesc').val(isEdit ? c.description : '');
+    $('#selectCfgActive').val(isEdit ? c.isActive : 'Y');
 
     new bootstrap.Modal(document.getElementById('modalGlobalCfg')).show();
 }
 
 async function saveGlobalCfg() {
-    const form = document.getElementById('formGlobalCfg');
-    if (!form.checkValidity()) {
-        form.reportValidity();
+    const cfgId = $('#inputCfgId').val().trim();
+    const configKey = $('#inputCfgKey').val().trim();
+    const configValue = $('#inputCfgValue').val().trim();
+
+    if (!configKey) {
+        AppToast.warning('請輸入參數鍵名');
+        $('#inputCfgKey').focus();
         return;
     }
-    const mode = $('#cfgMode').val();
-    const cfgId = $('#cfgId').val().trim();
-    const existing = appState.globalConfigs.find(x => x.config_id === cfgId);
+    if (!configValue) {
+        AppToast.warning('請輸入參數設定值');
+        $('#inputCfgValue').focus();
+        return;
+    }
+
+    const mode = $('#inputCfgMode').val();
+    const existing = appState.globalConfigs.find(x => x.configId === cfgId);
     const user = getCurrentUser();
     const nowStr = AppDate.now('full');
+    const configGroup = $('#selectCfgGroup').val();
+    const regionCode = $('#selectCfgRegion').val();
+    const valueType = $('#selectCfgType').val();
+    const unitLabel = $('#inputCfgUnit').val().trim();
+    const description = $('#inputCfgDesc').val().trim();
+    const isActive = $('#selectCfgActive').val();
+    const createdBy = existing ? (existing.createdBy || user) : user;
+    const createdAt = existing ? (existing.createdAt || nowStr) : nowStr;
 
     const row = [
         cfgId,
-        $('#cfgGroup').val(),
-        $('#cfgRegion').val(),
-        $('#cfgKey').val().trim(),
-        $('#cfgValue').val().trim(),
-        $('#cfgType').val(),
-        $('#cfgUnit').val().trim(),
-        $('#cfgDesc').val().trim(),
-        $('#cfgActive').val(),
-        existing ? (existing.created_by || user) : user,
-        existing ? (existing.created_at || nowStr) : nowStr,
+        configGroup,
+        regionCode,
+        configKey,
+        configValue,
+        valueType,
+        unitLabel,
+        description,
+        isActive,
+        createdBy,
+        createdAt,
         user,
         nowStr
     ];
+
+    const record = {
+        configId: cfgId,
+        configGroup,
+        regionCode,
+        configKey,
+        configValue,
+        valueType,
+        unitLabel,
+        description,
+        isActive,
+        createdBy,
+        createdAt,
+        modifiedBy: user,
+        modifiedAt: nowStr
+    };
 
     try {
         AppLoading.show('寫入中...', '正在儲存全域業務參數...');
         if (mode === 'edit') {
             await SheetAdapter.updateRow(SHEET_NAMES.GLOBAL_CFG, cfgId, row, GAS_DEPLOY_ID.SYS, { silent: true });
+            const idx = appState.globalConfigs.findIndex(x => x.configId === cfgId);
+            if (idx !== -1) appState.globalConfigs[idx] = record;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.GLOBAL_CFG, cfgId, row, GAS_DEPLOY_ID.SYS, { silent: true });
+            appState.globalConfigs.push(record);
         }
+        syncSharedRuntimeCaches();
+        refreshView();
         bootstrap.Modal.getInstance(document.getElementById('modalGlobalCfg')).hide();
-        AppToast.success('全域參數已成功儲存');
-        await fetchAllConfigData();
+        AppToast.success('全域參數已儲存');
     } catch (err) {
         AppToast.error(err.message || '儲存全域參數失敗');
     } finally {
@@ -400,10 +643,12 @@ function deleteGlobalCfg(configId) {
         `確定要刪除全域參數 ${configId} 嗎？`,
         async function () {
             try {
-                AppLoading.show('刪除中...', '正在移除全域參數...');
+                AppLoading.show('刪除中...', '正在刪除全域參數...');
                 await SheetAdapter.deleteRow(SHEET_NAMES.GLOBAL_CFG, configId, GAS_DEPLOY_ID.SYS, { silent: true });
-                AppToast.success('已刪除該筆全域參數');
-                await fetchAllConfigData();
+                appState.globalConfigs = appState.globalConfigs.filter(x => x.configId !== configId);
+                syncSharedRuntimeCaches();
+                refreshView();
+                AppToast.success('已刪除全域參數');
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             } finally {
@@ -419,136 +664,192 @@ function deleteGlobalCfg(configId) {
 // ==========================================================================
 function parseTaxCfgRows(rows) {
     return rows.map(r => ({
-        config_id:          getVal(r, 0, ''),
-        country_code:       (getVal(r, 1, 'TW') || 'TW').toUpperCase(),
-        tax_type:           getVal(r, 2, ''),
-        tax_name:           getVal(r, 3, ''),
-        tax_rate:           parseFloat(getVal(r, 4, '0')) || 0,
-        threshold_amount:   parseFloat(getVal(r, 5, '0')) || 0,
-        upper_limit_amount: parseFloat(getVal(r, 6, '0')) || 0,
-        fx_rate_to_twd:     parseFloat(getVal(r, 7, '1')) || 1,
-        effective_date:     getVal(r, 8, ''),
-        expiration_date:    getVal(r, 9, ''),
-        is_active:          (getVal(r, 10, 'Y') || 'Y').toUpperCase(),
-        description:        getVal(r, 11, ''),
-        created_by:         getVal(r, 12, ''),
-        created_at:         getVal(r, 13, ''),
-        modified_by:        getVal(r, 14, ''),
-        modified_at:        getVal(r, 15, '')
-    })).filter(t => t.config_id && t.tax_name);
+        configId:         getVal(r, 0, ''),
+        countryCode:      (getVal(r, 1, 'TW') || 'TW').toUpperCase(),
+        taxType:          getVal(r, 2, ''),
+        taxName:          getVal(r, 3, ''),
+        taxRate:          parseFloat(getVal(r, 4, '0')) || 0,
+        thresholdAmount:  parseFloat(getVal(r, 5, '0')) || 0,
+        upperLimitAmount: parseFloat(getVal(r, 6, '0')) || 0,
+        fxRateToTwd:      parseFloat(getVal(r, 7, '1')) || 1,
+        effectiveDate:    getVal(r, 8, ''),
+        expirationDate:   getVal(r, 9, ''),
+        isActive:         (getVal(r, 10, 'Y') || 'Y').toUpperCase(),
+        description:      getVal(r, 11, ''),
+        createdBy:        getVal(r, 12, ''),
+        createdAt:        getVal(r, 13, ''),
+        modifiedBy:       getVal(r, 14, ''),
+        modifiedAt:       getVal(r, 15, '')
+    })).filter(t => t.configId && t.taxName);
+}
+
+function formatTaxCfgRow(t) {
+    const curr = t.countryCode === 'MY' ? 'MYR' : 'TWD';
+    const safeId = escapeHtml(t.configId);
+
+    return {
+        configId: `<span class="text-key">${safeId}</span>`,
+        country: renderMarketBadge(t.countryCode),
+        taxType: `<span class="badge badge-primary-subtle">${escapeHtml(t.taxType)}</span>`,
+        taxName: `<div class="cell-wrap fw-semibold text-light">${escapeHtml(t.taxName)}</div>`,
+        taxRate: `<span class="text-rate fw-bold">${(t.taxRate * 100).toFixed(2)}%</span>`,
+        thresholdAmount: `<span class="text-price-unit">${formatCurrency(t.thresholdAmount, curr)}</span>`,
+        fxRateToTwd: `<span class="text-fx">${t.fxRateToTwd}</span>`,
+        effectiveDate: `<span class="small text-secondary">${escapeHtml(AppDate.toDisplay(t.effectiveDate) || '-')}</span>`,
+        status: renderBooleanBadge(t.isActive, '生效中', '停用'),
+        actions: `<div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openTaxCfgModal('${safeId}')">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteTaxCfg('${safeId}')">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>`
+    };
 }
 
 function renderTaxCfgTable() {
-    const countryFilter = $('#filterTaxCountry').val() || 'ALL';
-    const list = appState.taxConfigs.filter(t => countryFilter === 'ALL' || t.country_code === countryFilter);
+    if (!$('#paneFinTax').hasClass('active') && !dataTableTaxCfg) return;
 
-    const $tbody = $('#taxCfgTableBody').empty();
-    if (!list.length) {
-        $tbody.html('<tr><td colspan="10" class="text-center text-muted py-4">尚無稅務健保參數資料</td></tr>');
+    const countryFilter = $('#filterTaxCountry').val() || 'ALL';
+    const list = appState.taxConfigs.filter(t => countryFilter === 'ALL' || t.countryCode === countryFilter);
+    const formatted = list.map(formatTaxCfgRow);
+
+    if (dataTableTaxCfg) {
+        dataTableTaxCfg.clear().rows.add(formatted).draw();
         return;
     }
 
-    list.forEach(t => {
-        const regBadge = t.country_code === 'MY'
-            ? '<span class="badge badge-warning-subtle">MY 馬來西亞</span>'
-            : '<span class="badge badge-info-subtle">TW 台灣</span>';
-        const activeBadge = t.is_active === 'Y'
-            ? '<span class="badge badge-success-subtle">生效中</span>'
-            : '<span class="badge badge-secondary-subtle">停用</span>';
-        const curr = t.country_code === 'MY' ? 'MYR' : 'TWD';
-
-        $tbody.append(`
-            <tr>
-                <td class="font-monospace text-secondary">${escapeHtml(t.config_id)}</td>
-                <td>${regBadge}</td>
-                <td><span class="badge badge-primary-subtle">${escapeHtml(t.tax_type)}</span></td>
-                <td class="fw-bold text-light">${escapeHtml(t.tax_name)}</td>
-                <td class="font-monospace text-warning fw-bold">${(t.tax_rate * 100).toFixed(2)}%</td>
-                <td class="font-monospace">${formatCurrency(t.threshold_amount, curr)}</td>
-                <td class="font-monospace">${t.fx_rate_to_twd}</td>
-                <td class="font-monospace small">${escapeHtml(t.effective_date || '-')}</td>
-                <td>${activeBadge}</td>
-                <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-outline-warning btn-sm me-1" onclick="openTaxCfgModal('${escapeHtml(t.config_id)}')">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteTaxCfg('${escapeHtml(t.config_id)}')">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </td>
-            </tr>
-        `);
+    dataTableTaxCfg = $('#tableTaxCfg').DataTable({
+        data: formatted,
+        autoWidth: false,
+        order: [[0, 'asc']],
+        columns: [
+            { data: 'configId', width: '74px' },
+            { data: 'country', className: 'text-center', width: '76px' },
+            { data: 'taxType', className: 'text-center', width: '100px' },
+            { data: 'taxName', width: '240px' },
+            { data: 'taxRate', className: 'text-end', width: '88px' },
+            { data: 'thresholdAmount', className: 'text-end', width: '132px' },
+            { data: 'fxRateToTwd', className: 'text-end', width: '100px' },
+            { data: 'effectiveDate', className: 'text-center', width: '110px' },
+            { data: 'status', className: 'text-center', width: '96px' },
+            { data: 'actions', className: 'text-end', width: '96px', orderable: false }
+        ]
     });
 }
 
 function generateNextTaxId() {
-    const nums = appState.taxConfigs.map(t => parseInt(t.config_id, 10) || 0);
+    const nums = appState.taxConfigs.map(t => parseInt(t.configId, 10) || 0);
     return String((nums.length ? Math.max(...nums) : 0) + 1);
 }
 
 function openTaxCfgModal(configId = null) {
     const isEdit = Boolean(configId);
-    const t = isEdit ? appState.taxConfigs.find(x => String(x.config_id) === String(configId)) : null;
+    const t = isEdit ? appState.taxConfigs.find(x => String(x.configId) === String(configId)) : null;
 
-    $('#taxMode').val(isEdit ? 'edit' : 'add');
-    $('#modalTaxCfgModalTitle').text(isEdit ? `編輯稅務健保參數 (${t.tax_name})` : '新增稅務健保參數');
-    $('#taxId').val(isEdit ? t.config_id : generateNextTaxId());
-    $('#taxCountry').val(isEdit ? t.country_code : 'TW');
-    $('#taxType').val(isEdit ? t.tax_type : '所得稅');
-    $('#taxActive').val(isEdit ? t.is_active : 'Y');
-    $('#taxName').val(isEdit ? t.tax_name : '');
-    $('#taxRate').val(isEdit ? t.tax_rate : 0.1);
-    $('#taxFxRate').val(isEdit ? t.fx_rate_to_twd : 1);
-    $('#taxThreshold').val(isEdit ? t.threshold_amount : 20000);
-    $('#taxUpperLimit').val(isEdit ? t.upper_limit_amount : 0);
-    $('#taxEffDate').val(isEdit ? AppDate.toInput(t.effective_date) : AppDate.now('input'));
-    $('#taxExpDate').val(isEdit && t.expiration_date ? AppDate.toInput(t.expiration_date) : '');
-    $('#taxDesc').val(isEdit ? t.description : '');
+    $('#inputTaxMode').val(isEdit ? 'edit' : 'add');
+    $('#titleModalTaxCfg').text(isEdit ? `編輯稅務健保參數 (${t.taxName})` : '新增稅務健保參數');
+    $('#inputTaxId').val(isEdit ? t.configId : generateNextTaxId());
+    $('#selectTaxCountry').val(isEdit ? t.countryCode : 'TW');
+    $('#selectTaxType').val(isEdit ? t.taxType : '所得稅');
+    $('#selectTaxActive').val(isEdit ? t.isActive : 'Y');
+    $('#inputTaxName').val(isEdit ? t.taxName : '');
+    $('#inputTaxRate').val(isEdit ? t.taxRate : 0.1);
+    $('#inputTaxFxRate').val(isEdit ? t.fxRateToTwd : 1);
+    $('#inputTaxThreshold').val(isEdit ? t.thresholdAmount : 20000);
+    $('#inputTaxUpperLimit').val(isEdit ? t.upperLimitAmount : 0);
+    $('#inputTaxEffDate').val(isEdit ? AppDate.toInput(t.effectiveDate) : AppDate.now('input'));
+    $('#inputTaxExpDate').val(isEdit && t.expirationDate ? AppDate.toInput(t.expirationDate) : '');
+    $('#inputTaxDesc').val(isEdit ? t.description : '');
 
     new bootstrap.Modal(document.getElementById('modalTaxCfg')).show();
 }
 
 async function saveTaxCfg() {
-    const form = document.getElementById('formTaxCfg');
-    if (!form.checkValidity()) {
-        form.reportValidity();
+    const taxId = $('#inputTaxId').val().trim();
+    const taxName = $('#inputTaxName').val().trim();
+    const rawRate = $('#inputTaxRate').val().trim();
+
+    if (!taxName) {
+        AppToast.warning('請輸入稅務健保參數名稱');
+        $('#inputTaxName').focus();
         return;
     }
-    const mode = $('#taxMode').val();
-    const taxId = $('#taxId').val().trim();
-    const existing = appState.taxConfigs.find(x => String(x.config_id) === String(taxId));
+    if (rawRate === '' || isNaN(parseFloat(rawRate))) {
+        AppToast.warning('請輸入有效的稅率／費率（小數，例如 0.10）');
+        $('#inputTaxRate').focus();
+        return;
+    }
+
+    const mode = $('#inputTaxMode').val();
+    const existing = appState.taxConfigs.find(x => String(x.configId) === String(taxId));
     const user = getCurrentUser();
     const nowStr = AppDate.now('full');
+    const countryCode = $('#selectTaxCountry').val();
+    const taxType = $('#selectTaxType').val();
+    const taxRate = parseFloat(rawRate) || 0;
+    const thresholdAmount = parseFloat($('#inputTaxThreshold').val()) || 0;
+    const upperLimitAmount = parseFloat($('#inputTaxUpperLimit').val()) || 0;
+    const fxRateToTwd = parseFloat($('#inputTaxFxRate').val()) || 1;
+    const effectiveDate = $('#inputTaxEffDate').val() ? AppDate.toDisplay($('#inputTaxEffDate').val()) : '';
+    const expirationDate = $('#inputTaxExpDate').val() ? AppDate.toDisplay($('#inputTaxExpDate').val()) : '';
+    const isActive = $('#selectTaxActive').val();
+    const description = $('#inputTaxDesc').val().trim();
+    const createdBy = existing ? (existing.createdBy || user) : user;
+    const createdAt = existing ? (existing.createdAt || nowStr) : nowStr;
 
     const row = [
         taxId,
-        $('#taxCountry').val(),
-        $('#taxType').val(),
-        $('#taxName').val().trim(),
-        parseFloat($('#taxRate').val()) || 0,
-        parseFloat($('#taxThreshold').val()) || 0,
-        parseFloat($('#taxUpperLimit').val()) || 0,
-        parseFloat($('#taxFxRate').val()) || 1,
-        $('#taxEffDate').val() ? AppDate.toDisplay($('#taxEffDate').val()) : '',
-        $('#taxExpDate').val() ? AppDate.toDisplay($('#taxExpDate').val()) : '',
-        $('#taxActive').val(),
-        $('#taxDesc').val().trim(),
-        existing ? (existing.created_by || user) : user,
-        existing ? (existing.created_at || nowStr) : nowStr,
+        countryCode,
+        taxType,
+        taxName,
+        taxRate,
+        thresholdAmount,
+        upperLimitAmount,
+        fxRateToTwd,
+        effectiveDate,
+        expirationDate,
+        isActive,
+        description,
+        createdBy,
+        createdAt,
         user,
         nowStr
     ];
 
+    const record = {
+        configId: taxId,
+        countryCode,
+        taxType,
+        taxName,
+        taxRate,
+        thresholdAmount,
+        upperLimitAmount,
+        fxRateToTwd,
+        effectiveDate,
+        expirationDate,
+        isActive,
+        description,
+        createdBy,
+        createdAt,
+        modifiedBy: user,
+        modifiedAt: nowStr
+    };
+
     try {
-        AppLoading.show('寫入中...', '正在更新稅務健保參數...');
+        AppLoading.show('寫入中...', '正在儲存稅務健保參數...');
         if (mode === 'edit') {
             await SheetAdapter.updateRow(SHEET_NAMES.FIN_TAX, taxId, row, GAS_DEPLOY_ID.FIN, { silent: true });
+            const idx = appState.taxConfigs.findIndex(x => String(x.configId) === String(taxId));
+            if (idx !== -1) appState.taxConfigs[idx] = record;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.FIN_TAX, taxId, row, GAS_DEPLOY_ID.FIN, { silent: true });
+            appState.taxConfigs.push(record);
         }
+        refreshView();
         bootstrap.Modal.getInstance(document.getElementById('modalTaxCfg')).hide();
-        AppToast.success('稅務健保參數已成功儲存');
-        await fetchAllConfigData();
+        AppToast.success('稅務健保參數已儲存');
     } catch (err) {
         AppToast.error(err.message || '儲存稅務健保參數失敗');
     } finally {
@@ -561,10 +862,11 @@ function deleteTaxCfg(configId) {
         `確定要刪除稅務規則 #${configId} 嗎？`,
         async function () {
             try {
-                AppLoading.show('刪除中...', '正在移除稅務健保規則...');
+                AppLoading.show('刪除中...', '正在刪除稅務健保規則...');
                 await SheetAdapter.deleteRow(SHEET_NAMES.FIN_TAX, configId, GAS_DEPLOY_ID.FIN, { silent: true });
-                AppToast.success('已刪除該筆稅務規則');
-                await fetchAllConfigData();
+                appState.taxConfigs = appState.taxConfigs.filter(x => String(x.configId) !== String(configId));
+                refreshView();
+                AppToast.success('已刪除稅務規則');
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             } finally {
@@ -578,6 +880,45 @@ function deleteTaxCfg(configId) {
 // ==========================================================================
 // 4. 9 大模組連線巡檢
 // ==========================================================================
+function formatConnHealthRow(r) {
+    const statusBadge = r.ok
+        ? '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>連線正常</span>'
+        : '<span class="badge badge-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>讀取異常</span>';
+    return {
+        module: `<span class="fw-semibold text-light">${escapeHtml(r.key)}</span>`,
+        sheetId: `<span class="text-key small">${escapeHtml(r.id)}</span>`,
+        tabName: escapeHtml(r.tab),
+        status: statusBadge,
+        latency: `<span class="text-rate">${r.ms} ms</span>`,
+        rowCount: `<span class="text-price-unit">${r.count} 筆</span>`
+    };
+}
+
+function renderConnHealthTable() {
+    if (!$('#paneConnHealth').hasClass('active') && !dataTableConnHealth) return;
+
+    const formatted = appState.healthResults.map(formatConnHealthRow);
+
+    if (dataTableConnHealth) {
+        dataTableConnHealth.clear().rows.add(formatted).draw();
+        return;
+    }
+
+    dataTableConnHealth = $('#tableConnHealth').DataTable({
+        data: formatted,
+        autoWidth: false,
+        paging: false,
+        columns: [
+            { data: 'module', width: '130px' },
+            { data: 'sheetId', width: '310px' },
+            { data: 'tabName', width: '120px' },
+            { data: 'status', className: 'text-center', width: '110px' },
+            { data: 'latency', className: 'text-end', width: '95px' },
+            { data: 'rowCount', className: 'text-end', width: '95px' }
+        ]
+    });
+}
+
 async function runModulesHealthCheck() {
     const targets = [
         { key: 'PSN (01_人員)', id: APP_CONFIG.SHEETS.PSN, tab: APP_CONFIG.SHEET_NAMES.PSN.PERSON },
@@ -592,56 +933,68 @@ async function runModulesHealthCheck() {
     ];
 
     const $btn = $('#btnRunHealthProbe').prop('disabled', true);
-    const $tbody = $('#connHealthTableBody').html('<tr><td colspan="6" class="text-center text-info py-3"><i class="fa-solid fa-spinner fa-spin me-1"></i>正在逐一探測 9 大模組連線...</td></tr>');
+    AppLoading.show('<i class="fa-solid fa-arrows-rotate fa-spin text-info me-1"></i>正在巡檢 9 大模組連線...', '檢測中...');
 
-    const results = await Promise.all(targets.map(async t => {
-        const start = performance.now();
-        try {
-            const rows = await fetchGoogleSheetCsv(t.id, t.tab);
-            const ms = Math.round(performance.now() - start);
-            return { ...t, ok: true, ms, count: rows.length };
-        } catch (err) {
-            const ms = Math.round(performance.now() - start);
-            return { ...t, ok: false, ms, count: 0 };
+    try {
+        const results = await Promise.all(targets.map(async t => {
+            const start = performance.now();
+            try {
+                const rows = await fetchGoogleSheetCsv(t.id, t.tab);
+                const ms = Math.round(performance.now() - start);
+                return { ...t, ok: true, ms, count: rows.length };
+            } catch (err) {
+                const ms = Math.round(performance.now() - start);
+                return { ...t, ok: false, ms, count: 0 };
+            }
+        }));
+
+        appState.healthResults = results;
+        renderConnHealthTable();
+        const failed = results.filter(r => !r.ok).length;
+        if (failed === 0) {
+            AppToast.success('9 大模組試算表連線皆正常');
+        } else {
+            AppToast.warning(`巡檢完成，共 ${failed} 個模組讀取異常`);
         }
-    }));
-
-    $tbody.empty();
-    results.forEach(r => {
-        const badge = r.ok
-            ? '<span class="badge badge-success-subtle">連線正常</span>'
-            : '<span class="badge badge-danger-subtle">讀取異常</span>';
-        $tbody.append(`
-            <tr>
-                <td class="fw-bold text-light">${escapeHtml(r.key)}</td>
-                <td class="font-monospace small text-secondary">${escapeHtml(r.id)}</td>
-                <td>${escapeHtml(r.tab)}</td>
-                <td>${badge}</td>
-                <td class="font-monospace">${r.ms} ms</td>
-                <td class="font-monospace">${r.count} 筆</td>
-            </tr>
-        `);
-    });
-    $btn.prop('disabled', false);
+    } finally {
+        AppLoading.hide();
+        $btn.prop('disabled', false);
+    }
 }
 
 // ==========================================================================
-// 5. Session 與快取治理
+// 5. 授權與快取治理
 // ==========================================================================
 function renderSessionAndCacheInfo() {
-    const $sessionBox = $('#sessionInfoContainer');
+    const $sessionBox = $('#containerSessionInfo');
     try {
         const raw = localStorage.getItem('ray_team_auth_session');
         if (!raw) {
-            $sessionBox.html('<div class="text-warning">尚未偵測到登入 Session</div>');
+            $sessionBox.html('<div class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>尚未偵測到登入 Session</div>');
         } else {
             const s = JSON.parse(raw);
             const perms = s.permissions || {};
             $sessionBox.html(`
-                <div class="mb-2">帳號：<strong class="text-light">${escapeHtml(s.email || s.name || '-')}</strong></div>
-                <div class="mb-2">夥伴編號：<span class="font-monospace text-info">${escapeHtml(s.partner_id || '-')}</span></div>
-                <div class="mb-2">權限矩陣：公開版 <code>${escapeHtml(perms.public || '-')}</code> / 團隊版 <code>${escapeHtml(perms.team || '-')}</code> / 核心版 <code>${escapeHtml(perms.hub || '-')}</code></div>
-                <div>簽章狀態：<span class="badge badge-success-subtle">已驗證</span></div>
+                <div class="session-meta-row">
+                    <span class="text-secondary">帳號</span>
+                    <strong class="text-light">${escapeHtml(s.email || s.name || '-')}</strong>
+                </div>
+                <div class="session-meta-row">
+                    <span class="text-secondary">夥伴編號</span>
+                    <span class="text-key">${escapeHtml(s.partner_id || '-')}</span>
+                </div>
+                <div class="session-meta-row">
+                    <span class="text-secondary">權限矩陣</span>
+                    <span class="text-end">
+                        公開版 <span class="badge badge-gray-subtle">${escapeHtml(perms.public || '-')}</span>
+                        團隊版 <span class="badge badge-gray-subtle">${escapeHtml(perms.team || '-')}</span>
+                        核心版 <span class="badge badge-gray-subtle">${escapeHtml(perms.hub || '-')}</span>
+                    </span>
+                </div>
+                <div class="session-meta-row">
+                    <span class="text-secondary">簽章狀態</span>
+                    <span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>已驗證</span>
+                </div>
             `);
         }
     } catch (e) {
@@ -653,9 +1006,15 @@ function renderSessionAndCacheInfo() {
         const k = localStorage.key(i);
         lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
     }
-    $('#cacheInfoContainer').html(`
-        <div class="mb-1">LocalStorage 鍵數：<strong>${localStorage.length}</strong> 項（約 ${(lsBytes / 1024).toFixed(2)} KB）</div>
-        <div>SessionStorage 鍵數：<strong>${sessionStorage.length}</strong> 項</div>
+    $('#containerCacheInfo').html(`
+        <div class="session-meta-row">
+            <span class="text-secondary">LocalStorage 鍵數</span>
+            <span><strong class="text-light">${localStorage.length}</strong> 項（約 ${(lsBytes / 1024).toFixed(2)} KB）</span>
+        </div>
+        <div class="session-meta-row">
+            <span class="text-secondary">SessionStorage 鍵數</span>
+            <span><strong class="text-light">${sessionStorage.length}</strong> 項</span>
+        </div>
     `);
 }
 
@@ -667,5 +1026,5 @@ function clearNonAuthCache() {
     if (lang) localStorage.setItem('ray_team_lang_pref', lang);
     sessionStorage.clear();
     renderSessionAndCacheInfo();
-    AppToast.success('已清除系統暫存資料（保留登入與語系設定）');
+    AppToast.success('已清空系統暫存資料（保留登入與語系設定）');
 }

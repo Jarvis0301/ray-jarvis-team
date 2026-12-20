@@ -70,7 +70,7 @@ const AppChart = {
 
         const trimmedUnit = String(unit).trim();
 
-        // 智慧自動探測國際通用貨幣代碼與符號 (NT$、RM、USD、HKD、$、¥、€、£)
+        // 智慧自動探測國際通用貨幣代號與符號 (NT$、RM、USD、HKD、$、¥、€、£)
         const isPrefix = unitPosition === 'prefix' || (
             unitPosition === 'auto' && /^(NT\$?|RM|USD|HKD|\$|¥|€|£)$/i.test(trimmedUnit)
         );

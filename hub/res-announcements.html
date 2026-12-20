@@ -76,13 +76,13 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-clock text-teal me-1"></i>草稿/排程</span>
+                                    <span class="text-secondary"><i class="fa-regular fa-clock text-teal me-1"></i>草稿/排程</span>
                                     <span class="text-teal fs-6 fw-bold" id="statDraftCount">0</span>
                                 </div>
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-check-circle text-success me-1"></i>已發布</span>
+                                    <span class="text-secondary"><i class="fa-solid fa-circle-check text-success me-1"></i>已發布</span>
                                     <span class="text-success fs-6 fw-bold" id="statPublishedCount">0</span>
                                 </div>
                             </div>
@@ -139,7 +139,7 @@
                         <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>關鍵字搜尋
                         </label>
-                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="代碼 / 標題...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="代號 / 標題...">
                     </div>
 
                     <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-xl-end">
@@ -223,8 +223,8 @@
 
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
-                                    <label class="form-label" for="fieldId">公告唯一代碼 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldId" required readonly>
+                                    <label class="form-label" for="fieldId">公告唯一代號 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="fieldId" required readonly>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldPublisher">發佈單位 <span class="text-danger">*</span></label>
@@ -289,7 +289,7 @@
 
                             <div class="mb-2">
                                 <label class="form-label" for="fieldContentHtml">公告詳細內容 (支援 HTML 格式) <span class="text-danger">*</span></label>
-                                <textarea class="form-control form-control-sm font-monospace" id="fieldContentHtml" rows="4" placeholder="<p>請輸入公告詳細內容...</p>" required></textarea>
+                                <textarea class="form-control form-control-sm" id="fieldContentHtml" rows="4" placeholder="<p>請輸入公告詳細內容...</p>" required></textarea>
                             </div>
 
                             <div class="row g-2 mb-2">

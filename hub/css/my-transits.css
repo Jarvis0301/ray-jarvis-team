@@ -19,10 +19,10 @@
 }
 
 .flight-iata {
-    font-family: var(--uvaco-font-family-code);
     font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
 }
 
 .copy-chip {

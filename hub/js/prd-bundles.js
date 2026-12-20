@@ -36,6 +36,7 @@ let appState = {
 };
 
 let dataTableBundles = null;
+let filterDockController = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -56,15 +57,35 @@ async function initApp() {
 }
 
 function bindEvents() {
-    $('#dimensionFilterPills').on('click', '.filter-pill-btn', function () {
-        $('#dimensionFilterPills .filter-pill-btn').removeClass('active');
-        $(this).addClass('active');
-        appState.activeDimension = $(this).data('dimension');
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDockController = UI.initResponsiveFilterDock({
+            keywordSelector: '#filterKeyword'
+        });
+    }
+
+    $('#filterDimension').on('change', function () {
+        appState.activeDimension = $(this).val() || 'ALL';
         refreshView();
     });
 
-    $('#bundleSearchInput').on('input', function () {
+    $('#filterKeyword').on('input', function () {
         appState.searchKeyword = $(this).val().trim();
+        refreshView();
+    });
+
+    $('#btnClearKeyword').on('click', function () {
+        $('#filterKeyword').val('');
+        appState.searchKeyword = '';
+        if (filterDockController) filterDockController.refresh();
+        refreshView();
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        appState.activeDimension = 'ALL';
+        appState.searchKeyword = '';
+        $('#filterDimension').val('ALL');
+        $('#filterKeyword').val('');
+        if (filterDockController) filterDockController.refresh();
         refreshView();
     });
 
@@ -80,7 +101,9 @@ function bindEvents() {
         $('#btnViewCards').removeClass('active');
         $('#bundleTableSection').removeClass('d-none');
         $('#bundleCardsSection').addClass('d-none');
-        if (dataTableBundles) dataTableBundles.columns.adjust();
+        if (dataTableBundles) {
+            requestAnimationFrame(() => dataTableBundles.columns.adjust().draw(false));
+        }
     });
 
     $('#btnOpenNewBundleModal').on('click', () => openBundleModal());
@@ -280,8 +303,8 @@ function renderBundleCards(list) {
                 <i class="fa-solid fa-box-open fs-1 text-muted mb-3"></i>
                 <h6 class="text-light">目前尚無符合條件的產品組合</h6>
                 <p class="text-muted small mb-3">您可以點擊右上角「新增組合」建立第一筆組合，並自動寫入 Google 試算表《產品組合》與《產品組合明細》。</p>
-                <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="openBundleModal()">
-                    <i class="fa-solid fa-plus me-1"></i>立即建立產品組合
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openBundleModal()">
+                    <i class="fa-solid fa-plus me-1"></i>新增產品組合
                 </button>
             </div>
         `);
@@ -335,13 +358,13 @@ function renderBundleCards(list) {
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-outline-info btn-sm flex-grow-1 rounded-pill" onclick="viewBundleDetail('${escapeHtml(b.bundle_id)}')">
-                                    <i class="fa-solid fa-eye me-1"></i>明細
+                                <button type="button" class="btn btn-outline-info btn-sm flex-grow-1 rounded-pill" onclick="viewBundleDetail('${escapeHtml(b.bundle_id)}')">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i>檢視詳情
                                 </button>
-                                <button class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="openBundleModal('${escapeHtml(b.bundle_id)}')">
-                                    <i class="fa-solid fa-pen-to-square"></i>
+                                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openBundleModal('${escapeHtml(b.bundle_id)}')" title="編輯">
+                                    <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteBundle('${escapeHtml(b.bundle_id)}')">
+                                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteBundle('${escapeHtml(b.bundle_id)}')" title="刪除">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -354,50 +377,80 @@ function renderBundleCards(list) {
 }
 
 function renderBundleTable(list) {
-    if ($.fn.DataTable.isDataTable('#tableBundles')) {
-        $('#tableBundles').DataTable().destroy();
+    if (!dataTableBundles) {
+        dataTableBundles = $('#tableBundles').DataTable({
+            data: [],
+            autoWidth: false,
+            order: [[6, 'asc']],
+            columns: [
+                {
+                    data: null,
+                    width: '110px',
+                    render: (row) => `<span class="text-key text-info">${escapeHtml(row.bundle_code || row.bundle_id)}</span>`
+                },
+                {
+                    data: null,
+                    width: '210px',
+                    render: (row) => `<div class="cell-wrap"><div class="fw-bold text-light">${escapeHtml(row.name_zh)}</div><div class="small text-muted">${escapeHtml(row.summary || '')}</div></div>`
+                },
+                {
+                    data: 'target_health_tag',
+                    width: '140px',
+                    render: (data) => renderDimensionBadges(data)
+                },
+                {
+                    data: 'items',
+                    width: '240px',
+                    render: (items) => {
+                        const itemsSummary = (items || []).map(i => `${escapeHtml(i.product_name)} × ${escapeHtml(i.qty)}`).join('<br>') || '-';
+                        return `<div class="small cell-wrap">${itemsSummary}</div>`;
+                    }
+                },
+                {
+                    data: null,
+                    width: '110px',
+                    className: 'fw-bold text-warning',
+                    render: (row) => escapeHtml(formatCurrency(row.bundle_price, row.currency))
+                },
+                {
+                    data: 'bundle_sv',
+                    width: '100px',
+                    render: (data) => `<span class="badge bg-primary">${escapeHtml(formatSV(data))} SV</span>`
+                },
+                {
+                    data: 'sort_order',
+                    width: '75px',
+                    render: (data) => escapeHtml(data)
+                },
+                {
+                    data: 'is_valid',
+                    width: '85px',
+                    render: (data) => data === 'Y'
+                        ? '<span class="badge bg-success">有效</span>'
+                        : '<span class="badge bg-secondary">停用</span>'
+                },
+                {
+                    data: null,
+                    width: '110px',
+                    orderable: false,
+                    className: 'text-end text-nowrap',
+                    render: (row) => {
+                        const safeId = escapeHtml(row.bundle_id);
+                        return `
+                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="viewBundleDetail('${safeId}')" title="檢視詳情"><i class="fa-solid fa-magnifying-glass"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openBundleModal('${safeId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteBundle('${safeId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        `;
+                    }
+                }
+            ]
+        });
     }
-    const $tbody = $('#bundlesTableBody').empty();
-    list.forEach(b => {
-        const itemsSummary = b.items.map(i => `${escapeHtml(i.product_name)} × ${escapeHtml(i.qty)}`).join('<br>') || '-';
-        $tbody.append(`
-            <tr>
-                <td><span class="font-monospace text-info">${escapeHtml(b.bundle_code || b.bundle_id)}</span></td>
-                <td>
-                    <div class="cell-wrap">
-                        <div class="fw-bold text-light">${escapeHtml(b.name_zh)}</div>
-                        <div class="small text-muted">${escapeHtml(b.summary || '')}</div>
-                    </div>
-                </td>
-                <td>${renderDimensionBadges(b.target_health_tag)}</td>
-                <td class="small"><div class="cell-wrap">${itemsSummary}</div></td>
-                <td class="fw-bold text-warning">${escapeHtml(formatCurrency(b.bundle_price, b.currency))}</td>
-                <td><span class="badge bg-primary">${escapeHtml(formatSV(b.bundle_sv))} SV</span></td>
-                <td>${escapeHtml(b.sort_order)}</td>
-                <td>${b.is_valid === 'Y' ? '<span class="badge bg-success">有效</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
-                <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-info me-1" onclick="viewBundleDetail('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-eye"></i></button>
-                    <button class="btn btn-sm btn-outline-warning me-1" onclick="openBundleModal('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBundle('${escapeHtml(b.bundle_id)}')"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            </tr>
-        `);
-    });
-    dataTableBundles = $('#tableBundles').DataTable({
-        autoWidth: false,
-        order: [[6, 'asc']],
-        columns: [
-            { width: '110px' },
-            { width: '210px' },
-            { width: '140px' },
-            { width: '240px' },
-            { width: '110px' },
-            { width: '100px' },
-            { width: '75px' },
-            { width: '85px' },
-            { width: '110px', orderable: false }
-        ]
-    });
+
+    dataTableBundles.clear().rows.add(list || []).draw();
+    if (filterDockController) filterDockController.refresh();
 }
 
 // ==========================================================================
@@ -410,7 +463,7 @@ function viewBundleDetail(bundleId) {
     const itemsHtml = b.items.length
         ? b.items.map(it => `
             <tr>
-                <td class="font-monospace text-info">${escapeHtml(it.product_code)}</td>
+                <td class="text-key text-info">${escapeHtml(it.product_code)}</td>
                 <td class="fw-bold text-light">${escapeHtml(it.product_name)}</td>
                 <td>${escapeHtml(it.package_spec || '-')}</td>
                 <td>${escapeHtml(it.qty)}</td>
@@ -427,7 +480,7 @@ function viewBundleDetail(bundleId) {
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle">
-                <thead><tr><th>產品代碼</th><th>產品名稱</th><th>規格</th><th>數量</th><th>建議天數</th></tr></thead>
+                <thead><tr><th>產品代號</th><th>產品名稱</th><th>規格</th><th>數量</th><th>建議天數</th></tr></thead>
                 <tbody>${itemsHtml}</tbody>
             </table>
         </div>
@@ -570,9 +623,65 @@ async function handleSaveBundle(e) {
             await SheetAdapter.createRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, row, GAS_DEPLOY_ID.PRD, { silent: true });
         }
 
+        const newItems = itemRows.map(r => {
+            const prd = appState.products.find(p => p.product_code === r[2]);
+            return {
+                bundle_item_id: r[0],
+                bundle_id: r[1],
+                product_id: r[2],
+                quantity: r[3],
+                usage_days: r[4],
+                sort_order: r[5],
+                created_by: r[6],
+                created_at: r[7],
+                modified_by: r[8],
+                modified_at: r[9],
+                product_code: r[2],
+                qty: r[3],
+                suggested_days: r[4],
+                product_name: prd ? (prd.short_name || prd.name) : r[2],
+                package_spec: prd ? prd.package_spec : '',
+                unit_price: prd ? prd.price : 0,
+                unit_sv: prd ? prd.sv_point : 0
+            };
+        });
+
+        const updatedBundle = {
+            bundle_id: String(bundleId),
+            bundle_code: bundleRow[1],
+            category_id: categoryId,
+            region_code: regionCode,
+            name_zh: bundleRow[4] || '未命名組合',
+            name_en: bundleRow[5],
+            summary: bundleRow[6],
+            target_health_tag: bundleRow[7],
+            bundle_price: bundleRow[8],
+            currency: bundleRow[9],
+            bundle_sv: bundleRow[10],
+            image_url: bundleRow[11],
+            sort_order: bundleRow[12],
+            is_valid: bundleRow[13],
+            created_by: bundleRow[14],
+            created_at: bundleRow[15],
+            modified_by: bundleRow[16],
+            modified_at: bundleRow[17],
+            items: newItems
+        };
+
+        if (Array.isArray(appState.bundleItems)) {
+            appState.bundleItems = appState.bundleItems.filter(it => String(it.bundle_id) !== String(bundleId)).concat(newItems);
+        }
+        if (mode === 'UPDATE') {
+            const idx = appState.bundles.findIndex(b => String(b.bundle_id) === String(bundleId));
+            if (idx !== -1) appState.bundles[idx] = updatedBundle;
+        } else {
+            appState.bundles.push(updatedBundle);
+        }
+        appState.bundles.sort((a, b) => a.sort_order - b.sort_order);
+
         bootstrap.Modal.getInstance(document.getElementById('modalBundleForm')).hide();
         AppToast.success('產品組合已成功儲存至雲端試算表');
-        await fetchGoogleSheetsData();
+        refreshView();
     } catch (err) {
         AppToast.error(err.message || '儲存產品組合失敗');
     } finally {
@@ -588,8 +697,12 @@ function deleteBundle(bundleId) {
                 AppLoading.show('刪除中...', `正在移除 ${bundleId}`);
                 await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLES, bundleId, GAS_DEPLOY_ID.PRD, { silent: true });
                 await SheetAdapter.deleteRow(SHEET_NAMES.BUNDLE_ITEMS, bundleId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[PRD-Bundles] 刪除組合明細失敗:', err); });
+                appState.bundles = appState.bundles.filter(b => String(b.bundle_id) !== String(bundleId));
+                if (Array.isArray(appState.bundleItems)) {
+                    appState.bundleItems = appState.bundleItems.filter(it => String(it.bundle_id) !== String(bundleId));
+                }
                 AppToast.success('已刪除該產品組合');
-                await fetchGoogleSheetsData();
+                refreshView();
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             } finally {

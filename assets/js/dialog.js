@@ -33,7 +33,7 @@ class AppViewportTracker {
         try {
             const parentWin = window.parent;
             const frameEl = window.frameElement;
-            if (!parentWin || !frameEl) throw new Error("非標準 iFrame 環境");
+            if (!parentWin || !frameEl) throw new Error("非常規 iFrame 環境");
 
             const parentInnerHeight = parentWin.innerHeight || parentWin.document.documentElement.clientHeight;
             const parentInnerWidth = parentWin.innerWidth || parentWin.document.documentElement.clientWidth;

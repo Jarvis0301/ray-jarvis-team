@@ -424,6 +424,190 @@ const UISelectOptions = (function () {
     // displayMode: 1 ->「姓名」 | 2 ->「姓名 [person id]」
     // ========================================================================
     const person = {
+        DEFAULT_NATIONALITIES: ['中華民國', '馬來西亞', '新加坡', '中國', '日本', '美國'],
+        DEFAULT_ETHNICITIES: ['華人', '馬來人', '印度人', '原住民'],
+        DEFAULT_PLATFORMS: ['LINE', 'WhatsApp', 'Discord', 'Facebook', 'Instagram', 'WeChat', 'Telegram'],
+        DEFAULT_LANGUAGES: ['中文', '英文', '馬來文', '台語', '粵語', '客家話'],
+        DEFAULT_RELATIONSHIPS: ['配偶', '伴侶', '兒子', '女兒', '父親', '母親', '兄弟', '姊妹', '親戚', '朋友'],
+
+        /**
+         * 共用：標準清單 + 既有資料去重 + 可搜尋/可自訂新增 (對齊 geo.populateRegionsDropdown 模式)
+         */
+        populateCreatableList({
+            target,
+            standardList = [],
+            customValues = [],
+            standardGroupLabel = '標準選項',
+            customGroupLabel = '📍 其他現有項目',
+            placeholder = '請選擇或輸入...',
+            selectedValue = '',
+            allowClear = true,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const standardSet = new Set(standardList);
+            const structuredData = [];
+
+            standardList.forEach(item => {
+                structuredData.push({ group: standardGroupLabel, id: item, name: item });
+            });
+
+            const addedCustom = new Set();
+            if (Array.isArray(customValues)) {
+                customValues.forEach(v => {
+                    const clean = String(v || '').trim();
+                    if (clean && !standardSet.has(clean) && !addedCustom.has(clean)) {
+                        addedCustom.add(clean);
+                        structuredData.push({ group: customGroupLabel, id: clean, name: clean });
+                    }
+                });
+            }
+
+            core.render({
+                target,
+                data: structuredData,
+                valueKey: 'id',
+                textKey: 'name',
+                groupKey: 'group',
+                placeholder,
+                selectedValue,
+                searchable: true,
+                creatable: true,
+                grouped: true,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
+        populateNationality({
+            target,
+            persons = [],
+            customValues = [],
+            placeholder = '請選擇或輸入國籍...',
+            selectedValue = '中華民國',
+            allowClear = true,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const extracted = (Array.isArray(persons) ? persons : []).map(p => {
+                const n = String((p && p.nationality) || '').trim();
+                return (n === '台灣' || n === 'TW') ? '中華民國' : n;
+            }).filter(Boolean);
+            person.populateCreatableList({
+                target,
+                standardList: person.DEFAULT_NATIONALITIES,
+                customValues: [...extracted, ...(Array.isArray(customValues) ? customValues : [])],
+                standardGroupLabel: '標準國籍',
+                customGroupLabel: '📍 其他現有國籍',
+                placeholder,
+                selectedValue,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
+        populateEthnicity({
+            target,
+            persons = [],
+            customValues = [],
+            placeholder = '請選擇或輸入種族...',
+            selectedValue = '華人',
+            allowClear = true,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const extracted = (Array.isArray(persons) ? persons : []).map(p => String((p && p.ethnicity) || '').trim()).filter(Boolean);
+            person.populateCreatableList({
+                target,
+                standardList: person.DEFAULT_ETHNICITIES,
+                customValues: [...extracted, ...(Array.isArray(customValues) ? customValues : [])],
+                standardGroupLabel: '標準種族',
+                customGroupLabel: '📍 其他現有種族',
+                placeholder,
+                selectedValue,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
+        populatePlatform({
+            target,
+            contacts = [],
+            customValues = [],
+            placeholder = '請選擇或輸入平台...',
+            selectedValue = 'LINE',
+            allowClear = false,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const extracted = (Array.isArray(contacts) ? contacts : []).map(c => String((c && c.platform_name) || '').trim()).filter(Boolean);
+            person.populateCreatableList({
+                target,
+                standardList: person.DEFAULT_PLATFORMS,
+                customValues: [...extracted, ...(Array.isArray(customValues) ? customValues : [])],
+                standardGroupLabel: '標準通訊平台',
+                customGroupLabel: '📍 其他現有平台',
+                placeholder,
+                selectedValue,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
+        populateLanguage({
+            target,
+            languages = [],
+            customValues = [],
+            placeholder = '請選擇或輸入語言...',
+            selectedValue = '中文',
+            allowClear = false,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const extracted = (Array.isArray(languages) ? languages : []).map(l => String((l && l.language_name) || '').trim()).filter(Boolean);
+            person.populateCreatableList({
+                target,
+                standardList: person.DEFAULT_LANGUAGES,
+                customValues: [...extracted, ...(Array.isArray(customValues) ? customValues : [])],
+                standardGroupLabel: '標準語言',
+                customGroupLabel: '📍 其他現有語言',
+                placeholder,
+                selectedValue,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
+        populateRelationship({
+            target,
+            relations = [],
+            customValues = [],
+            placeholder = '請選擇或輸入關係...',
+            selectedValue = '配偶',
+            allowClear = false,
+            dropdownParent = null,
+            onCustomCreate = null
+        }) {
+            const extracted = (Array.isArray(relations) ? relations : []).map(r => String((r && r.relation_type) || '').trim()).filter(Boolean);
+            person.populateCreatableList({
+                target,
+                standardList: person.DEFAULT_RELATIONSHIPS,
+                customValues: [...extracted, ...(Array.isArray(customValues) ? customValues : [])],
+                standardGroupLabel: '標準關係',
+                customGroupLabel: '📍 其他現有關係',
+                placeholder,
+                selectedValue,
+                allowClear,
+                dropdownParent,
+                onCustomCreate
+            });
+        },
+
         /**
          * 優先排序判定：翁榮祥 (1) -> 林承志 (2) -> 其餘依照中文語系排序 (99)
          */

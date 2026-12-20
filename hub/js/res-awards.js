@@ -84,15 +84,15 @@ function resolveImageUrl(url) {
 function getCountryBadge(countryCode) {
     const code = String(countryCode || 'TW').toUpperCase();
     if (code === 'GLOBAL') {
-        return '<span class="badge badge-primary-subtle font-monospace me-1">GLOBAL</span>';
+        return '<span class="badge badge-primary-subtle me-1">GLOBAL</span>';
     }
     if (window.UIBadges?.common?.country) {
         return UIBadges.common.country(code);
     }
     switch (code) {
-        case 'TW': return '<span class="badge badge-cyan-subtle font-monospace me-1">TW</span>';
-        case 'MY': return '<span class="badge badge-yellow-subtle font-monospace me-1">MY</span>';
-        default: return '<span class="badge badge-gray-subtle font-monospace me-1">未設定</span>';
+        case 'TW': return '<span class="badge badge-cyan-subtle me-1">TW</span>';
+        case 'MY': return '<span class="badge badge-yellow-subtle me-1">MY</span>';
+        default: return '<span class="badge badge-gray-subtle me-1">未設定</span>';
     }
 }
 
@@ -413,7 +413,7 @@ function renderTimeline() {
     if (list.length === 0) {
         $container.html(`
             <div class="glass-panel p-5 text-center text-muted">
-                <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+                <i class="fa-solid fa-folder-open fa-2x mb-2 d-block"></i>
                 目前沒有符合篩選條件的企業大事記資料
             </div>
         `);
@@ -453,13 +453,13 @@ function renderTimeline() {
                                         <i class="fa-solid ${m.is_active ? 'fa-eye-slash' : 'fa-eye'}"></i>
                                     </button>
                                     <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openMilestoneModalForEdit('${escapeHtml(m.milestone_id)}')" title="編輯">
-                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <i class="fa-solid fa-pen"></i>
                                     </button>
                                     <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteMilestone('${escapeHtml(m.milestone_id)}')" title="刪除">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </div>
-                                <span class="text-muted small ms-auto font-monospace">${escapeHtml(m.milestone_id)} · 排序 ${m.display_order}</span>
+                                <span class="text-muted small ms-auto">${escapeHtml(m.milestone_id)} · 排序 ${m.display_order}</span>
                             </div>
                         </div>
                         ${imgBlock}
@@ -522,13 +522,13 @@ function renderVault() {
                                 <i class="fa-solid ${a.is_active ? 'fa-eye-slash' : 'fa-eye'}"></i>
                             </button>
                             <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openAwardModalForEdit('${escapeHtml(a.award_id)}')" title="編輯">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                                <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteAward('${escapeHtml(a.award_id)}')" title="刪除">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
-                        <span class="text-muted small ms-auto font-monospace">${escapeHtml(a.award_id)}</span>
+                        <span class="text-muted small ms-auto text-key">${escapeHtml(a.award_id)}</span>
                     </div>
                 </article>
             </div>
@@ -561,7 +561,7 @@ function renderMatrixTable() {
         `);
 
         const dataSet = getFilteredAwards().map(a => [
-            `<span class="font-monospace small">${escapeHtml(a.award_id)}</span>`,
+            `<span class="text-key small">${escapeHtml(a.award_id)}</span>`,
             getCountryBadge(a.country_code),
             `<span class="fw-bold text-warning">${escapeHtml(a.awarded_year)}</span>`,
             `<span class="small text-muted">${escapeHtml(a.awarded_date || '-')}</span>`,
@@ -572,7 +572,7 @@ function renderMatrixTable() {
             getActiveStatusBadge(a.is_active),
             `<div class="d-flex align-items-center justify-content-end gap-1">
                 <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="${a.is_active ? '隱藏' : '啟用'}" onclick="toggleAwardActive('${escapeHtml(a.award_id)}')"><i class="fa-solid ${a.is_active ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openAwardModalForEdit('${escapeHtml(a.award_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openAwardModalForEdit('${escapeHtml(a.award_id)}')"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteAward('${escapeHtml(a.award_id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>`
         ]);
@@ -599,7 +599,7 @@ function renderMatrixTable() {
         `);
 
         const dataSet = getFilteredMilestones().map(m => [
-            `<span class="font-monospace small">${escapeHtml(m.milestone_id)}</span>`,
+            `<span class="text-key small">${escapeHtml(m.milestone_id)}</span>`,
             getCountryBadge(m.country_code),
             `<span class="fw-bold text-warning">${escapeHtml(m.event_year)}</span>`,
             `<span class="small text-muted">${escapeHtml(m.event_date || '-')}</span>`,
@@ -609,7 +609,7 @@ function renderMatrixTable() {
             getActiveStatusBadge(m.is_active),
             `<div class="d-flex align-items-center justify-content-end gap-1">
                 <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="${m.is_active ? '隱藏' : '啟用'}" onclick="toggleMilestoneActive('${escapeHtml(m.milestone_id)}')"><i class="fa-solid ${m.is_active ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openMilestoneModalForEdit('${escapeHtml(m.milestone_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openMilestoneModalForEdit('${escapeHtml(m.milestone_id)}')"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteMilestone('${escapeHtml(m.milestone_id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>`
         ]);
@@ -651,7 +651,7 @@ function openMilestoneModalForEdit(milestoneId) {
     const item = appState.milestones.find(m => m.milestone_id === milestoneId);
     if (!item) return;
 
-    $('#modalMilestoneModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯企業大事記');
+    $('#modalMilestoneModalTitle').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯企業大事記');
     $('#msMode').val('edit');
     $('#msId').val(item.milestone_id);
     $('#msCountry').val(item.country_code);
@@ -816,7 +816,7 @@ function openAwardModalForEdit(awardId) {
     const item = appState.awards.find(a => a.award_id === awardId);
     if (!item) return;
 
-    $('#modalAwardModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯榮譽獎項');
+    $('#modalAwardModalTitle').html('<i class="fa-solid fa-pen text-warning me-1"></i>編輯榮譽獎項');
     $('#awdMode').val('edit');
     $('#awdId').val(item.award_id);
     $('#awdCountry').val(item.country_code);

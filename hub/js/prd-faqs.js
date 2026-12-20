@@ -85,7 +85,9 @@ function bindUIEvents() {
 
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#panePreviewView') {
+        if (target === '#paneTableView' && dataTableFaq) {
+            requestAnimationFrame(() => dataTableFaq.columns.adjust().draw(false));
+        } else if (target === '#panePreviewView') {
             renderAccordionPreview();
         } else if (target === '#paneChartView') {
             renderCharts();
@@ -322,12 +324,12 @@ function formatFaqTableRow(item) {
     const idEsc = escapeHtml(item.faq_id);
 
     return {
-        faq_id: `<span class="font-monospace fw-semibold text-info">${idEsc}</span>`,
-        sort_order: `<span class="font-monospace fw-bold text-primary">${item.sort_order}</span>`,
+        faq_id: `<span class="text-key fw-semibold text-info">${idEsc}</span>`,
+        sort_order: `<span class="fw-bold text-primary">${item.sort_order}</span>`,
         product: `
             <div class="fw-semibold text-white">${countryBadge}${escapeHtml(prod ? prod.name : '未關聯產品')}</div>
             <div class="mt-1 d-flex flex-wrap align-items-center gap-1">
-                <small class="text-secondary font-monospace">${escapeHtml(item.product_id)}</small>
+                <small class="text-secondary text-key">${escapeHtml(item.product_id)}</small>
                 ${catBadge}
             </div>
         `,
@@ -339,7 +341,7 @@ function formatFaqTableRow(item) {
                 <button type="button" class="btn btn-outline-success btn-sm btn-copy-line" data-faq-id="${idEsc}" title="複製 LINE 應答話術">
                     <i class="fa-brands fa-line"></i>
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-sm btn-edit-faq" data-faq-id="${idEsc}" title="編輯問答">
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-edit-faq" data-faq-id="${idEsc}" title="編輯問答">
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-sm btn-delete-faq" data-faq-id="${idEsc}" title="刪除問答">
@@ -390,7 +392,7 @@ function renderAccordionPreview() {
     if (!activeList.length) {
         $accordion.html(`
             <div class="text-center py-5 text-secondary">
-                <i class="fa-regular fa-comment-dots fa-2x mb-2 d-block"></i>
+                <i class="fa-solid fa-comment-dots fa-2x mb-2 d-block"></i>
                 目前沒有可預覽的前台啟用問答。
             </div>
         `);
@@ -406,7 +408,7 @@ function renderAccordionPreview() {
             <div class="accordion-item">
                 <h2 class="accordion-header">
                     <button class="accordion-button ${isFirst ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="${isFirst ? 'true' : 'false'}" aria-controls="${collapseId}">
-                        <span class="badge badge-primary-subtle font-monospace me-2">Q${item.sort_order}</span>
+                        <span class="badge badge-primary-subtle me-2">Q${item.sort_order}</span>
                         <span class="me-2 text-info small">[${escapeHtml(prod ? prod.name : item.product_id)}]</span>
                         <span>${escapeHtml(item.question)}</span>
                     </button>
@@ -530,7 +532,7 @@ function openFaqModalForEdit(faqId) {
         $('#formAuditInfoWrap').addClass('d-none');
     }
 
-    $('#modalFaqFormModalLabel').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品常見問答');
+    $('#modalFaqFormModalLabel').html('<i class="fa-solid fa-pen text-warning me-1"></i>編輯產品常見問答');
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFaqForm')).show();
 }
 

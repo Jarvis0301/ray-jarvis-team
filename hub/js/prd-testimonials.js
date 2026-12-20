@@ -330,7 +330,7 @@ function getFilteredTestimonials() {
     const status = $('#filterStatus').val() || 'ALL';
     const verified = $('#filterVerified').val() || 'ALL';
     const rating = $('#filterRating').val() || 'ALL';
-    const kw = ($('#txtSearchKeyword').val() || '').trim().toLowerCase();
+    const kw = ($('#filterKeyword').val() || '').trim().toLowerCase();
 
     return appState.testimonials.filter(item => {
         if (prodId !== 'ALL' && !item.related_products.some(p => p.product_id === prodId)) return false;
@@ -367,7 +367,7 @@ function getStatusBadgeHtml(status) {
     if (status === 'REJECTED') {
         return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i>違規駁回</span>';
     }
-    return '<span class="badge badge-warning-subtle"><i class="fa-solid fa-clock me-1"></i>待審核</span>';
+    return '<span class="badge badge-warning-subtle"><i class="fa-regular fa-clock me-1"></i>待審核</span>';
 }
 
 function getStarsHtml(rating) {
@@ -375,7 +375,7 @@ function getStarsHtml(rating) {
     for (let i = 1; i <= 5; i++) {
         html += i <= rating
             ? '<i class="fa-solid fa-star text-warning"></i>'
-            : '<i class="fa-regular fa-star text-muted"></i>';
+            : '<i class="fa-solid fa-star text-muted"></i>';
     }
     return html;
 }
@@ -388,7 +388,7 @@ function refreshView() {
 }
 
 function renderCards(dataList) {
-    const $container = $('#testimonialCardsContainer').empty();
+    const $container = $('#containerTestimonialCards').empty();
 
     if (!dataList.length) {
         $container.html(`
@@ -469,11 +469,11 @@ function renderCards(dataList) {
                     <div class="border-top border-secondary border-opacity-25 pt-2 mt-2 d-flex justify-content-between align-items-center">
                         <div class="small">${getStarsHtml(item.rating)}</div>
                         <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-outline-info py-1 px-2 btn-share-modal" data-id="${safeId}" title="產生 LINE 分享話術">
+                            <button type="button" class="btn btn-outline-info py-1 px-2 btn-share-modal" data-id="${safeId}" title="分享至 LINE">
                                 <i class="fa-solid fa-share-nodes"></i>
                             </button>
                             <button type="button" class="btn btn-outline-secondary py-1 px-2 btn-edit-item" data-id="${safeId}" title="編輯與審核">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                                <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger py-1 px-2 btn-delete-item" data-id="${safeId}" title="刪除見證">
                                 <i class="fa-solid fa-trash-can"></i>
@@ -512,7 +512,7 @@ function renderTable(dataList) {
             {
                 data: 'testimonial_id',
                 width: '120px',
-                render: (id) => `<span class="badge badge-gray-subtle font-monospace">${escapeHtml(id)}</span>`
+                render: (id) => `<span class="badge badge-gray-subtle">${escapeHtml(id)}</span>`
             },
             {
                 data: null,
@@ -565,8 +565,8 @@ function renderTable(dataList) {
                     const safeId = escapeHtml(id);
                     return `
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-share-modal" data-id="${safeId}" title="產生 LINE 分享話術"><i class="fa-solid fa-share-nodes"></i></button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 btn-edit-item" data-id="${safeId}" title="編輯與審核"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-share-modal" data-id="${safeId}" title="分享至 LINE"><i class="fa-solid fa-share-nodes"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 btn-edit-item" data-id="${safeId}" title="編輯與審核"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-item" data-id="${safeId}" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     `;
@@ -626,7 +626,7 @@ function openEditModal(testimonialId = null) {
     $('#editMode').val(isEdit ? 'UPDATE' : 'CREATE');
     $('#modalTestimonialEditTitle').html(
         isEdit
-            ? `<i class="fa-solid fa-pen-to-square text-primary me-2"></i>編輯見證案例 - ${escapeHtml(item.testimonial_id)}`
+            ? `<i class="fa-solid fa-pen text-primary me-2"></i>編輯見證案例 - ${escapeHtml(item.testimonial_id)}`
             : '<i class="fa-solid fa-plus text-primary me-2"></i>新增見證案例'
     );
 
@@ -795,9 +795,56 @@ async function executeSaveTestimonial(mode, testimonialId, status) {
             await SheetAdapter.createRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, imgRow, GAS_DEPLOY_ID.PRD, { silent: true });
         }
 
+        const updatedTestimonial = {
+            testimonial_id: testimonialId,
+            title: rowData[1],
+            content: rowData[2],
+            rating: rowData[3],
+            author_name: rowData[4],
+            author_avatar: rowData[5],
+            author_identity: rowData[6],
+            is_verified: rowData[7] === 'Y',
+            status: rowData[8],
+            created_by: rowData[9],
+            created_at: rowData[10],
+            modified_by: rowData[11],
+            modified_at: rowData[12]
+        };
+        if (mode === 'UPDATE') {
+            const idx = appState.testimonials.findIndex(t => t.testimonial_id === testimonialId);
+            if (idx !== -1) appState.testimonials[idx] = updatedTestimonial;
+        } else {
+            appState.testimonials.unshift(updatedTestimonial);
+        }
+        appState.testimonialRels = appState.testimonialRels
+            .filter(r => r.testimonial_id !== testimonialId)
+            .concat(selectedProducts.map(r => ({
+                rel_id: r[0],
+                product_id: r[1],
+                testimonial_id: r[2],
+                sort_order: r[3],
+                created_by: r[4],
+                created_at: r[5],
+                modified_by: r[6],
+                modified_at: r[7]
+            })));
+        appState.testimonialImages = appState.testimonialImages
+            .filter(img => img.testimonial_id !== testimonialId)
+            .concat(imageRows.map(r => ({
+                image_id: r[0],
+                testimonial_id: r[1],
+                image_url: r[2],
+                caption: r[3],
+                sort_order: r[4],
+                created_by: r[5],
+                created_at: r[6],
+                modified_by: r[7],
+                modified_at: r[8]
+            })));
+
         bootstrap.Modal.getInstance(document.getElementById('modalTestimonialEdit')).hide();
         AppToast.success('見證案例已成功儲存至雲端試算表');
-        await fetchGoogleSheetsData();
+        refreshView();
     } catch (err) {
         AppToast.error(err.message || '儲存見證資料失敗');
     } finally {
@@ -814,8 +861,11 @@ function deleteTestimonial(testimonialId) {
                 await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIALS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true });
                 await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_RELS, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
                 await SheetAdapter.deleteRow(SHEET_NAMES.TESTIMONIAL_IMAGES, testimonialId, GAS_DEPLOY_ID.PRD, { silent: true }).catch(err => { console.warn('[prd-testimonials] 雲端同步異常:', err); });
+                appState.testimonials = appState.testimonials.filter(t => t.testimonial_id !== testimonialId);
+                appState.testimonialRels = appState.testimonialRels.filter(r => r.testimonial_id !== testimonialId);
+                appState.testimonialImages = appState.testimonialImages.filter(img => img.testimonial_id !== testimonialId);
                 AppToast.success('已刪除該筆見證案例');
-                await fetchGoogleSheetsData();
+                refreshView();
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             } finally {
@@ -880,6 +930,10 @@ async function batchUpdateTestimonials(actionType) {
             ];
 
             await SheetAdapter.updateRow(SHEET_NAMES.TESTIMONIALS, item.testimonial_id, rowData, GAS_DEPLOY_ID.PRD, { silent: true });
+            item.status = nextStatus;
+            item.is_verified = nextVerified;
+            item.modified_by = user;
+            item.modified_at = now;
             updatedCount++;
         }
 
@@ -888,7 +942,7 @@ async function batchUpdateTestimonials(actionType) {
         } else {
             AppToast.success(`已成功批次更新 ${updatedCount} 筆見證`);
         }
-        await fetchGoogleSheetsData();
+        refreshView();
     } catch (err) {
         AppToast.error(err.message || '批次更新失敗');
     } finally {
@@ -900,22 +954,36 @@ async function batchUpdateTestimonials(actionType) {
 // 8. 事件綁定
 // ==========================================================================
 function bindEvents() {
+    let filterDockController = null;
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDockController = UI.initResponsiveFilterDock({
+            keywordSelector: '#filterKeyword'
+        });
+    }
+
     // 篩選器連動
     $('.form-filter-control').on('change input', () => refreshView());
+
+    $('#btnClearKeyword').on('click', () => {
+        $('#filterKeyword').val('');
+        if (filterDockController) filterDockController.refresh();
+        refreshView();
+    });
 
     $('#btnResetFilters').on('click', () => {
         $('#filterProduct').val('ALL');
         $('#filterStatus').val('ALL');
         $('#filterVerified').val('ALL');
         $('#filterRating').val('ALL');
-        $('#txtSearchKeyword').val('');
+        $('#filterKeyword').val('');
+        if (filterDockController) filterDockController.refresh();
         refreshView();
     });
 
     // 頁籤切換時重新校正 DataTable 欄寬
     $('#testimonialTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', (e) => {
         if (e.target.id === 'tabListLink' && dataTableTestimonials) {
-            dataTableTestimonials.columns.adjust().draw(false);
+            requestAnimationFrame(() => dataTableTestimonials.columns.adjust().draw(false));
         }
     });
 

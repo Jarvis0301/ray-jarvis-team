@@ -35,10 +35,12 @@ let appState = {
     currentWhFilter: 'ALL',
     currentPrdFilter: 'ALL',
     currentExpiryFilter: 'ALL',
-    currentStatusFilter: 'ALL'
+    currentStatusFilter: 'ALL',
+    keywordFilter: ''
 };
 
 let dataTableStockMaster = null;
+let filterDock = null;
 let isInitialized = false;
 
 /**
@@ -67,6 +69,12 @@ function getFilteredStocks() {
         if (appState.currentStatusFilter && appState.currentStatusFilter !== 'ALL') {
             if (appState.currentStatusFilter === 'NORMAL' && row.is_locked === 'Y') return false;
             if (appState.currentStatusFilter === 'LOCKED' && row.is_locked !== 'Y') return false;
+        }
+        // 5. 關鍵字搜尋
+        if (appState.keywordFilter) {
+            const kw = appState.keywordFilter;
+            const hay = `${row.id} ${row.warehouse_id} ${getWarehouseName(row.warehouse_id)} ${row.product_id} ${getProductShortName(row.product_id)} ${row.batch_no || ''} ${row.remarks || ''}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
         }
         return true;
     });
@@ -269,9 +277,10 @@ function populateStockSelectOptions() {
 // ==========================================================================
 function getDaysToExpiry(expiryDateStr) {
     if (!expiryDateStr) return 0;
-    const today = new Date();
-    const exp = new Date(expiryDateStr);
-    const diffTime = exp - today;
+    const todayTs = AppDate.toTimestamp(AppDate.now('input'));
+    const expTs = AppDate.toTimestamp(expiryDateStr);
+    if (!expTs) return 0;
+    const diffTime = expTs - todayTs;
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
 
@@ -280,10 +289,10 @@ function getDaysToExpiry(expiryDateStr) {
  */
 function getDaysInStock(createdAtStr) {
     if (!createdAtStr) return 0;
-    const createdDate = new Date(createdAtStr.replace(/-/g, '/'));
-    if (isNaN(createdDate.getTime())) return 0;
-    const today = new Date();
-    const diffTime = today - createdDate;
+    const createdTs = AppDate.toTimestamp(createdAtStr);
+    if (!createdTs) return 0;
+    const todayTs = AppDate.toTimestamp(AppDate.now('input'));
+    const diffTime = todayTs - createdTs;
     return Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
 }
 
@@ -329,6 +338,10 @@ function bindUIEvents() {
         }
     });
 
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDock = UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' });
+    }
+
     // 4 個篩選選單變更事件：支援清除重設為 ALL
     $('#filterWarehouse, #filterProduct')
         .off('change select2:clear')
@@ -357,14 +370,38 @@ function bindUIEvents() {
         }
     });
 
+    $('#filterKeyword').on('input', function () {
+        appState.keywordFilter = ($(this).val() || '').toLowerCase().trim();
+        renderStockDataTable();
+        if ($('#containerChartsView').hasClass('active')) {
+            renderTacticalCharts();
+        }
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        $('#filterWarehouse').val('ALL').trigger('change.select2');
+        $('#filterProduct').val('ALL').trigger('change.select2');
+        $('#filterExpiry').val('ALL');
+        $('#filterStatus').val('ALL');
+        $('#filterKeyword').val('');
+        appState.currentWhFilter = 'ALL';
+        appState.currentPrdFilter = 'ALL';
+        appState.currentExpiryFilter = 'ALL';
+        appState.currentStatusFilter = 'ALL';
+        appState.keywordFilter = '';
+        renderStockDataTable();
+        if ($('#containerChartsView').hasClass('active')) {
+            renderTacticalCharts();
+        }
+        if (filterDock) filterDock.refresh();
+    });
+
     // 頁籤切換監聽
     $('#stockViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
         if (targetId === '#containerTableView') {
             if (dataTableStockMaster) {
-                setTimeout(() => {
-                    dataTableStockMaster.columns.adjust().draw(false);
-                }, 100);
+                requestAnimationFrame(() => dataTableStockMaster.columns.adjust().draw(false));
             }
         } else if (targetId === '#containerChartsView') {
             renderTacticalCharts();
@@ -376,6 +413,7 @@ function refreshView() {
     renderHudMetrics();
     renderStockDataTable();
     renderTacticalCharts();
+    if (filterDock) filterDock.refresh();
 }
 
 function renderHudMetrics() {
@@ -415,18 +453,19 @@ function renderStockDataTable() {
     } else {
         dataTableStockMaster = $('#tableStockMaster').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'id' },
-                { data: 'warehouse' },
-                { data: 'product' },
-                { data: 'batch' },
-                { data: 'expiry' },
-                { data: 'quantity', className: 'text-end' },
-                { data: 'reserved', className: 'text-end' },
-                { data: 'available', className: 'text-end' },
-                { data: 'cost_sv', className: 'text-end' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'id', width: '130px' },
+                { data: 'warehouse', width: '140px' },
+                { data: 'product', width: '170px' },
+                { data: 'batch', width: '125px' },
+                { data: 'expiry', width: '115px' },
+                { data: 'quantity', className: 'text-end', width: '90px' },
+                { data: 'reserved', className: 'text-end', width: '90px' },
+                { data: 'available', className: 'text-end', width: '90px' },
+                { data: 'cost_sv', className: 'text-end', width: '105px' },
+                { data: 'status', className: 'text-center', width: '90px' },
+                { data: 'actions', className: 'text-end', width: '115px', orderable: false }
             ]
         });
     }
@@ -444,24 +483,26 @@ function formatStockRow(s) {
     const currSym = (s.currency_code === 'MYR') ? 'RM ' : 'NT$ ';
 
     const actionButtons = `
-        <button class="btn btn-sm btn-outline-primary" onclick="openEditStockModal('${s.id}')" title="編輯批號">
-            <i class="fa-solid fa-pen"></i>
-        </button>
-        <button class="btn btn-sm ${isLocked ? 'btn-outline-success' : 'btn-outline-warning'}" onclick="toggleStockLock('${s.id}')" title="${isLocked ? '解凍批號' : '凍結出庫'}">
-            <i class="fa-solid ${isLocked ? 'fa-lock-open' : 'fa-lock'}"></i>
-        </button>
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteStockItem('${s.id}')" title="刪除庫存項目">
-            <i class="fa-solid fa-trash-can"></i>
-        </button>
+        <div class="d-flex align-items-center justify-content-end gap-1">
+            <button class="btn btn-sm btn-outline-secondary" onclick="openEditStockModal('${s.id}')" title="編輯批號">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="btn btn-sm ${isLocked ? 'btn-outline-success' : 'btn-outline-warning'}" onclick="toggleStockLock('${s.id}')" title="${isLocked ? '解凍批號' : '凍結出庫'}">
+                <i class="fa-solid ${isLocked ? 'fa-lock-open' : 'fa-lock'}"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteStockItem('${s.id}')" title="刪除庫存項目">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
     `;
 
     return {
         id: `<span class="text-key-monospace">${s.id}</span>`,
-        warehouse: `<div><div class="text-white">${getWarehouseName(s.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${s.warehouse_id}</span></div>`,
-        product: `<div><div class="fw-bold text-white">${getProductShortName(s.product_id)}</div><span class="small text-secondary">${s.product_id}</span></div>`,
+        warehouse: `<div class="cell-wrap"><div class="text-white">${getWarehouseName(s.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${s.warehouse_id}</span></div>`,
+        product: `<div class="cell-wrap"><div class="fw-bold text-white">${getProductShortName(s.product_id)}</div><span class="small text-secondary">${s.product_id}</span></div>`,
         batch: `<span class="fw-bold text-primary-emphasis text-key-monospace-transparent">${s.batch_no || '--'}</span>`,
         expiry: `
-            <div style="min-width: 110px;">
+            <div>
                 <div>
                     <span class="fw-bold ${expiryColor.split(' ')[1]}">${days.toLocaleString()} 天</span>
                 </div>
@@ -520,7 +561,7 @@ function renderTacticalCharts() {
     AppChart.render('chartWarehouseShare', AppChart.createDoughnut({
         labels: Object.keys(whTotals),
         data: Object.values(whTotals),
-        colors: ['#a855f7', '#ec4899', '#38bdf8', '#f59e0b', '#10b981', '#6366f1'],
+        colors: AppChart.tokens.palette,
         unit: '盒',
         centerKpi: { label: '在庫總盒數', value: `${totalStockBoxes.toLocaleString()} 盒` }
     }));
@@ -535,7 +576,7 @@ function renderTacticalCharts() {
     AppChart.render('chartProductShare', AppChart.createDoughnut({
         labels: Object.keys(prdTotals),
         data: Object.values(prdTotals),
-        colors: ['#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#fbbf24', '#34d399', '#f97316'],
+        colors: AppChart.tokens.palette,
         unit: '盒'
     }));
 
@@ -553,7 +594,7 @@ function renderTacticalCharts() {
     AppChart.render('chartExpiryShare', AppChart.createDoughnut({
         labels: Object.keys(expTotals),
         data: Object.values(expTotals),
-        colors: ['#10b981', '#f59e0b', '#f43f5e', '#64748b'],
+        colors: [AppChart.tokens.palette[2], AppChart.tokens.palette[3], AppChart.tokens.palette[4], AppChart.tokens.muted],
         unit: '盒'
     }));
 
@@ -564,13 +605,13 @@ function renderTacticalCharts() {
         if (s.is_locked === 'Y') lockedQty = AppCalc.add(lockedQty, s.quantity);
         else normalQty = AppCalc.add(normalQty, s.quantity);
     });
-    const totalLockCheck = normalQty + lockedQty;
-    const freeRatio = totalLockCheck > 0 ? ((normalQty / totalLockCheck) * 100).toFixed(0) : '100';
+    const totalLockCheck = AppCalc.add(normalQty, lockedQty);
+    const freeRatio = totalLockCheck > 0 ? String(Math.round((normalQty / totalLockCheck) * 100)) : '100';
 
     AppChart.render('chartStatusShare', AppChart.createDoughnut({
         labels: ['自由流通', '凍結禁出'],
         data: [normalQty, lockedQty],
-        colors: ['#10b981', '#ef4444'],
+        colors: [AppChart.tokens.palette[2], AppChart.tokens.palette[4]],
         unit: '盒',
         centerKpi: { label: '自由流通率', value: `${freeRatio}%` }
     }));
@@ -590,7 +631,7 @@ function renderTacticalCharts() {
         labels: Object.keys(whCost),
         data: Object.values(whCost),
         datasetLabel: '成本總值',
-        colors: '#10b981',
+        colors: AppChart.tokens.palette[2],
         isHorizontal: false,
         unit: 'NT$',
         yStepInteger: false
@@ -609,7 +650,7 @@ function renderTacticalCharts() {
         labels: sortedPrd.map(item => item[0]),
         data: sortedPrd.map(item => item[1]),
         datasetLabel: '現有 SV',
-        colors: '#38bdf8',
+        colors: AppChart.tokens.palette[1],
         isHorizontal: true,
         unit: 'SV',
         yStepInteger: true
@@ -628,13 +669,13 @@ function renderTacticalCharts() {
                 {
                     label: '自由可用現貨',
                     data: availData.length ? availData : [0],
-                    backgroundColor: '#10b981',
+                    backgroundColor: AppChart.tokens.palette[2],
                     borderRadius: 4
                 },
                 {
                     label: '代領預扣鎖定',
                     data: reservedData.length ? reservedData : [0],
-                    backgroundColor: '#f59e0b',
+                    backgroundColor: AppChart.tokens.palette[3],
                     borderRadius: 4
                 }
             ]
@@ -688,7 +729,7 @@ function renderTacticalCharts() {
         labels: sortedMonths.length ? sortedMonths : ['無到期資料'],
         data: sortedMonths.length ? sortedMonths.map(m => monthTotals[m]) : [0],
         datasetLabel: '到期盒數',
-        colors: '#f43f5e',
+        colors: AppChart.tokens.palette[4],
         isHorizontal: false,
         unit: '盒',
         yStepInteger: true
@@ -707,11 +748,11 @@ function renderTacticalCharts() {
         const isDangerZone = (daysInStock >= 60 && daysToExpiry <= 90) || daysToExpiry <= 30;
         const isWarningZone = daysToExpiry <= 90 && !isDangerZone;
 
-        let pointColor = '#38bdf8'; // 常態：天藍色
+        let pointColor = AppChart.tokens.palette[1]; // 常態：天藍色
         if (isDangerZone) {
-            pointColor = '#f43f5e'; // 高危出清標的：緋紅色
+            pointColor = AppChart.tokens.palette[4]; // 高危出清標的：緋紅色
         } else if (isWarningZone) {
-            pointColor = '#f59e0b'; // 警戒標的：琥珀黃
+            pointColor = AppChart.tokens.palette[3]; // 警戒標的：琥珀黃
         }
 
         return {
@@ -726,7 +767,7 @@ function renderTacticalCharts() {
         datasets: [{
             label: '批號效期分佈',
             data: scatterPoints,
-            color: '#38bdf8'
+            color: AppChart.tokens.palette[1]
         }],
         xTitle: '在庫累積天數',
         yTitle: '距離過期剩餘天數',
@@ -739,7 +780,7 @@ function renderTacticalCharts() {
 // 9. 表單 CRUD 操作 (嚴格依據表 302 欄位順序 0～19 封裝)
 // ==========================================================================
 function openAddStockModal() {
-    $('#modalStockModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增庫存批號');
+    $('#modalStockLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增庫存批號');
     $('#formMode').val('add');
     $('#formStock')[0].reset();
 
@@ -770,7 +811,7 @@ function openEditStockModal(stockId) {
     const s = appState.stocks.find(item => item.id === stockId);
     if (!s) return;
 
-    $('#modalStockModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯庫存批號');
+    $('#modalStockLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯庫存批號');
     $('#formMode').val('edit');
     $('#fieldId').prop('readonly', true).val(s.id);
     $('#fieldBatchNo').val(s.batch_no);
@@ -818,7 +859,7 @@ async function saveStockItem() {
     const isLocked = $('#fieldIsLocked').is(':checked') ? 'Y' : 'N';
     const remarks = $('#fieldRemarks').val().trim();
 
-    if (!id) return AppToast.warning("庫存唯一代碼不可為空！");
+    if (!id) return AppToast.warning("庫存唯一代號不可為空！");
     if (!wh) {
         AppToast.warning("請選擇「存放據點倉儲」！");
         $('#fieldWarehouseId').select2('open');

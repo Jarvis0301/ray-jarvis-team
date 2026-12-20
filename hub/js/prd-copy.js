@@ -429,15 +429,15 @@ function updateHudMetrics(records) {
 }
 
 function renderCardsView(records) {
-    const $container = $('#copyCardsContainer');
+    const $container = $('#containerCopyCards');
     $('#countCards').text(records.length);
 
     if (!records.length) {
         $container.html(`
             <div class="col-12">
                 <div class="glass-panel p-5 text-center text-muted">
-                    <i class="fa-regular fa-folder-open fa-2x mb-2 text-primary opacity-75"></i>
-                    <p class="mb-0">查無符合條件的行銷文案，請嘗試放寬篩選條件或新增文案。</p>
+                    <i class="fa-solid fa-folder-open fa-2x mb-2 text-primary opacity-75"></i>
+                    <p class="mb-0">查無符合條件的行銷文案，請放寬篩選條件或新增文案。</p>
                 </div>
             </div>
         `);
@@ -481,7 +481,7 @@ function renderCardsView(records) {
                     <div class="d-flex align-items-start gap-2 mb-2">
                         <div class="flex-grow-1">
                             <h6 class="fw-bold text-light mb-1">${escapeHtml(item.title)}</h6>
-                            <div class="text-muted small font-monospace">
+                            <div class="text-muted small">
                                 ${escapeHtml(item.copywriting_id)} · 排序 ${item.sort_order}
                             </div>
                         </div>
@@ -493,7 +493,7 @@ function renderCardsView(records) {
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
                         <div class="d-flex align-items-center gap-1">
                             <button type="button" class="btn btn-outline-info btn-sm" onclick="previewCopyInSimulator('${escapeJs(item.copywriting_id)}')" title="預覽">
-                                <i class="fa-solid fa-mobile-screen-button me-1"></i>預覽
+                                <i class="fa-solid fa-mobile-screen me-1"></i>預覽
                             </button>
                             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="複製">
                                 <i class="fa-regular fa-copy me-1"></i>複製
@@ -503,7 +503,7 @@ function renderCardsView(records) {
                             <button type="button" class="btn btn-outline-info btn-sm" onclick="openCopyDetailModal('${escapeJs(item.copywriting_id)}')" title="檢視詳情">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">
@@ -533,7 +533,7 @@ function renderDataTableView(records) {
 
         return {
             sort_order: `<span class="tabular-nums text-muted">${item.sort_order}</span>`,
-            title: `<div class="cell-wrap"><div class="fw-semibold text-light">${escapeHtml(item.title)}</div><div class="small text-muted font-monospace">${escapeHtml(item.copywriting_id)}</div></div>`,
+            title: `<div class="cell-wrap"><div class="fw-semibold text-light">${escapeHtml(item.title)}</div><div class="small text-muted text-key">${escapeHtml(item.copywriting_id)}</div></div>`,
             product: renderProductBadge(item.product_id),
             audience: item.target_audience ? `<span class="badge badge-warning-subtle">${escapeHtml(item.target_audience)}</span>` : '<span class="text-muted small">-</span>',
             copy_type: renderCopyTypeBadge(item.copy_type),
@@ -548,7 +548,7 @@ function renderDataTableView(records) {
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyTextById('${escapeJs(item.copywriting_id)}')" title="複製">
                         <i class="fa-regular fa-copy"></i>
                     </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openCopyModalForEdit('${escapeJs(item.copywriting_id)}')" title="編輯">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCopywriting('${escapeJs(item.copywriting_id)}')" title="刪除文案">
@@ -769,7 +769,7 @@ function openCopyDetailModal(copyId) {
             ${UIBadges.common.boolean(item.is_active, '啟用中', '已停用')}
         </div>
         <h5 class="fw-bold text-light mb-2">${escapeHtml(item.title)}</h5>
-        <div class="text-muted small mb-3 font-monospace">
+        <div class="text-muted small mb-3">
             ${escapeHtml(item.copywriting_id)} ｜ 排序：${item.sort_order} ｜ 異動：${escapeHtml(item.modified_by)} (${escapeHtml(item.modified_at || '-')})
         </div>
         ${complianceAlert}
@@ -832,20 +832,41 @@ async function handleCopyFormSubmit(e) {
         nowStr
     ];
 
+    const updatedCopy = {
+        copywriting_id: copyId,
+        product_id: productId,
+        title,
+        content,
+        image_url: imageUrl,
+        copy_type: copyType,
+        target_audience: audience,
+        sort_order: sortOrder,
+        is_active: isActive,
+        created_by: rowDataArray[9],
+        created_at: rowDataArray[10],
+        modified_by: operator,
+        modified_at: nowStr,
+        compliance
+    };
+
     try {
         if (mode === 'add') {
             await SheetAdapter.createRow(SHEET_NAMES.COPYWRITINGS, copyId, rowDataArray, GAS_DEPLOY_ID.PRD);
+            copywritingList.push(updatedCopy);
             AppToast.success(`已新增行銷文案「${title}」`);
         } else {
             await SheetAdapter.updateRow(SHEET_NAMES.COPYWRITINGS, copyId, rowDataArray, GAS_DEPLOY_ID.PRD);
+            const idx = copywritingList.findIndex(c => c.copywriting_id === copyId);
+            if (idx !== -1) copywritingList[idx] = updatedCopy;
             AppToast.success(`已更新行銷文案「${title}」`);
         }
+        copywritingList.sort((a, b) => a.sort_order - b.sort_order || a.copywriting_id.localeCompare(b.copywriting_id));
 
         const modalEl = document.getElementById('modalCopyForm');
         const modalInst = bootstrap.Modal.getInstance(modalEl);
         if (modalInst) modalInst.hide();
 
-        await fetchGoogleSheetsData();
+        refreshAllViews();
     } catch (err) {
         console.error('儲存行銷文案失敗:', err);
         AppToast.error(err.message || '寫入 Google 試算表失敗，請稍後再試');
@@ -864,9 +885,10 @@ async function deleteCopywriting(copyId) {
 
     try {
         await SheetAdapter.deleteRow(SHEET_NAMES.COPYWRITINGS, copyId, GAS_DEPLOY_ID.PRD);
+        copywritingList = copywritingList.filter(c => c.copywriting_id !== copyId);
         AppToast.success(`已刪除行銷文案「${item.title}」`);
         if (currentPreviewCopyId === copyId) currentPreviewCopyId = null;
-        await fetchGoogleSheetsData();
+        refreshAllViews();
     } catch (err) {
         console.error('刪除行銷文案失敗:', err);
         AppToast.error(err.message || '刪除失敗，請稍後再試');
@@ -921,7 +943,7 @@ function renderProductBadge(productId) {
     }
     const prod = productsList.find(p => p.product_id === productId);
     if (!prod) {
-        return `<span class="badge badge-gray-subtle font-monospace">${escapeHtml(productId)}</span>`;
+        return `<span class="badge badge-gray-subtle">${escapeHtml(productId)}</span>`;
     }
     const flag = prod.region_code === 'MY' ? '🇲🇾' : '🇹🇼';
     return `<span class="badge badge-cyan-subtle">${flag} ${escapeHtml(prod.short_name || prod.name)}</span>`;

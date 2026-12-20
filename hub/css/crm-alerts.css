@@ -113,54 +113,6 @@ body {
     box-shadow: 0 0 16px rgba(139, 92, 246, 0.3);
 }
 
-/* 按鈕系統 */
-.btn-neon-primary {
-    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    font-weight: 500;
-    border-radius: var(--uvaco-radius-pill);
-    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
-    transition: all 0.2s ease;
-}
-
-.btn-neon-primary:hover {
-    background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);
-    color: #ffffff;
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
-    transform: translateY(-2px);
-}
-
-.btn-neon-accent {
-    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    font-weight: 500;
-    border-radius: var(--uvaco-radius-pill);
-    box-shadow: 0 4px 15px rgba(236, 72, 153, 0.35);
-    transition: all 0.2s ease;
-}
-
-.btn-neon-accent:hover {
-    background: linear-gradient(135deg, #f43f5e 0%, #be185d 100%);
-    color: #ffffff;
-    transform: translateY(-2px);
-}
-
-.btn-neon-ghost {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(139, 92, 246, 0.3);
-    color: var(--uvaco-text-sub);
-    border-radius: var(--uvaco-radius-pill);
-    transition: all 0.2s ease;
-}
-
-.btn-neon-ghost:hover {
-    background: rgba(139, 92, 246, 0.2);
-    border-color: var(--uvaco-secondary);
-    color: #ffffff;
-}
-
 /* 耗盡進度條 */
 .depletion-progress {
     height: 6px;

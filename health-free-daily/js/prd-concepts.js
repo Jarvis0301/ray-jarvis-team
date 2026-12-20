@@ -189,7 +189,7 @@ function filterData() {
 function getPlaceholderHtml() {
     return `
         <div class="poster-placeholder">
-            <i class="fa-solid fa-image fs-1 mb-2 opacity-50"></i>
+            <i class="fa-regular fa-image fs-1 mb-2 opacity-50"></i>
             <span class="small opacity-75"><i class="fa-solid fa-leaf me-1"></i>榮祥團隊 專屬海報空間</span>
         </div>
     `;

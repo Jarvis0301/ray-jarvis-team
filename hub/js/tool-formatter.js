@@ -61,9 +61,9 @@ const TextFormatterEngine = {
 
         // 清空畫布
         $('#btnResetEditor').on('click', function() {
-            if (confirm('確定要清空編輯畫布嗎？未儲存的內容將會遺失。')) {
+            AppDialog.confirm('確定要清空編輯畫布嗎？未儲存的內容將會遺失。', function () {
                 $('#txtEditor').val('').trigger('input');
-            }
+            });
         });
 
         // 一鍵追加免責聲明
@@ -79,13 +79,13 @@ const TextFormatterEngine = {
         $('#btnCopyResult').on('click', function() {
             const text = $('#txtEditor').val();
             if (!text.trim()) {
-                alert('編輯區目前為空，無法複製！');
+                AppToast.error('編輯區目前為空，無法複製！');
                 return;
             }
             navigator.clipboard.writeText(text).then(function() {
                 self.showToast();
             }).catch(function(err) {
-                alert('複製失敗，請手動複製！');
+                AppToast.error('複製失敗，請手動複製！');
             });
         });
 
@@ -248,6 +248,6 @@ const TextFormatterEngine = {
 };
 
 // 頁面載入完成啟動
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     TextFormatterEngine.init();
 });

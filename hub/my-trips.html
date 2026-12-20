@@ -114,7 +114,7 @@
 
                     <div class="col-6 col-md-4 col-xl-2">
                         <label class="form-label fw-bold mb-1" for="filterYear">
-                            <i class="fa-solid fa-calendar text-info me-1"></i>出發年份
+                            <i class="fa-regular fa-calendar text-info me-1"></i>出發年份
                         </label>
                         <select class="form-select form-select-sm" id="filterYear">
                             <option value="ALL">全部年份</option>
@@ -160,7 +160,7 @@
                                 <th>市場 / 城市</th>
                                 <th>出發～返台</th>
                                 <th>狀態</th>
-                                <th>預算 (TWD / MYR)</th>
+                                <th class="text-end">預算 (TWD / MYR)</th>
                                 <th>出差人員</th>
                                 <th>子模組直達</th>
                                 <th>操作</th>
@@ -193,14 +193,14 @@
                             <input type="hidden" id="fieldCreatedAt" value="">
 
                             <!-- 區塊 1：基本識別與排程日期 -->
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldTripId">專案 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldTripId" placeholder="系統自動產生 (TRP-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldTripId" placeholder="系統自動產生 (TRP-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldTripCode">專案代號 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldTripCode" placeholder="如：MY-202612-KL" required>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldTripCode" placeholder="如：MY-202612-KL" required>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldStatus">任務狀態 <span class="text-danger">*</span></label>
@@ -218,7 +218,7 @@
                                     <input type="text" class="form-control form-control-sm" id="fieldTripName" placeholder="如：2026年12月吉隆坡市場開拓" required>
                                 </div>
                                 <div class="col-6 col-md-3">
-                                    <label class="form-label" for="fieldCountryCode">目的地國家代碼</label>
+                                    <label class="form-label" for="fieldCountryCode">目的地國家代號</label>
                                     <select class="form-select form-select-sm" id="fieldCountryCode">
                                         <option value="MY">MY (馬來西亞)</option>
                                         <option value="SG">SG (新加坡)</option>
@@ -245,18 +245,18 @@
                             </div>
 
                             <!-- 區塊 2：預算、匯率與目標 -->
-                            <div class="row g-2 mb-3 pt-2 border-top border-secondary border-opacity-25">
+                            <div class="row g-2 mb-2 pt-2 border-top border-secondary border-opacity-25">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldBudgetTwd">總預算金額（新台幣 TWD）</label>
-                                    <input type="number" step="1" min="0" class="form-control form-control-sm" id="fieldBudgetTwd" placeholder="0">
+                                    <input type="number" step="1" min="0" inputmode="numeric" class="form-control form-control-sm text-end text-price-total" id="fieldBudgetTwd" placeholder="0">
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldBudgetMyr">總預算金額（馬幣 MYR）</label>
-                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="fieldBudgetMyr" placeholder="0">
+                                    <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control form-control-sm text-end text-price-unit" id="fieldBudgetMyr" placeholder="0">
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldExchangeRate">專案基準折算匯率（1 MYR ≈ X TWD）</label>
-                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="fieldExchangeRate" placeholder="8.00">
+                                    <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control form-control-sm text-end text-rate" id="fieldExchangeRate" placeholder="8.00">
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label" for="fieldObjectives">主要目標與關鍵成果指標</label>
@@ -296,8 +296,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveTrip" onclick="saveTripItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存任務
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveTrip" onclick="saveTripItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存任務
                         </button>
                     </footer>
                 </section>

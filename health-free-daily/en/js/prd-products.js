@@ -357,7 +357,7 @@ function getLaunchStatusBadgeEn(statusCode) {
         case 'ACTIVE':
             return '<span class="badge badge-success"><i class="fa-solid fa-circle-check me-1"></i>On Sale</span>';
         case 'COMING_SOON':
-            return '<span class="badge badge-warning"><i class="fa-solid fa-clock me-1"></i>Coming Soon</span>';
+            return '<span class="badge badge-warning"><i class="fa-regular fa-clock me-1"></i>Coming Soon</span>';
         case 'DISCONTINUED':
             return '<span class="badge badge-danger"><i class="fa-solid fa-ban me-1"></i>Discontinued</span>';
         default:

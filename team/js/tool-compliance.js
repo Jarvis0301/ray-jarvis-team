@@ -3,7 +3,7 @@
  * 榮祥團隊戰情室 - 文案檢查與法規風控中樞邏輯
  * 支援 Google 試算表欄位解耦、雙向即時掃描、一鍵修復與多渠道導出
  */
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
 
     // 1. Google 試算表欄位解耦對映字典 (Field Mapper)
     const COMPLIANCE_FIELD_MAPPER = {
@@ -107,13 +107,13 @@ $(document).ready(function () {
         }
     ];
 
-    let rulesDataTable = null;
+    let dataTableRules = null;
     let currentDetectedIssues = [];
 
     // 3. 初始化詞庫 DataTable
     function initRulesTable() {
-        if (rulesDataTable) {
-            rulesDataTable.destroy();
+        if (dataTableRules) {
+            dataTableRules.destroy();
         }
 
         const tableBody = $('#tableRules tbody');
@@ -140,7 +140,7 @@ $(document).ready(function () {
             `);
         });
 
-        rulesDataTable = $('#tableRules').DataTable({
+        dataTableRules = $('#tableRules').DataTable({
             language: {
                 search: '<i class="fa-solid fa-magnifying-glass me-1"></i>搜尋詞庫：',
                 lengthMenu: "每頁 _MENU_ 筆",
@@ -447,7 +447,7 @@ $(document).ready(function () {
         // 模擬抓取 Google 試算表 CSV 並利用字典解耦欄位
         setTimeout(() => {
             $btn.prop('disabled', false).html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步');
-            alert('已成功與 Google 試算表《sys_compliance_rules》完成欄位解耦同步！');
+            AppToast.success('已成功與 Google 試算表《sys_compliance_rules》完成欄位解耦同步！');
         }, 1200);
     });
 

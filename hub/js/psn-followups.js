@@ -24,19 +24,6 @@ const SHEET_NAMES = {
     PARTNERS: APP_CONFIG.SHEET_NAMES.ORG.PARTNERS
 };
 
-const DEFAULT_TOPICS = [
-    '初識',
-    '初談',
-    '入會',
-    '創說會',
-    '解釋制度',
-    '湊單',
-    '晉級攻略',
-    '課程安排',
-    '日常聊天',
-    '其他'
-];
-
 let followLogsList = [];
 let personMasterList = [];
 let partnerMasterList = [];
@@ -129,8 +116,14 @@ function bindEvents() {
     // 視圖 Tab 切換時重繪 DataTable 與圖表
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const target = $(e.target).attr('data-bs-target');
-        if (target === '#containerTableView' && dataTableFollowups) {
-            dataTableFollowups.columns.adjust().draw(false);
+        if (target === '#containerTableView') {
+            if (!dataTableFollowups) {
+                renderDataTableView(getFilteredFollowLogs());
+            } else {
+                requestAnimationFrame(() => {
+                    dataTableFollowups.columns.adjust().draw(false);
+                });
+            }
         } else if (target === '#containerChartsView') {
             renderChartsView();
         }
@@ -223,8 +216,8 @@ function populateFilterDropdowns() {
         $stageFilter.val(prevStage);
     }
 
-    // 談話主題篩選（預設主題 + 現有資料不重複彙整）
-    const topicSet = new Set(DEFAULT_TOPICS);
+    // 談話主題篩選（純從現有資料動態萃取，對應「一般說明」自由輸入）
+    const topicSet = new Set();
     followLogsList.forEach(item => {
         if (item.topic_type) topicSet.add(item.topic_type);
     });
@@ -359,9 +352,9 @@ function getScheduleBadge(nextDate) {
     if (status === 'NONE') return '<span class="text-muted small">無排程</span>';
     const disp = AppDate.toDisplay(nextDate, '-');
     if (status === 'OVERDUE') {
-        return `<span class="badge badge-danger-subtle font-monospace"><i class="fa-solid fa-triangle-exclamation me-1"></i>逾期 ${escapeHtml(disp)}</span>`;
+        return `<span class="badge badge-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i>逾期 ${escapeHtml(disp)}</span>`;
     }
-    return `<span class="badge badge-warning-subtle font-monospace"><i class="fa-regular fa-clock me-1"></i>${escapeHtml(disp)}</span>`;
+    return `<span class="badge badge-warning-subtle"><i class="fa-regular fa-clock me-1"></i>${escapeHtml(disp)}</span>`;
 }
 
 // ============================================================================
@@ -458,7 +451,9 @@ function renderAllViews() {
     }
 
     renderCardsView(list);
-    renderDataTableView(list);
+    if (dataTableFollowups || $('#containerTableView').hasClass('active')) {
+        renderDataTableView(list);
+    }
     if ($('#containerChartsView').hasClass('active')) {
         renderChartsView(list);
     }
@@ -478,7 +473,7 @@ function renderCardsView(list) {
     if (list.length === 0) {
         $grid.html(`
             <div class="col-12 text-center text-muted py-5">
-                <i class="fa-regular fa-comment-dots fa-2x mb-2 opacity-50"></i>
+                <i class="fa-solid fa-comment-dots fa-2x mb-2 opacity-50"></i>
                 <div>目前沒有符合篩選條件的跟進談話紀錄</div>
             </div>
         `);
@@ -499,7 +494,7 @@ function renderCardsView(list) {
                             ${getStageBadge(item.stage_snapshot)}
                             ${getContactModeBadge(item.contact_mode)}
                         </div>
-                        <span class="small font-monospace text-secondary">${escapeHtml(followDateDisp)}</span>
+                        <span class="small text-secondary">${escapeHtml(followDateDisp)}</span>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
@@ -510,7 +505,7 @@ function renderCardsView(list) {
                     <div class="small text-secondary mb-2">
                         <i class="fa-solid fa-location-dot text-info me-1"></i>${escapeHtml(item.channel_or_location || '未填管道／地點')}
                         <span class="mx-1">·</span>
-                        <span class="font-monospace text-muted">${escapeHtml(item.log_id)}</span>
+                        <span class="text-key text-muted">${escapeHtml(item.log_id)}</span>
                     </div>
 
                     <div class="followup-summary-box mb-2">${escapeHtml(item.summary || '（無談話摘要）')}</div>
@@ -530,14 +525,14 @@ function renderCardsView(list) {
 
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary border-opacity-25">
                         <span class="small text-secondary"><i class="fa-solid fa-user-tie me-1"></i>${escapeHtml(ownerName)}</span>
-                        <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-info" title="檢視詳情" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')">
-                                <i class="fa-solid fa-eye"></i>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')">
+                                <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary" title="編輯" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')">
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" title="刪除" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')">
+                            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -551,12 +546,12 @@ function renderCardsView(list) {
 function renderDataTableView(list) {
     const formatted = list.map(item => ({
         date_id: `
-            <div class="font-monospace text-light">${escapeHtml(AppDate.toDisplay(item.follow_date, '-'))}</div>
-            <div class="small font-monospace text-secondary">${escapeHtml(item.log_id)}</div>
+            <div class="text-light">${escapeHtml(AppDate.toDisplay(item.follow_date, '-'))}</div>
+            <div class="small text-key text-secondary">${escapeHtml(item.log_id)}</div>
         `,
         person: `
             <div class="fw-bold text-white">${escapeHtml(resolvePersonDisplay(item.person_id))}</div>
-            <div class="small font-monospace text-secondary">${escapeHtml(item.person_id)}</div>
+            <div class="small text-key text-secondary">${escapeHtml(item.person_id)}</div>
         `,
         market_stage: `
             <div class="d-flex flex-wrap gap-1">
@@ -581,10 +576,10 @@ function renderDataTableView(list) {
         `,
         owner: `<span class="small text-secondary">${escapeHtml(resolvePartnerDisplay(item.owner_partner_id))}</span>`,
         actions: `
-            <div class="d-flex justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-eye"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-trash-can"></i></button>
+            <div class="d-flex align-items-center justify-content-end gap-1">
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openFollowupDetailModal('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openFollowupModalForEdit('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteFollowupRecord('${escapeHtml(item.log_id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
     }));
@@ -692,7 +687,7 @@ function openFollowupModalForEdit(logId) {
     }
 
     $('#formMode').val('UPDATE');
-    $('#modalFollowupEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-2"></i>編輯跟進談話');
+    $('#modalFollowupEditModalLabel').html('<i class="fa-solid fa-pen text-primary me-2"></i>編輯跟進談話');
 
     $('#formLogId').val(item.log_id);
     $('#formFollowDate').val(normalizeIsoDate(item.follow_date));
@@ -866,7 +861,7 @@ function deleteFollowupRecord(logId) {
 
     const personName = resolvePersonDisplay(item.person_id);
     AppDialog.confirm(
-        `確定要刪除對象【${escapeHtml(personName)}】的跟進談話紀錄（<span class="font-monospace">${escapeHtml(logId)}</span>）嗎？`,
+        `確定要刪除對象【${escapeHtml(personName)}】的跟進談話紀錄（<span>${escapeHtml(logId)}</span>）嗎？`,
         async function () {
             AppLoading.show('<i class="fa-solid fa-spinner fa-spin text-danger me-1"></i>正在刪除跟進紀錄...', '雲端同步處理');
             try {

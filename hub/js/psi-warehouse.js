@@ -24,6 +24,7 @@ let appState = {
 };
 
 let dataTableWarehouse = null;
+let filterDock = null;
 
 // ==========================================================================
 // 3. 生命週期初始化 (對接共用 AppReady)
@@ -95,6 +96,10 @@ function parseWarehouseTable(rows) {
 // 5. 介面事件綁定與視圖渲染
 // ==========================================================================
 function bindUIEvents() {
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDock = UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' });
+    }
+
     $('.filter-pill-btn').on('click', function() {
         $('.filter-pill-btn').removeClass('active');
         $(this).addClass('active');
@@ -102,24 +107,36 @@ function bindUIEvents() {
         refreshView();
     });
 
-    $('#quickSearch').on('input', function() {
+    $('#filterKeyword').on('input', function() {
         appState.searchKeyword = $(this).val().toLowerCase().trim();
         refreshView();
+    });
+
+    $('#btnResetFilters').on('click', function() {
+        appState.currentFilter = 'ALL';
+        appState.searchKeyword = '';
+        $('.filter-pill-btn').removeClass('active');
+        $('.filter-pill-btn[data-filter="ALL"]').addClass('active');
+        $('#filterKeyword').val('');
+        refreshView();
+        if (filterDock) filterDock.refresh();
     });
 
     $('#btnViewGrid').on('click', function() {
         $('#btnViewGrid').addClass('active');
         $('#btnViewTable').removeClass('active');
-        $('#warehouseGridContainer').removeClass('d-none');
-        $('#warehouseTableContainer').addClass('d-none');
+        $('#containerWarehouseGrid').removeClass('d-none');
+        $('#containerWarehouseTable').addClass('d-none');
     });
 
     $('#btnViewTable').on('click', function() {
         $('#btnViewTable').addClass('active');
         $('#btnViewGrid').removeClass('active');
-        $('#warehouseGridContainer').addClass('d-none');
-        $('#warehouseTableContainer').removeClass('d-none');
-        if (dataTableWarehouse) {
+        $('#containerWarehouseGrid').addClass('d-none');
+        $('#containerWarehouseTable').removeClass('d-none');
+        if (!dataTableWarehouse) {
+            renderWarehouseDataTable(getFilteredList());
+        } else {
             requestAnimationFrame(() => dataTableWarehouse.columns.adjust().draw(false));
         }
     });
@@ -129,7 +146,10 @@ function refreshView() {
     const filtered = getFilteredList();
     renderStats(appState.warehouses);
     renderGridCards(filtered);
-    renderWarehouseDataTable(filtered);
+    if (!$('#containerWarehouseTable').hasClass('d-none') || dataTableWarehouse) {
+        renderWarehouseDataTable(filtered);
+    }
+    if (filterDock) filterDock.refresh();
 }
 
 function getFilteredList() {
@@ -167,7 +187,7 @@ function renderStats(list) {
 }
 
 function renderGridCards(list) {
-    const $container = $('#warehouseGridContainer').empty();
+    const $container = $('#containerWarehouseGrid').empty();
 
     if (list.length === 0) {
         $container.html(`
@@ -201,12 +221,14 @@ function renderGridCards(list) {
                 : '');
 
         const adminControls = `
-            <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯據點">
-                <i class="fa-solid fa-pen"></i>
-            </button>
-            <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteWarehouseItem('${safeId}')" title="刪除據點">
-                <i class="fa-solid fa-trash-can"></i>
-            </button>
+            <div class="d-flex align-items-center justify-content-end gap-1">
+                <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯據點">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn btn-outline-danger btn-sm py-1 px-2" onclick="deleteWarehouseItem('${safeId}')" title="刪除據點">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
         `;
         
         const address = w.address
@@ -257,7 +279,7 @@ function renderGridCards(list) {
                             </div>
 
                             <div class="small text-secondary mb-2">
-                                <i class="fa-solid fa-clock me-1"></i>時間：${operatingHours}
+                                <i class="fa-regular fa-clock me-1"></i>時間：${operatingHours}
                             </div>
 
                             ${remarksHtml}
@@ -308,7 +330,7 @@ function renderWarehouseDataTable(list) {
                 { data: 'phone_address', width: '320px' },
                 { data: 'hours', width: '200px' },
                 { data: 'status', className: 'text-center', width: '95px' },
-                { data: 'actions', className: 'text-center', width: '110px', orderable: false }
+                { data: 'actions', className: 'text-end', width: '110px', orderable: false }
             ]
         });
     }
@@ -326,7 +348,7 @@ function formatTableRow(w) {
     const safeId = escapeHtml(w.id);
     const actionButtons = `
         <div class="d-flex align-items-center justify-content-end gap-1">
-            <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openEditModal('${safeId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
             <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteWarehouseItem('${safeId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
         </div>
     `;
@@ -358,7 +380,7 @@ function formatTableRow(w) {
 // 6. Modal 表單操作 (嚴格依據表 301 欄位物理順序寫入)
 // ==========================================================================
 function openAddWarehouseModal() {
-    $('#modalWarehouseModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增據點倉儲');
+    $('#modalWarehouseLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增據點倉儲');
     $('#formMode').val('add');
     $('#formWarehouse')[0].reset();
     $('#fieldId').prop('readonly', false).val('');
@@ -375,7 +397,7 @@ function openEditModal(warehouseId) {
     const w = appState.warehouses.find(item => item.id === warehouseId);
     if (!w) return;
 
-    $('#modalWarehouseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯據點倉儲');
+    $('#modalWarehouseLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯據點倉儲');
     $('#formMode').val('edit');
     $('#fieldId').prop('readonly', true).val(w.id);
     $('#fieldName').val(w.warehouse_name);
@@ -403,7 +425,7 @@ async function saveWarehouseItem() {
 
     // AppToast 欄位檢核與自動聚焦
     if (!id) {
-        AppToast.warning("請輸入「據點唯一代碼」！");
+        AppToast.warning("請輸入「據點唯一代號」！");
         $('#fieldId').focus();
         return;
     }

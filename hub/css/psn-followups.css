@@ -58,3 +58,8 @@
     position: relative;
     height: 260px;
 }
+
+/* 跟進清冊表格：固定總最小寬度（配合共用 .table-fixed-layout 與 .cell-wrap） */
+#containerTableView table.table-dark-custom {
+    min-width: 1220px;
+}

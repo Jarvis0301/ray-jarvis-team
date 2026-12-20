@@ -106,7 +106,7 @@ async function fetchGoogleSheetsData() {
             fetchGoogleSheetCsv(SPREADSHEET_ID.PRD, SHEET_NAMES.TYPES)
         ]);
 
-        // 0. 解析產品詳細資料 (以商品代碼/基本代碼索引)
+        // 0. 解析產品詳細資料 (以商品代號/基本代號索引)
         appState.details = {};
         (detailsData || []).forEach(row => {
             const id = getVal(row, 0).toUpperCase().trim();

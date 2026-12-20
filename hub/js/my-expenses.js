@@ -95,7 +95,7 @@ function bindUIEvents() {
 function recalcExpenseAmounts() {
     const orig = parseFloat($('#fieldAmountOrig').val()) || 0;
     const rate = parseFloat($('#fieldRate').val()) || 1;
-    const twd = Math.round(orig * rate);
+    const twd = AppCalc.multiply(orig, rate, 2);
     $('#fieldAmountTwd').val(twd);
     recalcSplitAmounts();
 }
@@ -104,9 +104,9 @@ function recalcSplitAmounts() {
     const twd = parseFloat($('#fieldAmountTwd').val()) || 0;
     const rule = $('#fieldSplitRule').val();
     if (rule === '雙人均攤' || rule === '50/50 均分') {
-        const half = Math.round(twd / 2);
-        $('#fieldSplitRay').val(half);
-        $('#fieldSplitJarvis').val(twd - half);
+        const split = AppCalc.split5050(twd, 'RAY');
+        $('#fieldSplitRay').val(split.splitRay);
+        $('#fieldSplitJarvis').val(split.splitJarvis);
     } else if (rule === 'Ray全額' || rule === 'Ray 全額') {
         $('#fieldSplitRay').val(twd);
         $('#fieldSplitJarvis').val(0);
@@ -208,16 +208,6 @@ function populateTripDropdowns() {
     }
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function getFilteredExpenses() {
     return appState.expenses.filter(e => {
         if (appState.tripFilter !== 'ALL' && e.trip_id !== appState.tripFilter) return false;
@@ -236,7 +226,7 @@ function getFilteredExpenses() {
 }
 
 function generateExpenseId(dateStr) {
-    const clean = normalizeDateForInput(dateStr).replace(/-/g, '') || AppDate.toClean8();
+    const clean = AppDate.toClean8(dateStr);
     const prefix = `EXP-${clean}-`;
     const count = appState.expenses.filter(e => e.expense_id && e.expense_id.startsWith(prefix)).length;
     return `${prefix}${String(count + 1).padStart(4, '0')}`;
@@ -252,10 +242,10 @@ function refreshView() {
 }
 
 function renderHudStats(list) {
-    const totalTwd = list.reduce((sum, e) => sum + (e.amount_twd || 0), 0);
-    const totalMyr = list.filter(e => e.currency === 'MYR').reduce((sum, e) => sum + (e.amount_original || 0), 0);
-    const rayTwd = list.reduce((sum, e) => sum + (e.split_ray_twd || 0), 0);
-    const jarvisTwd = list.reduce((sum, e) => sum + (e.split_jarvis_twd || 0), 0);
+    const totalTwd = list.reduce((sum, e) => AppCalc.add(sum, e.amount_twd || 0), 0);
+    const totalMyr = list.filter(e => e.currency === 'MYR').reduce((sum, e) => AppCalc.add(sum, e.amount_original || 0), 0);
+    const rayTwd = list.reduce((sum, e) => AppCalc.add(sum, e.split_ray_twd || 0), 0);
+    const jarvisTwd = list.reduce((sum, e) => AppCalc.add(sum, e.split_jarvis_twd || 0), 0);
     const reconciledCount = list.filter(e => e.is_reconciled === 'Y').length;
 
     $('#hudTotalCount').text(list.length);
@@ -270,7 +260,7 @@ function renderDataTable(list) {
     const formatted = list.map(e => ({
         date: `
             <div class="small">
-                <div class="font-monospace text-white">${escapeHtml(formatDateDisplay(e.expense_date))} ${escapeHtml(e.expense_time || '')}</div>
+                <div class="tabular-nums text-white">${escapeHtml(AppDate.toDisplay(e.expense_date))} ${escapeHtml(e.expense_time || '')}</div>
                 <div class="text-secondary">${escapeHtml(EntityResolver.trip(e.trip_id, appState.trips, 1))}</div>
             </div>
         `,
@@ -281,8 +271,8 @@ function renderDataTable(list) {
                 ${e.memo ? `<div class="small text-secondary">${escapeHtml(e.memo)}</div>` : ''}
             </div>
         `,
-        orig: `<span class="font-monospace text-yellow">${formatCurrency(e.amount_original, e.currency)}</span>`,
-        twd: `<span class="font-monospace fw-bold text-cyan">${formatCurrency(e.amount_twd, 'TWD')}</span>`,
+        orig: `<span class="text-price-unit">${formatCurrency(e.amount_original, e.currency)}</span>`,
+        twd: `<span class="text-price-total">${formatCurrency(e.amount_twd, 'TWD')}</span>`,
         payer: `
             <div class="small">
                 <div class="text-light fw-bold">${escapeHtml(e.payer_name || '-')}</div>
@@ -290,9 +280,9 @@ function renderDataTable(list) {
             </div>
         `,
         split: `
-            <div class="expense-split-pill">
-                <div class="text-info">R: ${formatCurrency(e.split_ray_twd, 'TWD')}</div>
-                <div class="text-accent">J: ${formatCurrency(e.split_jarvis_twd, 'TWD')}</div>
+            <div class="expense-split-pill text-end">
+                <div class="text-cost">R: ${formatCurrency(e.split_ray_twd, 'TWD')}</div>
+                <div class="text-rate">J: ${formatCurrency(e.split_jarvis_twd, 'TWD')}</div>
             </div>
         `,
         reconciled: `
@@ -302,7 +292,7 @@ function renderDataTable(list) {
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditExpenseModal(${escapeHtml(JSON.stringify(e.expense_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEditExpenseModal(${escapeHtml(JSON.stringify(e.expense_id))})"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem(${escapeHtml(JSON.stringify(e.expense_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -324,7 +314,7 @@ function renderDataTable(list) {
                 { data: 'orig', className: 'text-end', width: '110px' },
                 { data: 'twd', className: 'text-end', width: '110px' },
                 { data: 'payer', className: 'text-center', width: '115px' },
-                { data: 'split', width: '140px' },
+                { data: 'split', className: 'text-end', width: '140px' },
                 { data: 'reconciled', className: 'text-center', width: '95px' },
                 { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
@@ -340,7 +330,7 @@ function buildExpenseRowArray(e) {
         e.expense_id,                               // Col 0
         e.trip_id,                                  // Col 1
         e.recon_id,                                 // Col 2
-        formatDateDisplay(e.expense_date) === '-' ? '' : formatDateDisplay(e.expense_date), // Col 3
+        AppDate.toSheet(e.expense_date), // Col 3
         e.expense_time,                             // Col 4
         e.category,                                 // Col 5
         e.description,                              // Col 6
@@ -411,12 +401,12 @@ function openEditExpenseModal(expenseId) {
     const e = appState.expenses.find(item => item.expense_id === expenseId);
     if (!e) return;
 
-    $('#modalExpenseModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯差旅費用');
+    $('#modalExpenseModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯差旅費用');
     $('#formMode').val('edit');
     $('#fieldExpenseId').val(e.expense_id);
     $('#fieldTripId').val(e.trip_id);
     $('#fieldReconId').val(e.recon_id);
-    $('#fieldDate').val(normalizeDateForInput(e.expense_date));
+    $('#fieldDate').val(AppDate.toInput(e.expense_date));
     $('#fieldTime').val(e.expense_time);
     $('#fieldCategory').val(e.category || '餐飲');
     $('#fieldDescription').val(e.description);
@@ -462,7 +452,7 @@ async function saveExpenseItem() {
         expense_id: expenseId,
         trip_id: tripId,
         recon_id: $('#fieldReconId').val().trim(),
-        expense_date: formatDateDisplay(dateVal),
+        expense_date: AppDate.toSheet(dateVal),
         expense_time: $('#fieldTime').val(),
         category: $('#fieldCategory').val() || '餐飲',
         description: desc,

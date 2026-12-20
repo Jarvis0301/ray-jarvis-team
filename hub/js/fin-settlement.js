@@ -102,10 +102,10 @@ const currentDetailDocs = [
     { id: "EXP-08-002", type: "EXPENSE", title: "☁️ 系統雲端主機與簡訊 API 扣款", amount: "NT$ 6,200", status: "Jarvis 代墊", owner: "Jarvis 林承志", icon: "fa-server text-warning" }
 ];
 
-let reconDataTableInstance = null;
+let dataTableRecon = null;
 let waterfallChartInstance = null;
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     renderSettlementDetailCards();
     initDataTable();
     initWaterfallChart();
@@ -123,8 +123,8 @@ $(document).ready(function() {
         $('#btnViewFlow').removeClass('active');
         $('#viewContainerGrid').removeClass('d-none');
         $('#viewContainerFlow').addClass('d-none');
-        if (reconDataTableInstance) {
-            reconDataTableInstance.columns.adjust().responsive.recalc();
+        if (dataTableRecon) {
+            dataTableRecon.columns.adjust().responsive.recalc();
         }
     });
 
@@ -211,7 +211,7 @@ $(document).ready(function() {
             reloadDataTable();
             updateFlowView(newRecon);
             bootstrap.Modal.getInstance($('#modalNewSettlement')[0]).hide();
-            alert(`✅ ${period} 期 50/50 對帳試算完成！\n平帳指示：${direction === 'JARVIS_TO_RAY' ? 'Jarvis 應轉帳給 Ray' : 'Ray 應轉帳給 Jarvis'} NT$ ${settleAmount.toLocaleString()}`);
+            AppDialog.alert(`${period} 期 50/50 對帳試算完成！\n平帳指示：${direction === 'JARVIS_TO_RAY' ? 'Jarvis 應轉帳給 Ray' : 'Ray 應轉帳給 Jarvis'} NT$ ${settleAmount.toLocaleString()}`);
         } else {
             form.reportValidity();
         }
@@ -248,7 +248,7 @@ function renderSettlementDetailCards() {
 
 // 初始化 DataTable.js
 function initDataTable() {
-    reconDataTableInstance = $('#tableRecon').DataTable({
+    dataTableRecon = $('#tableRecon').DataTable({
         data: [],
         columns: [
             { data: 'period_month' },
@@ -283,7 +283,7 @@ function initDataTable() {
 }
 
 function reloadDataTable() {
-    if (!reconDataTableInstance) return;
+    if (!dataTableRecon) return;
 
     const rowsData = reconDatabase.map(item => {
         const statusBadge = item.status === 'RECONCILED'
@@ -311,7 +311,7 @@ function reloadDataTable() {
         };
     });
 
-    reconDataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableRecon.clear().rows.add(rowsData).draw();
 }
 
 function updateFlowView(recon) {
@@ -362,21 +362,21 @@ function initWaterfallChart() {
 }
 
 function triggerExecuteSettlement(period) {
-    if (confirm(`確認執行 ${period} 期 雙領導核心 50/50 平帳核銷作業？\n系統將自動鎖定單據並更新公基金與流水帳簿。`)) {
+    AppDialog.confirm(`確認執行 ${period} 期 雙領導核心 50/50 平帳核銷作業？\n系統將自動鎖定單據並更新公基金與流水帳簿。`, function () {
         const target = reconDatabase.find(r => r.period_month === period);
         if (target) {
             target.status = 'RECONCILED';
             target.status_text = '已完成 50/50 核銷平帳';
             reloadDataTable();
-            alert(`✅ ${period} 期 對帳單 ${target.recon_no} 已成功核銷歸檔！`);
+            AppToast.success(`${period} 期 對帳單 ${target.recon_no} 已成功核銷歸檔！`);
         }
-    }
+    });
 }
 
 function viewReconDetails(reconId) {
-    alert(`調閱對帳單「${reconId}」之雙國匯款水單、差旅發票拍照存根與 50/50 簽署存證...`);
+    AppToast.info(`調閱對帳單「${reconId}」之雙國匯款水單、差旅發票拍照存根與 50/50 簽署存證...`);
 }
 
 function exportReconciliationCsv() {
-    alert("正在生成 雙領導核心 50/50 審計總表 CSV 導出檔...");
+    AppToast.info("正在生成 雙領導核心 50/50 審計總表 CSV 導出檔...");
 }

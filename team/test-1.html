@@ -442,7 +442,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
                     <button type="button" class="btn btn-sm btn-action-glow" id="btnCopySolverOrder">
-                        <i class="fa-solid fa-copy me-1"></i>複製湊單建議至 LINE
+                        <i class="fa-regular fa-copy me-1"></i>複製湊單建議至 LINE
                     </button>
                 </div>
             </div>
@@ -474,7 +474,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
                     <button type="button" class="btn btn-sm btn-success" id="btnCopyOutreach">
-                        <i class="fa-solid fa-paper-plane me-1"></i>分享至 LINE
+                        <i class="fa-brands fa-line me-1"></i>分享至 LINE
                     </button>
                 </div>
             </div>
@@ -662,7 +662,7 @@
                         render: function (data) {
                             const remainingDays = 365 - data;
                             if (remainingDays <= 30) {
-                                return `<span class="badge-cyber badge-danger-glow"><i class="fa-solid fa-clock me-1"></i>剩 ${remainingDays} 天</span>`;
+                                return `<span class="badge-cyber badge-danger-glow"><i class="fa-regular fa-clock me-1"></i>剩 ${remainingDays} 天</span>`;
                             }
                             return `<span class="font-monospace text-muted">${data} 天前進貨</span>`;
                         }

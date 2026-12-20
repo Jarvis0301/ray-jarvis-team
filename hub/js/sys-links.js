@@ -75,7 +75,7 @@ const DynamicLinksApp = (function() {
         }
     ];
 
-    let dataTableInstance = null;
+    let dataTableDynamicLinks = null;
     let previewQrInstance = null;
     let studioQrInstance = null;
 
@@ -159,7 +159,7 @@ const DynamicLinksApp = (function() {
             $('#tableDynamicLinks').DataTable().destroy();
         }
 
-        dataTableInstance = $('#tableDynamicLinks').DataTable({
+        dataTableDynamicLinks = $('#tableDynamicLinks').DataTable({
             data: linksDataset,
             scrollX: true,
             autoWidth: true,
@@ -186,7 +186,7 @@ const DynamicLinksApp = (function() {
                 {
                     data: 'owner_partner_id',
                     render: function(data) {
-                        return `<span class="fw-semibold" style="color: #cbd5e1;"><i class="fa-regular fa-user me-1"></i>${data}</span>`;
+                        return `<span class="fw-semibold" style="color: #cbd5e1;"><i class="fa-solid fa-user me-1"></i>${data}</span>`;
                     }
                 },
                 {
@@ -392,7 +392,7 @@ const DynamicLinksApp = (function() {
         // 通路篩選下拉切換
         $('#filterChannelSelect').on('change', function() {
             const val = $(this).val();
-            dataTableInstance.column(2).search(val).draw();
+            dataTableDynamicLinks.column(2).search(val).draw();
         });
 
         // QR 顏色自訂即時重繪
@@ -461,6 +461,6 @@ const DynamicLinksApp = (function() {
 })();
 
 // DOM 就緒後啟動連結管理中樞
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     DynamicLinksApp.init();
 });

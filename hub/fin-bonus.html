@@ -355,7 +355,7 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formNewPayoutSlip">
+                    <form id="formNewPayoutSlip" novalidate>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
                                 <label class="form-label small text-muted">水單編號 (Payout No) <span class="text-danger">*</span></label>
@@ -378,7 +378,7 @@
                                 </select>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small text-muted">市場代碼 (Country) <span class="text-danger">*</span></label>
+                                <label class="form-label small text-muted">市場代號 (Country) <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm" id="formCountryCode" required>
                                     <option value="TW" selected>🇹🇼 TW (台灣市場 / TWD)</option>
                                     <option value="MY">🇲🇾 MY (馬來西亞市場 / MYR)</option>
@@ -536,7 +536,7 @@
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-muted" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
-                        <button type="button" class="btn btn-sm btn-outline-success" onclick="alert('水單影像檔下載中...')"><i class="fa-solid fa-download me-1"></i>下載官方原始水單</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="AppToast.info('水單影像檔下載中...')"><i class="fa-solid fa-download me-1"></i>下載官方原始水單</button>
                     </div>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 // team/js/tool-qualification.js
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
 
     // 1. Google 試算表欄位解耦對映設定 (Decoupled Schema Adapter)
     const FieldMapping = {
@@ -66,7 +66,7 @@ $(document).ready(function () {
         if (newGap === 0) {
             $('#txtGapSv').parent().removeClass('badge-warning-glow').addClass('badge-cyber-blue').html('<i class="fa-solid fa-check-double me-1"></i>恭喜已達成 12,000 SV 滿額！');
         } else {
-            $('#txtGapSv').parent().removeClass('badge-cyber-blue').addClass('badge-warning-glow').html('<i class="fa-solid fa-triangle-exclamation me-1"></i>距 12,000 SV 滿額差：<span class="fw-bold font-monospace">' + newGap.toLocaleString() + '</span> SV');
+            $('#txtGapSv').parent().removeClass('badge-cyber-blue').addClass('badge-warning-glow').html('<i class="fa-solid fa-triangle-exclamation me-1"></i>距 12,000 SV 滿額差：<span class="fw-bold">' + newGap.toLocaleString() + '</span> SV');
         }
     }
 

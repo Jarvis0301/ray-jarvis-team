@@ -133,7 +133,7 @@ let fundsDatabase = [
     }
 ];
 
-let fundsDataTableInstance = null;
+let dataTableOperatingFunds = null;
 let allocationChartInstance = null;
 
 /**
@@ -206,7 +206,7 @@ function initAllocationChart(balance) {
  * =========================================================================
  */
 function initFundsDataTable() {
-    fundsDataTableInstance = $("#tableOperatingFunds").DataTable({
+    dataTableOperatingFunds = $("#tableOperatingFunds").DataTable({
         data: [],
         autoWidth: false,
         columns: [
@@ -243,7 +243,7 @@ function initFundsDataTable() {
 }
 
 function reloadFundsDataTable() {
-    if (!fundsDataTableInstance) return;
+    if (!dataTableOperatingFunds) return;
 
     const rowsData = fundsDatabase.map(item => {
         const typeBadge = getChangeTypeBadge(item.change_type);
@@ -282,7 +282,7 @@ function reloadFundsDataTable() {
         };
     });
 
-    fundsDataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableOperatingFunds.clear().rows.add(rowsData).draw();
 }
 
 function getChangeTypeBadge(type) {
@@ -307,7 +307,7 @@ function getChangeTypeBadge(type) {
  * 5. 事件監聽器與業務互動
  * =========================================================================
  */
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     const metrics = calculateFundMetrics();
     initAllocationChart(metrics.currentBalance);
     initFundsDataTable();
@@ -318,9 +318,9 @@ $(document).ready(function() {
         $(this).addClass("active");
         const type = $(this).data("type");
         if (type === "ALL") {
-            fundsDataTableInstance.column(2).search("").draw();
+            dataTableOperatingFunds.column(2).search("").draw();
         } else {
-            fundsDataTableInstance.column(2).search(type).draw();
+            dataTableOperatingFunds.column(2).search(type).draw();
         }
     });
 
@@ -400,7 +400,7 @@ $(document).ready(function() {
 
             bootstrap.Modal.getInstance($("#modalNewFundLog")[0]).hide();
             form.reset();
-            alert(`✅ 公款異動單「${logNo}」已成功寫入！\n異動後最新結餘：NT$ ${newBalance.toLocaleString()}`);
+            AppDialog.alert(`公款異動單「${logNo}」已成功寫入！\n異動後最新結餘：NT$ ${newBalance.toLocaleString()}`);
         } else {
             form.reportValidity();
         }
@@ -420,10 +420,10 @@ $(document).ready(function() {
 function viewFundDetail(logNo) {
     const item = fundsDatabase.find(f => f.fund_log_no === logNo);
     if (item) {
-        alert(`【公款異動詳情】\n單號：${item.fund_log_no}\n類型：${item.change_type}\n金額：NT$ ${item.amount.toLocaleString()}\n結餘：NT$ ${item.balance_after.toLocaleString()}\n事由：${item.purpose_desc}\n經辦：${item.operator_name}\n備註：${item.notes}`);
+        AppDialog.alert(`【公款異動詳情】\n單號：${item.fund_log_no}\n類型：${item.change_type}\n金額：NT$ ${item.amount.toLocaleString()}\n結餘：NT$ ${item.balance_after.toLocaleString()}\n事由：${item.purpose_desc}\n經辦：${item.operator_name}\n備註：${item.notes}`);
     }
 }
 
 function exportFundsCsv() {
-    alert("正在生成 fin_operating_funds 公共儲備基金 CSV 審計匯出檔...");
+    AppToast.info("正在生成 fin_operating_funds 公共儲備基金 CSV 審計匯出檔...");
 }

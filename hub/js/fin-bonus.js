@@ -153,7 +153,7 @@ let bonusDatabase = [
     }
 ];
 
-let bonusDataTableInstance = null;
+let dataTableBonus = null;
 let bonusComponentChartInstance = null;
 let taxDeductionChartInstance = null;
 
@@ -245,7 +245,7 @@ function initBonusCharts(stats) {
  * =========================================================================
  */
 function initBonusDataTable() {
-    bonusDataTableInstance = $("#tableBonus").DataTable({
+    dataTableBonus = $("#tableBonus").DataTable({
         data: [],
         columns: [
             { data: 'payout_no' },
@@ -284,7 +284,7 @@ function initBonusDataTable() {
 }
 
 function reloadBonusDataTable() {
-    if (!bonusDataTableInstance) return;
+    if (!dataTableBonus) return;
 
     const rowsData = bonusDatabase.map(item => {
         const partnerBadge = item.partner_id === "RAY"
@@ -299,12 +299,12 @@ function reloadBonusDataTable() {
             ? '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>吻合</span>'
             : item.statement_status === "DISCREPANCY"
             ? '<span class="badge bg-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>異常</span>'
-            : '<span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i>待核</span>';
+            : '<span class="badge bg-warning text-dark"><i class="fa-regular fa-clock me-1"></i>待核</span>';
 
         const actions = `
             <div class="d-flex align-items-center justify-content-end gap-1">
                 <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="previewStatementSlip('${item.payout_no}')" title="檢驗水單"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deletePayoutSlip(${item.payout_id})" title="刪除"><i class="fa-solid fa-trash"></i></button>
+                <button class="btn btn-sm btn-neon-ghost py-1 px-2 text-danger" onclick="deletePayoutSlip(${item.payout_id})" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `;
 
@@ -326,7 +326,7 @@ function reloadBonusDataTable() {
         };
     });
 
-    bonusDataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableBonus.clear().rows.add(rowsData).draw();
 }
 
 /**
@@ -334,7 +334,7 @@ function reloadBonusDataTable() {
  * 5. 互動綁定與事件監聽 (Event Handlers)
  * =========================================================================
  */
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     const stats = calculateBonusStats();
     initBonusCharts(stats);
     initBonusDataTable();
@@ -345,9 +345,9 @@ $(document).ready(function() {
         $(this).addClass("active");
         const country = $(this).data("country");
         if (country === "ALL") {
-            bonusDataTableInstance.column(3).search("").draw();
+            dataTableBonus.column(3).search("").draw();
         } else {
-            bonusDataTableInstance.column(3).search(country).draw();
+            dataTableBonus.column(3).search(country).draw();
         }
     });
 
@@ -466,7 +466,7 @@ $(document).ready(function() {
 
             bootstrap.Modal.getInstance($("#modalNewPayoutSlip")[0]).hide();
             form.reset();
-            alert(`✅ 官方撥款水單「${payoutNo}」已成功登錄！\n折合台幣實收：NT$ ${netTwd.toLocaleString()}`);
+            AppDialog.alert(`官方撥款水單「${payoutNo}」已成功登錄！\n折合台幣實收：NT$ ${netTwd.toLocaleString()}`);
         } else {
             form.reportValidity();
         }
@@ -485,14 +485,14 @@ $(document).ready(function() {
     // 一鍵傳送至 H61000 對帳主檔
     $("#btnPushToRecon").on("click", function() {
         const targetMonth = $("#selectCalcMonth").val();
-        if (confirm(`確認將 ${targetMonth} 期雙國實收獎金資料匯總並推播至 H61000 創始人 50/50 對拆模組？`)) {
-            alert(`✅ 已成功將 ${targetMonth} 期雙國水單折合台幣實收總額 (NT$ 336,680) 寫入 fin_reconciliations 對帳主檔！`);
-        }
+        AppDialog.confirm(`確認將 ${targetMonth} 期雙國實收獎金資料匯總並推播至 H61000 創始人 50/50 對拆模組？`, function () {
+            AppToast.success(`已成功將 ${targetMonth} 期雙國水單折合台幣實收總額 (NT$ 336,680) 寫入 fin_reconciliations 對帳主檔！`);
+        });
     });
 
     // 批次核驗水單
     $("#btnBatchVerifySlips").on("click", function() {
-        alert("✅ 已完成批次官方撥款水單稽核：4 筆水單皆與銀行實收流水 100% 勾稽吻合！");
+        AppToast.success("已完成批次官方撥款水單稽核：4 筆水單皆與銀行實收流水 100% 勾稽吻合！");
     });
 });
 
@@ -520,14 +520,14 @@ function previewStatementSlip(payoutNo) {
 }
 
 function deletePayoutSlip(payoutId) {
-    if (confirm(`確定刪除此筆撥款水單 (ID：${payoutId})？`)) {
+    AppDialog.confirm(`確定刪除此筆撥款水單 (ID：${payoutId})？`, function () {
         bonusDatabase = bonusDatabase.filter(b => b.payout_id !== payoutId);
         const updatedStats = calculateBonusStats();
         initBonusCharts(updatedStats);
         reloadBonusDataTable();
-    }
+    });
 }
 
 function exportBonusCsv() {
-    alert("正在生成 fin_bonus_payouts 官方獎金水單與稅費扣繳 CSV 審計匯出檔...");
+    AppToast.info("正在生成 fin_bonus_payouts 官方獎金水單與稅費扣繳 CSV 審計匯出檔...");
 }

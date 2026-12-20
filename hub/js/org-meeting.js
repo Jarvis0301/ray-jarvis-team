@@ -547,7 +547,7 @@ function renderTimelineView(records) {
     $('#timelineCountBadge').text(`${records.length} 場`);
 
     if (records.length === 0) {
-        $container.html('<div class="text-muted text-center py-5 small"><i class="fa-regular fa-folder-open fs-4 d-block mb-2"></i>目前篩選條件下無符合的會議紀錄</div>');
+        $container.html('<div class="text-muted text-center py-5 small"><i class="fa-solid fa-folder-open fs-4 d-block mb-2"></i>目前篩選條件下無符合的會議紀錄</div>');
         return;
     }
 
@@ -628,8 +628,8 @@ function buildMeetingDetailHtml(rec, showWorkspaceActions) {
     const topButtons = showWorkspaceActions
         ? `
             <div class="d-flex gap-2 align-items-center">
-                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="openMeetingModalForEdit('${escapeHtml(rec.meeting_id)}')">
-                    <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openMeetingModalForEdit('${escapeHtml(rec.meeting_id)}')">
+                    <i class="fa-solid fa-pen me-1"></i>編輯
                 </button>
                 <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="deleteMeetingRecord('${escapeHtml(rec.meeting_id)}')">
                     <i class="fa-solid fa-trash-can me-1"></i>刪除
@@ -786,8 +786,8 @@ function renderDataTableView(records) {
                         <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openMeetingDetailModal('${escapeHtml(id)}')">
                             <i class="fa-solid fa-eye"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(id)}')">
-                            <i class="fa-solid fa-pen-to-square"></i>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openMeetingModalForEdit('${escapeHtml(id)}')">
+                            <i class="fa-solid fa-pen"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteMeetingRecord('${escapeHtml(id)}')">
                             <i class="fa-solid fa-trash-can"></i>
@@ -972,7 +972,7 @@ function openMeetingModalForEdit(meetingId) {
 
     $('#formMode').val('edit');
     $('#formMeetingId').val(rec.meeting_id);
-    $('#modalMeetingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯會議紀錄 - ${escapeHtml(rec.meeting_no || rec.meeting_id)}`);
+    $('#modalMeetingFormModalLabel').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯會議紀錄 - ${escapeHtml(rec.meeting_no || rec.meeting_id)}`);
     $('#formMeetingNo').val(rec.meeting_no);
     $('#formMeetingType').val(rec.meeting_type);
     $('#formMeetingStatus').val(rec.meeting_status || '已完成');

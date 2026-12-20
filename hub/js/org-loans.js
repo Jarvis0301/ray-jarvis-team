@@ -92,10 +92,10 @@ let mockLoansData = [
     }
 ];
 
-let dataTableInstance = null;
+let dataTableLoans = null;
 let loanPurposeChartInstance = null;
 
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     initSimulator();
     initChart();
     initDataTable(mockLoansData);
@@ -151,7 +151,7 @@ function initChart() {
 
 // 3. 初始化 DataTable
 function initDataTable(dataset) {
-    dataTableInstance = $('#tableLoans').DataTable({
+    dataTableLoans = $('#tableLoans').DataTable({
         data: dataset,
         scrollX: true,
         autoWidth: true,
@@ -234,7 +234,7 @@ function initDataTable(dataset) {
                 data: 'loan_status',
                 render: function (data) {
                     if (data === 'OPEN') {
-                        return `<span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-25"><i class="fa-solid fa-clock me-1"></i>待還款</span>`;
+                        return `<span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-25"><i class="fa-regular fa-clock me-1"></i>待還款</span>`;
                     } else if (data === 'SETTLED') {
                         return `<span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25"><i class="fa-solid fa-check me-1"></i>已結清</span>`;
                     }
@@ -267,36 +267,36 @@ function bindEvents() {
         $(this).addClass('active');
         const status = $(this).data('filter-status');
         if (status === 'ALL') {
-            dataTableInstance.column(9).search('').draw();
+            dataTableLoans.column(9).search('').draw();
         } else if (status === 'OPEN') {
-            dataTableInstance.column(9).search('待還款').draw();
+            dataTableLoans.column(9).search('待還款').draw();
         } else if (status === 'SETTLED') {
-            dataTableInstance.column(9).search('已結清').draw();
+            dataTableLoans.column(9).search('已結清').draw();
         }
     });
 
     // 單筆沖銷處理
     $('#tableLoans').on('click', '.btn-action-settle', function () {
         const loanId = $(this).data('id');
-        if (confirm(`確認對工單 ${loanId} 執行發薪日獎金沖銷抵扣？`)) {
+        AppDialog.confirm(`確認對工單 ${loanId} 執行發薪日獎金沖銷抵扣？`, function () {
             const rowData = mockLoansData.find(item => item.loan_id === loanId);
             if (rowData) {
                 rowData.loan_status = 'SETTLED';
-                dataTableInstance.clear().rows.add(mockLoansData).draw();
-                alert(`工單 ${loanId} 已成功沖銷，次月發薪實收已扣除！`);
+                dataTableLoans.clear().rows.add(mockLoansData).draw();
+                AppToast.success(`工單 ${loanId} 已成功沖銷，次月發薪實收已扣除！`);
             }
-        }
+        });
     });
 
     // 批次沖銷
     $('#btnBatchReconcile').on('click', function () {
-        if (confirm('是否對所有待還款 (OPEN) 且已到期之借點工單執行發薪日自動對沖？')) {
+        AppDialog.confirm('是否對所有待還款 (OPEN) 且已到期之借點工單執行發薪日自動對沖？', function () {
             mockLoansData.forEach(item => {
                 if (item.loan_status === 'OPEN') item.loan_status = 'SETTLED';
             });
-            dataTableInstance.clear().rows.add(mockLoansData).draw();
-            alert('已完成當期所有借點工單之發薪日獎金自動沖銷！');
-        }
+            dataTableLoans.clear().rows.add(mockLoansData).draw();
+            AppToast.success('已完成當期所有借點工單之發薪日獎金自動沖銷！');
+        });
     });
 
     // 新增借點提交
@@ -304,7 +304,7 @@ function bindEvents() {
         const borrower = $('#modalBorrower').val().trim();
         const sv = parseFloat($('#modalSv').val()) || 0;
         if (!borrower || sv <= 0) {
-            alert('請完整填寫借點人姓名與有效出借 SV！');
+            AppToast.warning('請完整填寫借點人姓名與有效出借 SV！');
             return;
         }
 
@@ -329,13 +329,13 @@ function bindEvents() {
         };
 
         mockLoansData.unshift(newRecord);
-        dataTableInstance.clear().rows.add(mockLoansData).draw();
+        dataTableLoans.clear().rows.add(mockLoansData).draw();
         
         const modalEl = document.getElementById('modalNewLoan');
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal.hide();
         $('#formCreateLoan')[0].reset();
-        alert(`轉點工單 ${newId} 已建立，已預約於 ${newRecord.due_date} 發薪日自動沖銷！`);
+        AppToast.success(`轉點工單 ${newId} 已建立，已預約於 ${newRecord.due_date} 發薪日自動沖銷！`);
     });
 
     // 試算表 Google GViz / PapaParse 解耦同步示範

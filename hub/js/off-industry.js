@@ -33,7 +33,7 @@ const IndustryEngine = (function() {
     let currentDataset = [];
     let revenueChartInstance = null;
     let productChartInstance = null;
-    let dataTableInstance = null;
+    let dataTableIndustry = null;
 
     // 初始化入口
     function init() {
@@ -75,7 +75,7 @@ const IndustryEngine = (function() {
     function loadDataset(data) {
         currentDataset = data.map(normalizeRow);
         updateKPICards();
-        if (dataTableInstance) {
+        if (dataTableIndustry) {
             reloadDataTable();
         }
         if (revenueChartInstance) {
@@ -143,7 +143,7 @@ const IndustryEngine = (function() {
     function initDataTable() {
         renderTableRows(currentDataset);
 
-        dataTableInstance = $('#tableIndustry').DataTable({
+        dataTableIndustry = $('#tableIndustry').DataTable({
             scrollX: true,
             autoWidth: true,
             responsive: false,
@@ -193,7 +193,7 @@ const IndustryEngine = (function() {
 
     // 重新載入表格
     function reloadDataTable() {
-        dataTableInstance.clear().destroy();
+        dataTableIndustry.clear().destroy();
         initDataTable();
     }
 
@@ -205,7 +205,7 @@ const IndustryEngine = (function() {
             const toast = new bootstrap.Toast(toastElem);
             toast.show();
         }).catch(err => {
-            alert('複製失敗，請手動選取文字複製。');
+            AppToast.error('複製失敗，請手動選取文字複製。');
         });
     }
 
@@ -252,6 +252,6 @@ const IndustryEngine = (function() {
 })();
 
 // DOM 載入後執行
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     IndustryEngine.init();
 });

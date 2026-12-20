@@ -87,14 +87,14 @@ let legalDataset = [
 
 let currentFilteredList = [...legalDataset];
 let selectedCategory = 'ALL';
-let dataTableInstance = null;
+let dataTableLegalAudit = null;
 
 /**
  * =========================================================================
  * 3. 頁面初始化
  * =========================================================================
  */
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     updateMetricCards();
     renderCardGrid(currentFilteredList);
     renderDataTable();
@@ -178,7 +178,7 @@ function renderCardGrid(items) {
                         <h5 class="fw-bold text-white mb-2" style="font-size: 1.05rem; line-height: 1.45;">
                             ${item.rep_title}
                         </h5>
-                        <div class="text-muted small mb-3 font-monospace">
+                        <div class="text-muted small mb-3">
                             <i class="fa-solid fa-hashtag" style="color: var(--core-secondary);"></i>&nbsp; ${item.rep_no}
                         </div>
                         <div class="cert-summary-box mb-3">
@@ -186,8 +186,8 @@ function renderCardGrid(items) {
                         </div>
                     </div>
                     <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                        <div class="text-muted small font-monospace">
-                            <i class="fa-regular fa-calendar-check"></i>&nbsp; ${item.rep_date}
+                        <div class="text-muted small">
+                            <i class="fa-solid fa-calendar-check"></i>&nbsp; ${item.rep_date}
                         </div>
                         <button class="btn btn-sm btn-outline-info d-inline-flex align-items-center" onclick="showPdfDrawer('${item.rep_title}', '${item.rep_no}', '${item.rep_pdf}')">
                             <i class="fa-solid fa-eye"></i>&nbsp; 檢閱公文
@@ -217,13 +217,13 @@ function renderDataTable() {
         $tbody.append(`
             <tr>
                 <td>
-                    <div class="fw-bold text-white font-monospace">${item.rep_no}</div>
+                    <div class="fw-bold text-white text-key">${item.rep_no}</div>
                     <small class="text-muted">${item.rep_id}</small>
                 </td>
                 <td>${renderCategoryBadge(item.rep_cat)}</td>
                 <td><span class="cert-authority-seal">${item.rep_gov}</span></td>
                 <td class="fw-semibold text-white"><div class="cell-wrap">${item.rep_title}</div></td>
-                <td class="font-monospace">${item.rep_date}</td>
+                <td>${item.rep_date}</td>
                 <td>${renderStatusBadge(item.rep_status)}</td>
                 <td><div class="cell-wrap">${item.rep_summary}</div></td>
                 <td class="text-center">
@@ -235,7 +235,7 @@ function renderDataTable() {
         `);
     });
 
-    dataTableInstance = $('#tableLegalAudit').DataTable({
+    dataTableLegalAudit = $('#tableLegalAudit').DataTable({
         scrollX: true,
         autoWidth: false,
         responsive: false,
@@ -315,8 +315,8 @@ function toggleViewLayout(layout) {
         $('#containerTableView').removeClass('d-none');
         $('#btnModeGrid').removeClass('active');
         $('#btnModeTable').addClass('active');
-        if (dataTableInstance) {
-            dataTableInstance.columns.adjust().responsive.recalc();
+        if (dataTableLegalAudit) {
+            dataTableLegalAudit.columns.adjust().responsive.recalc();
         }
     }
 }
@@ -352,7 +352,7 @@ function submitLegalRecord() {
     const summary = $('#inputSummary').val().trim();
 
     if (!filingNo || !title || !filingDate || !pdfUrl) {
-        alert("請填寫所有標記為必填 (*) 之法規公文欄位！");
+        AppToast.warning("請填寫所有標記為必填 (*) 之法規公文欄位！");
         return;
     }
 
@@ -378,7 +378,7 @@ function submitLegalRecord() {
     modalInstance.hide();
     document.getElementById('formCreateLegal').reset();
 
-    alert("法定報備公文與契約已成功發布並寫入中台快取！");
+    AppToast.success("法定報備公文與契約已成功發布並寫入中台快取！");
 }
 
 /**
@@ -395,6 +395,6 @@ function fetchGoogleSheetGviz() {
         $btn.prop('disabled', false).html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫');
         updateMetricCards();
         applyCombinedFilter();
-        alert("已成功自 Google 試算表同步最新多層次傳銷法定報備公文！");
+        AppToast.success("已成功自 Google 試算表同步最新多層次傳銷法定報備公文！");
     }, 900);
 }

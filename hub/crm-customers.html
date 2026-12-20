@@ -95,7 +95,7 @@
 
                 <!-- 多維度快篩導航塢 -->
                 <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
-                    <div class="collapse d-md-block order-3 order-md-1 mt-3 mt-md-0 mb-md-3" id="filterAdvancedCollapse">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                     <!-- 第 1 組：客戶營運維度 -->
                     <div class="col-6 col-md-4 col-lg-3 col-xl-2">
@@ -220,10 +220,10 @@
                         </div>
                     </div>
 
-                    <div class="order-1 order-md-2">
-                        <div class="row align-items-end g-2 g-md-3">
-                            <div class="col-12 col-md-9">
-                                <label class="form-label d-none d-md-block">關鍵字搜尋</label>
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
                                     <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
@@ -231,7 +231,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-6 d-md-none">
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
@@ -239,7 +239,7 @@
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col-6 col-md-3 d-flex align-items-end">
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
@@ -247,7 +247,7 @@
                         </div>
                     </div>
 
-                    <div class="filter-active-chips order-2 d-md-none mt-2 d-none" id="activeFilterChips"></div>
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
@@ -257,12 +257,12 @@
                     <ul class="nav nav-tabs" id="viewModeTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tabCards" data-bs-toggle="tab" data-bs-target="#containerCardsView" type="button" role="tab">
-                                <i class="fa-solid fa-address-card me-1"></i>客戶卡片
+                                <i class="fa-solid fa-grip me-1"></i>客戶卡片
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="tabTable" data-bs-toggle="tab" data-bs-target="#containerTableView" type="button" role="tab">
-                                <i class="fa-solid fa-list-check me-1"></i>客戶列表
+                                <i class="fa-solid fa-table-list me-1"></i>客戶列表
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -302,7 +302,7 @@
                                             <th>姓名</th>
                                             <th>客戶分類</th>
                                             <th>轉化階段</th>
-                                            <th>來源渠道</th>
+                                            <th>來源管道</th>
                                             <th>轉介人</th>
                                             <th>負責夥伴</th>
                                             <th>現居地區</th>
@@ -334,7 +334,7 @@
                                         <tr>
                                             <th>姓名</th>
                                             <th>原客戶編號</th>
-                                            <th>轉化夥伴代碼</th>
+                                            <th>轉化夥伴代號</th>
                                             <th>轉化型態</th>
                                             <th>正式簽約日</th>
                                             <th>合約序號</th>
@@ -520,7 +520,7 @@
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-3">
                                     <div class="card-chart">
-                                        <h6 class="fw-bold text-white mb-2 small"><i class="fa-solid fa-bullhorn text-success me-1"></i>4. 引流來源渠道</h6>
+                                        <h6 class="fw-bold text-white mb-2 small"><i class="fa-solid fa-bullhorn text-success me-1"></i>4. 引流來源管道</h6>
                                         <div class="card-chart-container"><canvas id="chartSourceChannelSplit"></canvas></div>
                                     </div>
                                 </div>
@@ -568,7 +568,7 @@
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-6">
                                     <div class="card-chart">
-                                        <h6 class="fw-bold text-white mb-2 small"><i class="fa-solid fa-arrow-trend-up text-info me-1"></i>12. 首單成交年份趨勢歷程</h6>
+                                        <h6 class="fw-bold text-white mb-2 small"><i class="fa-solid fa-chart-line text-info me-1"></i>12. 首單成交年份趨勢歷程</h6>
                                         <div class="card-chart-container"><canvas id="chartFirstOrderYearLine"></canvas></div>
                                     </div>
                                 </div>
@@ -600,7 +600,7 @@
                     <header class="modal-header border-bottom border-secondary border-opacity-25 pb-2">
                         <div class="w-100">
                             <div class="d-flex align-items-center justify-content-between mb-3">
-                                <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2" id="modalCustomerModalTitle">
+                                <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2" id="modalCustomerTitle">
                                     <i class="fa-solid fa-id-card-clip text-primary me-1"></i>客戶與自然人檔案編輯
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -608,27 +608,27 @@
 
                             <ul class="nav nav-pills nav-fill form-tabs-mobile-nav flex-nowrap" id="customerEditTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link active text-nowrap" id="tabPerson" data-bs-toggle="tab" data-bs-target="#panePanePerson" type="button" role="tab">
+                                    <button class="nav-link active text-nowrap" id="tabPerson" data-bs-toggle="tab" data-bs-target="#panePerson" type="button" role="tab">
                                         <i class="fa-solid fa-user me-1"></i>1. 個人主檔
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link text-nowrap" id="tabCrm" data-bs-toggle="tab" data-bs-target="#panePaneCrm" type="button" role="tab">
+                                    <button class="nav-link text-nowrap" id="tabCrm" data-bs-toggle="tab" data-bs-target="#paneCrm" type="button" role="tab">
                                         <i class="fa-solid fa-briefcase me-1"></i>2. 客戶主檔
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link text-nowrap" id="tabContacts" data-bs-toggle="tab" data-bs-target="#panePaneContacts" type="button" role="tab">
+                                    <button class="nav-link text-nowrap" id="tabContacts" data-bs-toggle="tab" data-bs-target="#paneContacts" type="button" role="tab">
                                         <i class="fa-solid fa-address-book me-1"></i>3. 通訊管道
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link text-nowrap" id="tabLanguages" data-bs-toggle="tab" data-bs-target="#panePaneLanguages" type="button" role="tab">
+                                    <button class="nav-link text-nowrap" id="tabLanguages" data-bs-toggle="tab" data-bs-target="#paneLanguages" type="button" role="tab">
                                         <i class="fa-solid fa-language me-1"></i>4. 語言矩陣
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <button class="nav-link text-nowrap" id="tabNotes" data-bs-toggle="tab" data-bs-target="#panePaneNotes" type="button" role="tab">
+                                    <button class="nav-link text-nowrap" id="tabNotes" data-bs-toggle="tab" data-bs-target="#paneNotes" type="button" role="tab">
                                         <i class="fa-solid fa-clipboard-list me-1"></i>5. 願景備忘
                                     </button>
                                 </li>
@@ -642,7 +642,7 @@
 
                             <div class="tab-content" id="customerEditTabContent">
                                 <!-- 分頁 1：個人主檔 (自然人唯一真實來源 SSOT) -->
-                                <div class="tab-pane fade show active" id="panePanePerson" role="tabpanel">
+                                <div class="tab-pane fade show active" id="panePerson" role="tabpanel">
                                     <div class="d-flex align-items-center gap-3 mb-4 p-3 bg-black bg-opacity-30 rounded-3 border border-secondary border-opacity-25">
                                         <img src="" id="formPreviewAvatar" class="rounded-circle border border-primary" width="64" height="64" alt="頭像">
                                         <div class="flex-grow-1">
@@ -705,30 +705,25 @@
 
                                     <div class="row g-2 mb-2">
                                         <div class="col-6 col-md-6 col-xl-3">
-                                            <label class="form-label" for="formBirthday">生日</label>
-                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="如：1988 或 1988/06/15" pattern="^\d{4}(\/\d{1,2}\/\d{1,2})?$" title="請輸入西元出生年份（如：1988）或年月日（如：1988/06/15）">
+                                            <label class="form-label d-flex align-items-center justify-content-between" for="formBirthday">
+                                                <span>生日</span>
+                                                <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none" id="btnEstimateBirthYear" title="只知道今年幾歲？點此由歲數換算推估出生年（~YYYY）" style="font-size: 0.75rem;">
+                                                    <i class="fa-solid fa-calculator me-1"></i>歲數換算
+                                                </button>
+                                            </label>
+                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="1988/06/15、~1991、06/15" title="支援：完整日期（1988/06/15）、年月（1988/06）、出生年（1988）、推估年（~1991）、僅月日（06/15 或 --06/15）">
+                                            <div class="input-group input-group-sm mt-1 d-none" id="wrapEstimateBirthYear">
+                                                <input type="number" class="form-control" id="inputEstimateAge" min="0" max="120" placeholder="今年幾歲">
+                                                <button type="button" class="btn btn-outline-info" id="btnApplyEstimateBirthYear" title="換算並填入推估出生年">換算</button>
+                                            </div>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formNationality">國籍</label>
-                                            <select class="form-select form-control-sm" id="formNationality">
-                                                <option value="">請選擇或輸入國籍...</option>
-                                                <option value="中華民國" selected>中華民國</option>
-                                                <option value="馬來西亞">馬來西亞</option>
-                                                <option value="中國">中國</option>
-                                                <option value="新加坡">新加坡</option>
-                                                <option value="其他">其他</option>
-                                            </select>
+                                            <select class="form-select form-select-sm" id="formNationality"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formEthnicity">種族</label>
-                                            <select class="form-select form-control-sm" id="formEthnicity">
-                                                <option value="">請選擇或輸入種族...</option>
-                                                <option value="華人" selected>華人</option>
-                                                <option value="馬來人">馬來人</option>
-                                                <option value="印度人">印度人</option>
-                                                <option value="原住民">原住民</option>
-                                                <option value="其他">其他</option>
-                                            </select>
+                                            <select class="form-select form-select-sm" id="formEthnicity"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formMaritalStatus">婚姻狀態</label>
@@ -809,7 +804,7 @@
                                 </div>
 
                                 <!-- 分頁 2：客戶主檔 (表 501 業務核心) -->
-                                <div class="tab-pane fade" id="panePaneCrm" role="tabpanel">
+                                <div class="tab-pane fade" id="paneCrm" role="tabpanel">
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-md-6 col-xl-4">
                                             <label class="form-label">客戶識別碼 <span class="badge badge-secondary-subtle small">自動生成</span></label>
@@ -843,7 +838,7 @@
 
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-md-6 col-xl-4">
-                                            <label class="form-label">名單引流渠道</label>
+                                            <label class="form-label">名單引流管道</label>
                                             <select class="form-select form-select-sm" id="formSourceChannel">
                                                 <option value="線上陌開" selected>線上陌開</option>
                                                 <option value="線下陌開">線下陌開</option>
@@ -891,7 +886,7 @@
                                 </div>
 
                                 <!-- 分頁 3：通訊資料 (動態表格) -->
-                                <div class="tab-pane fade" id="panePaneContacts" role="tabpanel">
+                                <div class="tab-pane fade" id="paneContacts" role="tabpanel">
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-md-6">
                                             <label class="form-label">主要通訊電話 (含國碼)</label>
@@ -914,7 +909,7 @@
                                 </div>
 
                                 <!-- 分頁 4：語言矩陣 (動態表格) -->
-                                <div class="tab-pane fade" id="panePaneLanguages" role="tabpanel">
+                                <div class="tab-pane fade" id="paneLanguages" role="tabpanel">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="fw-bold text-light small"><i class="fa-solid fa-language text-info me-1"></i>使用語言與溝通程度</span>
                                         <button type="button" class="btn btn-outline-info btn-sm rounded-pill" onclick="addLanguageTableRow()">
@@ -926,7 +921,7 @@
                                 </div>
 
                                 <!-- 分頁 5：願景備忘 -->
-                                <div class="tab-pane fade" id="panePaneNotes" role="tabpanel">
+                                <div class="tab-pane fade" id="paneNotes" role="tabpanel">
                                     <div class="row g-2 mb-2">
                                         <div class="col-12 col-md-3">
                                             <label class="form-label">最高學歷</label>
@@ -1015,15 +1010,15 @@
                     </div>
 
                     <!-- 底部按鈕區 -->
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between p-3">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
                         <span class="text-secondary small d-none d-md-inline-block">
                             <i class="fa-solid fa-circle-info me-1"></i>儲存時將自動同步寫入自然人主檔 (PSN)、客戶主檔 (CRM)、通訊表與語言表
                         </span>
-                        <div class="d-flex gap-2 ms-auto">
-                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
                                 <i class="fa-solid fa-xmark me-1"></i>取消
                             </button>
-                            <button type="submit" form="formCustomer" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnFormSubmit">
+                            <button type="submit" form="formCustomer" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnFormSubmit">
                                 <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                             </button>
                         </div>
@@ -1079,7 +1074,7 @@
                                 <div class="dossier-sub-card h-100">
                                     <div class="dossier-card-header"><i class="fa-solid fa-user-tag text-primary me-1"></i>個人主檔</div>
                                     <div class="d-flex flex-column gap-2">
-                                        <div class="d-flex justify-content-between"><span class="text-secondary">個人代碼 (person_id)</span><span id="viewPersonId" class="text-key">--</span></div>
+                                        <div class="d-flex justify-content-between"><span class="text-secondary">個人代號 (person_id)</span><span id="viewPersonId" class="text-key">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">身份類型 / 使用身份</span><span id="viewIdentityUsage">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">生理性別 / 生日 / 年齡</span><span id="viewGenderBirthdayAge">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">婚姻狀態</span><span id="viewMaritalStatus">--</span></div>
@@ -1103,7 +1098,7 @@
                                         <div class="d-flex justify-content-between"><span class="text-secondary">客戶分類</span><span id="viewInfoCustomerType">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">轉化階段</span><span id="viewInfoPipelineStage">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">運作狀態</span><span id="viewInfoStatus">--</span></div>
-                                        <div class="d-flex justify-content-between"><span class="text-secondary">名單引流渠道</span><span id="viewSourceChannel">--</span></div>
+                                        <div class="d-flex justify-content-between"><span class="text-secondary">名單引流管道</span><span id="viewSourceChannel">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">轉介推薦人</span><span id="viewReferrerId">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">維護負責夥伴</span><span class="text-info fw-bold" id="viewAssignedPartner">--</span></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">首次出貨日</span><span id="viewFirstOrder">--</span></div>
@@ -1215,7 +1210,7 @@
                                 <i class="fa-solid fa-xmark me-1"></i>關閉
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnViewToEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
                     </footer>
@@ -1299,7 +1294,7 @@
                                 <!-- 基礎識別與所屬市場 -->
                                 <div class="row g-2 mb-2">
                                     <div class="col-12 col-md-6 col-xl-3">
-                                        <label class="form-label">夥伴代碼 (partner_id) <span class="badge badge-secondary-subtle small">自動生成</span></label>
+                                        <label class="form-label">夥伴代號 (partner_id) <span class="badge badge-secondary-subtle small">自動生成</span></label>
                                         <input type="text" class="form-control form-control-sm fw-bold" id="convertPartnerId" required readonly placeholder="PTN-0001">
                                     </div>
                                     <div class="col-12 col-md-6 col-xl-3">
@@ -1503,13 +1498,15 @@
                             </article>
                         </form>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSubmitConvert" onclick="saveCustomerConversion()">
-                            <i class="fa-solid fa-check me-1"></i>完成簽約結轉
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnSubmitConvert" onclick="saveCustomerConversion()">
+                                <i class="fa-solid fa-check me-1"></i>完成簽約結轉
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>

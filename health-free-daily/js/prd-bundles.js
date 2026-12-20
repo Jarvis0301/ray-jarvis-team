@@ -227,7 +227,7 @@ function renderBundles() {
                             </div>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-outline-success btn-sm flex-grow-1 rounded-pill" onclick="openPublicBundleDetail('${safeBundleIdJs}')">
-                                    <i class="fa-solid fa-circle-info me-1"></i>查看搭配詳情
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i>查看搭配詳情
                                 </button>
                                 <a href="./ctc-consultation.html?bundle=${escapeHtml(encodeURIComponent(b.bundle_id))}" class="btn btn-success btn-sm flex-grow-1 rounded-pill">
                                     <i class="fa-solid fa-comments me-1"></i>諮詢此方案

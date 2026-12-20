@@ -203,7 +203,7 @@ function renderDataTable(data) {
 
         const rowHtml = `
             <tr>
-                <td><span class="font-monospace fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
+                <td><span class="text-key fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
                 <td><span class="badge ${catCfg.badgeClass}"><i class="fa-solid ${catCfg.icon} me-1"></i>${escapeHtml(item.category)}</span></td>
                 <td>
                     <div class="cell-wrap">
@@ -221,7 +221,7 @@ function renderDataTable(data) {
                             <i class="fa-solid fa-eye"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-light py-1 px-2 btn-edit-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="編輯">
-                            <i class="fa-solid fa-pen-to-square"></i>
+                            <i class="fa-solid fa-pen"></i>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-rule" data-doc-id="${escapeHtml(item.doc_id)}" title="刪除">
                             <i class="fa-solid fa-trash-can"></i>
@@ -398,7 +398,7 @@ function openPreviewDrawer(docId) {
     $('#rulePreviewBody').html(`
         <div class="p-3 mb-3 rounded-3" style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3);">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="font-monospace text-info fw-semibold">${escapeHtml(doc.doc_code)}</span>
+                <span class="text-key text-info fw-semibold">${escapeHtml(doc.doc_code)}</span>
                 <span class="badge badge-info-subtle">${escapeHtml(doc.version)}</span>
             </div>
             <h6 class="text-white fw-bold mb-0">${escapeHtml(doc.title)}</h6>

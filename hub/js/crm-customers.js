@@ -151,6 +151,9 @@ function bindEvents() {
         }
     });
 
+    // 生日多階精度與歲數換算輔助
+    AppDate.bindBirthdayHelper();
+
     // 客戶表單送出監聽
     $('#formCustomer').on('submit', submitCustomerForm);
 
@@ -323,29 +326,19 @@ function populateRegionDropdowns() {
 }
 
 function populateNationalityDropdown(selectedValue = '中華民國') {
-    const defaultNationalities = ['中華民國', '馬來西亞', '新加坡', '中國', '日本', '其他'];
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateNationality({
         target: '#formNationality',
-        data: defaultNationalities,
-        placeholder: '請選擇或輸入國籍...',
+        persons: personMasterList,
         selectedValue: selectedValue,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalCustomerDetail'
     });
 }
 
 function populateEthnicityDropdown(selectedValue = '華人') {
-    const defaultEthnicities = ['華人', '馬來人', '印度人', '原住民', '其他'];
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateEthnicity({
         target: '#formEthnicity',
-        data: defaultEthnicities,
-        placeholder: '請選擇或輸入種族...',
+        persons: personMasterList,
         selectedValue: selectedValue,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalCustomerDetail'
     });
 }
@@ -369,8 +362,7 @@ function setSelect2TagVal(selector, val, defaultVal = '') {
  * 填充頂部快篩的國籍選單 (含預設國籍與現有名單自訂國籍)
  */
 function populateNationalityFilter() {
-    const defaultNationalities = ['中華民國', '馬來西亞', '中國', '新加坡', '日本', '其他'];
-    const natSet = new Set(defaultNationalities);
+    const natSet = new Set(UISelectOptions.person.DEFAULT_NATIONALITIES);
     
     personMasterList.forEach(p => {
         let n = (p.nationality || '').trim();
@@ -817,7 +809,7 @@ function renderCardsView(dataList) {
                             </div>
                             <div class="btn-group btn-group-sm">
                                 <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${safeCustomerId}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                                <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${safeCustomerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -861,7 +853,7 @@ function renderCardsView(dataList) {
                     </div>
 
                     <div class="pt-2 mt-2 border-top border-secondary border-opacity-15 d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="fa-solid fa-clock me-1"></i>最近關懷：${AppDate.toDisplay(c.last_contact_date, '無')}</span>
+                        <span class="text-muted small"><i class="fa-regular fa-clock me-1"></i>最近關懷：${AppDate.toDisplay(c.last_contact_date, '無')}</span>
                     </div>
                 </div>
             </div>
@@ -901,7 +893,7 @@ function formatCustomerTableRow(c) {
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
                 <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openCustomerModalForView('${safeCustomerId}')" title="查看 360° 檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openCustomerModalForEdit('${safeCustomerId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteCustomerRecord('${safeCustomerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -1038,14 +1030,10 @@ function addContactTableRow(contact = {}) {
 
     $container.append($card);
 
-    UISelectOptions.core.render({
+    UISelectOptions.person.populatePlatform({
         target: $card.find('.select2-dynamic-platform'),
-        data: ['LINE', 'WhatsApp', 'Discord', 'WeChat', 'Facebook', 'Instagram', 'Telegram'],
-        placeholder: '平台...',
+        contacts: personContactsList,
         selectedValue: currentPlatform,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalCustomerDetail'
     });
 }
@@ -1105,14 +1093,10 @@ function addLanguageTableRow(lang = {}) {
 
     $container.append($card);
 
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateLanguage({
         target: $card.find('.select2-dynamic-lang'),
-        data: ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '泰文', '印尼文', '越南文'],
-        placeholder: '語言...',
+        languages: personLanguagesList,
         selectedValue: currentLang,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalCustomerDetail'
     });
 }
@@ -1125,7 +1109,7 @@ function openCustomerModalForCreate() {
     populateNationalityDropdown('中華民國');
     populateEthnicityDropdown('華人');
 
-    $('#modalCustomerModalTitle').html('<i class="fa-solid fa-user-plus text-primary me-1"></i>新增客戶');
+    $('#modalCustomerTitle').html('<i class="fa-solid fa-user-plus text-primary me-1"></i>新增客戶');
     $('#btnFormSubmit').show();
     $('#formMode').val('CREATE');
     $('#formCustomer')[0].reset();
@@ -1247,7 +1231,7 @@ function openCustomerModalForCreateFromPerson(personId) {
     openCustomerModalForCreate();
     populateCustomerPersonFields(person);
     const dispName = EntityResolver.person(person.person_id, personMasterList, 1);
-    $('#modalCustomerModalTitle').html(`<i class="fa-solid fa-user-plus text-success me-1"></i>補建客戶檔案 - ${dispName}`);
+    $('#modalCustomerTitle').html(`<i class="fa-solid fa-user-plus text-success me-1"></i>補建客戶檔案 - ${dispName}`);
 }
 
 function openCustomerModalForEdit(customerId) {
@@ -1260,7 +1244,7 @@ function openCustomerModalForEdit(customerId) {
     populateDynamicSelects();
 
     const dispName = EntityResolver.customer(customer, customersList, personMasterList, 1);
-    $('#modalCustomerModalTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
+    $('#modalCustomerTitle').html(`<i class="fa-solid fa-id-card-clip text-primary me-1"></i>編輯客戶 - ${dispName}`);
     $('#btnFormSubmit').show();
     $('#formMode').val('UPDATE');
 
@@ -1310,10 +1294,11 @@ function openCustomerModalForView(customerId) {
     $('#viewPersonId').text(person.person_id || customer.person_id);
     $('#viewIdentityUsage').html(`${formatEmpty(person.identity_type, '客戶')} / ${formatEmpty(person.usage_identity, '消費者')}`);
     
+    const birthdayParsed = AppDate.parse(person.birthday);
     const birthdayDisplay = AppDate.toDisplay(person.birthday, '');
-    const age = AppDate.calculateAge(person.birthday, person.deceased_date);
-    const ageStr = (age !== null) ? ` (${age} 歲)` : '';
-    const bDayText = birthdayDisplay ? `${birthdayDisplay}${ageStr}` : '未填生日';
+    const ageDisplay = AppDate.toAgeDisplay(person.birthday, person.deceased_date, '');
+    const birthdayMeta = ageDisplay ? ` (${ageDisplay})` : (birthdayParsed && birthdayParsed.precision === 'MD' ? ' (出生年不詳)' : '');
+    const bDayText = birthdayDisplay ? `${birthdayDisplay}${birthdayMeta}` : '未填生日';
     $('#viewGenderBirthdayAge').html(`${formatEmpty(gender)} ‧ ${formatEmpty(bDayText)}`);
     $('#viewMaritalStatus').html(formatEmpty(person.marital_status));
     
@@ -1452,8 +1437,8 @@ async function submitCustomerForm(e) {
     }
 
     const birthdayRaw = getFormTrimVal('#formBirthday');
-    if (birthdayRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(birthdayRaw)) {
-        AppToast.warning('「生日」格式需為西元年 (如 1988) 或年月日 (如 1988/06/15)！');
+    if (birthdayRaw && !AppDate.isValidBirthday(birthdayRaw)) {
+        AppToast.warning('「生日」格式不正確！支援：1988/06/15、1988/06、1988、~1991（推估年）、06/15 或 --06/15（僅月日）');
         $('#tabPerson').tab('show');
         $('#formBirthday').focus();
         return;
@@ -1605,7 +1590,7 @@ async function submitCustomerForm(e) {
 
     const $btn =$('#btnFormSubmit').prop('disabled', true);
     const silentOpt = { silent: true };
-    AppLoading.show('<i class="fa-solid fa-cloud-arrow-up text-primary me-1"></i>正在同步自然人主檔與客戶資料庫...', '資料寫入中');
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在同步自然人主檔與客戶資料庫...', '資料寫入中');
 
     try {
         const deletePromises = [];
@@ -1669,7 +1654,7 @@ async function deleteCustomerRecord(customerId) {
     AppDialog.confirm(
         `確定要自雲端試算表中移除客戶【${dispName} (${customerId})】嗎？`,
         async function () {
-            AppLoading.show('<i class="fa-solid fa-spinner fa-spin text-danger me-1"></i>正在刪除客戶檔案...', '資料庫同步中');
+            AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在刪除客戶檔案...', '資料庫同步中');
             try {
                 const silentOpt = { silent: true };
 
@@ -1805,7 +1790,7 @@ async function saveCustomerConversion() {
     const gapCount = parseInt($('#convertGapCount').val() || '0', 10);
 
     if (!newPartnerId) {
-        AppToast.warning('轉化夥伴代碼不得為空！');
+        AppToast.warning('轉化夥伴代號不得為空！');
         $('#convertPartnerId').focus();
         return;
     }
@@ -1843,7 +1828,7 @@ async function saveCustomerConversion() {
     const person = getPersonMaster(customer.person_id);
 
     const $btn =$('#btnSubmitConvert').prop('disabled', true);
-    AppLoading.show('<i class="fa-solid fa-award text-success me-1"></i>正在平行同步寫入轉化歷程、夥伴主檔與組織關係...', '結轉中...');
+    AppLoading.show('<i class="fa-solid fa-cloud-arrow-down text-primary me-1"></i>正在平行同步寫入轉化歷程、夥伴主檔與組織關係...', '結轉中...');
 
     try {
         const currentUser = getCurrentUser();
@@ -2034,8 +2019,7 @@ async function saveCustomerConversion() {
 function populateLanguageFilterDropdown() {
     const $langSelect =$('#selectLangFilter');
     const currentSelected = $langSelect.val() || '中文';
-    const defaultLanguages = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
-    const allLanguagesSet = new Set(defaultLanguages);
+    const allLanguagesSet = new Set(UISelectOptions.person.DEFAULT_LANGUAGES);
 
     if (Array.isArray(personLanguagesList)) {
         personLanguagesList.forEach(l => {
@@ -2290,7 +2274,7 @@ function renderChartsView(filteredDataset = null) {
         unit: '人'
     }));
 
-    // 4. 引流來源渠道
+    // 4. 引流來源管道
     const channelCounts = createCountMap('source_channel', ['線上陌開', '線下陌開', '社群矩陣', '健康問卷', '親朋好友', '轉介紹', '茶會活動', '其他']);
     AppChart.render('chartSourceChannelSplit', AppChart.createDoughnut({
         labels: Object.keys(channelCounts),

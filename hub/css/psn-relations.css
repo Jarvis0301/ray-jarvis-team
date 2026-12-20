@@ -156,3 +156,8 @@
     font-size: 0.85rem;
     color: #e2e8f0;
 }
+
+/* 4. 關係清冊表格：固定總最小寬度（配合共用 .table-fixed-layout 與 .cell-wrap） */
+#containerTableView table.table-dark-custom {
+    min-width: 1240px;
+}

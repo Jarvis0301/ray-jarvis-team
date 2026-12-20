@@ -316,7 +316,7 @@
                 <div class="d-flex gap-2">
                     <button class="btn btn-sm btn-outline-success" onclick="exportTaxConfigsCsv()"><i class="fa-solid fa-file-csv me-1"></i>下載參數 CSV</button>
                     <button class="btn btn-sm btn-neon-ghost" onclick="refreshConfigsTable()">
-                        <i class="fa-solid fa-rotate me-1"></i>重新整理
+                        <i class="fa-solid fa-arrows-rotate me-1"></i>重新整理
                     </button>
                 </div>
             </div>
@@ -404,15 +404,15 @@
             <div class="modal-content">
                 <div class="modal-header border-secondary border-opacity-25">
                     <h5 class="modal-title hub-serif-title">
-                        <i class="fa-solid fa-pen-to-square text-neon-purple me-1.5 me-1"></i>新增 / 修訂稅務健保與匯率參數 (fin_tax_configs)
+                        <i class="fa-solid fa-pen text-neon-purple me-1.5 me-1"></i>新增 / 修訂稅務健保與匯率參數 (fin_tax_configs)
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formTaxConfig">
+                    <form id="formTaxConfig" novalidate>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
-                                <label class="form-label small text-muted">國家/地區代碼 (country_code) <span class="text-danger">*</span></label>
+                                <label class="form-label small text-muted">國家/地區代號 (country_code) <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm" id="formCountryCode" required>
                                     <option value="TW" selected>TW (台灣)</option>
                                     <option value="MY">MY (馬來西亞)</option>

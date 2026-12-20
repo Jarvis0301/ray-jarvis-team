@@ -311,7 +311,7 @@ function populateDynamicFilters() {
 }
 
 // ============================================================================
-// 5. 篩選與全局視圖重繪
+// 5. 篩選與全域視圖重繪
 // ============================================================================
 function getFilteredEvents() {
     const region = $('#filterEventRegion').val() || 'ALL';
@@ -481,7 +481,7 @@ function renderEventCards(filtered) {
                             </div>
                             <div class="btn-group btn-group-sm flex-shrink-0">
                                 <button type="button" class="btn btn-outline-info py-1 px-2" title="查看詳情與文案" onclick="openDetailModal('${escapeHtml(item.evt_id)}')"><i class="fa-solid fa-magnifying-glass"></i></button>
-                                <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openEventModalForEdit('${escapeHtml(item.evt_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openEventModalForEdit('${escapeHtml(item.evt_id)}')"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" class="btn btn-outline-danger py-1 px-2" title="刪除" onclick="deleteEvent('${escapeHtml(item.evt_id)}')"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -522,7 +522,7 @@ function renderEventCards(filtered) {
 
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" onclick="copyInvitationText('${escapeHtml(item.evt_id)}')">
-                                <i class="fa-solid fa-copy me-1"></i>複製邀請文案
+                                <i class="fa-regular fa-copy me-1"></i>複製邀請文案
                             </button>
                             ${actionHref ? `
                                 <a href="${escapeHtml(actionHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
@@ -657,7 +657,7 @@ function renderEventsDataTable(filtered) {
         const statusMeta = STATUS_META[item.effective_status] || STATUS_META['即將舉行'];
 
         return [
-            `<span class="font-monospace small text-secondary">${escapeHtml(item.evt_id)}</span>`,
+            `<span class="text-key small text-secondary">${escapeHtml(item.evt_id)}</span>`,
             escapeHtml(item.evt_region),
             `<span class="badge ${typeMeta.badgeClass}">${typeMeta.label}</span>`,
             `<div class="fw-semibold text-light cell-wrap">${escapeHtml(item.evt_title)}</div>`,
@@ -671,7 +671,7 @@ function renderEventsDataTable(filtered) {
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openEventModalForEdit('${escapeHtml(item.evt_id)}')">
-                    <i class="fa-solid fa-pen-to-square"></i>
+                    <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteEvent('${escapeHtml(item.evt_id)}')">
                     <i class="fa-solid fa-trash-can"></i>
@@ -961,7 +961,7 @@ function openEventModalForEdit(evtId) {
     $('#formStatus').val(item.evt_status || '即將舉行');
     $('#formCover').val(item.evt_cover);
 
-    $('#modalEventEditModalTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯活動：${escapeHtml(item.evt_id)}`);
+    $('#modalEventEditModalTitle').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯活動：${escapeHtml(item.evt_id)}`);
     $('#modalEventEdit').modal('show');
 }
 
@@ -1030,17 +1030,53 @@ async function saveEventForm() {
         nowTs                                               // 25: modified_at
     ];
 
+    const rawType = normalizeEventType(rowData[5]);
+    const rawStatus = normalizeEventStatus(rowData[21]);
+    const updatedEvent = {
+        evt_id: evtId,
+        evt_region: rowData[1],
+        evt_org_name: rowData[2],
+        evt_org_title: rowData[3],
+        evt_title: evtTitle,
+        evt_type: rawType,
+        evt_host: rowData[6],
+        evt_host_title: rowData[7],
+        evt_speaker: rowData[8],
+        evt_speaker_title: rowData[9],
+        evt_guests: rowData[10],
+        evt_performers: rowData[11],
+        evt_start: startVal,
+        evt_end: endVal,
+        evt_location: rowData[14],
+        evt_addr: rowData[15],
+        evt_reg_url: rowData[16],
+        evt_max_pax: parseInt(rowData[17], 10) || 0,
+        evt_deadline: deadlineVal,
+        evt_cover: rowData[19],
+        evt_min_rank: rowData[20].toUpperCase(),
+        evt_status: rawStatus,
+        effective_status: resolveEffectiveStatus(rawStatus, startVal, endVal),
+        created_by: createdBy,
+        created_at: createdAt,
+        modified_by: operator,
+        modified_at: nowTs
+    };
+
     try {
         if (mode === 'EDIT') {
             await SheetAdapter.updateRow(SHEET_NAMES.EVENTS, evtId, rowData, GAS_DEPLOY_ID.RES);
+            const idx = eventsList.findIndex(e => e.evt_id === evtId);
+            if (idx !== -1) eventsList[idx] = updatedEvent;
             AppToast.success(`已更新活動「${evtTitle}」`);
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.EVENTS, evtId, rowData, GAS_DEPLOY_ID.RES);
+            eventsList.push(updatedEvent);
             AppToast.success(`已發布活動「${evtTitle}」`);
         }
+        eventsList.sort((a, b) => parseDateTimeMs(b.evt_start) - parseDateTimeMs(a.evt_start));
 
         $('#modalEventEdit').modal('hide');
-        await fetchGoogleSheetsData();
+        refreshAllViews();
     } catch (err) {
         console.error('儲存活動失敗:', err);
         AppDialog.alert(err.message || '儲存活動失敗，請確認權限或網路狀態。', {
@@ -1062,8 +1098,9 @@ async function deleteEvent(evtId) {
 
     try {
         await SheetAdapter.deleteRow(SHEET_NAMES.EVENTS, evtId, GAS_DEPLOY_ID.RES);
+        eventsList = eventsList.filter(e => e.evt_id !== evtId);
         AppToast.success(`已刪除活動「${item.evt_title}」`);
-        await fetchGoogleSheetsData();
+        refreshAllViews();
     } catch (err) {
         console.error('刪除活動失敗:', err);
         AppDialog.alert(err.message || '刪除失敗，請稍後再試。', {

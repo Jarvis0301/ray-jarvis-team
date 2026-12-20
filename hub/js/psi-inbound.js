@@ -38,11 +38,13 @@ let appState = {
         performanceMonth: '',
         warehouseId: 'ALL',
         purchaserId: 'ALL',
-        svOwnerId: 'ALL'
+        svOwnerId: 'ALL',
+        keyword: ''
     }
 };
 
 let dataTableInbound = null;
+let filterDock = null;
 let isInitialized = false;
 
 let currentDetailOrderId = null; // 當前開啟的進貨單號
@@ -426,7 +428,7 @@ function renderCharts() {
             {
                 label: '進貨實付支出 (TWD)',
                 data: costData,
-                color: '#34d399',
+                color: AppChart.tokens.palette[9],
                 yAxisID: 'y1',
                 tension: 0,
                 fill: false
@@ -434,7 +436,7 @@ function renderCharts() {
             {
                 label: '月度考核 SV',
                 data: svData,
-                color: '#8b5cf6',
+                color: AppChart.tokens.palette[0],
                 yAxisID: 'y',
                 tension: 0,
                 fill: false
@@ -462,7 +464,7 @@ function renderCharts() {
     AppChart.render('chartPurchaserShare', AppChart.createDoughnut({
         labels: pLabels,
         data: pData,
-        colors: ['#34d399', '#38bdf8', '#fbbf24', '#c084fc', '#fb7185', '#a855f7'],
+        colors: AppChart.tokens.palette,
         unit: 'NT$'
     }));
 
@@ -482,7 +484,7 @@ function renderCharts() {
     AppChart.render('chartWarehouseShare', AppChart.createDoughnut({
         labels: whLabels,
         data: whData,
-        colors: ['#38bdf8', '#c084fc', '#34d399', '#f97316', '#fb7185'],
+        colors: AppChart.tokens.palette,
         unit: '盒'
     }));
 
@@ -501,7 +503,7 @@ function renderCharts() {
     AppChart.render('chartCenterShare', AppChart.createDoughnut({
         labels: cLabels,
         data: cData,
-        colors: ['#fbbf24', '#38bdf8', '#34d399', '#c084fc', '#f97316', '#ec4899', '#64748b'],
+        colors: AppChart.tokens.palette,
         unit: '筆'
     }));
 
@@ -509,7 +511,7 @@ function renderCharts() {
     // 5. 進貨狀態結構佔比 (甜甜圈環形圖 + 中央 KPI 注入)
     // ======================================================================
     const statusTypes = ['草稿', '待自取', '運輸中', '已入庫', '已取消'];
-    const statusColors = ['#94a3b8', '#38bdf8', '#fbbf24', '#34d399', '#fb7185'];
+    const statusColors = [AppChart.tokens.textMuted, AppChart.tokens.palette[1], AppChart.tokens.palette[3], AppChart.tokens.palette[9], AppChart.tokens.palette[4]];
     const statusCounts = statusTypes.map(st => appState.inbounds.filter(item => item.status === st).length);
 
     AppChart.render('chartStatusShare', AppChart.createDoughnut({
@@ -532,18 +534,19 @@ function renderDataTable() {
     } else {
         dataTableInbound = $('#tableInbound').DataTable({
             data: formattedRows,
+            autoWidth: false,
             order: [[3, 'desc']],
             columns: [
-                { data: 'order_id' },
-                { data: 'center_and_warehouse' },
-                { data: 'four_flow' },
-                { data: 'order_dates' },
-                { data: 'perf_month', className: 'text-center' },
-                { data: 'total_boxes', className: 'text-end' },
-                { data: 'cost_breakdown', className: 'text-end' },
-                { data: 'total_sv', className: 'text-end' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'order_id', width: '165px' },
+                { data: 'center_and_warehouse', width: '165px' },
+                { data: 'four_flow', width: '165px' },
+                { data: 'order_dates', width: '125px' },
+                { data: 'perf_month', className: 'text-center', width: '90px' },
+                { data: 'total_boxes', className: 'text-end', width: '85px' },
+                { data: 'cost_breakdown', className: 'text-end', width: '130px' },
+                { data: 'total_sv', className: 'text-end', width: '100px' },
+                { data: 'status', className: 'text-center', width: '90px' },
+                { data: 'actions', className: 'text-end', width: '165px', orderable: false }
             ]
         });
     }
@@ -565,6 +568,13 @@ function getFilteredData() {
         if (f.warehouseId && f.warehouseId !== 'ALL' && item.warehouse_id !== f.warehouseId) return false;
         if (f.purchaserId && f.purchaserId !== 'ALL' && item.purchaser_partner_id !== f.purchaserId) return false;
         if (f.svOwnerId && f.svOwnerId !== 'ALL' && item.sv_owner_partner_id !== f.svOwnerId) return false;
+        if (f.keyword) {
+            const whName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
+            const purchaserName = EntityResolver.partner(item.purchaser_partner_id, appState.partners, appState.persons, 1);
+            const svOwnerName = EntityResolver.partner(item.sv_owner_partner_id, appState.partners, appState.persons, 1);
+            const hay = `${item.id} ${item.official_order_no || ''} ${item.official_shipping_no || ''} ${whName} ${purchaserName} ${svOwnerName} ${item.remarks || ''}`.toLowerCase();
+            if (!hay.includes(f.keyword)) return false;
+        }
 
         return true;
     });
@@ -595,7 +605,7 @@ function formatTableRow(item) {
             <button class="btn btn-sm btn-outline-info" title="查看明細清單" onclick="openDetailModal('${safeId}')">
                 <i class="fa-solid fa-list-ul"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" title="${isCompleted ? '檢視/修改備註' : '編輯'}" onclick="openEditModal('${safeId}')">
+            <button class="btn btn-sm btn-outline-secondary" title="${isCompleted ? '檢視/修改備註' : '編輯'}" onclick="openEditModal('${safeId}')">
                 <i class="fa-solid fa-pen"></i>
             </button>
             ${canQuickVerify ? `
@@ -617,7 +627,7 @@ function formatTableRow(item) {
             </div>
         `,
         center_and_warehouse: `
-            <div>
+            <div class="cell-wrap">
                 <span class="text-white">${warehouseOnlyName}</span>
                 <div class="text-info small mt-1">
                     <i class="fa-solid fa-arrow-down-long me-1"></i>${centerDisplayName} / <i class="fa-solid fa-truck me-1"></i>${escapeHtml(item.delivery_method || '-')}
@@ -625,7 +635,7 @@ function formatTableRow(item) {
             </div>
         `,
         four_flow: `
-            <div>
+            <div class="cell-wrap">
                 <div class="small"><i class="fa-solid fa-credit-card text-secondary me-1"></i>出資：<span class="text-white fw-bold">${safePurchaser}</span></div>
                 <div class="small"><i class="fa-solid fa-award text-warning me-1"></i>掛點：<span class="text-warning fw-bold">${safeSvOwner}</span></div>
                 ${isDecoupled ? '<span class="badge badge-danger-subtle mt-1">四流分離</span>' : ''}
@@ -658,6 +668,10 @@ function formatTableRow(item) {
 // 5. 互動與表單事件管理
 // ==========================================================================
 function bindUIEvents() {
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDock = UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' });
+    }
+
     $('#filterOrderDateStart, #filterOrderDateEnd, #filterPerformanceMonth').on('change input', function () {
         appState.filters.startDate = $('#filterOrderDateStart').val() || '';
         appState.filters.endDate = $('#filterOrderDateEnd').val() || '';
@@ -680,6 +694,30 @@ function bindUIEvents() {
             }, 0);
         });
 
+    $('#filterKeyword').on('input', function () {
+        appState.filters.keyword = ($(this).val() || '').toLowerCase().trim();
+        applyFilters();
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        appState.activePipelineFilter = 'ALL';
+        appState.filters = {
+            startDate: '',
+            endDate: '',
+            performanceMonth: '',
+            warehouseId: 'ALL',
+            purchaserId: 'ALL',
+            svOwnerId: 'ALL',
+            keyword: ''
+        };
+        $('#filterOrderDateStart, #filterOrderDateEnd, #filterPerformanceMonth, #filterKeyword').val('');
+        $('#filterWarehouse, #filterPurchaser, #filterSvOwner').val('ALL').trigger('change.select2');
+        $('.pipeline-stepper .step-node').removeClass('active');
+        $('.pipeline-stepper .step-node[data-status-filter="ALL"]').addClass('active');
+        applyFilters();
+        if (filterDock) filterDock.refresh();
+    });
+
     $('#fieldOrderDate').on('change input', function () {
         recalcInboundPerfMonth();
     });
@@ -688,7 +726,7 @@ function bindUIEvents() {
         const targetId = $(e.target).attr('data-bs-target');
         if (targetId === '#containerOrdersView') {
             if (dataTableInbound) {
-                setTimeout(() => dataTableInbound.columns.adjust().draw(false), 100);
+                requestAnimationFrame(() => dataTableInbound.columns.adjust().draw(false));
             }
         } else if (targetId === '#containerChartsView') {
             renderCharts();
@@ -710,6 +748,7 @@ function applyFilters() {
     if ($('#containerChartsView').hasClass('active')) {
         renderCharts();
     }
+    if (filterDock) filterDock.refresh();
 }
 
 function calculateTotalCost() {
@@ -771,7 +810,7 @@ function openEditModal(orderId) {
     const item = appState.inbounds.find(d => d.id === orderId);
     if (!item) return;
 
-    $('#modalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯進貨單據');
+    $('#modalTitle').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯進貨單據');
     $('#formMode').val('edit');
 
     $('#fieldId').val(item.id);
@@ -923,10 +962,10 @@ function renderInboundItemsTableFromStaging(isLocked) {
                     <td>${stockBadge}</td>
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${editBtnDisabled} title="編輯此明細" onclick="editInlineItem('${safeItemId}')">
+                            <button class="btn btn-sm btn-outline-secondary py-1 px-2" ${editBtnDisabled} title="編輯明細" onclick="editInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${delBtnDisabled} title="刪除此明細" onclick="deleteInlineItem('${safeItemId}')">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2" ${delBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -995,7 +1034,7 @@ function editInlineItem(itemId) {
     const parentOrder = appState.inbounds.find(d => d.id === currentDetailOrderId);
     const curr = parentOrder ? (parentOrder.currency_code || 'TWD') : 'TWD';
 
-    $('#inlineFormTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯明細項目【項次 ${item.item_seq}】`);
+    $('#inlineFormTitle').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯明細項目【項次 ${item.item_seq}】`);
     $('#inlineItemId').val(item.id);
 
     const isFee = item.is_fee_item === 'Y';
@@ -1887,7 +1926,7 @@ async function quickVerifyInbound(orderId) {
     const item = appState.inbounds.find(d => d.id === orderId);
     if (!item) return;
 
-    const confirmed = await AppDialog.confirm(`確定要將進貨單據【${item.id}】標記為「已入庫」，並向庫存主檔 (psi_stocks) 正式建立批號現貨嗎？`, {
+    const confirmed = await AppDialog.confirm(`確定要將進貨單據【${item.id}】標記為「已入庫」，並向庫存主檔 (psi_stocks) 建立批號現貨嗎？`, {
         title: '入庫驗收與現貨歸戶確認',
         confirmText: '確定驗收入庫',
         confirmClass: 'btn-purple'
@@ -2084,7 +2123,7 @@ function openInboundMasterDetailModal(orderId) {
             <h6 class="fw-bold text-white mb-2 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-comment-dots text-secondary me-1"></i>單據備註事項
             </h6>
-            <div class="text-light small p-2 rounded" style="background: rgba(10, 5, 18, 0.4);">
+            <div class="text-light small p-2 rounded bg-dark-subtle">
                 ${escapeHtml(item.remarks || '未填寫單據備註事項')}
             </div>
             <div class="text-secondary small mt-2 pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between">
@@ -2118,7 +2157,7 @@ function openInboundMasterDetailModal(orderId) {
 }
 
 /**
- * 匯出 CSV 報表
+ * 下載 CSV 報表
  */
 function exportInboundCsv() {
     const csv = Papa.unparse(appState.inbounds);
@@ -2128,5 +2167,5 @@ function exportInboundCsv() {
     a.href = url;
     a.download = `psi_inbound_orders_${AppDate.toClean8()}.csv`;
     a.click();
-    AppToast.info('已匯出進貨單據 CSV 檔案');
+    AppToast.info('已下載進貨單據 CSV 檔案');
 }

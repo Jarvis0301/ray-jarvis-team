@@ -165,6 +165,9 @@ window.addEventListener('AppReady', function () {
         }
     });
 
+    // 生日多階精度與歲數換算輔助
+    AppDate.bindBirthdayHelper();
+
     // 營運狀態異動展開承接人與併入上線輸入區
     $('#formOperatorStatus').on('change', function () {
         const specialStatuses = ['身故停止', '因繼承原權停止', '因結婚合併停止', '因離婚協議退出'];
@@ -481,29 +484,19 @@ function populateRegionDropdowns() {
 }
 
 function populateNationalityDropdown(selectedValue = '中華民國') {
-    const defaultNationalities = ['中華民國', '馬來西亞', '新加坡', '中國', '美國', '日本'];
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateNationality({
         target: '#formNationality',
-        data: defaultNationalities,
-        placeholder: '請選擇或輸入國籍...',
+        persons: personMasterList,
         selectedValue: selectedValue,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalPartnerDetail'
     });
 }
 
 function populateEthnicityDropdown(selectedValue = '華人') {
-    const defaultEthnicities = ['華人', '馬來人', '印度人', '原住民'];
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateEthnicity({
         target: '#formEthnicity',
-        data: defaultEthnicities,
-        placeholder: '請選擇或輸入種族...',
+        persons: personMasterList,
         selectedValue: selectedValue,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalPartnerDetail'
     });
 }
@@ -512,8 +505,7 @@ function populateLanguageFilterDropdown() {
     const $langSelect = $('#selectLangFilter');
     const currentSelected = $langSelect.val() || '中文';
 
-    const defaultLanguages = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
-    const allLanguagesSet = new Set(defaultLanguages);
+    const allLanguagesSet = new Set(UISelectOptions.person.DEFAULT_LANGUAGES);
 
     if (Array.isArray(personLanguagesList)) {
         personLanguagesList.forEach(l => {
@@ -1124,7 +1116,7 @@ function renderCardsView(list) {
                             </div>
                             <div class="btn-group btn-group-sm">
                                 <button class="btn btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${safePartnerId}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
-                                <button class="btn btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button class="btn btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${safePartnerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -1224,7 +1216,7 @@ function formatPartnerTableRow(p) {
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
                 <button class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPartnerModalForView('${safePartnerId}')" title="查看"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPartnerModalForEdit('${safePartnerId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePartnerRecord('${safePartnerId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -1344,7 +1336,7 @@ async function downloadOrgChartPng() {
     const targetEl = document.getElementById('orgChartContainer');
     if (!targetEl) return;
 
-    AppLoading.show('<i class="fa-solid fa-image text-primary me-1"></i>正在產生組織圖高畫質圖片...', '圖片匯出中');
+    AppLoading.show('<i class="fa-regular fa-image text-primary me-1"></i>正在產生組織圖高畫質圖片...', '圖片匯出中');
     try {
         if (typeof html2canvas === 'undefined') {
             await new Promise((resolve, reject) => {
@@ -2143,14 +2135,10 @@ function addContactTableRow(contact = {}) {
 
     $container.append($card);
 
-    UISelectOptions.core.render({
+    UISelectOptions.person.populatePlatform({
         target: $card.find('.select2-dynamic-platform'),
-        data: ['LINE', 'WhatsApp', 'Discord', 'WeChat', 'Facebook', 'Instagram', 'Telegram'],
-        placeholder: '平台...',
+        contacts: personContactsList,
         selectedValue: currentPlatform,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalPartnerDetail'
     });
 };
@@ -2210,14 +2198,10 @@ function addLanguageTableRow(lang = {}) {
 
     $container.append($card);
 
-    UISelectOptions.core.render({
+    UISelectOptions.person.populateLanguage({
         target: $card.find('.select2-dynamic-lang'),
-        data: ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '泰文', '印尼文', '越南文'],
-        placeholder: '語言...',
+        languages: personLanguagesList,
         selectedValue: currentLang,
-        searchable: true,
-        creatable: true,
-        grouped: false,
         dropdownParent: '#modalPartnerDetail'
     });
 };
@@ -2477,11 +2461,12 @@ function openPartnerModalForView(partnerId) {
     $('#viewPersonId').html(formatEmpty(person.person_id));
     $('#viewIdentityUsage').html(`${formatEmpty(person.identity_type, '夥伴')} / ${formatEmpty(person.usage_identity, '消費者')}`);
 
+    const birthdayParsed = AppDate.parse(person.birthday);
     const birthdayDisplay = AppDate.toDisplay(person.birthday, '');
-    const age = AppDate.calculateAge(person.birthday, person.deceased_date);
-    const ageStr = (age !== null) ? ` (${age} 歲)` : '';
+    const ageDisplay = AppDate.toAgeDisplay(person.birthday, person.deceased_date, '');
+    const birthdayMeta = ageDisplay ? ` (${ageDisplay})` : (birthdayParsed && birthdayParsed.precision === 'MD' ? ' (出生年不詳)' : '');
 
-    const bDayText = birthdayDisplay && birthdayDisplay !== '-' ? `${birthdayDisplay}${ageStr}` : '未填生日';
+    const bDayText = birthdayDisplay && birthdayDisplay !== '-' ? `${birthdayDisplay}${birthdayMeta}` : '未填生日';
     $('#viewGenderBirthdayAge').html(`${formatEmpty(gender)} ‧ ${formatEmpty(bDayText)}`);
     $('#viewNationalityEthnicity').html(`${formatEmpty(person.nationality, '中華民國')} ‧ ${formatEmpty(person.ethnicity, '華人')}`);
     $('#viewMaritalStatus').html(formatEmpty(person.marital_status, '未填寫'));
@@ -2759,8 +2744,8 @@ async function savePartnerRecord(e) {
     }
 
     const birthdayRaw = getFormTrimVal('#formBirthday');
-    if (birthdayRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(birthdayRaw)) {
-        AppToast.warning('「生日」格式需為西元年 (如 1988) 或年月日 (如 1988/06/15)！');
+    if (birthdayRaw && !AppDate.isValidBirthday(birthdayRaw)) {
+        AppToast.warning('「生日」格式不正確！支援：1988/06/15、1988/06、1988、~1991（推估年）、06/15 或 --06/15（僅月日）');
         $('#tabPerson').tab('show');
         $('#formBirthday').focus();
         return;

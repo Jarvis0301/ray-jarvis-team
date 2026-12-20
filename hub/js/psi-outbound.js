@@ -41,11 +41,13 @@ let appState = {
         paymentStatus: 'ALL',
         warehouseId: 'ALL',
         operatorId: 'ALL',
-        recipientId: 'ALL'
+        recipientId: 'ALL',
+        keyword: ''
     }
 };
 
 let dataTableOutbound = null;
+let filterDock = null;
 let isInitialized = false;
 
 let currentDetailOrderId = null; // 當前正在檢視/編輯明細的銷貨單號
@@ -660,7 +662,7 @@ function renderCharts() {
             {
                 label: '銷貨實收收入 (NT$)',
                 data: salesData,
-                color: '#8b5cf6',
+                color: AppChart.tokens.palette[0],
                 yAxisID: 'y',
                 tension: 0,
                 fill: false
@@ -668,7 +670,7 @@ function renderCharts() {
             {
                 label: '月度考核出庫 SV',
                 data: svData,
-                color: '#f59e0b',
+                color: AppChart.tokens.palette[3],
                 yAxisID: 'y1',
                 tension: 0,
                 fill: false
@@ -694,7 +696,7 @@ function renderCharts() {
         labels: profitLabels.length ? profitLabels : ['無資料'],
         data: profitLabels.map(l => profitMap[l]),
         datasetLabel: '毛利價差利潤 (NT$)',
-        color: '#34d399',
+        color: AppChart.tokens.palette[9],
         tension: 0,
         fill: false,
         unit: 'NT$',
@@ -716,7 +718,7 @@ function renderCharts() {
     AppChart.render('chartPurchaserFundShare', AppChart.createDoughnut({
         labels: Object.keys(fundMap),
         data: Object.values(fundMap),
-        colors: ['#34d399', '#38bdf8', '#fbbf24', '#c084fc', '#fb7185', '#a855f7'],
+        colors: AppChart.tokens.palette,
         unit: 'NT$',
         centerKpi: { label: '實收總金額', value: `NT$ ${totalSalesSum.toLocaleString()}` }
     }));
@@ -733,7 +735,7 @@ function renderCharts() {
     AppChart.render('chartCategoryShare', AppChart.createDoughnut({
         labels: Object.keys(catMap),
         data: Object.values(catMap),
-        colors: ['#8b5cf6', '#38bdf8'],
+        colors: [AppChart.tokens.palette[0], AppChart.tokens.palette[1]],
         unit: '筆'
     }));
 
@@ -749,7 +751,7 @@ function renderCharts() {
     AppChart.render('chartPaymentStatusShare', AppChart.createDoughnut({
         labels: Object.keys(payStatusMap),
         data: Object.values(payStatusMap),
-        colors: ['#34d399', '#fb7185', '#fbbf24'],
+        colors: [AppChart.tokens.palette[9], AppChart.tokens.palette[4], AppChart.tokens.palette[3]],
         unit: '筆'
     }));
 
@@ -765,7 +767,7 @@ function renderCharts() {
     AppChart.render('chartPaymentShare', AppChart.createDoughnut({
         labels: Object.keys(payMap),
         data: Object.values(payMap),
-        colors: ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb7185'],
+        colors: AppChart.tokens.palette,
         unit: '筆'
     }));
 
@@ -781,7 +783,7 @@ function renderCharts() {
     AppChart.render('chartWarehouseShare', AppChart.createDoughnut({
         labels: Object.keys(whMap),
         data: Object.values(whMap),
-        colors: ['#38bdf8', '#c084fc', '#34d399', '#f97316', '#fb7185'],
+        colors: AppChart.tokens.palette,
         unit: '盒'
     }));
 
@@ -797,7 +799,7 @@ function renderCharts() {
     AppChart.render('chartDeliveryShare', AppChart.createDoughnut({
         labels: Object.keys(dlvMap),
         data: Object.values(dlvMap),
-        colors: ['#fbbf24', '#38bdf8', '#34d399', '#c084fc', '#fb7185', '#a855f7'],
+        colors: AppChart.tokens.palette,
         unit: '筆'
     }));
 
@@ -805,7 +807,7 @@ function renderCharts() {
     // 9. 出庫履約狀態佔比 (甜甜圈環形圖 + 中央 KPI 注入)
     // ======================================================================
     const statusTypes = ['草稿', '待取貨', '已寄出', '已交付', '已取消'];
-    const statusColors = ['#94a3b8', '#f59e0b', '#38bdf8', '#34d399', '#fb7185'];
+    const statusColors = [AppChart.tokens.textMuted, AppChart.tokens.palette[3], AppChart.tokens.palette[1], AppChart.tokens.palette[9], AppChart.tokens.palette[4]];
     const statusCounts = statusTypes.map(st => currentList.filter(d => d.fulfillment_status === st).length);
 
     AppChart.render('chartFulfillmentStatusShare', AppChart.createDoughnut({
@@ -830,7 +832,7 @@ function renderCharts() {
     AppChart.render('chartHoldStatusShare', AppChart.createDoughnut({
         labels: ['代領預扣鎖定 (HOLD)', '常態現貨流通'],
         data: [holdCount, normalCount],
-        colors: ['#f59e0b', '#38bdf8'],
+        colors: [AppChart.tokens.palette[3], AppChart.tokens.palette[1]],
         unit: '筆',
         centerKpi: { label: 'HOLD 鎖定單數', value: `${holdCount.toLocaleString()} 筆` }
     }));
@@ -847,19 +849,20 @@ function renderDataTable() {
     } else {
         dataTableOutbound = $('#tableOutbound').DataTable({
             data: formattedRows,
+            autoWidth: false,
             order: [[3, 'desc']],
             columns: [
-                { data: 'id_and_cat' },
-                { data: 'center_and_warehouse' },
-                { data: 'parties' },
-                { data: 'dates' },
-                { data: 'payment_status', className: 'text-center' },
-                { data: 'quantities', className: 'text-end' },
-                { data: 'financials', className: 'text-end' },
-                { data: 'sv', className: 'text-end' },
-                { data: 'hold', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'id_and_cat', width: '150px' },
+                { data: 'center_and_warehouse', width: '165px' },
+                { data: 'parties', width: '155px' },
+                { data: 'dates', width: '120px' },
+                { data: 'payment_status', className: 'text-center', width: '90px' },
+                { data: 'quantities', className: 'text-end', width: '95px' },
+                { data: 'financials', className: 'text-end', width: '140px' },
+                { data: 'sv', className: 'text-end', width: '95px' },
+                { data: 'hold', className: 'text-center', width: '90px' },
+                { data: 'status', className: 'text-center', width: '90px' },
+                { data: 'actions', className: 'text-end', width: '145px', orderable: false }
             ]
         });
     }
@@ -894,6 +897,15 @@ function getFilteredData() {
                 const targetPtnId = f.recipientId.replace('PTN_', '');
                 if (item.recipient_partner_id !== targetPtnId) return false;
             }
+        }
+        if (f.keyword) {
+            const whName = EntityResolver.warehouse(item.warehouse_id, appState.warehouses, 1);
+            const operatorName = EntityResolver.partner(item.operator_partner_id, appState.partners, appState.persons, 1);
+            const recipientName = (item.recipient_type === '經營者')
+                ? (EntityResolver.partner(item.recipient_partner_id, appState.partners, appState.persons, 1) || item.recipient_name || '')
+                : (EntityResolver.customer(item.recipient_customer_id, appState.customers, appState.persons, 1) || item.recipient_name || '');
+            const hay = `${item.id} ${item.order_category || ''} ${whName} ${operatorName} ${recipientName} ${item.tracking_no || ''} ${item.remarks || ''}`.toLowerCase();
+            if (!hay.includes(f.keyword)) return false;
         }
 
         return true;
@@ -937,7 +949,7 @@ function formatTableRow(item) {
             <button class="btn btn-sm btn-outline-info" title="查看銷貨細項" onclick="openDetailModal('${safeId}')">
                 <i class="fa-solid fa-list-ul"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" ${editBtnDisabled} onclick="openEditOutboundModal('${safeId}')">
+            <button class="btn btn-sm btn-outline-secondary" ${editBtnDisabled} onclick="openEditOutboundModal('${safeId}')">
                 <i class="fa-solid fa-pen"></i>
             </button>
             <button class="btn btn-sm btn-outline-danger" ${deleteBtnDisabled} onclick="deleteOutboundOrder('${safeId}')">
@@ -954,7 +966,7 @@ function formatTableRow(item) {
             </div>
         `,
         center_and_warehouse: `
-            <div>
+            <div class="cell-wrap">
                 <span class="text-white">${warehousePureName}</span>
                 <div class="text-info small mt-1">
                     <i class="fa-solid fa-arrow-down-long me-1"></i>${orderCenterPureName} / <i class="fa-solid fa-truck me-1"></i>${escapeHtml(item.delivery_method)}
@@ -962,7 +974,7 @@ function formatTableRow(item) {
             </div>
         `,
         parties: `
-            <div>
+            <div class="cell-wrap">
                 <div class="small"><i class="fa-solid fa-user-tag text-secondary me-1"></i>收件：<span class="text-white fw-bold">${safeRecipient}</span></div>
                 <div class="small"><i class="fa-solid fa-hand-holding-dollar text-warning me-1"></i>開單：<span class="text-warning fw-bold">${safeOperator}</span></div>
             </div>
@@ -1000,6 +1012,10 @@ function formatTableRow(item) {
 // 6. 互動與表單事件管理
 // ==========================================================================
 function bindUIEvents() {
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDock = UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' });
+    }
+
     $('#filterOrderDateStart, #filterOrderDateEnd, #filterPaymentStatus').on('change input', function () {
         appState.filters.startDate = $('#filterOrderDateStart').val() || '';
         appState.filters.endDate = $('#filterOrderDateEnd').val() || '';
@@ -1022,11 +1038,36 @@ function bindUIEvents() {
             }, 0);
         });
 
+    $('#filterKeyword').on('input', function () {
+        appState.filters.keyword = ($(this).val() || '').toLowerCase().trim();
+        applyFilters();
+    });
+
+    $('#btnResetFilters').on('click', function () {
+        appState.activePipelineFilter = 'ALL';
+        appState.filters = {
+            startDate: '',
+            endDate: '',
+            paymentStatus: 'ALL',
+            warehouseId: 'ALL',
+            operatorId: 'ALL',
+            recipientId: 'ALL',
+            keyword: ''
+        };
+        $('#filterOrderDateStart, #filterOrderDateEnd, #filterKeyword').val('');
+        $('#filterPaymentStatus').val('ALL');
+        $('#filterWarehouse, #filterOperator, #filterRecipient').val('ALL').trigger('change.select2');
+        $('.pipeline-stepper .step-node').removeClass('active');
+        $('.pipeline-stepper .step-node[data-status-filter="ALL"]').addClass('active');
+        applyFilters();
+        if (filterDock) filterDock.refresh();
+    });
+
     $('#outboundViewTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         const targetId = $(e.target).attr('data-bs-target');
         if (targetId === '#containerOrdersView') {
             if (dataTableOutbound) {
-                setTimeout(() => dataTableOutbound.columns.adjust().draw(false), 100);
+                requestAnimationFrame(() => dataTableOutbound.columns.adjust().draw(false));
             }
         } else if (targetId === '#containerChartsView') {
             renderCharts();
@@ -1052,16 +1093,17 @@ function applyFilters() {
     if ($('#containerChartsView').hasClass('active')) {
         renderCharts();
     }
+    if (filterDock) filterDock.refresh();
 }
 
 function toggleRecipientType() {
     const type = $('#fieldRecipientType').val();
     if (type === '經營者') {
-        $('#wrapperCustomerSelect').hide();
-        $('#wrapperPartnerSelect').show();
+        $('#containerCustomer').addClass('d-none');
+        $('#containerPartner').removeClass('d-none');
     } else {
-        $('#wrapperCustomerSelect').show();
-        $('#wrapperPartnerSelect').hide();
+        $('#containerCustomer').removeClass('d-none');
+        $('#containerPartner').addClass('d-none');
     }
 }
 
@@ -1080,7 +1122,7 @@ function autoFillPartnerInfo() {
 }
 
 function openAddOutboundModal() {
-    $('#modalOutboundModalTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>開立銷貨出庫單據');
+    $('#modalOutboundTitle').html('<i class="fa-solid fa-file-circle-plus text-primary me-1"></i>開立銷貨出庫單據');
     $('#formMode').val('add');
     $('#formOutbound')[0].reset();
 
@@ -1127,7 +1169,7 @@ function openEditOutboundModal(id) {
     const item = appState.outbounds.find(d => d.id === id);
     if (!item) return;
 
-    $('#modalOutboundModalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯銷貨出庫單');
+    $('#modalOutboundTitle').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯銷貨出庫單');
     $('#formMode').val('edit');
 
     $('#fieldId').val(item.id);
@@ -1314,7 +1356,7 @@ function renderOutboundItemsTableFromStaging(isLocked) {
                     <td class="text-key-monospace">${escapeHtml(it.stock_id || '-')}</td>
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button class="btn btn-sm btn-outline-primary py-1 px-2" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${safeItemId}')">
+                            <button class="btn btn-sm btn-outline-secondary py-1 px-2" ${opBtnDisabled} title="編輯明細" onclick="editInlineItem('${safeItemId}')">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-danger py-1 px-2" ${opBtnDisabled} title="刪除明細" onclick="deleteInlineItem('${safeItemId}')">
@@ -1345,7 +1387,7 @@ function populateInlineProductOptions() {
     const isMalaysia = parentOrder && parentOrder.currency_code === 'MYR';
     const targetRegion = isMalaysia ? 'MY' : 'TW';
 
-    const $select = $('#inlineProductSelect').empty().append('<option value="">-- 請選擇品項或費用項 --</option>');
+    const $select = $('#selectInlineProduct').empty().append('<option value="">-- 請選擇品項或費用項 --</option>');
 
     // 1. 獨立費用項目群組 (不扣庫存)
     const feeItems = [
@@ -1413,11 +1455,11 @@ function populateInlineProductOptions() {
 }
 
 function updateStockWarningFeedback() {
-    const code = $('#inlineProductSelect').val();
+    const code = $('#selectInlineProduct').val();
     const $feedback = $('#inlineStockFeedback').empty();
     if (!code) return;
 
-    const $opt = $('#inlineProductSelect option:selected');
+    const $opt = $('#selectInlineProduct option:selected');
     if ($opt.data('fee') === 'Y') {
         $feedback.html('<span class="text-secondary"><i class="fa-solid fa-circle-info me-1"></i>虛擬費用項目，不執行實體庫存扣減</span>');
         return;
@@ -1456,10 +1498,10 @@ function calcInlineSubtotals() {
 }
 
 function onInlineProductSelectChange() {
-    const code = $('#inlineProductSelect').val();
+    const code = $('#selectInlineProduct').val();
     if (!code) return;
 
-    const $opt = $('#inlineProductSelect option:selected');
+    const $opt = $('#selectInlineProduct option:selected');
     const isFee = $opt.data('fee') === 'Y';
     const parentOrder = appState.outbounds.find(d => d.id === currentDetailOrderId);
     const curr = parentOrder ? (parentOrder.currency_code || 'TWD') : 'TWD';
@@ -1554,7 +1596,7 @@ function openInlineAddForm() {
     $('#formInlineItem')[0].reset();
 
     $('#inlinePackModeBox').prop('checked', true);
-    $('#inlineProductSelect').val('').trigger('change.select2');
+    $('#selectInlineProduct').val('').trigger('change.select2');
 
     $('#inlineOrderedQty').val(1);
     $('#inlineShippedQty').val(1);
@@ -1564,7 +1606,7 @@ function openInlineAddForm() {
 function closeInlineItemForm() {
     $('#outboundItemInlineCollapse').collapse('hide');
     $('#inlineItemId').val('');
-    $('#inlineProductSelect').val('').trigger('change.select2');
+    $('#selectInlineProduct').val('').trigger('change.select2');
 }
 
 function editInlineItem(itemId) {
@@ -1576,7 +1618,7 @@ function editInlineItem(itemId) {
     const parentOrder = appState.outbounds.find(d => d.id === currentDetailOrderId);
     const curr = parentOrder ? (parentOrder.currency_code || 'TWD') : 'TWD';
 
-    $('#inlineFormTitle').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯明細【項次 ${item.item_seq}】`);
+    $('#inlineFormTitle').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯明細【項次 ${item.item_seq}】`);
     $('#inlineItemId').val(item.id);
 
     const isBox = isMasterPackUnit(item.sales_unit, item.product_id, item.official_product_code);
@@ -1587,7 +1629,7 @@ function editInlineItem(itemId) {
     }
 
     const targetCode = item.is_fee_item === 'Y' ? item.official_product_code : (item.product_id || item.official_product_code);
-    $('#inlineProductSelect').val(targetCode).trigger('change.select2');
+    $('#selectInlineProduct').val(targetCode).trigger('change.select2');
 
     $('#inlineIsFeeItem').val(item.is_fee_item);
     $('#inlinePackRatioSnapshot').val(item.pack_ratio_snapshot || 1);
@@ -1615,7 +1657,7 @@ function saveInlineOutboundItem() {
     const orderId = currentDetailOrderId;
     if (!orderId) return;
 
-    const productCode = $('#inlineProductSelect').val();
+    const productCode = $('#selectInlineProduct').val();
     const shippedQty = parseInt($('#inlineShippedQty').val(), 10) || 0;
     const unitPrice = parseFloat($('#inlineUnitPrice').val()) || 0;
     const unitCost = parseFloat($('#inlineRawUnitCost').val()) || 0;
@@ -1623,7 +1665,7 @@ function saveInlineOutboundItem() {
 
     if (!productCode) {
         AppToast.warning("請選擇「產品品項 / 費用項目」！");
-        $('#inlineProductSelect').select2('open');
+        $('#selectInlineProduct').select2('open');
         return;
     }
     if (shippedQty <= 0) {
@@ -1634,7 +1676,7 @@ function saveInlineOutboundItem() {
 
     const itemId = $('#inlineItemId').val().trim();
     const isEdit = Boolean(itemId);
-    const $opt = $('#inlineProductSelect option:selected');
+    const $opt = $('#selectInlineProduct option:selected');
     const isFee = $('#inlineIsFeeItem').val();
     const packMode = $('input[name="inlinePackMode"]:checked').val() || 'BOX';
 
@@ -1651,7 +1693,7 @@ function saveInlineOutboundItem() {
 
     let productName = '';
     if (isFee === 'Y') {
-        productName = $('#inlineProductSelect option:selected').text();
+        productName = $('#selectInlineProduct option:selected').text();
     } else {
         const prod = appState.products.find(p => p.product_code === productCode);
         productName = prod ? prod.name : productCode;
@@ -2002,7 +2044,7 @@ function openOutboundDetailModal(orderId) {
             <h6 class="fw-bold text-white mb-2 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-comment-dots text-secondary me-1"></i>單據備註事項
             </h6>
-            <div class="text-light small p-2 rounded" style="background: rgba(10, 5, 18, 0.4);">
+            <div class="text-light small p-2 rounded bg-dark-subtle">
                 ${escapeHtml(item.remarks || '未填寫單據備註事項')}
             </div>
             <div class="text-secondary small mt-2 pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between">
@@ -2012,19 +2054,19 @@ function openOutboundDetailModal(orderId) {
         </article>
     `;
 
-    $('#modalOutboundDetailBody').html(html);
+    $('#modalOutboundMasterDetailBody').html(html);
 
-    const $leftAction = $('#modalOutboundDetailActionLeft').empty();
+    const $leftAction = $('#modalOutboundMasterDetailActionLeft').empty();
     if (canDeliver) {
         $leftAction.append(`
-            <button type="button" class="btn btn-purple btn-sm rounded-pill px-3" onclick="quickDeliverFromDetail('${escapeHtml(item.id)}')">
+            <button type="button" class="btn btn-purple btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="quickDeliverFromDetail('${escapeHtml(item.id)}')">
                 <i class="fa-solid fa-stamp me-1"></i>標記為已交付（執行扣庫）
             </button>
         `);
     }
 
     $('#btnDetailViewItemsOutbound').off('click').on('click', function () {
-        const modalEl = document.getElementById('modalOutboundDetail');
+        const modalEl = document.getElementById('modalOutboundMasterDetail');
         if (modalEl) {
             const inst = bootstrap.Modal.getInstance(modalEl);
             if (inst) inst.hide();
@@ -2033,7 +2075,7 @@ function openOutboundDetailModal(orderId) {
     });
 
     $('#btnDetailEditOutbound').off('click').on('click', function () {
-        const modalEl = document.getElementById('modalOutboundDetail');
+        const modalEl = document.getElementById('modalOutboundMasterDetail');
         if (modalEl) {
             const inst = bootstrap.Modal.getInstance(modalEl);
             if (inst) inst.hide();
@@ -2041,11 +2083,11 @@ function openOutboundDetailModal(orderId) {
         openEditOutboundModal(orderId);
     });
 
-    new bootstrap.Modal(document.getElementById('modalOutboundDetail')).show();
+    new bootstrap.Modal(document.getElementById('modalOutboundMasterDetail')).show();
 }
 
 async function quickDeliverFromDetail(orderId) {
-    const modalEl = document.getElementById('modalOutboundDetail');
+    const modalEl = document.getElementById('modalOutboundMasterDetail');
     if (modalEl) {
         const inst = bootstrap.Modal.getInstance(modalEl);
         if (inst) inst.hide();
@@ -2262,7 +2304,7 @@ async function quickMarkDelivered(orderId) {
         return;
     }
 
-    const confirmed = await AppDialog.confirm(`確認將出庫單【${item.id}】標記為「已交付」並正式扣減實體庫存嗎？`, {
+    const confirmed = await AppDialog.confirm(`確認將出庫單【${item.id}】標記為「已交付」並扣減實體庫存嗎？`, {
         title: '交付扣庫確認',
         confirmText: '確定交付',
         confirmClass: 'btn-purple'
@@ -2438,7 +2480,7 @@ async function autoRecalculateParentOutbound(orderId) {
 }
 
 // ==========================================================================
-// 9. 報表匯出引擎
+// 9. 報表下載引擎
 // ==========================================================================
 function exportOutboundCSV() {
     const csv = Papa.unparse(appState.outbounds);
@@ -2448,5 +2490,5 @@ function exportOutboundCSV() {
     a.href = url;
     a.download = `psi_outbound_orders_${AppDate.toClean8()}.csv`;
     a.click();
-    AppToast.info("已成功匯出銷貨主檔 CSV 檔案");
+    AppToast.info("已下載銷貨主檔 CSV 檔案");
 }

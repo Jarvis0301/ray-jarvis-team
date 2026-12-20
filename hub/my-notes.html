@@ -201,10 +201,10 @@
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
 
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fieldNoteId">考察筆記 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldNoteId" placeholder="自動產生 (NOT-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldNoteId" placeholder="自動產生 (NOT-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label class="form-label" for="fieldTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -234,7 +234,7 @@
 
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldPhone">聯絡電話 / WhatsApp</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldPhone" placeholder="+60 12-xxx xxxx">
+                                    <input type="text" class="form-control form-control-sm" id="fieldPhone" placeholder="+60 12-xxx xxxx">
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldEmail">電子郵件信箱</label>
@@ -298,8 +298,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveNote" onclick="saveNoteItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存筆記
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveNote" onclick="saveNoteItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存筆記
                         </button>
                     </footer>
                 </section>

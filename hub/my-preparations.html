@@ -206,7 +206,7 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldPrepId">準備 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldPrepId" placeholder="系統自動產生 (PRP-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldPrepId" placeholder="系統自動產生 (PRP-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="fieldTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -254,7 +254,7 @@
 
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="fieldRefNo">參考字號或編號</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldRefNo" placeholder="如：MDAC 核准編號 / 保單號碼">
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldRefNo" placeholder="如：MDAC 核准編號 / 保單號碼">
                                 </div>
                                 <div class="col-12 col-md-4 d-flex align-items-end pb-1">
                                     <div class="form-check form-switch">
@@ -273,8 +273,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSavePrep" onclick="savePrepItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存項目
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSavePrep" onclick="savePrepItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存項目
                         </button>
                     </footer>
                 </section>

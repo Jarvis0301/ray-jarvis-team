@@ -216,10 +216,10 @@
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
 
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fieldScheduleId">行程排程 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldScheduleId" placeholder="自動產生 (SCH-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldScheduleId" placeholder="自動產生 (SCH-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label class="form-label" for="fieldTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -308,7 +308,7 @@
                                 </div>
                                 <div class="col-4 col-md-6">
                                     <label class="form-label" for="fieldEstFare">預估交通車資 (MYR)</label>
-                                    <input type="number" step="0.5" min="0" class="form-control form-control-sm" id="fieldEstFare" placeholder="0">
+                                    <input type="number" step="0.5" min="0" inputmode="decimal" class="form-control form-control-sm text-end text-price-unit" id="fieldEstFare" placeholder="0">
                                 </div>
 
                                 <div class="col-12 col-md-6">
@@ -325,8 +325,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveSchedule" onclick="saveScheduleItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存行程
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveSchedule" onclick="saveScheduleItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存行程
                         </button>
                     </footer>
                 </section>

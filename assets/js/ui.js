@@ -290,7 +290,7 @@ class UI {
         langs.forEach(l => {
             const notesHtml = l.notes && String(l.notes).trim()
                 ? `<div class="mt-2 pt-2 border-top border-secondary border-opacity-15 small text-secondary lh-sm text-break">
-                       <i class="fa-regular fa-note-sticky text-info me-1"></i>${esc(String(l.notes).trim())}
+                       <i class="fa-solid fa-note-sticky text-info me-1"></i>${esc(String(l.notes).trim())}
                    </div>`
                 : '';
 

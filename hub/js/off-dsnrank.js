@@ -4,7 +4,7 @@
  * 遵循職責分離、解耦適配與深色主題規範
  */
 const DSNIntelligence = (function() {
-    let dataTableInstance = null;
+    let dataTableDsn = null;
     let trendChartInstance = null;
     let currentChartMode = 'rank'; // 'rank' or 'revenue'
     let dsnMasterData = [];
@@ -200,7 +200,7 @@ const DSNIntelligence = (function() {
             tbody.append(row);
         });
 
-        dataTableInstance = $('#tableDsn').DataTable({
+        dataTableDsn = $('#tableDsn').DataTable({
             scrollX: true,
             autoWidth: false,
             responsive: false,
@@ -262,7 +262,7 @@ const DSNIntelligence = (function() {
         const proPartnerRev = 524;
         const ratio = ((proPartnerRev / revenue) * 100).toFixed(1);
         let msg = `【同業情報對照】\n目標企業：${companyName}\n全球營收：$${revenue} M 美元\n\n戰略洞察：葡眾在台灣單一市場即達 $${proPartnerRev} M 美元，營收實力相當於該跨國巨頭全球總額的 ${ratio}%！在在地深耕與單店產值上具有壓倒性優勢。`;
-        alert(msg);
+        AppToast.info(msg);
     }
 
     // 隨機戰術提示
@@ -273,7 +273,7 @@ const DSNIntelligence = (function() {
             "戰術提示：DSN 是全球唯一具備獨立審計資格的傳銷媒體，能連續 10 年登榜即代表財務絕對透明！"
         ];
         const randomTip = tips[Math.floor(Math.random() * tips.length)];
-        alert(randomTip);
+        AppToast.info(randomTip);
     }
 
     // 模擬從 Google 試算表 (GViz / PapaParse) 重新同步
@@ -331,6 +331,6 @@ const DSNIntelligence = (function() {
 })();
 
 // DOM 載入後啟動引擎
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     DSNIntelligence.init();
 });

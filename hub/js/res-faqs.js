@@ -89,12 +89,12 @@ const GeneralFaqApp = (function ($) {
         }
     ];
 
-    let dataTableInstance = null;
+    let dataTableFaq = null;
     let currentFilterCat = 'ALL';
     let currentSearchTerm = '';
 
     /**
-     * 輔助工具：分類代碼轉文字與樣式
+     * 輔助工具：分類代號轉文字與樣式
      */
     function getCategoryMeta(cat) {
         const map = {
@@ -180,7 +180,7 @@ const GeneralFaqApp = (function ($) {
                                     </span>
                                     ${pinnedBadge}
                                 </div>
-                                <span class="text-secondary small font-monospace">${item.faq_id}</span>
+                                <span class="text-secondary small text-key">${item.faq_id}</span>
                             </div>
                             
                             <h5 class="fw-bold text-white mb-3 mt-1 line-clamp-2">
@@ -202,10 +202,10 @@ const GeneralFaqApp = (function ($) {
                             </span>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-sm btn-outline-info btn-copy-script" data-answer="${encodeURIComponent(item.answer)}" data-question="${encodeURIComponent(item.question)}">
-                                    <i class="fa-solid fa-copy me-1"></i>複製話術
+                                    <i class="fa-regular fa-copy me-1"></i>複製話術
                                 </button>
-                                <button class="btn btn-sm btn-outline-primary btn-edit-faq" data-id="${item.faq_id}">
-                                    <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                                <button class="btn btn-sm btn-outline-secondary btn-edit-faq" data-id="${item.faq_id}">
+                                    <i class="fa-solid fa-pen me-1"></i>編輯
                                 </button>
                             </div>
                         </div>
@@ -221,7 +221,7 @@ const GeneralFaqApp = (function ($) {
      */
     function renderTableView() {
         if ($.fn.DataTable.isDataTable('#tableFaq')) {
-            dataTableInstance.destroy();
+            dataTableFaq.destroy();
         }
 
         const tableBody = $('#tableFaq tbody');
@@ -235,7 +235,7 @@ const GeneralFaqApp = (function ($) {
 
             const rowHtml = `
                 <tr>
-                    <td class="font-monospace small text-purple">${item.faq_id}</td>
+                    <td class="text-key small text-purple">${item.faq_id}</td>
                     <td>
                         <span class="badge ${meta.badge}">
                             <i class="fa-solid ${meta.icon} me-1"></i>${meta.text}
@@ -244,11 +244,11 @@ const GeneralFaqApp = (function ($) {
                     <td class="fw-medium text-white"><div class="cell-wrap">${item.question}</div></td>
                     <td><div class="text-secondary small cell-wrap">${item.answer}</div></td>
                     <td class="text-center">${statusBadge}</td>
-                    <td class="text-center text-info font-monospace">${item.view_count}</td>
+                    <td class="text-center text-info">${item.view_count}</td>
                     <td class="text-end">
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button class="btn btn-sm btn-outline-primary py-1 px-2 btn-edit-faq" data-id="${item.faq_id}" title="編輯">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                            <button class="btn btn-sm btn-outline-secondary py-1 px-2 btn-edit-faq" data-id="${item.faq_id}" title="編輯">
+                                <i class="fa-solid fa-pen"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete-faq" data-id="${item.faq_id}" title="刪除">
                                 <i class="fa-solid fa-trash-can"></i>
@@ -260,7 +260,7 @@ const GeneralFaqApp = (function ($) {
             tableBody.append(rowHtml);
         });
 
-        dataTableInstance = $('#tableFaq').DataTable({
+        dataTableFaq = $('#tableFaq').DataTable({
             language: {
                 search: "_INPUT_",
                 searchPlaceholder: "在矩陣中即時搜尋...",
@@ -383,7 +383,7 @@ const GeneralFaqApp = (function ($) {
             const target = faqData.find(item => item.faq_id === id);
             if (!target) return;
 
-            $('#modalTitle').html(`<i class="fa-solid fa-pen-to-square text-purple me-1"></i>編輯問答 [${id}]`);
+            $('#modalTitle').html(`<i class="fa-solid fa-pen text-purple me-1"></i>編輯問答 [${id}]`);
             $('#formFaqId').val(target.faq_id);
             $('#formCategory').val(target.category);
             $('#formQuestion').val(target.question);
@@ -408,7 +408,7 @@ const GeneralFaqApp = (function ($) {
             const isActive = $('#formIsActive').is(':checked');
 
             if (!question || !answer) {
-                alert('請填寫必填欄位：問題標題與解答內容！');
+                AppToast.warning('請填寫必填欄位：問題標題與解答內容！');
                 return;
             }
 
@@ -448,12 +448,12 @@ const GeneralFaqApp = (function ($) {
         // 刪除問答
         $(document).on('click', '.btn-delete-faq', function () {
             const id = $(this).data('id');
-            if (confirm(`確定要刪除問答代碼 [${id}] 嗎？此操作將同步標記為下架。`)) {
+            AppDialog.confirm(`確定要刪除問答代號 [${id}] 嗎？此操作將同步標記為下架。`, function () {
                 faqData = faqData.filter(item => item.faq_id !== id);
                 updateCategoryCounts();
                 renderCardView();
                 renderTableView();
-            }
+            });
         });
 
         // Google 試算表 GViz 模擬讀取按鈕
@@ -495,6 +495,6 @@ const GeneralFaqApp = (function ($) {
 })(jQuery);
 
 // 頁面就緒啟動
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     GeneralFaqApp.init();
 });

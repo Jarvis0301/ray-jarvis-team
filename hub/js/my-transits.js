@@ -286,9 +286,9 @@ function refreshView() {
 function renderHudStats(flights, transits) {
     const outCount = flights.filter(f => f.flight_type === '去程').length;
     const inCount = flights.filter(f => f.flight_type === '回程').length;
-    const totalFlightCost = flights.reduce((sum, f) => sum + (f.ticket_price || 0), 0);
+    const totalFlightCost = flights.reduce((sum, f) => AppCalc.add(sum, f.ticket_price || 0), 0);
     const favCount = transits.filter(t => t.is_favorite === 'Y').length;
-    const totalFare = transits.reduce((sum, t) => sum + (t.estimated_fare || 0), 0);
+    const totalFare = transits.reduce((sum, t) => AppCalc.add(sum, t.estimated_fare || 0), 0);
 
     $('#hudTotalFlights').text(flights.length);
     $('#hudOutboundInbound').text(`${outCount} / ${inCount}`);
@@ -337,7 +337,7 @@ function renderFlightCards(list) {
                                 <div>
                                     <div class="flight-iata text-cyan">${escapeHtml(f.dep_airport || '---')}</div>
                                     <div class="small text-secondary">${escapeHtml(f.dep_terminal || '')}</div>
-                                    <div class="small font-monospace text-light">${escapeHtml(f.dep_time || '-')}</div>
+                                    <div class="small tabular-nums text-light">${escapeHtml(f.dep_time || '-')}</div>
                                 </div>
                                 <div class="text-center text-primary">
                                     <i class="fa-solid fa-plane"></i>
@@ -345,17 +345,17 @@ function renderFlightCards(list) {
                                 <div class="text-end">
                                     <div class="flight-iata text-yellow">${escapeHtml(f.arr_airport || '---')}</div>
                                     <div class="small text-secondary">${escapeHtml(f.arr_terminal || '')}</div>
-                                    <div class="small font-monospace text-light">${escapeHtml(f.arr_time || '-')}</div>
+                                    <div class="small tabular-nums text-light">${escapeHtml(f.arr_time || '-')}</div>
                                 </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2 small">
                                 ${f.pnr_code ? `
-                                    <span class="badge badge-info-subtle copy-chip font-monospace" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR 訂位代號')" title="點擊複製 PNR">
+                                    <span class="badge badge-info-subtle copy-chip text-key-monospace" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR 訂位代號')" title="點擊複製 PNR">
                                         PNR: ${escapeHtml(f.pnr_code)} <i class="fa-regular fa-copy ms-1"></i>
                                     </span>
                                 ` : ''}
-                                ${f.seat_no ? `<span class="badge badge-secondary-subtle font-monospace">座位 ${escapeHtml(f.seat_no)}</span>` : ''}
+                                ${f.seat_no ? `<span class="badge badge-secondary-subtle">座位 ${escapeHtml(f.seat_no)}</span>` : ''}
                                 ${f.checked_baggage ? `<span class="badge badge-gray-subtle">託運 ${escapeHtml(f.checked_baggage)}kg</span>` : ''}
                             </div>
                         </div>
@@ -363,7 +363,7 @@ function renderFlightCards(list) {
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary">
                             <span class="small text-secondary text-truncate" style="max-width: 65%;">${escapeHtml(tripDisplay)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -378,33 +378,33 @@ function renderFlightsTable(list) {
     const formatted = list.map(f => ({
         flight: `
             <div>
-                <div>${UIBadges.my.flightType(f.flight_type)} <strong class="text-white font-monospace">${escapeHtml(f.flight_no || '-')}</strong></div>
+                <div>${UIBadges.my.flightType(f.flight_type)} <strong class="text-white text-key">${escapeHtml(f.flight_no || '-')}</strong></div>
                 <div class="small text-secondary">${escapeHtml(f.airline_name || '')} · ${escapeHtml(EntityResolver.trip(f.trip_id, appState.trips, 1))}</div>
             </div>
         `,
         passenger: `<span class="fw-bold text-light">${escapeHtml(f.passenger_name || '-')}</span>`,
-        route: `<span class="font-monospace text-cyan">${escapeHtml(f.dep_airport || '-')}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i> <span class="font-monospace text-yellow">${escapeHtml(f.arr_airport || '-')}</span>`,
+        route: `<span class="text-cyan fw-semibold">${escapeHtml(f.dep_airport || '-')}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i> <span class="text-yellow fw-semibold">${escapeHtml(f.arr_airport || '-')}</span>`,
         times: `
-            <div class="small font-monospace">
+            <div class="small tabular-nums">
                 <div>起：${escapeHtml(f.dep_time || '-')}</div>
                 <div class="text-secondary">抵：${escapeHtml(f.arr_time || '-')}</div>
             </div>
         `,
         pnr: `
-            <div class="small font-monospace">
-                <div>${f.pnr_code ? `<a href="javascript:void(0)" class="text-info text-decoration-none" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR')">${escapeHtml(f.pnr_code)} <i class="fa-regular fa-copy"></i></a>` : '-'}</div>
+            <div class="small">
+                <div>${f.pnr_code ? `<a href="javascript:void(0)" class="text-key-monospace text-decoration-none" onclick="copyText(${escapeHtml(JSON.stringify(f.pnr_code))}, 'PNR')">${escapeHtml(f.pnr_code)} <i class="fa-regular fa-copy"></i></a>` : '-'}</div>
                 <div class="text-secondary">座位：${escapeHtml(f.seat_no || '-')}</div>
             </div>
         `,
         bag_price: `
-            <div class="small">
+            <div class="small text-end">
                 <div>託運 ${escapeHtml(f.checked_baggage || '-')}kg / 手提 ${escapeHtml(f.carryon_baggage || '-')}kg</div>
-                <div class="text-warning font-monospace">${f.ticket_price ? formatCurrency(f.ticket_price, 'TWD') : '-'}</div>
+                <div class="text-cost">${f.ticket_price ? formatCurrency(f.ticket_price, 'TWD') : '-'}</div>
             </div>
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEditFlightModal(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger" onclick="deleteFlightItem(${escapeHtml(JSON.stringify(f.flight_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -425,7 +425,7 @@ function renderFlightsTable(list) {
                 { data: 'route', className: 'text-center' },
                 { data: 'times' },
                 { data: 'pnr', className: 'text-center' },
-                { data: 'bag_price' },
+                { data: 'bag_price', className: 'text-end' },
                 { data: 'actions', className: 'text-center', orderable: false }
             ]
         });
@@ -459,8 +459,8 @@ function renderTransitsTable(list) {
                 </div>
             `,
             fare: `
-                <div class="small font-monospace">
-                    <div class="text-yellow">${formatCurrency(t.estimated_fare, 'MYR')}</div>
+                <div class="small text-end">
+                    <div class="text-price-unit">${formatCurrency(t.estimated_fare, 'MYR')}</div>
                     <div class="text-secondary">${t.estimated_mins ? `約 ${t.estimated_mins} 分` : '-'}</div>
                 </div>
             `,
@@ -472,7 +472,7 @@ function renderTransitsTable(list) {
             `,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTransitModal(${escapeHtml(JSON.stringify(t.transit_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditTransitModal(${escapeHtml(JSON.stringify(t.transit_id))})"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deleteTransitItem(${escapeHtml(JSON.stringify(t.transit_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
@@ -494,7 +494,7 @@ function renderTransitsTable(list) {
                 { data: 'point', width: '140px' },
                 { data: 'grab', width: '150px' },
                 { data: 'address', width: '260px' },
-                { data: 'fare', className: 'text-center', width: '110px' },
+                { data: 'fare', className: 'text-end', width: '110px' },
                 { data: 'memo', width: '220px' },
                 { data: 'actions', className: 'text-center', width: '110px', orderable: false }
             ]
@@ -529,7 +529,7 @@ function openEditFlightModal(flightId) {
     const f = appState.flights.find(item => item.flight_id === flightId);
     if (!f) return;
 
-    $('#modalFlightModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯航班機票');
+    $('#modalFlightModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯航班機票');
     $('#fltFormMode').val('edit');
     $('#fltId').val(f.flight_id);
     $('#fltTripId').val(f.trip_id);
@@ -683,7 +683,7 @@ function openEditTransitModal(transitId) {
     const t = appState.transits.find(item => item.transit_id === transitId);
     if (!t) return;
 
-    $('#modalTransitModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯當地交通路線');
+    $('#modalTransitModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯當地交通路線');
     $('#trnFormMode').val('edit');
     $('#trnId').val(t.transit_id);
     $('#trnTripId').val(t.trip_id);

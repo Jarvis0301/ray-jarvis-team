@@ -27,7 +27,7 @@ const RANK_HIERARCHY = {
 let currentUserRank = "DIR";
 let currentCategory = "ALL";
 let currentView = "GRID";
-let dataTableInstance = null;
+let dataTableResource = null;
 
 // 模擬中台雲端資源初始資料庫 (res_resources 資料集)
 let resourceDataset = [
@@ -117,7 +117,7 @@ let resourceDataset = [
     }
 ];
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     renderDashboard();
 
     // 即時搜尋過濾監聽
@@ -302,14 +302,14 @@ function renderTable(filteredData = null) {
         ]
     };
 
-    if (!dataTableInstance) {
-        dataTableInstance = $('#tableResource').DataTable({
+    if (!dataTableResource) {
+        dataTableResource = $('#tableResource').DataTable({
             ...resDtConfig,
             dom: '<"d-flex justify-content-between align-items-center mb-3"lf>rt<"d-flex justify-content-between align-items-center mt-3"ip>'
         });
     } else {
-        dataTableInstance.destroy();
-        dataTableInstance = $('#tableResource').DataTable(resDtConfig);
+        dataTableResource.destroy();
+        dataTableResource = $('#tableResource').DataTable(resDtConfig);
     }
 }
 
@@ -422,7 +422,7 @@ function downloadResource(resId) {
     if (!item) return;
 
     if (!checkRankAccess(item.res_min_rank)) {
-        alert(`權限受限：您的職級 (${currentUserRank}) 未達該教材最低門檻 (${item.res_min_rank})！`);
+        AppToast.error(`權限受限：您的職級 (${currentUserRank}) 未達該教材最低門檻 (${item.res_min_rank})！`);
         return;
     }
 
@@ -452,7 +452,7 @@ function submitResource() {
     const preview = $("#formPreview").val() || "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60";
 
     if (!title || !driveUrl) {
-        alert("請填寫教材名稱與雲端下載連結！");
+        AppToast.warning("請填寫教材名稱與雲端下載連結！");
         return;
     }
 
@@ -474,5 +474,5 @@ function submitResource() {
     $("#formUploadResource")[0].reset();
 
     renderDashboard();
-    alert("教材已成功同步至中台雲端資源庫！");
+    AppToast.success("教材已成功同步至中台雲端資源庫！");
 }

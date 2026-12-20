@@ -787,7 +787,7 @@ function renderUpcomingEventsList() {
     if (items.length === 0) {
         $container.html(`
             <div class="text-center text-secondary py-4 my-auto">
-                <i class="fa-regular fa-calendar-xmark fs-3 mb-2 d-block opacity-50"></i>
+                <i class="fa-solid fa-calendar-xmark fs-3 mb-2 d-block opacity-50"></i>
                 <p class="small mb-2">近期暫無即將舉行的活動</p>
                 <a href="brd-calendar.html" class="btn btn-outline-info btn-sm rounded-pill px-3">查看完整行事曆</a>
             </div>

@@ -292,7 +292,7 @@ const SvOptimizerEngine = (function () {
 
     function exportToCsv() {
         let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-        csvContent += "方案代碼,計算月份,夥伴代碼,夥伴姓名,當前職級,分配SV,目標職級,策略理由\n";
+        csvContent += "方案代號,計算月份,夥伴代號,夥伴姓名,當前職級,分配SV,目標職級,策略理由\n";
         const month = $('#selectMonth').val();
         const planCode = `OPT-${month.replace('-', '')}-A`;
         partnerPool.forEach(p => {
@@ -312,6 +312,6 @@ const SvOptimizerEngine = (function () {
     };
 })();
 
-$(document).ready(function () {
+window.addEventListener('AppReady', function () {
     SvOptimizerEngine.init();
 });

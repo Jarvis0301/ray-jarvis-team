@@ -39,13 +39,13 @@
             </div>
             <div class="col-12 col-md-5 text-md-end d-flex flex-wrap justify-content-md-end gap-2">
                 <button class="btn-action-tool" id="btnResetEditor" title="清空畫布內容">
-                    <i class="fa-solid fa-rotate-right me-1"></i>重設畫布
+                    <i class="fa-solid fa-rotate-left me-1"></i>重設畫布
                 </button>
                 <button class="btn-action-tool" id="btnInsertDisclaimer" title="注入衛福部標準食品免責宣告">
                     <i class="fa-solid fa-scale-balanced me-1"></i>+ 免責聲明
                 </button>
                 <button class="btn-cta-glow" id="btnCopyResult">
-                    <i class="fa-solid fa-copy me-1"></i>複製文案
+                    <i class="fa-regular fa-copy me-1"></i>複製文案
                 </button>
             </div>
         </div>
@@ -67,7 +67,7 @@
                             <i class="fa-solid fa-text-width me-2 text-info me-1"></i>中英文與數字自動加空格
                         </button>
                         <button class="btn-action-tool justify-content-start" id="btnToolCleanSpaces">
-                            <i class="fa-solid fa-broom me-2 text-warning me-1"></i>移除多餘空格與行尾空白
+                            <i class="fa-solid fa-eraser me-2 text-warning me-1"></i>移除多餘空格與行尾空白
                         </button>
                         <button class="btn-action-tool justify-content-start" id="btnToolRemoveEmptyLines">
                             <i class="fa-solid fa-align-justify me-2 text-accent me-1"></i>移除多餘空行 (合併換行)
@@ -153,7 +153,7 @@
                 <div class="panel-header">
                     <div class="d-flex align-items-center gap-2">
                         <h6 class="panel-title">
-                            <i class="fa-solid fa-pen-to-square me-2 me-1"></i>編輯畫布
+                            <i class="fa-solid fa-pen me-2 me-1"></i>編輯畫布
                         </h6>
                         <span class="badge bg-secondary text-dark fw-bold" id="lblModeStatus">LINE / 社群通用</span>
                     </div>
@@ -169,7 +169,7 @@
                             <i class="fa-solid fa-triangle-exclamation me-1"></i>偵測到違規宣稱敏感詞 (衛福部稽查風險)：
                         </span>
                         <button class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size: 0.7rem;" id="btnAutoFixCompliance">
-                            <i class="fa-solid fa-wrench me-1"></i>一鍵合格替換
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>一鍵合格替換
                         </button>
                     </div>
                     <div id="complianceBadgesContainer" class="d-flex flex-wrap"></div>
@@ -181,7 +181,7 @@
 
                 <div class="d-flex align-items-center justify-content-between pt-2 mt-2 border-top border-secondary border-opacity-25 text-muted small">
                     <div>
-                        <i class="fa-solid fa-clock me-1"></i>預估閱讀時間：<span id="statReadTime" class="text-light">0 秒</span>
+                        <i class="fa-regular fa-clock me-1"></i>預估閱讀時間：<span id="statReadTime" class="text-light">0 秒</span>
                     </div>
                     <div>
                         <i class="fa-solid fa-shield-check text-success me-1"></i>狀態：<span id="statComplianceState" class="text-success">法規合格檢測通過</span>
@@ -195,7 +195,7 @@
                 
                 <div class="d-flex align-items-center justify-content-between p-2 mb-2 bg-dark rounded border border-secondary border-opacity-25">
                     <span class="small fw-bold text-light">
-                        <i class="fa-solid fa-mobile-screen-button me-1 text-primary me-1"></i>擬真渲染預覽
+                        <i class="fa-solid fa-mobile-screen me-1 text-primary me-1"></i>擬真渲染預覽
                     </span>
                     <div class="btn-group btn-group-sm" role="group">
                         <input type="radio" class="btn-check" name="previewMode" id="pModeLine" autocomplete="off" checked>

@@ -585,7 +585,7 @@ function renderEventCards(filtered) {
 
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" onclick="copyInvitationText('${escapeHtml(item.evt_id)}')">
-                                <i class="fa-solid fa-copy me-1"></i>複製邀請文案
+                                <i class="fa-regular fa-copy me-1"></i>複製邀請文案
                             </button>
                             ${actionHref ? `
                                 <a href="${escapeHtml(actionHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">

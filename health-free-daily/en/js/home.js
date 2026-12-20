@@ -322,7 +322,7 @@ async function loadRecentEvents() {
                 location: escapeHtml(location),
                 status: isExpired
                     ? `<span class="badge badge-secondary-subtle">Ended</span>`
-                    : `<a href="./evt-events.html" class="btn btn-sm btn-primary rounded-pill px-3"><i class="fa-solid fa-pen-to-square me-1"></i>Register</a>`
+                    : `<a href="./evt-events.html" class="btn btn-sm btn-primary rounded-pill px-3"><i class="fa-solid fa-pen me-1"></i>Register</a>`
             }
         });
     });

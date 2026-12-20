@@ -141,7 +141,7 @@
                         <label class="form-label fw-bold mb-1" for="quickSearch">
                             <i class="fa-solid fa-magnifying-glass text-secondary me-1"></i>快速搜尋
                         </label>
-                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="備品名稱 / 產品代碼 / 負責人 / 收納位置...">
+                        <input type="text" id="quickSearch" class="form-control form-control-sm" placeholder="備品名稱 / 產品編號 / 負責人 / 收納位置...">
                     </div>
                 </div>
             </section>
@@ -195,10 +195,10 @@
                             <input type="hidden" id="fieldCreatedBy" value="">
                             <input type="hidden" id="fieldCreatedAt" value="">
 
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fieldItemId">備品記錄 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fieldItemId" placeholder="自動產生 (SPL-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldItemId" placeholder="自動產生 (SPL-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label class="form-label" for="fieldTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -237,22 +237,22 @@
                             </div>
 
                             <!-- 數量追蹤 -->
-                            <div class="row g-2 mb-3 pt-2 border-top border-secondary border-opacity-25">
+                            <div class="row g-2 mb-2 pt-2 border-top border-secondary border-opacity-25">
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldTargetQty">應帶數量</label>
-                                    <input type="number" min="0" class="form-control form-control-sm" id="fieldTargetQty" placeholder="0">
+                                    <input type="number" min="0" inputmode="numeric" class="form-control form-control-sm text-end" id="fieldTargetQty" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldPackedQty">實帶／裝箱數</label>
-                                    <input type="number" min="0" class="form-control form-control-sm" id="fieldPackedQty" placeholder="0">
+                                    <input type="number" min="0" inputmode="numeric" class="form-control form-control-sm text-end" id="fieldPackedQty" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldConsumedQty">當地發放／消耗</label>
-                                    <input type="number" min="0" class="form-control form-control-sm" id="fieldConsumedQty" placeholder="0">
+                                    <input type="number" min="0" inputmode="numeric" class="form-control form-control-sm text-end" id="fieldConsumedQty" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldReturnedQty">帶回台灣數量</label>
-                                    <input type="number" min="0" class="form-control form-control-sm" id="fieldReturnedQty" placeholder="0">
+                                    <input type="number" min="0" inputmode="numeric" class="form-control form-control-sm text-end" id="fieldReturnedQty" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fieldUnit">計量單位</label>
@@ -295,7 +295,7 @@
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="fieldPsiAdjustmentId">關聯庫存調整單號 (psi_adjustment_id)</label>
-                                    <input type="text" class="form-control form-control-sm" id="fieldPsiAdjustmentId" placeholder="選填，如：ADJ-20260401-01">
+                                    <input type="text" class="form-control form-control-sm text-key" id="fieldPsiAdjustmentId" placeholder="選填，如：ADJ-20260401-01">
                                 </div>
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="fieldCustomsMemo">檢核備註或海關申報特別提示</label>
@@ -307,8 +307,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveSupply" onclick="saveSupplyItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存備品
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveSupply" onclick="saveSupplyItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存備品
                         </button>
                     </footer>
                 </section>

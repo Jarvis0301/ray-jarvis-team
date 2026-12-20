@@ -42,12 +42,14 @@ let appState = {
         alertType: 'ALL',   // 預警類型
         severity: 'ALL',    // 嚴重性
         status: 'ALL',      // 處置狀態
-        monitored: 'ALL'    // 監控狀態
+        monitored: 'ALL',   // 監控狀態
+        keyword: ''         // 關鍵字搜尋
     }
 };
 
 let dataTableAlerts = null;
 let dataTableThresholds = null;
+let filterDock = null;
 let isInitialized = false;
 
 // ==========================================================================
@@ -234,17 +236,65 @@ function bindUIEvents() {
         onFilterStateChanged();
     });
 
+    if (window.UI && typeof UI.initResponsiveFilterDock === 'function') {
+        filterDock = UI.initResponsiveFilterDock({ keywordSelector: '#filterKeyword' });
+    }
+
+    $('#filterKeyword').on('input', function() {
+        appState.filters.keyword = ($(this).val() || '').toLowerCase().trim();
+        onFilterStateChanged();
+    });
+
+    $('#btnResetFilters').on('click', function() {
+        appState.alertFilter = 'ALL';
+        appState.filters = {
+            warehouse: 'ALL',
+            product: 'ALL',
+            alertType: 'ALL',
+            severity: 'ALL',
+            status: 'ALL',
+            monitored: 'ALL',
+            keyword: ''
+        };
+        $('#filterWarehouse').val('ALL').trigger('change.select2');
+        $('#filterProduct').val('ALL').trigger('change.select2');
+        $('#filterAlertType').val('ALL');
+        $('#filterAlertLevel').val('ALL');
+        $('#filterStatus').val('ALL');
+        $('#filterMonitored').val('ALL');
+        $('#filterKeyword').val('');
+        $('[data-alert-filter]').removeClass('active');
+        $('[data-alert-filter="ALL"]').addClass('active');
+        onFilterStateChanged();
+        if (filterDock) filterDock.refresh();
+    });
+
     // 全選 Checkbox
     $('#checkAllAlerts').on('change', function() {
         $('.alert-item-check').prop('checked', this.checked);
     });
 
-    // 隱藏分頁切換顯示時強制重算 DataTable 欄寬防錯位
-    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
-        requestAnimationFrame(() => {
-            if (typeof dataTableAlerts !== 'undefined' && dataTableAlerts) dataTableAlerts.columns.adjust().draw(false);
-            if (typeof dataTableThresholds !== 'undefined' && dataTableThresholds) dataTableThresholds.columns.adjust().draw(false);
-        });
+    // 分頁切換：延遲初始化隱藏表格並使用 requestAnimationFrame 重算欄寬
+    $('#psiAlertTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        const targetId = $(e.target).attr('data-bs-target');
+        if (targetId === '#paneAlerts') {
+            appState.currentWorkspace = 'ALERTS';
+            if (!dataTableAlerts) {
+                renderAlertsDataTable();
+            } else {
+                requestAnimationFrame(() => dataTableAlerts.columns.adjust().draw(false));
+            }
+        } else if (targetId === '#paneThresholds') {
+            appState.currentWorkspace = 'THRESHOLDS';
+            if (!dataTableThresholds) {
+                renderThresholdsDataTable();
+            } else {
+                requestAnimationFrame(() => dataTableThresholds.columns.adjust().draw(false));
+            }
+        } else if (targetId === '#paneCharts') {
+            appState.currentWorkspace = 'CHARTS';
+            renderAlertCharts();
+        }
     });
 }
 
@@ -328,6 +378,11 @@ function getFilteredAlerts() {
             const isMon = th ? th.is_monitored : 'N';
             if (isMon !== appState.filters.monitored) return false;
         }
+        if (appState.filters.keyword) {
+            const kw = appState.filters.keyword;
+            const hay = `${a.id} ${a.alert_type} ${a.warehouse_id} ${getWarehouseName(a.warehouse_id)} ${a.product_id} ${getProductShortName(a.product_id)} ${a.batch_no || ''} ${a.remarks || ''}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+        }
         return true;
     });
 }
@@ -340,41 +395,25 @@ function getFilteredThresholds() {
         if (appState.filters.warehouse !== 'ALL' && t.warehouse_id !== appState.filters.warehouse) return false;
         if (appState.filters.product !== 'ALL' && t.product_id !== appState.filters.product) return false;
         if (appState.filters.monitored !== 'ALL' && t.is_monitored !== appState.filters.monitored) return false;
+        if (appState.filters.keyword) {
+            const kw = appState.filters.keyword;
+            const hay = `${t.id} ${t.warehouse_id} ${getWarehouseName(t.warehouse_id)} ${t.product_id} ${getProductShortName(t.product_id)} ${t.remarks || ''}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+        }
         return true;
     });
-}
-
-/**
- * 工作區頁籤切換中樞
- */
-function switchMainWorkspace(tab) {
-    appState.currentWorkspace = tab;
-
-    $('#tabAlerts, #tabThresholds, #tabCharts').removeClass('active');
-    $('#workspaceAlerts, #workspaceThresholds, #workspaceCharts').addClass('d-none');
-
-    if (tab === 'ALERTS') {
-        $('#tabAlerts').addClass('active');
-        $('#workspaceAlerts').removeClass('d-none');
-        renderAlertsDataTable();
-    } else if (tab === 'THRESHOLDS') {
-        $('#tabThresholds').addClass('active');
-        $('#workspaceThresholds').removeClass('d-none');
-        renderThresholdsDataTable();
-    } else if (tab === 'CHARTS') {
-        $('#tabCharts').addClass('active');
-        $('#workspaceCharts').removeClass('d-none');
-        renderAlertCharts();
-    }
 }
 
 function refreshView() {
     renderHudMetrics();
     renderAlertsDataTable();
-    renderThresholdsDataTable();
+    if (dataTableThresholds || appState.currentWorkspace === 'THRESHOLDS') {
+        renderThresholdsDataTable();
+    }
     if (appState.currentWorkspace === 'CHARTS') {
         renderAlertCharts();
     }
+    if (filterDock) filterDock.refresh();
 }
 
 function renderHudMetrics() {
@@ -411,18 +450,19 @@ function renderAlertsDataTable() {
     } else {
         dataTableAlerts = $('#tableAlerts').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'checkbox', className: 'text-center', orderable: false },
-                { data: 'id' },
-                { data: 'type', className: 'text-center' },
-                { data: 'warehouse' },
-                { data: 'product' },
-                { data: 'batch' },
-                { data: 'qty', className: 'text-end' },
-                { data: 'days', className: 'text-end' },
-                { data: 'level', className: 'text-center' },
-                { data: 'status', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'checkbox', className: 'text-center', width: '40px', orderable: false },
+                { data: 'id', width: '130px' },
+                { data: 'type', className: 'text-center', width: '115px' },
+                { data: 'warehouse', width: '135px' },
+                { data: 'product', width: '165px' },
+                { data: 'batch', width: '115px' },
+                { data: 'qty', className: 'text-end', width: '115px' },
+                { data: 'days', className: 'text-end', width: '105px' },
+                { data: 'level', className: 'text-center', width: '80px' },
+                { data: 'status', className: 'text-center', width: '115px' },
+                { data: 'actions', className: 'text-end', width: '85px', orderable: false }
             ]
         });
     }
@@ -439,24 +479,26 @@ function formatAlertRow(a) {
         if (a.days_to_expire <= 0) {
             daysDisplay = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>逾期 ${Math.abs(a.days_to_expire).toLocaleString()} 天</span>`;
         } else if (a.days_to_expire <= 90) {
-            daysDisplay = `<span class="text-warning fw-bold"><i class="fa-solid fa-clock me-1"></i>剩 ${a.days_to_expire.toLocaleString()} 天</span>`;
+            daysDisplay = `<span class="text-warning fw-bold"><i class="fa-regular fa-clock me-1"></i>剩 ${a.days_to_expire.toLocaleString()} 天</span>`;
         } else {
             daysDisplay = `<span class="text-secondary">剩 ${a.days_to_expire.toLocaleString()} 天</span>`;
         }
     }
 
     const actionBtn = `
-        <button type="button" class="btn btn-sm btn-secondary" onclick="openResolveAlertModal('${a.id}')">
-            <i class="fa-solid fa-bolt me-1"></i>處置
-        </button>
+        <div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-warning" onclick="openResolveAlertModal('${a.id}')">
+                <i class="fa-solid fa-bolt me-1"></i>處置
+            </button>
+        </div>
     `;
 
     return {
         checkbox: `<input type="checkbox" class="alert-item-check form-check-input" value="${a.id}">`,
         id: `<span class="text-key-monospace">${a.id}</span>`,
         type: typeBadge,
-        warehouse: `<div><div class="text-white">${getWarehouseName(a.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${a.warehouse_id}</span></div>`,
-        product: `<div><div class="fw-bold text-white">${getProductShortName(a.product_id)}</div><span class="small text-secondary">${a.product_id}</span></div>`,
+        warehouse: `<div class="cell-wrap"><div class="text-white">${getWarehouseName(a.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${a.warehouse_id}</span></div>`,
+        product: `<div class="cell-wrap"><div class="fw-bold text-white">${getProductShortName(a.product_id)}</div><span class="small text-secondary">${a.product_id}</span></div>`,
         batch: `<div><span class="small text-light">${a.batch_no || '-'}</span><div class="small text-secondary">${a.expiry_date || '-'}</div></div>`,
         qty: `<div><span class="fw-bold text-white tabular-nums">${a.current_qty.toLocaleString()}</span> <span class="text-secondary small">/ 門檻 ${a.threshold_qty !== null ? a.threshold_qty.toLocaleString() : '-'}</span></div>`,
         days: daysDisplay,
@@ -478,13 +520,14 @@ function renderThresholdsDataTable() {
     } else {
         dataTableThresholds = $('#tableThresholds').DataTable({
             data: formatted,
+            autoWidth: false,
             columns: [
-                { data: 'id' },
-                { data: 'warehouse' },
-                { data: 'product' },
-                { data: 'qty', className: 'text-end' },
-                { data: 'monitored', className: 'text-center' },
-                { data: 'actions', className: 'text-center', orderable: false }
+                { data: 'id', width: '185px' },
+                { data: 'warehouse', width: '155px' },
+                { data: 'product', width: '185px' },
+                { data: 'qty', className: 'text-end', width: '110px' },
+                { data: 'monitored', className: 'text-center', width: '90px' },
+                { data: 'actions', className: 'text-end', width: '95px', orderable: false }
             ]
         });
     }
@@ -494,18 +537,20 @@ function formatThresholdRow(t) {
     const monitoredPill = UIBadges.common.boolean(t.is_monitored, '監控中', '暫停');
 
     const actionButtons = `
-        <button type="button" class="btn btn-sm btn-outline-primary" onclick="openEditThresholdModal('${t.id}')" title="編輯規則">
-            <i class="fa-solid fa-pen"></i>
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteThresholdItem('${t.id}')" title="刪除規則">
-            <i class="fa-solid fa-trash-can"></i>
-        </button>
+        <div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="openEditThresholdModal('${t.id}')" title="編輯規則">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteThresholdItem('${t.id}')" title="刪除規則">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
     `;
 
     return {
         id: `<span class="text-key-monospace">${t.id}</span>`,
-        warehouse: `<div><div class="text-white">${getWarehouseName(t.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${t.warehouse_id}</span></div>`,
-        product: `<div><div class="fw-bold text-white">${getProductShortName(t.product_id)}</div><span class="small text-secondary">${t.product_id}</span></div>`,
+        warehouse: `<div class="cell-wrap"><div class="text-white">${getWarehouseName(t.warehouse_id)}</div><span class="badge badge-outline-secondary-subtle small">${t.warehouse_id}</span></div>`,
+        product: `<div class="cell-wrap"><div class="fw-bold text-white">${getProductShortName(t.product_id)}</div><span class="small text-secondary">${t.product_id}</span></div>`,
         qty: `<span class="h6 fw-bold text-warning mb-0 tabular-nums">${t.threshold_qty.toLocaleString()} 盒</span>`,
         monitored: monitoredPill,
         actions: actionButtons
@@ -559,7 +604,7 @@ function updateGeneratedThresholdId() {
 }
 
 function openAddThresholdModal() {
-    $('#modalThresholdModalLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增安全門檻規則');
+    $('#modalThresholdLabel').html('<i class="fa-solid fa-plus text-primary me-1"></i>新增安全門檻規則');
     $('#thresholdFormMode').val('add');
     $('#formThreshold')[0].reset();
 
@@ -580,7 +625,7 @@ function openEditThresholdModal(thresholdId) {
     const t = appState.thresholds.find(item => item.id === thresholdId);
     if (!t) return;
 
-    $('#modalThresholdModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯安全門檻規則');
+    $('#modalThresholdLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯安全門檻規則');
     $('#thresholdFormMode').val('edit');
 
     $('#fieldThresholdId').val(t.id);
@@ -711,8 +756,8 @@ function openResolveAlertModal(alertId) {
     $('#resolveAlertItemText').text(`${getProductShortName(a.product_id)} (${a.product_id})`);
     $('#resolveAlertWhText').text(`${getWarehouseName(a.warehouse_id)} (${a.warehouse_id})`);
     $('#resolveAlertSuggestedText').text(a.remarks || '常規調撥備貨防線');
-    $('#resolveStatusSelect').val(a.status || '已知悉');
-    $('#resolveRemarksInput').val('');
+    $('#selectResolveStatus').val(a.status || '已知悉');
+    $('#inputResolveRemarks').val('');
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalResolveAlert')).show();
 }
@@ -722,8 +767,8 @@ async function saveAlertResolution() {
     const alertItem = appState.alerts.find(a => a.id === alertId);
     if (!alertItem) return;
 
-    const newStatus = $('#resolveStatusSelect').val();
-    const userRemarks = $('#resolveRemarksInput').val().trim();
+    const newStatus = $('#selectResolveStatus').val();
+    const userRemarks = $('#inputResolveRemarks').val().trim();
     const currentUser = getCurrentUser();
     const nowStr = AppDate.now('full');
 
@@ -827,7 +872,7 @@ function renderAlertCharts() {
     AppChart.render('chartAlertType', AppChart.createDoughnut({
         labels: Object.keys(typeCounts),
         data: Object.values(typeCounts),
-        colors: ['#f97316', '#eab308', '#ef4444', '#a855f7', '#38bdf8'],
+        colors: [AppChart.tokens.palette[7], AppChart.tokens.palette[11], AppChart.tokens.palette[4], AppChart.tokens.palette[5], AppChart.tokens.palette[1]],
         unit: '件',
         centerKpi: { label: '告警總件數', value: `${filteredAlerts.length.toLocaleString()} 件` }
     }));
@@ -841,7 +886,7 @@ function renderAlertCharts() {
     AppChart.render('chartAlertSeverity', AppChart.createDoughnut({
         labels: ['緊急', '注意', '一般'],
         data: [levels['緊急'], levels['注意'], levels['一般']],
-        colors: ['#ef4444', '#f59e0b', '#38bdf8'],
+        colors: [AppChart.tokens.palette[4], AppChart.tokens.palette[3], AppChart.tokens.palette[1]],
         unit: '件'
     }));
 
@@ -854,7 +899,7 @@ function renderAlertCharts() {
     AppChart.render('chartAlertStatus', AppChart.createDoughnut({
         labels: Object.keys(statusCounts),
         data: Object.values(statusCounts),
-        colors: ['#64748b', '#0ea5e9', '#10b981', '#a855f7'],
+        colors: [AppChart.tokens.muted, AppChart.tokens.palette[1], AppChart.tokens.palette[2], AppChart.tokens.palette[5]],
         unit: '件'
     }));
 
@@ -865,7 +910,7 @@ function renderAlertCharts() {
     AppChart.render('chartMonitoredRatio', AppChart.createDoughnut({
         labels: ['啟動監控中', '暫停掃描'],
         data: [activeCount, pausedCount],
-        colors: ['#10b981', '#64748b'],
+        colors: [AppChart.tokens.palette[2], AppChart.tokens.muted],
         unit: '組'
     }));
 
@@ -883,7 +928,7 @@ function renderAlertCharts() {
         labels: Object.keys(whMap),
         data: Object.values(whMap),
         datasetLabel: '預警次數',
-        colors: '#8b5cf6',
+        colors: AppChart.tokens.palette[0],
         isHorizontal: false,
         unit: '件',
         yStepInteger: true
@@ -901,7 +946,7 @@ function renderAlertCharts() {
         labels: sortedPrd.map(i => i[0]),
         data: sortedPrd.map(i => i[1]),
         datasetLabel: '告警次數',
-        colors: '#f59e0b',
+        colors: AppChart.tokens.palette[3],
         isHorizontal: true,
         unit: '次',
         yStepInteger: true
@@ -923,7 +968,7 @@ function renderAlertCharts() {
         labels: Object.keys(agingBuckets),
         data: Object.values(agingBuckets),
         datasetLabel: '批號筆數',
-        colors: ['#ef4444', '#f43f5e', '#f97316', '#eab308', '#10b981'],
+        colors: [AppChart.tokens.palette[4], AppChart.tokens.palette[8], AppChart.tokens.palette[7], AppChart.tokens.palette[11], AppChart.tokens.palette[2]],
         isHorizontal: false,
         unit: '筆',
         yStepInteger: true
@@ -946,7 +991,7 @@ function renderAlertCharts() {
         labels: gaps.length ? gaps.map(g => g.label) : ['目前無缺口'],
         data: gaps.length ? gaps.map(g => g.gap) : [0],
         datasetLabel: '缺口盒數',
-        colors: '#ef4444',
+        colors: AppChart.tokens.palette[4],
         isHorizontal: true,
         unit: '盒',
         yStepInteger: true
@@ -1013,13 +1058,13 @@ function renderAlertCharts() {
                     type: 'line',
                     label: '最低安全存量警戒線 (Safety Line)',
                     data: thresholdLineData,
-                    borderColor: '#ef4444',
-                    backgroundColor: '#ef4444',
+                    borderColor: AppChart.tokens.palette[4],
+                    backgroundColor: AppChart.tokens.palette[4],
                     borderWidth: 3,
                     pointRadius: 5,
                     pointHoverRadius: 7,
-                    pointBackgroundColor: '#ffffff',
-                    pointBorderColor: '#ef4444',
+                    pointBackgroundColor: AppChart.tokens.text,
+                    pointBorderColor: AppChart.tokens.palette[4],
                     pointBorderWidth: 2,
                     fill: false,
                     tension: 0,
@@ -1029,7 +1074,7 @@ function renderAlertCharts() {
                     type: 'bar',
                     label: '現有安全現貨 (Safe Stock)',
                     data: safeStockData,
-                    backgroundColor: '#38bdf8',
+                    backgroundColor: AppChart.tokens.palette[1],
                     stack: 'stockStack',
                     borderRadius: 4,
                     order: 2
@@ -1038,7 +1083,7 @@ function renderAlertCharts() {
                     type: 'bar',
                     label: '預扣鎖定現貨 (Reserved / Hold)',
                     data: reservedStockData,
-                    backgroundColor: '#f59e0b',
+                    backgroundColor: AppChart.tokens.palette[3],
                     stack: 'stockStack',
                     borderRadius: 4,
                     order: 3

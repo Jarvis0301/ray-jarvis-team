@@ -208,20 +208,10 @@ function populateDropdowns() {
     if (prev !== 'ALL' && channels.has(prev)) $ch.val(prev);
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function calcNights(inStr, outStr) {
     if (!inStr || !outStr) return null;
-    const s = new Date(normalizeDateForInput(inStr));
-    const e = new Date(normalizeDateForInput(outStr));
+    const s = new Date(AppDate.toInput(inStr));
+    const e = new Date(AppDate.toInput(outStr));
     if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
     const diff = Math.round((e - s) / 86400000);
     return diff > 0 ? diff : null;
@@ -255,7 +245,7 @@ function copyText(text, label = '內容') {
 }
 
 function generateHotelId(checkInStr) {
-    const clean = normalizeDateForInput(checkInStr).replace(/-/g, '') || AppDate.toClean8();
+    const clean = AppDate.toClean8(checkInStr);
     const prefix = `HTL-${clean}-`;
     const count = appState.hotels.filter(h => h.hotel_id && h.hotel_id.startsWith(prefix)).length;
     return `${prefix}${String(count + 1).padStart(4, '0')}`;
@@ -276,8 +266,8 @@ function renderHudStats(list) {
     const nights = list.reduce((sum, h) => sum + (h.nights || 0), 0);
     const paid = list.filter(h => h.payment_status === '已預付' || h.payment_status === '已付款' || h.payment_status === '已結清').length;
     const unpaid = total - paid;
-    const costMyr = list.reduce((sum, h) => sum + (h.cost_myr || 0), 0);
-    const costTwd = list.reduce((sum, h) => sum + (h.cost_twd || 0), 0);
+    const costMyr = list.reduce((sum, h) => AppCalc.add(sum, h.cost_myr || 0), 0);
+    const costTwd = list.reduce((sum, h) => AppCalc.add(sum, h.cost_twd || 0), 0);
 
     $('#hudTotalHotels').text(total);
     $('#hudTotalNights').text(`${nights} 晚`);
@@ -324,16 +314,16 @@ function renderGrid(list) {
                             <h5 class="fw-bold text-white mb-1">${escapeHtml(title)}</h5>
                             ${subtitle ? `<div class="small text-secondary mb-2">${escapeHtml(subtitle)}</div>` : ''}
 
-                            <div class="small font-monospace text-cyan mb-2">
+                            <div class="small tabular-nums text-cyan mb-2">
                                 <i class="fa-solid fa-calendar-check me-1"></i>
-                                ${escapeHtml(formatDateDisplay(h.check_in_date))} ～ ${escapeHtml(formatDateDisplay(h.check_out_date))}
+                                ${escapeHtml(AppDate.toDisplay(h.check_in_date))} ～ ${escapeHtml(AppDate.toDisplay(h.check_out_date))}
                                 ${h.nights ? `<span class="text-light">（${h.nights} 晚）</span>` : ''}
                             </div>
 
                             ${h.booking_ref ? `
                                 <div class="small mb-1">
                                     <span class="text-secondary">單號：</span>
-                                    <span class="text-info font-monospace copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.booking_ref))}, '訂房單號')">
+                                    <span class="text-key-monospace copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.booking_ref))}, '訂房單號')">
                                         ${escapeHtml(h.booking_ref)} <i class="fa-regular fa-copy"></i>
                                     </span>
                                 </div>
@@ -349,7 +339,7 @@ function renderGrid(list) {
                                 <div class="hotel-wifi-box mb-2">
                                     <span><i class="fa-solid fa-wifi text-info me-1"></i>${escapeHtml(h.wifi_ssid || 'Wi-Fi')}</span>
                                     ${h.wifi_password ? `
-                                        <span class="text-info font-monospace copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.wifi_password))}, 'Wi-Fi 密碼')">
+                                        <span class="text-info copy-chip" onclick="copyText(${escapeHtml(JSON.stringify(h.wifi_password))}, 'Wi-Fi 密碼')">
                                             密碼：${escapeHtml(h.wifi_password)} <i class="fa-regular fa-copy"></i>
                                         </span>
                                     ` : ''}
@@ -357,9 +347,9 @@ function renderGrid(list) {
                             ` : ''}
 
                             ${(h.cost_myr || h.cost_twd) ? `
-                                <div class="small font-monospace mb-1">
-                                    <span class="text-yellow me-2">${formatCurrency(h.cost_myr, 'MYR')}</span>
-                                    <span class="text-cyan">${formatCurrency(h.cost_twd, 'TWD')}</span>
+                                <div class="small mb-1">
+                                    <span class="text-price-unit me-2">${formatCurrency(h.cost_myr, 'MYR')}</span>
+                                    <span class="text-price-total">${formatCurrency(h.cost_twd, 'TWD')}</span>
                                 </div>
                             ` : ''}
 
@@ -376,7 +366,7 @@ function renderGrid(list) {
                                 <span class="small text-secondary text-truncate" style="max-width: 140px;">${escapeHtml(tripDisplay)}</span>
                             </div>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -398,21 +388,21 @@ function renderDataTable(list) {
         channel: `
             <div class="small">
                 <div><span class="badge badge-primary-subtle">${escapeHtml(h.booking_channel || '-')}</span></div>
-                <div class="font-monospace text-info mt-1">${escapeHtml(h.booking_ref || '-')}</div>
+                <div class="text-key-monospace mt-1">${escapeHtml(h.booking_ref || '-')}</div>
             </div>
         `,
-        dates: `<span class="small font-monospace">${escapeHtml(formatDateDisplay(h.check_in_date))} ～ ${escapeHtml(formatDateDisplay(h.check_out_date))}</span>`,
+        dates: `<span class="small tabular-nums">${escapeHtml(AppDate.toDisplay(h.check_in_date))} ～ ${escapeHtml(AppDate.toDisplay(h.check_out_date))}</span>`,
         room: `<span class="small">${escapeHtml(h.room_type || '-')} / ${h.room_count || 1} 間 / ${h.nights || '-'} 晚</span>`,
         cost: `
-            <div class="small font-monospace">
-                <div class="text-yellow">${formatCurrency(h.cost_myr, 'MYR')}</div>
-                <div class="text-cyan">${formatCurrency(h.cost_twd, 'TWD')}</div>
+            <div class="small text-end">
+                <div class="text-price-unit">${formatCurrency(h.cost_myr, 'MYR')}</div>
+                <div class="text-price-total">${formatCurrency(h.cost_twd, 'TWD')}</div>
             </div>
         `,
         status: UIBadges.my.paymentStatus(h.payment_status),
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEditHotelModal(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger" onclick="deleteHotelItem(${escapeHtml(JSON.stringify(h.hotel_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -432,7 +422,7 @@ function renderDataTable(list) {
                 { data: 'channel', className: 'text-center' },
                 { data: 'dates', className: 'text-center' },
                 { data: 'room' },
-                { data: 'cost' },
+                { data: 'cost', className: 'text-end' },
                 { data: 'status', className: 'text-center' },
                 { data: 'actions', className: 'text-center', orderable: false }
             ]
@@ -460,7 +450,7 @@ function openEditHotelModal(hotelId) {
     const h = appState.hotels.find(item => item.hotel_id === hotelId);
     if (!h) return;
 
-    $('#modalHotelModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯旅店住宿');
+    $('#modalHotelModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯旅店住宿');
     $('#formMode').val('edit');
     $('#fieldHotelId').val(h.hotel_id);
     $('#fieldTripId').val(h.trip_id);
@@ -468,8 +458,8 @@ function openEditHotelModal(hotelId) {
     $('#fieldCustomName').val(h.custom_name);
     $('#fieldBookingRef').val(h.booking_ref);
     $('#fieldChannel').val(h.booking_channel);
-    $('#fieldCheckIn').val(normalizeDateForInput(h.check_in_date));
-    $('#fieldCheckOut').val(normalizeDateForInput(h.check_out_date));
+    $('#fieldCheckIn').val(AppDate.toInput(h.check_in_date));
+    $('#fieldCheckOut').val(AppDate.toInput(h.check_out_date));
     $('#fieldRoomType').val(h.room_type);
     $('#fieldRoomCount').val(h.room_count || '');
     $('#fieldNights').val(h.nights || '');
@@ -510,8 +500,8 @@ async function saveHotelItem() {
     const createdBy = (mode === 'edit' && existing) ? (existing.created_by || currentUser) : currentUser;
     const createdAt = (mode === 'edit' && existing) ? (existing.created_at || nowStr) : nowStr;
 
-    const inFmt = formatDateDisplay(checkIn);
-    const outFmt = formatDateDisplay(checkOut);
+    const inFmt = AppDate.toSheet(checkIn);
+    const outFmt = AppDate.toSheet(checkOut);
     const nightsVal = $('#fieldNights').val().trim() || (calcNights(checkIn, checkOut) || '');
 
     const rowDataArray = [

@@ -99,7 +99,7 @@ function initFilterDropdowns() {
     });
 
     // 國籍
-    const natSet = new Set(['中華民國', '馬來西亞', '新加坡', '中國', '其他']);
+    const natSet = new Set(UISelectOptions.person.DEFAULT_NATIONALITIES);
     personMasterList.forEach(p => {
         let n = (p.nationality || '').trim();
         if (n === '台灣' || n === 'TW') n = '中華民國';
@@ -128,8 +128,7 @@ function initFilterDropdowns() {
 function populateLanguageFilterDropdown() {
     const $langSelect = $('#selectLangFilter');
     const currentSelected = $langSelect.val() || '中文';
-    const defaultLanguages = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
-    const allLanguagesSet = new Set(defaultLanguages);
+    const allLanguagesSet = new Set(UISelectOptions.person.DEFAULT_LANGUAGES);
 
     if (Array.isArray(personLanguagesList)) {
         personLanguagesList.forEach(l => {
@@ -174,6 +173,21 @@ function populateModalRegionDropdowns(selectedResidence = '', selectedHometown =
         selectedValue: selectedHometown,
         creatable: true,
         searchable: true,
+        dropdownParent: '#modalPersonEdit'
+    });
+}
+
+function populateModalNationalityEthnicityDropdowns(selectedNationality = '中華民國', selectedEthnicity = '華人') {
+    UISelectOptions.person.populateNationality({
+        target: '#formNationality',
+        persons: personMasterList,
+        selectedValue: selectedNationality || '中華民國',
+        dropdownParent: '#modalPersonEdit'
+    });
+    UISelectOptions.person.populateEthnicity({
+        target: '#formEthnicity',
+        persons: personMasterList,
+        selectedValue: selectedEthnicity || '華人',
         dropdownParent: '#modalPersonEdit'
     });
 }
@@ -262,6 +276,9 @@ function bindEvents() {
             $('#formDeceasedDate').val('');
         }
     });
+
+    // 生日多階精度與歲數換算輔助
+    AppDate.bindBirthdayHelper();
 
     // 監聽個人識別碼鍵入，連動子表序號
     $('#formPersonId').on('input', function () {
@@ -609,7 +626,7 @@ function renderCardsView(list) {
                         </div>
                         <div class="btn-group btn-group-sm">
                             <button type="button" class="btn btn-outline-info py-1 px-2" onclick="openPersonModalForView('${safePersonId}')" title="檢視檔案"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯主檔"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯主檔"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${safePersonId}')" title="刪除人員"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
@@ -693,7 +710,7 @@ function formatPersonTableRow(p) {
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
                 <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openPersonModalForView('${safePersonId}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPersonModalForEdit('${safePersonId}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePersonRecord('${safePersonId}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -932,8 +949,7 @@ function renderChartsView(filteredDataset = null) {
 // ============================================================================
 function addContactTableRow(contact = {}) {
     const $container = $('#formContactsDynamicList');
-    const platforms = ['LINE', 'WhatsApp', 'Discord', 'Facebook', 'Instagram', 'WeChat', 'Telegram', '行動電話'];
-    const pOptions = platforms.map(p => `<option value="${p}" ${p === (contact.platform_name || 'LINE') ? 'selected' : ''}>${p}</option>`).join('');
+    const currentPlatform = contact.platform_name || 'LINE';
 
     const $card = $(`
         <div class="dynamic-contact-row p-3 rounded-3 bg-black bg-opacity-25 border border-secondary border-opacity-25">
@@ -943,14 +959,14 @@ function addContactTableRow(contact = {}) {
                     <span class="badge badge-outline-secondary-subtle contact-id-display">${contact.contact_id || '自動配發'}</span>
                     <input type="hidden" class="contact-input-id" value="${contact.contact_id || ''}">
                 </div>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此通訊">
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="移除通訊">
                     <i class="fa-solid fa-trash-can me-1"></i>移除
                 </button>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-6 col-md-3">
                     <label class="form-label small text-secondary mb-1">平台名稱</label>
-                    <select class="form-select form-select-sm contact-input-platform">${pOptions}</select>
+                    <select class="form-select form-select-sm contact-input-platform select2-dynamic-platform"></select>
                 </div>
                 <div class="col-6 col-md-2">
                     <label class="form-label small text-secondary mb-1">分類</label>
@@ -982,15 +998,22 @@ function addContactTableRow(contact = {}) {
     `);
 
     $card.find('.btn-remove-row').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
         $card.remove();
         updateDynamicSubTableIds();
     });
     $container.append($card);
+    UISelectOptions.person.populatePlatform({
+        target: $card.find('.select2-dynamic-platform'),
+        contacts: personContactsList,
+        selectedValue: currentPlatform,
+        dropdownParent: '#modalPersonEdit'
+    });
     updateDynamicSubTableIds();
 }
 
 /**
- * 產生下一個家庭關係唯一識別代碼 (FAM-0001)
+ * 產生下一個家庭關係唯一識別代號 (FAM-0001)
  */
 function generateNextFamilyRelationId(extraIds = []) {
     const allIds = [
@@ -1074,10 +1097,7 @@ function addFamilyRelationRow(rel = {}) {
         otherPersonId = (rel.person_id === currentPersonId) ? rel.related_person_id : rel.person_id;
     }
 
-    const baseTypes = ['配偶', '母子', '母女', '父子', '父女', '兄弟', '姊妹', '兄妹', '姊弟', '祖孫', '婆媳', '岳婿', '親戚', '其他'];
-    const currentType = (rel.relation_type || '').trim();
-    const typeList = (currentType && !baseTypes.includes(currentType)) ? [currentType, ...baseTypes] : baseTypes;
-    const typeOptions = typeList.map(t => `<option value="${t}" ${t === (currentType || '配偶') ? 'selected' : ''}>${t}</option>`).join('');
+    const currentType = (rel.relation_type || '').trim() || '配偶';
 
     const cohabNorm = normalizeYesNoFlag(rel.is_cohabiting);
 
@@ -1093,7 +1113,7 @@ function addFamilyRelationRow(rel = {}) {
                     <span class="badge badge-outline-secondary-subtle family-id-display">${escapeHtml(rel.relation_id || '自動配發')}</span>
                     <input type="hidden" class="family-input-id" value="${escapeHtml(rel.relation_id || '')}">
                 </div>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此關係">
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="移除關係">
                     <i class="fa-solid fa-trash-can me-1"></i>移除
                 </button>
             </div>
@@ -1104,7 +1124,7 @@ function addFamilyRelationRow(rel = {}) {
                 </div>
                 <div class="col-6 col-md-3">
                     <label class="form-label small text-secondary mb-1">關係類型</label>
-                    <select class="form-select form-select-sm family-input-type">${typeOptions}</select>
+                    <select class="form-select form-select-sm family-input-type select2-dynamic-relationship"></select>
                 </div>
                 <div class="col-6 col-md-3">
                     <label class="form-label small text-secondary mb-1">是否同住</label>
@@ -1153,6 +1173,14 @@ function addFamilyRelationRow(rel = {}) {
         filterFn: p => p.person_id !== currentPersonId
     });
 
+    // 關係類型（標準清單 + 既有資料 + Select2 可自訂新增）
+    UISelectOptions.person.populateRelationship({
+        target: $card.find('.select2-dynamic-relationship'),
+        relations: personFamilyRelationsList,
+        selectedValue: currentType,
+        dropdownParent: '#modalPersonEdit'
+    });
+
     // 主決策與健康決策（比照 Select2 模式）
     populateDecisionMakerSelect($card.find('.family-input-head'), rel.household_head_person_id || '');
     populateDecisionMakerSelect($card.find('.family-input-health-dm'), rel.health_decision_maker_id || '');
@@ -1160,8 +1188,7 @@ function addFamilyRelationRow(rel = {}) {
 
 function addLanguageTableRow(lang = {}) {
     const $container = $('#formLanguagesDynamicList');
-    const langs = ['中文', '英文', '馬來文', '台語', '粵語', '客家話', '日文', '韓文', '印尼文', '泰文', '越南文'];
-    const lOptions = langs.map(l => `<option value="${l}" ${l === (lang.language_name || '中文') ? 'selected' : ''}>${l}</option>`).join('');
+    const currentLang = (lang.language_name || '').trim() || '中文';
 
     const levels = ['精通', '流利', '普通', '略懂', '不會'];
     const buildLevelOptions = (selectedVal) => levels.map(lv => `<option value="${lv}" ${lv === (selectedVal || '普通') ? 'selected' : ''}>${lv}</option>`).join('');
@@ -1174,14 +1201,14 @@ function addLanguageTableRow(lang = {}) {
                     <span class="badge badge-outline-secondary-subtle lang-id-display">${escapeHtml(lang.lang_id || '自動配發')}</span>
                     <input type="hidden" class="lang-input-id" value="${escapeHtml(lang.lang_id || '')}">
                 </div>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="刪除此語言">
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-row" title="移除語言">
                     <i class="fa-solid fa-trash-can me-1"></i>移除
                 </button>
             </div>
             <div class="row g-2 mb-2">
                 <div class="col-12 col-md-4">
                     <label class="form-label small text-secondary mb-1">使用語言</label>
-                    <select class="form-select form-select-sm lang-input-name">${lOptions}</select>
+                    <select class="form-select form-select-sm lang-input-name select2-dynamic-lang"></select>
                 </div>
                 <div class="col-6 col-md-2">
                     <label class="form-label small text-secondary mb-1">聽</label>
@@ -1210,10 +1237,17 @@ function addLanguageTableRow(lang = {}) {
     `);
 
     $card.find('.btn-remove-row').on('click', function () {
+        $card.find('select.select2-hidden-accessible').select2('destroy');
         $card.remove();
         updateDynamicSubTableIds();
     });
     $container.append($card);
+    UISelectOptions.person.populateLanguage({
+        target: $card.find('.select2-dynamic-lang'),
+        languages: personLanguagesList,
+        selectedValue: currentLang,
+        dropdownParent: '#modalPersonEdit'
+    });
     updateDynamicSubTableIds();
 }
 
@@ -1231,13 +1265,16 @@ function openPersonModalForCreate() {
     $('#formGender').val('男');
     $('#formPreviewAvatar').attr('src', DEFAULT_AVATARS['男']);
     $('#formLifeStatus').val('存活').trigger('change');
+    $('#formContactsDynamicList').find('select.select2-hidden-accessible').select2('destroy');
     $('#formContactsDynamicList').empty();
+    $('#formLanguagesDynamicList').find('select.select2-hidden-accessible').select2('destroy');
     $('#formLanguagesDynamicList').empty();
     $('#formFamilyDynamicList').find('select.select2-hidden-accessible').select2('destroy');
     $('#formFamilyDynamicList').empty();
     $('#formNotes').val('');
 
     populateModalRegionDropdowns('', '');
+    populateModalNationalityEthnicityDropdowns('中華民國', '華人');
     $('#personEditTabs button:first').tab('show');
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPersonEdit')).show();
 }
@@ -1261,8 +1298,7 @@ function openPersonModalForEdit(personId) {
     $('#formUsageIdentity').val(person.usage_identity || '消費者');
     $('#formGender').val(person.gender || '男');
     $('#formBirthday').val(AppDate.toDisplay(person.birthday, ''));
-    $('#formNationality').val(person.nationality || '中華民國');
-    $('#formEthnicity').val(person.ethnicity || '華人');
+    populateModalNationalityEthnicityDropdowns(person.nationality || '中華民國', person.ethnicity || '華人');
     $('#formMaritalStatus').val(person.marital_status || '');
     $('#formLifeStatus').val(person.life_status || '存活').trigger('change');
     $('#formDeceasedDate').val(AppDate.toDisplay(person.deceased_date, ''));
@@ -1283,11 +1319,13 @@ function openPersonModalForEdit(personId) {
     $('#formPreviewAvatar').attr('src', avatar || (DEFAULT_AVATARS[person.gender] || DEFAULT_AVATARS['男']));
 
     // 通訊子表
+    $('#formContactsDynamicList').find('select.select2-hidden-accessible').select2('destroy');
     $('#formContactsDynamicList').empty();
     const contacts = personContactsList.filter(c => c.person_id === personId);
     contacts.forEach(c => addContactTableRow(c));
 
     // 語言子表
+    $('#formLanguagesDynamicList').find('select.select2-hidden-accessible').select2('destroy');
     $('#formLanguagesDynamicList').empty();
     const langs = personLanguagesList.filter(l => l.person_id === personId);
     langs.forEach(l => addLanguageTableRow(l));
@@ -1344,9 +1382,11 @@ function openPersonModalForView(personId) {
     // 1. 個人主檔 (雙欄結構)
     $('#viewPersonId').text(person.person_id);
     $('#viewIdentityUsage').html(`${UIBadges.person.identityType(person.identity_type)} / ${UIBadges.person.usageIdentity(person.usage_identity)}`);
+    const birthdayParsed = AppDate.parse(person.birthday);
     const birthdayDisplay = AppDate.toDisplay(person.birthday, '未填生日');
     const ageStr = AppDate.toAgeDisplay(person.birthday, person.deceased_date, '');
-    $('#viewGenderBirthdayAge').text(`${person.gender || '未填'} ‧ ${birthdayDisplay} ${ageStr ? `(${ageStr})` : ''}`);
+    const birthdayMeta = ageStr ? ` (${ageStr})` : (birthdayParsed && birthdayParsed.precision === 'MD' ? ' (出生年不詳)' : '');
+    $('#viewGenderBirthdayAge').text(`${person.gender || '未填'} ‧ ${birthdayDisplay}${birthdayMeta}`);
     $('#viewMaritalStatus').text(person.marital_status || '未填寫');
     const deceasedDisplay = AppDate.toDisplay(person.deceased_date, '');
     const deceasedText = (person.life_status === '身故')
@@ -1527,8 +1567,8 @@ async function savePersonRecord() {
     }
 
     const birthdayRaw = $('#formBirthday').val().trim();
-    if (birthdayRaw && !/^\d{4}(\/\d{1,2}\/\d{1,2})?$/.test(birthdayRaw)) {
-        AppToast.warning('「生日」格式需為西元年 (如 1988) 或年月日 (如 1988/06/15)！');
+    if (birthdayRaw && !AppDate.isValidBirthday(birthdayRaw)) {
+        AppToast.warning('「生日」格式不正確！支援：1988/06/15、1988/06、1988、~1991（推估年）、06/15 或 --06/15（僅月日）');
         $('#tabPerson').tab('show');
         $('#formBirthday').focus();
         return;
@@ -1571,8 +1611,8 @@ async function savePersonRecord() {
         deceased_date: AppDate.toSheet($('#formDeceasedDate').val().trim()),
         life_status: $('#formLifeStatus').val(),
         marital_status: $('#formMaritalStatus').val(),
-        nationality: $('#formNationality').val().trim(),
-        ethnicity: $('#formEthnicity').val().trim(),
+        nationality: ($('#formNationality').val() || '').trim(),
+        ethnicity: ($('#formEthnicity').val() || '').trim(),
         hometown: $('#formHometown').val().trim(),
         current_residence: $('#formCurrentResidence').val().trim(),
         phone: $('#formPhone').val().trim(),

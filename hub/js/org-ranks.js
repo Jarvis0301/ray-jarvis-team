@@ -344,7 +344,7 @@ function selectRank(rankId) {
     const rank = appState.ranks.find(r => r.rank_id === rankId);
     if (!rank) return;
 
-    $('#activeRankCode').text(`代碼：${rank.rank_code}`).css('color', rank.badge_color_hex);
+    $('#activeRankCode').text(`代號：${rank.rank_code}`).css('color', rank.badge_color_hex);
     $('#activeRankName').html(`
         <i class="${escapeHtml(rank.badge_icon_class)} me-2" style="color: ${escapeHtml(rank.badge_color_hex)};"></i>
         <span>${escapeHtml(rank.rank_name_zh)} ${rank.rank_name_en ? '(' + escapeHtml(rank.rank_name_en) + ')' : ''}</span>
@@ -739,7 +739,7 @@ function renderPartnerSingleTable(ptnHistory, delegation = null) {
         } else {
             actionBtns = `
                 <div class="d-flex align-items-center justify-content-end gap-1">
-                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${escapeHtml(h.history_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `;
@@ -799,7 +799,7 @@ function renderHistoryTable() {
 
         const actionBtns = `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openEditHistoryModal('${escapeHtml(h.history_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRankHistoryItem('${escapeHtml(h.history_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `;
@@ -921,7 +921,7 @@ function openEditHistoryModal(historyId) {
     const item = appState.history.find(h => h.history_id === historyId);
     if (!item) return;
 
-    $('#modalHistoryTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯晉升紀錄');
+    $('#modalHistoryTitle').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯晉升紀錄');
     $('#fieldHistoryMode').val('edit');
     $('#fieldHistoryId').val(item.history_id);
     $('#fieldPartnerId').val(item.partner_id).trigger('change');

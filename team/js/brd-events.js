@@ -472,7 +472,7 @@ function createEventCardHtml(item, index) {
 
     // 報名截止時間獨立模組化
     const deadlineHtml = (!item.isExpired && item.regDeadline)
-        ? `<div class="info-item"><i class="fa-regular fa-calendar-check me-1"></i><div>報名截止：<span class="highlight">${item.regDeadline}</span></div></div>`
+        ? `<div class="info-item"><i class="fa-solid fa-calendar-check me-1"></i><div>報名截止：<span class="highlight">${item.regDeadline}</span></div></div>`
         : '';
 
     const html = `

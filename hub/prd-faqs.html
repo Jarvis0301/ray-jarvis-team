@@ -160,7 +160,7 @@
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="tabPreviewLink" data-bs-toggle="tab" data-bs-target="#panePreviewView" type="button" role="tab" aria-controls="panePreviewView" aria-selected="false">
-                            <i class="fa-solid fa-mobile-screen-button me-1"></i>顧客端折疊預覽
+                            <i class="fa-solid fa-mobile-screen me-1"></i>顧客端折疊預覽
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -262,14 +262,14 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
                     <div class="modal-body">
-                        <form id="formFaq" class="row g-3">
+                        <form id="formFaq" class="row g-3" novalidate>
                             <input type="hidden" id="formMode" value="create">
                             <input type="hidden" id="formCreatedBy">
                             <input type="hidden" id="formCreatedAt">
 
                             <div class="col-12 col-md-4">
                                 <label for="formFaqId" class="form-label small text-secondary">FAQ 主鍵識別碼 <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control form-control-sm font-monospace" id="formFaqId" required placeholder="例：FAQ0001">
+                                <input type="text" class="form-control form-control-sm text-key" id="formFaqId" required placeholder="例：FAQ0001">
                             </div>
                             <div class="col-12 col-md-5">
                                 <label for="formProductId" class="form-label small text-secondary">關聯產品 SKU <span class="text-danger">*</span></label>
@@ -305,9 +305,9 @@
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
-                        <button type="button" class="btn btn-muted btn-sm" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-secondary btn-sm px-4" id="btnSaveFaq">
+                    <div class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-end gap-2 p-3">
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveFaq">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                         </button>
                     </div>

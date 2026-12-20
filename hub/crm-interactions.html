@@ -42,7 +42,7 @@
                             </button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateModal" onclick="openInteractionModalForCreate()">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateInteraction" onclick="openInteractionModalForCreate()">
                                 <i class="fa-solid fa-plus me-1"></i> 登錄關懷
                             </button>
                         </div>
@@ -72,7 +72,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-clock text-info me-1"></i> 待跟進排程</span>
+                                    <span class="text-secondary"><i class="fa-regular fa-clock text-info me-1"></i> 待跟進排程</span>
                                     <span class="fw-bold text-info fs-6 text-end tabular-nums" id="hudUpcomingFollowups">0</span>
                                 </div>
                             </div>
@@ -284,11 +284,11 @@
         <!-- ==========================================================================
              Modal 1：新增 / 編輯關懷紀錄
              ========================================================================== -->
-        <div class="modal fade" id="modalInteractionEdit" tabindex="-1" aria-labelledby="modalInteractionEditModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalInteractionEdit" tabindex="-1" aria-labelledby="modalInteractionEditLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content glass-panel border-primary">
                     <header class="modal-header border-bottom border-primary border-opacity-25">
-                        <h5 class="modal-title fw-bold text-light" id="modalInteractionEditModalLabel">
+                        <h5 class="modal-title fw-bold text-light" id="modalInteractionEditLabel">
                             <i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
@@ -383,12 +383,12 @@
         <!-- ==========================================================================
              Modal 2：關懷紀錄詳情檢視
              ========================================================================== -->
-        <div class="modal fade" id="modalInteractionDetail" tabindex="-1" aria-labelledby="modalInteractionDetailModalLabel" aria-hidden="true">
+        <div class="modal fade" id="modalInteractionDetail" tabindex="-1" aria-labelledby="modalInteractionDetailLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content glass-panel border-primary">
                     <header class="modal-header border-bottom border-primary border-opacity-25">
                         <div>
-                            <h5 class="modal-title fw-bold text-light mb-0" id="modalInteractionDetailModalLabel">
+                            <h5 class="modal-title fw-bold text-light mb-0" id="modalInteractionDetailLabel">
                                 <i class="fa-solid fa-file-lines text-info me-1"></i> 關懷紀錄詳情
                             </h5>
                             <div class="small text-key mt-1" id="viewInteractionId">CARE-</div>
@@ -436,16 +436,18 @@
                         </div>
                     </div>
 
-                    <footer class="modal-footer border-top border-primary border-opacity-25 justify-content-between">
-                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btnDetailDelete">
-                            <i class="fa-solid fa-trash-can me-1"></i> 刪除
-                        </button>
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnDetailCareAgain">
-                                <i class="fa-solid fa-plus me-1"></i> 同對象再記一筆
+                    <footer class="modal-footer border-top border-primary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailDelete">
+                                <i class="fa-solid fa-trash-can me-1"></i>刪除
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i> 編輯
+                        </div>
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailCareAgain">
+                                <i class="fa-solid fa-plus me-1"></i>同對象再記一筆
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailEdit">
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
                     </footer>

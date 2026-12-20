@@ -24,74 +24,91 @@
         <main class="container-fluid p-3 p-md-4">
             <!-- 頂部頁面標題與操作列 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-8">
+                <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-boxes-packing text-primary me-2"></i>產品組合中台
+                        <i class="fa-solid fa-boxes-packing text-primary me-1"></i>產品組合
                     </h4>
-                    <p class="text-muted small mb-0 mt-1">
-                        整合《產品組合 (prd_bundles)》與《產品組合明細 (prd_bundle_items)》單一資料來源，統一管理公開版、團隊版與健康問卷推薦套組。
-                    </p>
                 </div>
 
-                <div class="col-12 col-md-4 text-md-end">
-                    <div class="d-flex gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnManualSync" onclick="manualSyncSheetsData(this)">
-                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-                        </button>
-                        <button class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenNewBundleModal">
-                            <i class="fa-solid fa-plus me-1"></i>新增組合
-                        </button>
+                <div class="col-12 col-md-3 col-xl-3 text-md-end">
+                    <div class="row align-items-center g-3">
+                        <div class="col">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenNewBundleModal">
+                                <i class="fa-solid fa-plus me-1"></i>新增組合
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
 
             <!-- 篩選與視圖切換列 -->
             <section class="glass-panel p-3 mb-4">
-                <div class="row g-3 align-items-center">
-                    <div class="col-12 col-xl-7">
-                        <div class="d-flex flex-wrap gap-2" id="dimensionFilterPills">
-                            <button type="button" class="filter-pill-btn active" data-dimension="ALL">
-                                <i class="fa-solid fa-layer-group me-1"></i>全部組合 <span class="badge bg-secondary bg-opacity-25 text-light ms-1" id="countALL">0</span>
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="腸道機能">
-                                <i class="fa-solid fa-bacteria me-1"></i>腸道機能
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="免疫調節">
-                                <i class="fa-solid fa-shield-halved me-1"></i>免疫調節
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="精神活力">
-                                <i class="fa-solid fa-bolt me-1"></i>精神活力
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="睡眠舒壓">
-                                <i class="fa-solid fa-moon me-1"></i>睡眠舒壓
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="新陳代謝">
-                                <i class="fa-solid fa-fire me-1"></i>新陳代謝
-                            </button>
-                            <button type="button" class="filter-pill-btn" data-dimension="循環健康">
-                                <i class="fa-solid fa-heart-pulse me-1"></i>循環健康
-                            </button>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small text-muted"><i class="fa-solid fa-layer-group me-1"></i>全部組合</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-light" id="countALL">0</span>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary btn-sm active" id="btnViewCards" title="卡片檢視">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnViewTable" title="列表檢視">
+                            <i class="fa-solid fa-table-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
+                        <div class="row align-items-center g-3">
+                            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                                <label class="form-label" for="filterDimension">健康維度</label>
+                                <select class="form-select form-select-sm form-filter-control" id="filterDimension">
+                                    <option value="ALL">全部維度</option>
+                                    <option value="腸道機能">腸道機能</option>
+                                    <option value="免疫調節">免疫調節</option>
+                                    <option value="精神活力">精神活力</option>
+                                    <option value="睡眠舒壓">睡眠舒壓</option>
+                                    <option value="新陳代謝">新陳代謝</option>
+                                    <option value="循環健康">循環健康</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="col-12 col-xl-5">
-                        <div class="d-flex gap-2 align-items-center">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                </span>
-                                <input type="text" id="bundleSearchInput" class="form-control form-control-sm" placeholder="搜尋組合代碼、名稱、訴求或內含單品...">
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block" for="filterKeyword">關鍵字搜尋</label>
+                                <div class="filter-keyword-wrap">
+                                    <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="搜尋組合代號、名稱、訴求或內含單品...">
+                                    <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-outline-secondary btn-sm active" id="btnViewCards" title="卡片視圖">
-                                    <i class="fa-solid fa-grip"></i>
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>進階篩選</span>
+                                    <span class="badge rounded-pill text-bg-info d-none" id="badgeAdvancedFilterCount">0</span>
+                                    <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnViewTable" title="資料表視圖">
-                                    <i class="fa-solid fa-table-list"></i>
+                            </div>
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
@@ -106,7 +123,7 @@
                     <table id="tableBundles" class="table table-dark-custom table-fixed-layout w-100 align-middle" style="min-width: 1180px;">
                         <thead>
                             <tr>
-                                <th>代碼</th>
+                                <th>代號</th>
                                 <th>組合名稱</th>
                                 <th>健康維度</th>
                                 <th>內含品項</th>
@@ -133,7 +150,7 @@
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" id="btnResetSandbox">
-                            <i class="fa-solid fa-rotate-left me-1"></i>清空試算
+                            <i class="fa-solid fa-eraser me-1"></i>清空試算
                         </button>
                         <button type="button" class="btn btn-info btn-sm rounded-pill text-dark fw-bold" id="btnApplySandboxToModal">
                             <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>套用至新增組合
@@ -144,7 +161,7 @@
                 <div class="row g-3">
                     <div class="col-12 col-lg-7">
                         <div class="mb-2">
-                            <input type="text" id="sandboxProductFilter" class="form-control form-control-sm" placeholder="篩選產品主檔單品名稱或代碼...">
+                            <input type="text" id="sandboxProductFilter" class="form-control form-control-sm" placeholder="篩選產品主檔單品名稱或代號...">
                         </div>
                         <div class="row g-2 sandbox-pool" id="sandboxProductPool"></div>
                     </div>
@@ -183,10 +200,12 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
                     <div class="modal-body p-4" id="modalDetailModalBody"></div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>關閉
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>關閉
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>
@@ -200,7 +219,7 @@
                         <h5 class="modal-title fw-bold text-light" id="modalBundleFormModalTitle">新增產品組合</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="formBundle">
+                    <form id="formBundle" novalidate>
                         <div class="modal-body p-4">
                             <input type="hidden" id="formBundleMode" value="CREATE">
                             <div class="row g-3">

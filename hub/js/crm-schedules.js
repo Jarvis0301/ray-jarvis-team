@@ -130,7 +130,7 @@ let scheduleMemoryStore = [
     }
 ];
 
-let dataTableInstance = null;
+let dataTableSchedule = null;
 let incentiveChartInstance = null;
 
 // 監聽架構 AppReady，具備原生安全降級相容
@@ -153,51 +153,35 @@ function initTacticalDashboard() {
 
 // 初始化 DataTables（物件直接載入模式）
 function initDataTable() {
-    dataTableInstance = $('#tableSchedule').DataTable({
-        scrollX: true,
+    dataTableSchedule = $('#tableSchedule').DataTable({
         autoWidth: false,
-        responsive: false,
         data: scheduleMemoryStore,
-        language: {
-            search: "_INPUT_",
-            searchPlaceholder: "搜尋排程、客戶、產品或夥伴...",
-            lengthMenu: "每頁 _MENU_ 筆",
-            info: "第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆協調單",
-            infoEmpty: "無協調資料",
-            zeroRecords: "查無符合條件之採購協調單",
-            paginate: {
-                first: "第一頁",
-                previous: "上頁",
-                next: "下頁",
-                last: "最後一頁"
-            }
-        },
         columns: [
             { 
                 data: 'schedule_id',
                 width: '120px',
                 render: function(data) {
-                    return `<span class="font-monospace text-secondary">${data}</span>`;
+                    return `<span class="text-secondary">${data}</span>`;
                 }
             },
             {
                 data: 'customer_name',
                 width: '125px',
                 render: function(data, type, row) {
-                    return `<div class="fw-bold text-white">${data}</div><small class="text-secondary font-monospace">${row.customer_id}</small>`;
+                    return `<div class="fw-bold text-white">${data}</div><small class="text-secondary text-key">${row.customer_id}</small>`;
                 }
             },
             {
                 data: 'product_name',
                 width: '150px',
                 render: function(data, type, row) {
-                    return `<div>${data}</div><small class="text-secondary font-monospace">${row.product_code}</small>`;
+                    return `<div>${data}</div><small class="text-secondary text-key">${row.product_code}</small>`;
                 }
             },
             {
                 data: 'planned_quantity',
                 width: '85px',
-                className: 'text-end font-monospace',
+                className: 'text-end',
                 render: function(data) {
                     return `${data} <span class="text-secondary small">盒</span>`;
                 }
@@ -205,7 +189,7 @@ function initDataTable() {
             {
                 data: 'planned_sv',
                 width: '95px',
-                className: 'text-end font-monospace',
+                className: 'text-end',
                 render: function(data) {
                     return `<span class="text-teal fw-bold">${data}</span> <span class="text-secondary small">SV</span>`;
                 }
@@ -213,12 +197,12 @@ function initDataTable() {
             {
                 data: 'original_exhaust_date',
                 width: '110px',
-                className: 'font-monospace text-secondary'
+                className: 'text-secondary'
             },
             {
                 data: 'scheduled_order_date',
                 width: '110px',
-                className: 'font-monospace text-white fw-semibold'
+                className: 'text-white fw-semibold'
             },
             {
                 data: 'strategy_type',
@@ -234,11 +218,11 @@ function initDataTable() {
                 width: '105px',
                 render: function(data) {
                     let colorClass = 'bg-secondary';
-                    let icon = 'fa-clock';
-                    if (data === '顧客同意') { colorClass = 'bg-primary text-white'; icon = 'fa-thumbs-up'; }
-                    if (data === '已轉出貨單') { colorClass = 'bg-success text-white'; icon = 'fa-truck-fast'; }
-                    if (data === '協調取消') { colorClass = 'bg-danger text-white'; icon = 'fa-ban'; }
-                    return `<span class="badge ${colorClass} bg-opacity-25 border border-secondary border-opacity-25 px-2 py-1"><i class="fa-solid ${icon} me-1"></i>${data}</span>`;
+                    let icon = 'fa-regular fa-clock';
+                    if (data === '顧客同意') { colorClass = 'bg-primary text-white'; icon = 'fa-solid fa-thumbs-up'; }
+                    if (data === '已轉出貨單') { colorClass = 'bg-success text-white'; icon = 'fa-solid fa-truck-fast'; }
+                    if (data === '協調取消') { colorClass = 'bg-danger text-white'; icon = 'fa-solid fa-ban'; }
+                    return `<span class="badge ${colorClass} bg-opacity-25 border border-secondary border-opacity-25 px-2 py-1"><i class="${icon} me-1"></i>${data}</span>`;
                 }
             },
             {
@@ -264,10 +248,10 @@ function initDataTable() {
                     const canConvert = (row.coordination_status === '顧客同意');
                     return `
                         <div class="d-flex align-items-center justify-content-end gap-1">
-                            <button type="button" class="btn btn-outline-light btn-sm py-1 px-2" onclick="editScheduleRecord('${row.schedule_id}')" title="編輯協調細節">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="editScheduleRecord('${row.schedule_id}')" title="編輯">
+                                <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-success btn-sm py-1 px-2 ${canConvert ? '' : 'disabled'}" onclick="openConvertOutboundModal('${row.schedule_id}')" title="一鍵結轉出貨單">
+                            <button type="button" class="btn btn-outline-success btn-sm py-1 px-2 ${canConvert ? '' : 'disabled'}" onclick="openConvertOutboundModal('${row.schedule_id}')" title="結轉出貨單">
                                 <i class="fa-solid fa-cart-arrow-down"></i>
                             </button>
                         </div>
@@ -369,10 +353,10 @@ function refreshTacticalView() {
     $('#delayPillCount').text(delayList.length);
 
     // 更新 DataTable 資料
-    if (dataTableInstance) {
-        dataTableInstance.clear();
-        dataTableInstance.rows.add(activeItems);
-        dataTableInstance.draw();
+    if (dataTableSchedule) {
+        dataTableSchedule.clear();
+        dataTableSchedule.rows.add(activeItems);
+        dataTableSchedule.draw();
     }
 }
 
@@ -637,7 +621,7 @@ function filterTacticalData() {
     refreshTacticalView();
 }
 
-// 手動同步試算表（遵守指定按鈕規格）
+// 手動同步資料庫
 function manualSyncSheetsData(btn) {
     const icon = $(btn).find('i');
     icon.addClass('fa-spin');

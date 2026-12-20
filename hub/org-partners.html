@@ -821,35 +821,25 @@
 
                                     <div class="row g-2 mb-2">
                                         <div class="col-6 col-md-6 col-xl-3">
-                                            <label class="form-label" for="formBirthday">生日</label>
-                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="如：1988 或 1988/06/15" pattern="^\d{4}(\/\d{1,2}\/\d{1,2})?$" title="請輸入西元出生年份（如：1988）或年月日（如：1988/06/15）">
+                                            <label class="form-label d-flex align-items-center justify-content-between" for="formBirthday">
+                                                <span>生日</span>
+                                                <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none" id="btnEstimateBirthYear" title="只知道今年幾歲？點此由歲數換算推估出生年（~YYYY）" style="font-size: 0.75rem;">
+                                                    <i class="fa-solid fa-calculator me-1"></i>歲數換算
+                                                </button>
+                                            </label>
+                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="1988/06/15、~1991、06/15" title="支援：完整日期（1988/06/15）、年月（1988/06）、出生年（1988）、推估年（~1991）、僅月日（06/15 或 --06/15）">
+                                            <div class="input-group input-group-sm mt-1 d-none" id="wrapEstimateBirthYear">
+                                                <input type="number" class="form-control" id="inputEstimateAge" min="0" max="120" placeholder="今年幾歲">
+                                                <button type="button" class="btn btn-outline-info" id="btnApplyEstimateBirthYear" title="換算並填入推估出生年">換算</button>
+                                            </div>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formNationality">國籍</label>
-                                            <select class="form-select form-control-sm" id="formNationality">
-                                                <option value="">請選擇或輸入國籍...</option>
-                                                <option value="中華民國" selected>中華民國</option>
-                                                <option value="馬來西亞">馬來西亞</option>
-                                                <option value="中國">中國</option>
-                                                <option value="新加坡">新加坡</option>
-                                                <option value="日本">日本</option>
-                                                <option value="韓國">韓國</option>
-                                                <option value="泰國">泰國</option>
-                                                <option value="印尼">印尼</option>
-                                                <option value="越南">越南</option>
-                                                <option value="其他">其他</option>
-                                            </select>
+                                            <select class="form-select form-select-sm" id="formNationality"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formEthnicity">種族</label>
-                                            <select class="form-select form-control-sm" id="formEthnicity">
-                                                <option value="">請選擇或輸入種族...</option>
-                                                <option value="華人" selected>華人</option>
-                                                <option value="原住民">原住民</option>
-                                                <option value="馬來人">馬來人</option>
-                                                <option value="印度人">印度人</option>
-                                                <option value="其他">其他</option>
-                                            </select>
+                                            <select class="form-select form-select-sm" id="formEthnicity"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label" for="formMaritalStatus">婚姻狀態</label>
@@ -1376,7 +1366,7 @@
                                     <div class="dossier-card-header"><i class="fa-solid fa-user-tag text-primary me-1"></i>個人主檔</div>
                                     <div class="d-flex flex-column gap-2">
                                         <div class="d-flex justify-content-between">
-                                            <span class="text-secondary">個人代碼 (person_id)</span>
+                                            <span class="text-secondary">個人代號 (person_id)</span>
                                             <span id="viewPersonId" class="text-key">--</span>
                                         </div>
                                         <div class="d-flex justify-content-between">
@@ -1433,7 +1423,7 @@
                                     <div class="dossier-card-header"><i class="fa-solid fa-sitemap text-warning me-1"></i>葡眾組織</div>
                                     <div class="d-flex flex-column gap-2">
                                         <div class="d-flex justify-content-between">
-                                            <span class="text-secondary">夥伴代碼 / 葡眾會員編號</span>
+                                            <span class="text-secondary">夥伴代號 / 葡眾會員編號</span>
                                             <span id="viewPartnerMemberNo" class="text-key">--</span>
                                         </div>
                                         <div class="d-flex justify-content-between">
@@ -1593,7 +1583,7 @@
                             <i class="fa-solid fa-xmark me-1"></i>關閉
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnViewToEdit">
-                            <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            <i class="fa-solid fa-pen me-1"></i>編輯
                         </button>
                     </footer>
                 </section>

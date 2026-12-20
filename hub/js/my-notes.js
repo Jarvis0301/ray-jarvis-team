@@ -219,16 +219,6 @@ function populateDropdowns() {
     });
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function getFilteredNotes() {
     return appState.notes.filter(n => {
         if (appState.tripFilter !== 'ALL' && n.trip_id !== appState.tripFilter) return false;
@@ -318,7 +308,7 @@ function renderGrid(list) {
                             <h5 class="fw-bold text-white mb-1">${escapeHtml(n.contact_name)}</h5>
                             <div class="small text-secondary mb-2">
                                 ${escapeHtml(n.background || '-')}
-                                ${n.contact_phone ? ` · <span class="font-monospace text-info">${escapeHtml(n.contact_phone)}</span>` : ''}
+                                ${n.contact_phone ? ` · <span class="tabular-nums text-info">${escapeHtml(n.contact_phone)}</span>` : ''}
                             </div>
 
                             <div class="note-summary-box mb-2 text-light">
@@ -336,8 +326,8 @@ function renderGrid(list) {
                                 </div>
                             ` : ''}
                             ${n.next_followup_date ? `
-                                <div class="small font-monospace text-secondary">
-                                    <i class="fa-regular fa-calendar me-1"></i>下次聯繫：${escapeHtml(formatDateDisplay(n.next_followup_date))}
+                                <div class="small tabular-nums text-secondary">
+                                    <i class="fa-regular fa-calendar me-1"></i>下次聯繫：${escapeHtml(AppDate.toDisplay(n.next_followup_date))}
                                 </div>
                             ` : ''}
                         </div>
@@ -345,7 +335,7 @@ function renderGrid(list) {
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-primary">
                             <span class="small text-secondary text-truncate" style="max-width: 60%;">${escapeHtml(tripDisplay)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -361,14 +351,14 @@ function renderDataTable(list) {
         trip: `
             <div class="small">
                 <div class="text-secondary">${escapeHtml(EntityResolver.trip(n.trip_id, appState.trips, 1))}</div>
-                <div class="font-monospace text-key">${escapeHtml(n.note_id)}</div>
+                <div class="text-key">${escapeHtml(n.note_id)}</div>
             </div>
         `,
         contact: `
             <div>
                 <div class="fw-bold text-white">${escapeHtml(n.contact_name)}</div>
                 <div class="small text-secondary">${escapeHtml(n.background || '')}</div>
-                <div class="small font-monospace text-info">${escapeHtml(n.contact_phone || '')}</div>
+                <div class="small tabular-nums text-info">${escapeHtml(n.contact_phone || '')}</div>
             </div>
         `,
         grade: `
@@ -386,7 +376,7 @@ function renderDataTable(list) {
         followup: `
             <div class="small cell-wrap">
                 <div class="text-cyan">${escapeHtml(n.action_items || '-')}</div>
-                ${n.next_followup_date ? `<div class="font-monospace text-secondary">${escapeHtml(formatDateDisplay(n.next_followup_date))}</div>` : ''}
+                ${n.next_followup_date ? `<div class="tabular-nums text-secondary">${escapeHtml(AppDate.toDisplay(n.next_followup_date))}</div>` : ''}
             </div>
         `,
         sync: `
@@ -396,7 +386,7 @@ function renderDataTable(list) {
         `,
         actions: `
             <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-sm btn-outline-primary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEditNoteModal(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-outline-danger" onclick="deleteNoteItem(${escapeHtml(JSON.stringify(n.note_id))})"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -443,7 +433,7 @@ function buildNoteRowArray(n) {
         n.pain_points,                                                          // Col 10
         n.meeting_summary,                                                      // Col 11
         n.action_items,                                                         // Col 12
-        formatDateDisplay(n.next_followup_date) === '-' ? '' : formatDateDisplay(n.next_followup_date), // Col 13
+        AppDate.toSheet(n.next_followup_date), // Col 13
         n.card_img_url,                                                         // Col 14
         n.lead_quality,                                                         // Col 15
         n.sync_to_crm,                                                          // Col 16
@@ -497,7 +487,7 @@ function openEditNoteModal(noteId) {
     const n = appState.notes.find(item => item.note_id === noteId);
     if (!n) return;
 
-    $('#modalNoteModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯考察筆記');
+    $('#modalNoteModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯考察筆記');
     $('#formMode').val('edit');
     $('#fieldNoteId').val(n.note_id);
     $('#fieldTripId').val(n.trip_id);
@@ -512,7 +502,7 @@ function openEditNoteModal(noteId) {
     $('#fieldPainPoints').val(n.pain_points);
     $('#fieldSummary').val(n.meeting_summary);
     $('#fieldActionItems').val(n.action_items);
-    $('#fieldNextFollowup').val(normalizeDateForInput(n.next_followup_date));
+    $('#fieldNextFollowup').val(AppDate.toInput(n.next_followup_date));
     $('#fieldCardUrl').val(n.card_img_url);
     $('#fieldLeadQuality').val(n.lead_quality || '高意向');
     $('#fieldSyncCrm').prop('checked', n.sync_to_crm === 'Y');
@@ -553,7 +543,7 @@ async function saveNoteItem() {
         pain_points: $('#fieldPainPoints').val().trim(),
         meeting_summary: summary,
         action_items: $('#fieldActionItems').val().trim(),
-        next_followup_date: formatDateDisplay($('#fieldNextFollowup').val()),
+        next_followup_date: AppDate.toSheet($('#fieldNextFollowup').val()),
         card_img_url: $('#fieldCardUrl').val().trim(),
         lead_quality: $('#fieldLeadQuality').val() || '高意向',
         sync_to_crm: $('#fieldSyncCrm').is(':checked') ? 'Y' : 'N',
@@ -562,8 +552,6 @@ async function saveNoteItem() {
         updated_by: currentUser,
         updated_at: nowStr
     };
-
-    if (updatedObj.next_followup_date === '-') updatedObj.next_followup_date = '';
 
     const $btn = $('#btnSaveNote');
     try {

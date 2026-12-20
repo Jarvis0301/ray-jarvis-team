@@ -40,7 +40,7 @@ const FIN_TAX_SHEET = "稅務健保";
 const FIN_GAS_URL = "https://script.google.com/macros/s/AKfycbwb-U04K5dY0H2nKtHEfZODp6KvwbsTbsqpEIS5CpHXy3N6sca4SIj3KIdrsYzOUB0jzQ/exec";
 
 let taxConfigsDatabase = [];
-let dataTableInstance = null;
+let dataTableTaxConfigs = null;
 let fxChartInstance = null;
 
 async function syncTaxConfigsFromCloud() {
@@ -65,7 +65,7 @@ async function syncTaxConfigsFromCloud() {
             is_active:          String(r[10] || 'Y').trim().toUpperCase(),
             description:        String(r[11] || '').trim()
         })).filter(c => c.config_id && c.tax_name);
-        if (dataTableInstance) reloadDataTable();
+        if (dataTableTaxConfigs) reloadDataTable();
         if (typeof updateOrbitMetrics === 'function') updateOrbitMetrics();
     } catch (err) {
         console.warn('無法自試算表讀取稅務健保資料:', err);
@@ -77,7 +77,7 @@ async function syncTaxConfigsFromCloud() {
  * 3. 頁面初始化與互動綁定
  * =========================================================================
  */
-$(document).ready(async function() {
+window.addEventListener('AppReady', async function () {
     initDataTable();
     initFxChart();
     await syncTaxConfigsFromCloud();
@@ -161,9 +161,9 @@ $(document).ready(async function() {
             await syncTaxConfigsFromCloud();
             bootstrap.Modal.getInstance($('#modalNewTaxConfig')[0]).hide();
             form.reset();
-            alert(`✅ 參數「${newConfig.tax_name}」已寫入《06_財務 → 稅務健保》！`);
+            AppToast.success(`參數「${newConfig.tax_name}」已寫入《06_財務 → 稅務健保》！`);
         } catch (err) {
-            alert('寫入雲端試算表失敗：' + (err.message || err));
+            AppToast.error('寫入雲端試算表失敗：' + (err.message || err));
         } finally {
             btn.prop('disabled', false);
         }
@@ -279,7 +279,7 @@ function runSandboxCalculation() {
  * =========================================================================
  */
 function initDataTable() {
-    dataTableInstance = $('#tableTaxConfigs').DataTable({
+    dataTableTaxConfigs = $('#tableTaxConfigs').DataTable({
         data: [],
         autoWidth: false,
         columns: [
@@ -303,7 +303,7 @@ function initDataTable() {
         order: [[0, 'asc']],
         language: {
             search: "_INPUT_",
-            searchPlaceholder: "搜尋參數代碼、名稱或法源...",
+            searchPlaceholder: "搜尋參數代號、名稱或法源...",
             lengthMenu: "每頁 _MENU_ 筆",
             info: "顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆",
             paginate: {
@@ -316,7 +316,7 @@ function initDataTable() {
 }
 
 function reloadDataTable() {
-    if (!dataTableInstance) return;
+    if (!dataTableTaxConfigs) return;
 
     const rowsData = taxConfigsDatabase.map(item => {
         const decoupled = resolveDecoupledRow(item, FIN_TAX_DECOUPLING_MAP);
@@ -343,7 +343,7 @@ function reloadDataTable() {
 
         const actionBtns = `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button class="btn btn-sm btn-neon-ghost py-1 px-2" onclick="toggleConfigActive(${decoupled.configId})" title="切換啟用/停用">
+                <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="toggleConfigActive(${decoupled.configId})" title="切換啟用/停用">
                     <i class="fa-solid fa-power-off"></i>
                 </button>
             </div>
@@ -365,7 +365,7 @@ function reloadDataTable() {
         };
     });
 
-    dataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableTaxConfigs.clear().rows.add(rowsData).draw();
     $('#taxConfigCount').text(`共 ${taxConfigsDatabase.length} 組系統參數`);
 }
 
@@ -411,11 +411,11 @@ function initFxChart() {
 }
 
 function exportTaxConfigsCsv() {
-    alert("正在生成「H65000 雙國稅率與匯率參數全量 CSV 備份」...");
+    AppToast.info("正在生成「H65000 雙國稅率與匯率參數全量 CSV 備份」...");
 }
 
 function refreshConfigsTable() {
     reloadDataTable();
     updateOrbitMetrics();
-    alert("✅ 參數資料庫視圖已完成重新整理！");
+    AppToast.success("參數資料庫視圖已完成重新整理！");
 }

@@ -1,0 +1,35 @@
+/* ==========================================================================
+   核心版：全域配置樣式庫 (hub/css/sys-config.css)
+   配合共用 .table-fixed-layout 與 .cell-wrap，維持表頭與表身幾何對齊
+   ========================================================================== */
+
+#tablePerfCal {
+    min-width: 1080px;
+}
+
+#tableGlobalCfg {
+    min-width: 1040px;
+}
+
+#tableTaxCfg {
+    min-width: 1120px;
+}
+
+#tableConnHealth {
+    min-width: 860px;
+}
+
+#paneSessionCache {
+    .session-meta-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+}

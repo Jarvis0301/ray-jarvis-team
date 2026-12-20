@@ -156,7 +156,7 @@ function applyFiltersAndRender() {
 
     if (allRulesData.length === 0) {
         showEmptyState(
-            'fa-regular fa-folder-open text-info',
+            'fa-solid fa-folder-open text-info',
             '目前尚無已發布的營運守則資料',
             '請確認「02_培訓」試算表的「營運守則」工作表是否已填入有效規章。'
         );
@@ -184,8 +184,8 @@ function renderRulesTable(dataList) {
 
     dataList.forEach(item => {
         const sizeLabel = item.file_size_kb > 0
-            ? `<small class="text-secondary"><i class="fa-regular fa-file-pdf text-danger me-1"></i>${(item.file_size_kb / 1024).toFixed(2)} MB</small>`
-            : `<small class="text-secondary"><i class="fa-regular fa-file-lines me-1"></i>雲端文件</small>`;
+            ? `<small class="text-secondary"><i class="fa-solid fa-file-pdf text-danger me-1"></i>${(item.file_size_kb / 1024).toFixed(2)} MB</small>`
+            : `<small class="text-secondary"><i class="fa-solid fa-file-lines me-1"></i>雲端文件</small>`;
 
         const fileLinkHtml = item.file_url
             ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info" title="開啟雲端文件">
@@ -197,7 +197,7 @@ function renderRulesTable(dataList) {
 
         const rowHtml = `
             <tr>
-                <td><span class="font-monospace fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
+                <td><span class="text-key fw-semibold text-info">${escapeHtml(item.doc_code)}</span></td>
                 <td>${renderCategoryBadge(item.category)}</td>
                 <td>
                     <div class="cell-wrap">
@@ -282,7 +282,7 @@ function openRuleDetailDrawer(docId) {
     $('#ruleDetailBody').html(`
         <div class="p-3 mb-3 rounded-3" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="font-monospace text-info fw-semibold">${escapeHtml(doc.doc_code)}</span>
+                <span class="text-key text-info fw-semibold">${escapeHtml(doc.doc_code)}</span>
                 <span class="badge badge-info-subtle">${escapeHtml(doc.version)}</span>
             </div>
             <h6 class="text-white fw-bold mb-0">${escapeHtml(doc.title)}</h6>

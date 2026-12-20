@@ -74,7 +74,7 @@ const UnifiedStudio = {
     originalFileName: 'uvaco-export',
     rotationAngle: 0,
     zoomScale: 1.0,
-    dataTableInstance: null,
+    dataTableForensicLogs: null,
     isDiffView: false,
 
     init: function() {
@@ -343,7 +343,7 @@ const UnifiedStudio = {
             data[i + 2] = lsb;
         }
         ctx.putImageData(imgData, 0, 0);
-        alert("已切換為【微擾差分熱圖】！紫光螢光點為隱形簽章的空間分佈。");
+        AppToast.success("已切換為【微擾差分熱圖】！紫光螢光點為隱形簽章的空間分佈。");
     },
 
     exportDownload: function() {
@@ -399,7 +399,7 @@ const UnifiedStudio = {
                     self.addAuditLog('SCAN-' + Math.random().toString(36).substr(2, 6).toUpperCase(), '<span class="badge bg-danger">反諜鑑識</span>', p.name, p.uid, p.tag, '萃取成功', '<span class="text-danger fw-bold">鎖定源頭</span>');
                 } else {
                     self.logTerminal("[FAILED] 未在圖檔中偵測到有效簽章。", 'danger');
-                    alert("未在此圖檔中發現相符的機密盲浮水印簽章。");
+                    AppToast.error("未在此圖檔中發現相符的機密盲浮水印簽章。");
                 }
             } catch (e) {
                 self.logTerminal(`[ERROR] 解析毀損：${e.message}`, 'danger');
@@ -426,7 +426,7 @@ const UnifiedStudio = {
     },
 
     initDataTable: function() {
-        this.dataTableInstance = $('#tableForensicLogs').DataTable({
+        this.dataTableForensicLogs = $('#tableForensicLogs').DataTable({
             data: [],
             columns: [
                 { data: 'id' },
@@ -456,7 +456,7 @@ const UnifiedStudio = {
     },
 
     addAuditLog: function(id, mode, name, uid, tag, depth, status) {
-        this.dataTableInstance.rows.add([{
+        this.dataTableForensicLogs.rows.add([{
             id: `<code class="text-info">${id}</code>`,
             mode: mode,
             name: `<span class="fw-semibold text-light">${name}</span>`,
@@ -470,10 +470,10 @@ const UnifiedStudio = {
 };
 
 function loadSample(type) {
-    alert(`已載入葡眾「${type}」官方樣板！`);
+    AppToast.success(`已載入葡眾「${type}」官方樣板！`);
     UnifiedStudio.render();
 }
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     UnifiedStudio.init();
 });

@@ -33,7 +33,7 @@ const TrendEngine = (function() {
     let activeDataset = [];
     let marketChartInstance = null;
     let categoryChartInstance = null;
-    let dataTableInstance = null;
+    let dataTableTrend = null;
     let currentChartMode = 'all';
 
     // 初始化入口
@@ -231,11 +231,11 @@ const TrendEngine = (function() {
             $tbody.append(rowHtml);
         });
 
-        if (dataTableInstance) {
-            dataTableInstance.destroy();
+        if (dataTableTrend) {
+            dataTableTrend.destroy();
         }
 
-        dataTableInstance = $('#tableTrend').DataTable({
+        dataTableTrend = $('#tableTrend').DataTable({
             scrollX: true,
             autoWidth: true,
             responsive: false,
@@ -283,7 +283,7 @@ const TrendEngine = (function() {
             const toast = new bootstrap.Toast(toastElem, { delay: 3000 });
             toast.show();
         }).catch(() => {
-            alert('話術已就緒，請手動複製！');
+            AppToast.success('話術已就緒，請手動複製！');
         });
     }
 
@@ -329,6 +329,6 @@ const TrendEngine = (function() {
 })();
 
 // DOM 載入後啟動引擎
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     TrendEngine.init();
 });

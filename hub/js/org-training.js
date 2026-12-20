@@ -121,7 +121,7 @@ function bindUIEvents() {
     $('#formPartnerId').on('change', function () {
         const partnerId = $(this).val();
         const partner = partnersList.find(p => p.partner_id === partnerId);
-        $('#formPersonHint').text(`關聯自然人代碼：${partner ? (partner.person_id || '-') : '-'}`);
+        $('#formPersonHint').text(`關聯自然人代號：${partner ? (partner.person_id || '-') : '-'}`);
     });
 
     $('#formTraining').on('submit', async function (e) {
@@ -486,8 +486,8 @@ function formatTableRow(rec) {
                 <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" title="檢視詳情" onclick="openTrainingDetailModal('${escapeHtml(rec.progress_id)}')">
                     <i class="fa-solid fa-eye"></i>
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" title="編輯" onclick="openTrainingModalForEdit('${escapeHtml(rec.progress_id)}')">
-                    <i class="fa-solid fa-pen-to-square"></i>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" title="編輯" onclick="openTrainingModalForEdit('${escapeHtml(rec.progress_id)}')">
+                    <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="刪除" onclick="deleteTrainingRecord('${escapeHtml(rec.progress_id)}')">
                     <i class="fa-solid fa-trash-can"></i>
@@ -623,7 +623,7 @@ function openTrainingModalForCreate() {
     $('#modalTrainingFormModalLabel').html('<i class="fa-solid fa-graduation-cap text-primary me-1"></i>新增培訓紀錄');
     $('#formProgressId').val(generateNextProgressId());
     $('#formPartnerId').val('');
-    $('#formPersonHint').text('關聯自然人代碼：-');
+    $('#formPersonHint').text('關聯自然人代號：-');
     $('#formCourseTitle').val('');
     $('#formInstructorSource').val('');
     $('#formAttendanceFormat').val('線上');
@@ -644,7 +644,7 @@ function openTrainingModalForEdit(progressId) {
     }
 
     $('#formMode').val('edit');
-    $('#modalTrainingFormModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯培訓紀錄 - ${escapeHtml(progressId)}`);
+    $('#modalTrainingFormModalLabel').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯培訓紀錄 - ${escapeHtml(progressId)}`);
     $('#formProgressId').val(rec.progress_id);
     $('#formPartnerId').val(rec.partner_id).trigger('change');
     $('#formCourseTitle').val(rec.course_title);

@@ -93,7 +93,7 @@
                 
                 <!-- 2. 多維度篩選導航塢 -->
                 <div class="d-flex flex-column mt-2 border-top border-primary pt-3" id="filterControlsDock">
-                    <div class="collapse d-md-block order-3 order-md-1 mt-3 mt-md-0 mb-md-3" id="filterAdvancedCollapse">
+                    <div class="collapse d-lg-block order-3 order-lg-1 mt-3 mt-lg-0 mb-lg-3" id="filterAdvancedCollapse">
                         <div class="row align-items-center g-3">
                     <div class="col-6 col-md-4 col-lg-3 col-xl-2">
                         <label class="form-label">身份類型</label>
@@ -220,10 +220,10 @@
                         </div>
                     </div>
 
-                    <div class="order-1 order-md-2">
-                        <div class="row align-items-end g-2 g-md-3">
-                            <div class="col-12 col-md-9">
-                                <label class="form-label d-none d-md-block">關鍵字搜尋</label>
+                    <div class="order-1 order-lg-2">
+                        <div class="row align-items-end g-2 g-lg-3">
+                            <div class="col-12 col-md-9 order-1">
+                                <label class="form-label d-none d-lg-block">關鍵字搜尋</label>
                                 <div class="filter-keyword-wrap">
                                     <input type="text" class="form-control form-control-sm form-filter-control" id="filterKeyword" placeholder="輸入關鍵字搜尋（不限欄位）...">
                                     <button type="button" class="btn-clear-keyword d-none" id="btnClearKeyword" aria-label="清除關鍵字">
@@ -231,7 +231,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-6 d-md-none">
+                            <div class="col-6 col-md-12 d-lg-none order-2 order-md-3">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1" id="btnToggleAdvancedFilters" data-bs-toggle="collapse" data-bs-target="#filterAdvancedCollapse" aria-expanded="false" aria-controls="filterAdvancedCollapse">
                                     <i class="fa-solid fa-sliders"></i>
                                     <span>進階篩選</span>
@@ -239,7 +239,7 @@
                                     <i class="fa-solid fa-chevron-down toggle-chevron small ms-1"></i>
                                 </button>
                             </div>
-                            <div class="col-6 col-md-3 d-flex align-items-end">
+                            <div class="col-6 col-md-3 order-3 order-md-2 d-flex align-items-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="btnResetFilters">
                                     <i class="fa-solid fa-rotate-left me-1"></i>重設篩選
                                 </button>
@@ -247,7 +247,7 @@
                         </div>
                     </div>
 
-                    <div class="filter-active-chips order-2 d-md-none mt-2 d-none" id="activeFilterChips"></div>
+                    <div class="filter-active-chips order-2 d-lg-none mt-2 d-none" id="activeFilterChips"></div>
                 </div>
             </section>
 
@@ -559,16 +559,25 @@
 
                                     <div class="row g-2 mb-2">
                                         <div class="col-6 col-md-6 col-xl-3">
-                                            <label class="form-label">生日</label>
-                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="如：1988 或 1988/06/15" pattern="^\d{4}(\/\d{1,2}\/\d{1,2})?$" title="請輸入西元出生年份（如：1988）或年月日（如：1988/06/15）">
+                                            <label class="form-label d-flex align-items-center justify-content-between" for="formBirthday">
+                                                <span>生日</span>
+                                                <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none" id="btnEstimateBirthYear" title="只知道今年幾歲？點此由歲數換算推估出生年（~YYYY）" style="font-size: 0.75rem;">
+                                                    <i class="fa-solid fa-calculator me-1"></i>歲數換算
+                                                </button>
+                                            </label>
+                                            <input type="text" class="form-control form-control-sm" id="formBirthday" placeholder="1988/06/15、~1991、06/15" title="支援：完整日期（1988/06/15）、年月（1988/06）、出生年（1988）、推估年（~1991）、僅月日（06/15 或 --06/15）">
+                                            <div class="input-group input-group-sm mt-1 d-none" id="wrapEstimateBirthYear">
+                                                <input type="number" class="form-control" id="inputEstimateAge" min="0" max="120" placeholder="今年幾歲">
+                                                <button type="button" class="btn btn-outline-info" id="btnApplyEstimateBirthYear" title="換算並填入推估出生年">換算</button>
+                                            </div>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
-                                            <label class="form-label">國籍</label>
-                                            <input type="text" class="form-control form-control-sm" id="formNationality" value="中華民國">
+                                            <label class="form-label" for="formNationality">國籍</label>
+                                            <select class="form-select form-select-sm" id="formNationality"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
-                                            <label class="form-label">種族</label>
-                                            <input type="text" class="form-control form-control-sm" id="formEthnicity" value="華人">
+                                            <label class="form-label" for="formEthnicity">種族</label>
+                                            <select class="form-select form-select-sm" id="formEthnicity"></select>
                                         </div>
                                         <div class="col-6 col-md-6 col-xl-3">
                                             <label class="form-label">婚姻狀態</label>
@@ -755,7 +764,7 @@
                                         <div>
                                             <span class="fw-bold text-light small"><i class="fa-solid fa-people-roof text-warning me-1"></i>家庭與親屬關聯（單筆儲存，雙方皆可直接編輯與檢視）</span>
                                         </div>
-                                        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill" onclick="addFamilyRelationRow()">
+                                        <button type="button" class="btn btn-secondary btn-sm rounded-pill" onclick="addFamilyRelationRow()">
                                             <i class="fa-solid fa-plus me-1"></i>新增關係
                                         </button>
                                     </div>
@@ -766,13 +775,15 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-xmark me-1"></i>取消
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="savePersonRecord()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" onclick="savePersonRecord()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
+                            </button>
+                        </div>
                     </footer>
                 </section>
             </div>
@@ -821,7 +832,7 @@
                             <div class="dossier-card-header mb-3"><i class="fa-solid fa-user-tag text-primary me-1"></i>個人主檔</div>
                             <div class="row g-3">
                                 <div class="col-12 col-md-6 d-flex flex-column gap-2">
-                                    <div class="d-flex justify-content-between"><span class="text-secondary">個人代碼 (person_id)</span><span id="viewPersonId" class="text-key">--</span></div>
+                                    <div class="d-flex justify-content-between"><span class="text-secondary">個人代號 (person_id)</span><span id="viewPersonId" class="text-key">--</span></div>
                                     <div class="d-flex justify-content-between"><span class="text-secondary">身份類型 / 使用身份</span><span id="viewIdentityUsage">--</span></div>
                                     <div class="d-flex justify-content-between"><span class="text-secondary">生理性別 / 生日 / 年齡</span><span id="viewGenderBirthdayAge">--</span></div>
                                     <div class="d-flex justify-content-between"><span class="text-secondary">婚姻狀態</span><span id="viewMaritalStatus">--</span></div>
@@ -929,7 +940,7 @@
                                 <i class="fa-solid fa-xmark me-1"></i>關閉
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnViewToEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
                     </footer>

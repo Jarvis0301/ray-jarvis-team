@@ -184,16 +184,6 @@ function populateDropdowns() {
     });
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function getFilteredSupplies() {
     return appState.supplies.filter(s => {
         if (appState.tripFilter !== 'ALL' && s.trip_id !== appState.tripFilter) return false;
@@ -246,7 +236,7 @@ function renderHudStats(list) {
 function renderDataTable(list) {
     const formatted = list.map(s => {
         const isPacked = s.is_packed === 'Y';
-        const prdTag = s.product_id ? `<span class="badge badge-cyan-subtle font-monospace me-1">${escapeHtml(s.product_id)}</span>` : '';
+        const prdTag = s.product_id ? `<span class="badge badge-cyan-subtle text-key me-1">${escapeHtml(s.product_id)}</span>` : '';
 
         return {
             packed: `
@@ -270,7 +260,7 @@ function renderDataTable(list) {
                 </div>
             `,
             qty: `
-                <div class="small font-monospace">
+                <div class="small tabular-nums">
                     <span class="text-info">${s.target_qty}</span> /
                     <span class="text-warning">${s.packed_qty}</span> /
                     <span class="text-accent">${s.consumed_qty}</span> /
@@ -281,12 +271,12 @@ function renderDataTable(list) {
             storage: `
                 <div class="small">
                     <div>${escapeHtml(s.storage_memo || '-')}</div>
-                    ${s.expiry_date ? `<div class="font-monospace text-secondary">效期：${escapeHtml(formatDateDisplay(s.expiry_date))}</div>` : ''}
+                    ${s.expiry_date ? `<div class="tabular-nums text-secondary">效期：${escapeHtml(AppDate.toDisplay(s.expiry_date))}</div>` : ''}
                 </div>
             `,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditSupplyModal(${escapeHtml(JSON.stringify(s.item_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditSupplyModal(${escapeHtml(JSON.stringify(s.item_id))})"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplyItem(${escapeHtml(JSON.stringify(s.item_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
@@ -336,7 +326,7 @@ function buildSupplyRowArray(s) {
         s.deduct_psi,                               // Col 13
         s.psi_adjustment_id || '',                  // Col 14
         s.storage_memo,                             // Col 15
-        formatDateDisplay(s.expiry_date) === '-' ? '' : formatDateDisplay(s.expiry_date), // Col 16
+        AppDate.toSheet(s.expiry_date), // Col 16
         s.customs_memo,                             // Col 17
         s.created_by,                               // Col 18
         s.created_at,                               // Col 19
@@ -393,7 +383,7 @@ function openEditSupplyModal(itemId) {
     const s = appState.supplies.find(item => item.item_id === itemId);
     if (!s) return;
 
-    $('#modalSupplyModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯試用備品');
+    $('#modalSupplyModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯試用備品');
     $('#formMode').val('edit');
     $('#fieldItemId').val(s.item_id);
     $('#fieldTripId').val(s.trip_id);
@@ -411,7 +401,7 @@ function openEditSupplyModal(itemId) {
     $('#fieldDeductPsi').prop('checked', s.deduct_psi === 'Y');
     $('#fieldPsiAdjustmentId').val(s.psi_adjustment_id || '');
     $('#fieldStorageMemo').val(s.storage_memo);
-    $('#fieldExpiryDate').val(normalizeDateForInput(s.expiry_date));
+    $('#fieldExpiryDate').val(AppDate.toInput(s.expiry_date));
     $('#fieldCustomsMemo').val(s.customs_memo);
     $('#fieldCreatedBy').val(s.created_by);
     $('#fieldCreatedAt').val(s.created_at);
@@ -451,15 +441,13 @@ async function saveSupplyItem() {
         deduct_psi: $('#fieldDeductPsi').is(':checked') ? 'Y' : 'N',
         psi_adjustment_id: $('#fieldPsiAdjustmentId').val().trim(),
         storage_memo: $('#fieldStorageMemo').val().trim(),
-        expiry_date: formatDateDisplay($('#fieldExpiryDate').val()),
+        expiry_date: AppDate.toSheet($('#fieldExpiryDate').val()),
         customs_memo: $('#fieldCustomsMemo').val().trim(),
         created_by: createdBy,
         created_at: createdAt,
         updated_by: currentUser,
         updated_at: nowStr
     };
-
-    if (updatedObj.expiry_date === '-') updatedObj.expiry_date = '';
 
     const $btn = $('#btnSaveSupply');
     try {

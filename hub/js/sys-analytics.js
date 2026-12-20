@@ -6,7 +6,7 @@
 const AnalyticsEngine = (function() {
     let trendChartInstance = null;
     let shareChartInstance = null;
-    let dataTableInstance = null;
+    let dataTableDailyStats = null;
 
     // 欄位解耦對映表 (對接 sys_api_configs)
     const FIELD_MAPPINGS = {
@@ -51,7 +51,7 @@ const AnalyticsEngine = (function() {
     }
 
     function initDataTable(dataset) {
-        dataTableInstance = $('#tableDailyStats').DataTable({
+        dataTableDailyStats = $('#tableDailyStats').DataTable({
             data: dataset,
             columns: [
                 { data: 'stat_date' },
@@ -99,6 +99,6 @@ const AnalyticsEngine = (function() {
     };
 })();
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     AnalyticsEngine.init();
 });

@@ -105,9 +105,9 @@ let monitorDataStore = [
 ];
 
 let activeEditingItem = null;
-let dataTableInstance = null;
+let dataTableDispatch = null;
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     renderTacticalDashboard();
     initializeDataTable();
     bindEventHandlers();
@@ -200,7 +200,7 @@ function renderTacticalDashboard() {
  * 初始化 DataTables 視圖
  */
 function initializeDataTable() {
-    dataTableInstance = $('#tableDispatch').DataTable({
+    dataTableDispatch = $('#tableDispatch').DataTable({
         data: monitorDataStore,
         scrollX: true,
         autoWidth: true,
@@ -370,8 +370,8 @@ $('#btnSaveTacticalDispatch').on('click', function() {
     }
 
     renderTacticalDashboard();
-    if (dataTableInstance) {
-        dataTableInstance.clear().rows.add(monitorDataStore).draw();
+    if (dataTableDispatch) {
+        dataTableDispatch.clear().rows.add(monitorDataStore).draw();
     }
 
     bootstrap.Modal.getInstance(document.getElementById('modalDispatchDrawer')).hide();
@@ -393,7 +393,7 @@ function getRiskBadge(level) {
 
 function bindEventHandlers() {
     $('#btnOpenSvLoan').on('click', function() {
-        alert('已為 ' + activeEditingItem.partner_name + ' 啟動轉點借貸單 (AST-202608-01)，發薪日將自動自 20% 回饋金扣抵！');
+        AppToast.success('已為 ' + activeEditingItem.partner_name + ' 啟動轉點借貸單 (AST-202608-01)，發薪日將自動自 20% 回饋金扣抵！');
     });
 
     $('#btnManualSync').on('click', function() {
@@ -401,7 +401,7 @@ function bindEventHandlers() {
         setTimeout(() => {
             $(this).find('i').removeClass('fa-spin');
             renderTacticalDashboard();
-            alert('已成功與 Google 試算表 (org_manager_monitors / crm_schedules) 雙向同步最新資料！');
+            AppToast.success('已成功與 Google 試算表 (org_manager_monitors / crm_schedules) 雙向同步最新資料！');
         }, 800);
     });
 }

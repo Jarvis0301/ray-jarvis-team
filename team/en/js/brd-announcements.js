@@ -386,7 +386,7 @@ function refreshView() {
         $list.addClass('d-none');
         $grid.addClass('d-none');
         $empty.removeClass('d-none').html(`
-            <i class="fa-regular fa-folder-open fa-2x text-muted mb-2"></i>
+            <i class="fa-solid fa-folder-open fa-2x text-muted mb-2"></i>
             <div class="text-muted">No announcements match your filters. Try adjusting your search or filter criteria.</div>
         `);
         return;
@@ -431,7 +431,7 @@ function renderListView(items, $container) {
                         ${summaryHtml}
                     </div>
                     <div class="d-flex align-items-center gap-3 text-muted small text-nowrap">
-                        <span><i class="fa-regular fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
+                        <span><i class="fa-solid fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
                         <span class="text-secondary"><i class="fa-solid fa-chevron-right"></i></span>
                     </div>
                 </div>
@@ -470,7 +470,7 @@ function renderGridView(items, $container) {
                             ${item.summary ? `<p class="text-muted small mb-0 announcement-summary-clamp">${escapeHtml(item.summary)}</p>` : ''}
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top border-secondary border-opacity-25 text-muted small">
-                            <span><i class="fa-regular fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
+                            <span><i class="fa-solid fa-calendar-days me-1"></i>${escapeHtml(formatShortDate(item.publish_start_at))}</span>
                             <span class="text-secondary fw-medium">View Details <i class="fa-solid fa-arrow-right ms-1"></i></span>
                         </div>
                     </div>
@@ -529,7 +529,7 @@ function handleAnnouncementClick(announcementId) {
 
     const endText = item.publish_end_at ? ` ~ ${escapeHtml(formatShortDate(item.publish_end_at))}` : ' (No Expiry)';
     $('#detailModalMeta').html(`
-        <span><i class="fa-regular fa-calendar-days me-1"></i>Effective: ${escapeHtml(formatShortDate(item.publish_start_at))}${endText}</span>
+        <span><i class="fa-solid fa-calendar-days me-1"></i>Effective: ${escapeHtml(formatShortDate(item.publish_start_at))}${endText}</span>
     `);
 
     if (item.summary) {

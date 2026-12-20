@@ -105,14 +105,14 @@ let performanceDatabase = [
     }
 ];
 
-let perfDataTable = null;
+let dataTablePerformance = null;
 let chartMarginInstance = null;
 let chartDonutInstance = null;
 
 // =================================================================
 // 2. 初始化與事件綁定
 // =================================================================
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     initCharts();
     initDataTable();
     populateSimDropdown();
@@ -123,7 +123,7 @@ $(document).ready(function() {
 // 3. DataTable 初始化與深色主題自定義渲染
 // =================================================================
 function initDataTable() {
-    perfDataTable = $('#tablePerformance').DataTable({
+    dataTablePerformance = $('#tablePerformance').DataTable({
         data: performanceDatabase,
         scrollX: true,
         autoWidth: true,
@@ -250,7 +250,7 @@ function initDataTable() {
 
     // 自定義搜尋監聽
     $('#customSearchInput').on('keyup', function() {
-        perfDataTable.search(this.value).draw();
+        dataTablePerformance.search(this.value).draw();
     });
 }
 
@@ -334,10 +334,10 @@ function bindEvents() {
 
         const filterType = $(this).data('filter');
         if (filterType === 'ALL') {
-            perfDataTable.search('').columns().search('').draw();
+            dataTablePerformance.search('').columns().search('').draw();
         } else if (filterType === 'WARNING') {
             // 篩選未合格經理或個人責任額未滿
-            perfDataTable.rows().every(function() {
+            dataTablePerformance.rows().every(function() {
                 const data = this.data();
                 const isWarning = (data.current_rank === '經理' && !data.is_qualified) || (data.personal_sv < 160 && data.personal_sv > 0);
                 if (!isWarning) {
@@ -347,7 +347,7 @@ function bindEvents() {
                 }
             });
         } else if (filterType === 'LOAN') {
-            perfDataTable.rows().every(function() {
+            dataTablePerformance.rows().every(function() {
                 const data = this.data();
                 const hasLoan = data.sv_loan_in > 0 || data.sv_loan_out > 0;
                 if (!hasLoan) {
@@ -366,7 +366,7 @@ function bindEvents() {
 
         setTimeout(() => {
             btn.html('<i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫').prop('disabled', false);
-            alert('【防腐化解耦層已同步】成功自 Google 試算表更新 32 筆組織月度業績資料！');
+            AppToast.info('【防腐化解耦層已同步】成功自 Google 試算表更新 32 筆組織月度業績資料！');
         }, 800);
     });
 
@@ -379,7 +379,7 @@ function bindEvents() {
 
     // 確認調度寫入
     $('#btnConfirmDispatch').on('click', function() {
-        alert('【戰術調度已確認】已成功產生 320 SV 調撥排程，並寫入次月 20 日獎金自動對沖簿！');
+        AppToast.success('【戰術調度已確認】已成功產生 320 SV 調撥排程，並寫入次月 20 日獎金自動對沖簿！');
         const offcanvasEl = document.getElementById('offcanvasDispatch');
         bootstrap.Offcanvas.getInstance(offcanvasEl).hide();
     });

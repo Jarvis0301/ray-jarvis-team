@@ -378,7 +378,7 @@ function updateCartTotals(totalSV, totalTWD, totalMYR) {
 
     if (cashDifferenceTwd > 0) {
         $('#cartArbitrageText').html(`
-            <i class="fa-solid fa-arrow-trend-up text-warning me-1"></i> 大馬需補貼台灣代墊差額：<span class="text-profit-positive">NT$ ${Math.round(cashDifferenceTwd).toLocaleString()}</span>
+            <i class="fa-solid fa-chart-line text-warning me-1"></i> 大馬需補貼台灣代墊差額：<span class="text-profit-positive">NT$ ${Math.round(cashDifferenceTwd).toLocaleString()}</span>
         `);
     } else if (cashDifferenceTwd < 0) {
         $('#cartArbitrageText').html(`

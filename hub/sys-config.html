@@ -17,6 +17,7 @@
 
         <!-- 頁面專屬 -->
         <script src="./js/sys-config.js" defer></script>
+        <link rel="stylesheet" href="./css/sys-config.css">
     </head>
 
     <body>
@@ -30,7 +31,7 @@
                 </div>
                 <div class="col-12 col-md-3 col-xl-3 text-md-end">
                     <div class="row align-items-center justify-content-end g-3">
-                        <div class="col-12 col-sm-8">
+                        <div class="col-12 col-sm-6">
                             <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
                                 <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                             </button>
@@ -39,73 +40,118 @@
                 </div>
             </header>
 
-            <!-- 2. 主導覽頁籤 -->
-            <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" id="sysConfigTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active text-nowrap" id="tabPerfCal" data-bs-toggle="tab" data-bs-target="#panePerfCal" type="button" role="tab">
-                        <i class="fa-solid fa-calendar-check me-1"></i>業績日曆 (TW / MY)
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap" id="tabGlobalCfg" data-bs-toggle="tab" data-bs-target="#paneGlobalCfg" type="button" role="tab">
-                        <i class="fa-solid fa-gear me-1"></i>全域業務參數
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap" id="tabFinTax" data-bs-toggle="tab" data-bs-target="#paneFinTax" type="button" role="tab">
-                        <i class="fa-solid fa-scale-balanced me-1"></i>稅務健保參數
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap" id="tabConnHealth" data-bs-toggle="tab" data-bs-target="#paneConnHealth" type="button" role="tab">
-                        <i class="fa-solid fa-network-wired me-1"></i>模組連線巡檢
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap" id="tabSessionCache" data-bs-toggle="tab" data-bs-target="#paneSessionCache" type="button" role="tab">
-                        <i class="fa-solid fa-shield-halved me-1"></i>授權與快取治理
-                    </button>
-                </li>
-            </ul>
+            <!-- 2. HUD 資料戰況指標列（純資料顯示） -->
+            <section class="glass-panel hud-bar g-3 mb-3">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-calendar-check text-primary me-1"></i>日曆總數</span>
+                            <span class="fw-bold text-primary fs-6 text-end" id="hudTotalCalendars">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-location-dot text-info me-1"></i>台灣日曆</span>
+                            <span class="fw-bold text-info fs-6 text-end" id="hudTwCalendars">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-earth-asia text-warning me-1"></i>大馬日曆</span>
+                            <span class="fw-bold text-warning fs-6 text-end" id="hudMyCalendars">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-gear text-success me-1"></i>全域參數</span>
+                            <span class="fw-bold text-success fs-6 text-end" id="hudTotalGlobalCfg">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-scale-balanced text-accent me-1"></i>稅務規則</span>
+                            <span class="fw-bold text-accent fs-6 text-end" id="hudTotalTaxCfg">0</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="stat-chip">
+                            <span class="text-secondary"><i class="fa-solid fa-network-wired text-secondary me-1"></i>納管模組</span>
+                            <span class="fw-bold text-light fs-6 text-end" id="hudTotalModules">9</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-            <!-- 3. 分頁內容區 -->
-            <div class="tab-content" id="sysConfigTabContent">
+            <!-- 3. 主導覽頁籤 -->
+            <nav aria-label="全域配置分頁" class="mb-3">
+                <ul class="nav nav-tabs flex-nowrap overflow-x-auto" id="tabNavSysConfig" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active text-nowrap" id="tabPerfCal" data-bs-toggle="tab" data-bs-target="#panePerfCal" type="button" role="tab">
+                            <i class="fa-solid fa-calendar-check me-1"></i>業績日曆
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tabGlobalCfg" data-bs-toggle="tab" data-bs-target="#paneGlobalCfg" type="button" role="tab">
+                            <i class="fa-solid fa-gear me-1"></i>全域業務參數
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tabFinTax" data-bs-toggle="tab" data-bs-target="#paneFinTax" type="button" role="tab">
+                            <i class="fa-solid fa-scale-balanced me-1"></i>稅務健保參數
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tabConnHealth" data-bs-toggle="tab" data-bs-target="#paneConnHealth" type="button" role="tab">
+                            <i class="fa-solid fa-network-wired me-1"></i>模組連線巡檢
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-nowrap" id="tabSessionCache" data-bs-toggle="tab" data-bs-target="#paneSessionCache" type="button" role="tab">
+                            <i class="fa-solid fa-shield-halved me-1"></i>授權與快取治理
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 4. 分頁內容區 -->
+            <div class="tab-content" id="containerSysConfigTabs">
 
                 <!-- Tab 1: 雙市場業績日曆 CRUD -->
-                <section class="tab-pane fade show active" id="panePerfCal" role="tabpanel">
+                <section class="tab-pane fade show active" id="panePerfCal" role="tabpanel" aria-labelledby="tabPerfCal">
                     <div class="card">
                         <div class="card-body p-3 p-md-4">
                             <div class="row align-items-center g-2 mb-3">
                                 <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
-                                    <select class="form-select form-select-sm w-auto" id="filterPerfCalRegion">
+                                    <select class="form-select form-select-sm form-filter-control w-auto" id="filterPerfCalRegion">
                                         <option value="ALL">全部市場 (TW / MY)</option>
                                         <option value="TW" selected>台灣市場 (TW)</option>
                                         <option value="MY">馬來西亞市場 (MY)</option>
                                     </select>
-                                    <span class="text-muted small">資料表：<code>07_系統 → 業績日曆 (sys_performance_calendars)</code></span>
+                                    <span class="text-muted small">來源表：<code>08_系統 → 業績日曆</code></span>
                                 </div>
                                 <div class="col-12 col-md-4 text-md-end">
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openPerfCalModal()">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenCreatePerfCal" onclick="openPerfCalModal()">
                                         <i class="fa-solid fa-plus me-1"></i>新增業績日曆
                                     </button>
                                 </div>
                             </div>
 
                             <div class="table-responsive">
-                                <table class="table table-dark-custom table-hover align-middle w-100 small" id="tablePerfCal">
+                                <table class="table table-dark-custom table-fixed-layout w-100" id="tablePerfCal">
                                     <thead>
                                         <tr>
-                                            <th>市場</th>
-                                            <th>業績月份</th>
+                                            <th class="text-center">市場</th>
+                                            <th>識別碼</th>
+                                            <th class="text-center">業績月份</th>
                                             <th>計算起日</th>
-                                            <th>結業績日 (20:00)</th>
-                                            <th>補單截止日 (20:00)</th>
-                                            <th>封存狀態</th>
+                                            <th>結業績日</th>
+                                            <th>補單截止日</th>
+                                            <th class="text-center">封存狀態</th>
                                             <th>假期與公告備忘</th>
                                             <th class="text-end">操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="perfCalTableBody"></tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
                         </div>
@@ -113,48 +159,48 @@
                 </section>
 
                 <!-- Tab 2: 全域業務參數 CRUD -->
-                <section class="tab-pane fade" id="paneGlobalCfg" role="tabpanel">
+                <section class="tab-pane fade" id="paneGlobalCfg" role="tabpanel" aria-labelledby="tabGlobalCfg">
                     <div class="card">
                         <div class="card-body p-3 p-md-4">
                             <div class="row align-items-center g-2 mb-3">
                                 <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
-                                    <select class="form-select form-select-sm w-auto" id="filterGlobalCfgGroup">
+                                    <select class="form-select form-select-sm form-filter-control w-auto" id="filterGlobalCfgGroup">
                                         <option value="ALL">全部模組</option>
                                         <option value="PSI">進銷存 (PSI)</option>
                                         <option value="ORG">組織獎金 (ORG)</option>
                                         <option value="FIN">財務匯率 (FIN)</option>
                                         <option value="SYS">系統設定 (SYS)</option>
                                     </select>
-                                    <select class="form-select form-select-sm w-auto" id="filterGlobalCfgRegion">
+                                    <select class="form-select form-select-sm form-filter-control w-auto" id="filterGlobalCfgRegion">
                                         <option value="ALL_REGIONS">全部市場</option>
                                         <option value="ALL">全市場通用 (ALL)</option>
                                         <option value="TW">台灣 (TW)</option>
                                         <option value="MY">馬來西亞 (MY)</option>
                                     </select>
-                                    <span class="text-muted small">資料表：<code>07_系統 → 全域參數 (sys_global_configs)</code></span>
+                                    <span class="text-muted small">來源表：<code>08_系統 → 全域參數</code></span>
                                 </div>
                                 <div class="col-12 col-md-4 text-md-end">
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openGlobalCfgModal()">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenCreateGlobalCfg" onclick="openGlobalCfgModal()">
                                         <i class="fa-solid fa-plus me-1"></i>新增全域參數
                                     </button>
                                 </div>
                             </div>
 
                             <div class="table-responsive">
-                                <table class="table table-dark-custom table-hover align-middle w-100 small" id="tableGlobalCfg">
+                                <table class="table table-dark-custom table-fixed-layout w-100" id="tableGlobalCfg">
                                     <thead>
                                         <tr>
-                                            <th>ID</th>
-                                            <th>模組</th>
-                                            <th>市場</th>
+                                            <th>識別碼</th>
+                                            <th class="text-center">模組</th>
+                                            <th class="text-center">市場</th>
                                             <th>參數鍵名</th>
-                                            <th>設定值</th>
+                                            <th class="text-end">設定值</th>
                                             <th>說明</th>
-                                            <th>狀態</th>
+                                            <th class="text-center">狀態</th>
                                             <th class="text-end">操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="globalCfgTableBody"></tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
                         </div>
@@ -162,42 +208,42 @@
                 </section>
 
                 <!-- Tab 3: 稅務健保參數 CRUD -->
-                <section class="tab-pane fade" id="paneFinTax" role="tabpanel">
+                <section class="tab-pane fade" id="paneFinTax" role="tabpanel" aria-labelledby="tabFinTax">
                     <div class="card">
                         <div class="card-body p-3 p-md-4">
                             <div class="row align-items-center g-2 mb-3">
                                 <div class="col-12 col-md-8 d-flex flex-wrap align-items-center gap-2">
-                                    <select class="form-select form-select-sm w-auto" id="filterTaxCountry">
+                                    <select class="form-select form-select-sm form-filter-control w-auto" id="filterTaxCountry">
                                         <option value="ALL">全部國家地區</option>
                                         <option value="TW">台灣 (TW)</option>
                                         <option value="MY">馬來西亞 (MY)</option>
                                     </select>
-                                    <span class="text-muted small">資料表：<code>06_財務 → 稅務健保 (fin_tax_configs)</code></span>
+                                    <span class="text-muted small">來源表：<code>06_財務 → 稅務健保</code></span>
                                 </div>
                                 <div class="col-12 col-md-4 text-md-end">
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" onclick="openTaxCfgModal()">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenCreateTaxCfg" onclick="openTaxCfgModal()">
                                         <i class="fa-solid fa-plus me-1"></i>新增稅務規則
                                     </button>
                                 </div>
                             </div>
 
                             <div class="table-responsive">
-                                <table class="table table-dark-custom table-hover align-middle w-100 small" id="tableTaxCfg">
+                                <table class="table table-dark-custom table-fixed-layout w-100" id="tableTaxCfg">
                                     <thead>
                                         <tr>
-                                            <th>ID</th>
-                                            <th>市場</th>
-                                            <th>型態</th>
+                                            <th>流水號</th>
+                                            <th class="text-center">市場</th>
+                                            <th class="text-center">型態</th>
                                             <th>參數名稱</th>
-                                            <th>費率</th>
-                                            <th>單筆起扣門檻</th>
-                                            <th>對台幣匯率</th>
-                                            <th>生效日期</th>
-                                            <th>狀態</th>
+                                            <th class="text-end">費率</th>
+                                            <th class="text-end">單筆起扣門檻</th>
+                                            <th class="text-end">對台幣匯率</th>
+                                            <th class="text-center">生效日期</th>
+                                            <th class="text-center">狀態</th>
                                             <th class="text-end">操作</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="taxCfgTableBody"></tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
                         </div>
@@ -205,30 +251,30 @@
                 </section>
 
                 <!-- Tab 4: 9 大模組試算表與連線巡檢 -->
-                <section class="tab-pane fade" id="paneConnHealth" role="tabpanel">
+                <section class="tab-pane fade" id="paneConnHealth" role="tabpanel" aria-labelledby="tabConnHealth">
                     <div class="card">
                         <div class="card-body p-3 p-md-4">
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                 <div class="text-muted small">
-                                    即時檢查 <code>APP_CONFIG.SHEETS</code> 共 9 大模組試算表讀取狀態與延遲時間
+                                    即時檢查 <code>APP_CONFIG.SHEETS</code> 共 9 大模組試算表讀取狀態與回應時間
                                 </div>
                                 <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnRunHealthProbe" onclick="runModulesHealthCheck()">
-                                    <i class="fa-solid fa-bolt me-1"></i>立即巡檢 9 大模組
+                                    <i class="fa-solid fa-arrows-rotate me-1"></i>巡檢 9 大模組
                                 </button>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-dark-custom table-hover align-middle w-100 small">
+                                <table class="table table-dark-custom table-fixed-layout w-100" id="tableConnHealth">
                                     <thead>
                                         <tr>
-                                            <th>模組代號</th>
-                                            <th>試算表 ID</th>
-                                            <th>測試分頁</th>
-                                            <th>連線狀態</th>
-                                            <th>回應延遲</th>
-                                            <th>資料列數</th>
+                                            <th>模組</th>
+                                            <th>試算表識別碼</th>
+                                            <th>測試工作表</th>
+                                            <th class="text-center">連線狀態</th>
+                                            <th class="text-end">回應時間</th>
+                                            <th class="text-end">資料列數</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="connHealthTableBody"></tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
                         </div>
@@ -236,27 +282,32 @@
                 </section>
 
                 <!-- Tab 5: 授權與快取治理 -->
-                <section class="tab-pane fade" id="paneSessionCache" role="tabpanel">
+                <section class="tab-pane fade" id="paneSessionCache" role="tabpanel" aria-labelledby="tabSessionCache">
                     <div class="row g-3">
                         <div class="col-12 col-lg-6">
                             <div class="card h-100">
                                 <div class="card-body p-3 p-md-4">
-                                    <h6 class="fw-bold text-info mb-3"><i class="fa-solid fa-user-shield me-1"></i>目前登入授權狀態</h6>
-                                    <div id="sessionInfoContainer" class="small"></div>
+                                    <h6 class="fw-bold text-info mb-3">
+                                        <i class="fa-solid fa-user-shield me-1"></i>目前登入授權狀態
+                                    </h6>
+                                    <div id="containerSessionInfo" class="small"></div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-lg-6">
                             <div class="card h-100">
                                 <div class="card-body p-3 p-md-4">
-                                    <h6 class="fw-bold text-warning mb-3"><i class="fa-solid fa-hard-drive me-1"></i>本機儲存空間與快取</h6>
-                                    <div id="cacheInfoContainer" class="small mb-3"></div>
+                                    <h6 class="fw-bold text-warning mb-3">
+                                        <i class="fa-solid fa-hard-drive me-1"></i>本機儲存空間與快取
+                                    </h6>
+                                    <div id="containerCacheInfo" class="small mb-3"></div>
+                                    <p class="text-muted small mb-3">清空暫存會保留目前的登入狀態與語系偏好設定。</p>
                                     <div class="d-flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="clearNonAuthCache()">
-                                            <i class="fa-solid fa-broom me-1"></i>清除暫存（保留登入）
+                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="btnClearCache" onclick="clearNonAuthCache()">
+                                            <i class="fa-solid fa-eraser me-1"></i>清空暫存
                                         </button>
-                                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" onclick="renderSessionAndCacheInfo()">
-                                            <i class="fa-solid fa-rotate me-1"></i>重新檢測
+                                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnRefreshSessionInfo" onclick="renderSessionAndCacheInfo()">
+                                            <i class="fa-solid fa-arrows-rotate me-1"></i>重新整理
                                         </button>
                                     </div>
                                 </div>
@@ -268,136 +319,150 @@
         </main>
 
         <!-- Modal 1: 業績日曆 CRUD -->
-        <div class="modal fade" id="modalPerfCal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalPerfCal" tabindex="-1" aria-labelledby="titleModalPerfCal" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="modalPerfCalModalTitle">新增業績日曆</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="formPerfCal">
-                            <input type="hidden" id="perfCalMode" value="add">
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calId">日曆識別碼 (calendar_id)</label>
-                                    <input type="text" class="form-control form-control-sm" id="calId" readonly required>
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold" id="titleModalPerfCal">新增業績日曆</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="formPerfCal" novalidate>
+                            <input type="hidden" id="inputPerfCalMode" value="add">
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small" for="inputCalId">日曆識別碼</label>
+                                    <input type="text" class="form-control form-control-sm text-key" id="inputCalId" readonly>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calRegion">市場別 (region_code) <span class="text-danger">*</span></label>
-                                    <select class="form-select form-select-sm" id="calRegion" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="selectCalRegion">市場別 <span class="text-danger">*</span></label>
+                                    <select class="form-select form-select-sm" id="selectCalRegion">
                                         <option value="TW">台灣 (TW)</option>
                                         <option value="MY">馬來西亞 (MY)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calMonth">業績結算年月 (calc_month) <span class="text-danger">*</span></label>
-                                    <input type="month" class="form-control form-control-sm" id="calMonth" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="inputCalMonth">業績結算年月 <span class="text-danger">*</span></label>
+                                    <input type="month" class="form-control form-control-sm" id="inputCalMonth">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calStartAt">計算起日時間 (period_start_at) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="calStartAt" placeholder="2026/08/25 20:00:01" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small" for="inputCalStartAt">計算起日時間 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCalStartAt" placeholder="2026/08/25 20:00:01">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calClosingDate">結業績日 (closing_date) <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control form-control-sm" id="calClosingDate" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="inputCalClosingDate">結業績日 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control form-control-sm" id="inputCalClosingDate">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calClosingCutoff">常態收單截止 (closing_cutoff_at) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="calClosingCutoff" placeholder="2026/09/23 20:00:00" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="inputCalClosingCutoff">常態收單截止 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCalClosingCutoff" placeholder="2026/09/23 20:00:00">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calSuppDate">補業績日 (supp_date) <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control form-control-sm" id="calSuppDate" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="inputCalSuppDate">補業績日 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control form-control-sm" id="inputCalSuppDate">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calSuppCutoff">補單截止時間 (supp_cutoff_at) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="calSuppCutoff" placeholder="2026/09/24 20:00:00" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="inputCalSuppCutoff">補單截止時間 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCalSuppCutoff" placeholder="2026/09/24 20:00:00">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="calIsSealed">封存鎖定 (is_sealed)</label>
-                                    <select class="form-select form-select-sm" id="calIsSealed">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small" for="selectCalIsSealed">封存鎖定</label>
+                                    <select class="form-select form-select-sm" id="selectCalIsSealed">
                                         <option value="N">N（營運計算中）</option>
                                         <option value="Y">Y（已封存鎖定）</option>
                                     </select>
                                 </div>
+                            </div>
+                            <div class="row g-2 mb-0">
                                 <div class="col-12">
-                                    <label class="form-label small" for="calNotes">假期調移與公告說明 (holiday_notes)</label>
-                                    <input type="text" class="form-control form-control-sm" id="calNotes" placeholder="如：常態結算，無連假調移影響">
+                                    <label class="form-label small" for="inputCalNotes">假期調移與公告說明</label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCalNotes" placeholder="如：常態結算，無連假調移影響">
                                 </div>
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="savePerfCal()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存業績日曆
-                        </button>
-                    </div>
-                </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnSavePerfCal" onclick="savePerfCal()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存業績日曆
+                            </button>
+                        </div>
+                    </footer>
+                </section>
             </div>
         </div>
 
         <!-- Modal 2: 全域業務參數 CRUD -->
-        <div class="modal fade" id="modalGlobalCfg" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalGlobalCfg" tabindex="-1" aria-labelledby="titleModalGlobalCfg" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="modalGlobalCfgModalTitle">新增全域參數</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="formGlobalCfg">
-                            <input type="hidden" id="cfgMode" value="add">
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="cfgId">參數識別碼 (config_id)</label>
-                                    <input type="text" class="form-control form-control-sm" id="cfgId" readonly required>
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold" id="titleModalGlobalCfg">新增全域參數</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="formGlobalCfg" novalidate>
+                            <input type="hidden" id="inputCfgMode" value="add">
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small" for="inputCfgId">參數識別碼</label>
+                                    <input type="text" class="form-control form-control-sm text-key" id="inputCfgId" readonly>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="cfgGroup">所屬模組 (config_group)</label>
-                                    <select class="form-select form-select-sm" id="cfgGroup" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="selectCfgGroup">所屬模組</label>
+                                    <select class="form-select form-select-sm" id="selectCfgGroup">
                                         <option value="PSI">進銷存 (PSI)</option>
                                         <option value="ORG">組織獎金 (ORG)</option>
                                         <option value="FIN">財務匯率 (FIN)</option>
                                         <option value="SYS">系統設定 (SYS)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label small" for="cfgRegion">適用市場 (region_code)</label>
-                                    <select class="form-select form-select-sm" id="cfgRegion" required>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label small" for="selectCfgRegion">適用市場</label>
+                                    <select class="form-select form-select-sm" id="selectCfgRegion">
                                         <option value="ALL">全市場通用 (ALL)</option>
                                         <option value="TW">台灣 (TW)</option>
                                         <option value="MY">馬來西亞 (MY)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-5">
-                                    <label class="form-label small" for="cfgKey">參數鍵名 (config_key) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="cfgKey" placeholder="如：MYR_TWD" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label small" for="inputCfgKey">參數鍵名 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm text-key" id="inputCfgKey" placeholder="如：MYR_TWD">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="cfgValue">設定值 (config_value) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="cfgValue" required>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputCfgValue">設定值 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm text-end" id="inputCfgValue">
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label small" for="cfgType">型態</label>
-                                    <select class="form-select form-select-sm" id="cfgType">
+                                <div class="col-3 col-md-2">
+                                    <label class="form-label small" for="selectCfgType">型態</label>
+                                    <select class="form-select form-select-sm" id="selectCfgType">
                                         <option value="NUMBER">NUMBER</option>
                                         <option value="STRING">STRING</option>
                                         <option value="BOOLEAN">BOOLEAN</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label small" for="cfgUnit">單位</label>
-                                    <input type="text" class="form-control form-control-sm" id="cfgUnit" placeholder="SV / TWD">
+                                <div class="col-3 col-md-2">
+                                    <label class="form-label small" for="inputCfgUnit">單位</label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCfgUnit" placeholder="SV / TWD">
                                 </div>
-                                <div class="col-md-9">
-                                    <label class="form-label small" for="cfgDesc">參數中文說明</label>
-                                    <input type="text" class="form-control form-control-sm" id="cfgDesc">
+                            </div>
+                            <div class="row g-2 mb-0">
+                                <div class="col-12 col-md-9">
+                                    <label class="form-label small" for="inputCfgDesc">參數中文說明</label>
+                                    <input type="text" class="form-control form-control-sm" id="inputCfgDesc">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="cfgActive">是否啟用</label>
-                                    <select class="form-select form-select-sm" id="cfgActive">
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label small" for="selectCfgActive">是否啟用</label>
+                                    <select class="form-select form-select-sm" id="selectCfgActive">
                                         <option value="Y">Y（啟用）</option>
                                         <option value="N">N（停用）</option>
                                     </select>
@@ -405,97 +470,111 @@
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="saveGlobalCfg()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存參數
-                        </button>
-                    </div>
-                </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnSaveGlobalCfg" onclick="saveGlobalCfg()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存參數
+                            </button>
+                        </div>
+                    </footer>
+                </section>
             </div>
         </div>
 
         <!-- Modal 3: 稅務健保參數 CRUD -->
-        <div class="modal fade" id="modalTaxCfg" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalTaxCfg" tabindex="-1" aria-labelledby="titleModalTaxCfg" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="modalTaxCfgModalTitle">新增稅務健保參數</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="formTaxCfg">
-                            <input type="hidden" id="taxMode" value="add">
-                            <div class="row g-3">
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxId">主鍵流水號</label>
-                                    <input type="text" class="form-control form-control-sm" id="taxId" readonly required>
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
+                        <h5 class="modal-title fw-bold" id="titleModalTaxCfg">新增稅務健保參數</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </header>
+                    <div class="modal-body p-3 p-md-4">
+                        <form id="formTaxCfg" novalidate>
+                            <input type="hidden" id="inputTaxMode" value="add">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxId">主鍵流水號</label>
+                                    <input type="text" class="form-control form-control-sm text-key" id="inputTaxId" readonly>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxCountry">國家地區</label>
-                                    <select class="form-select form-select-sm" id="taxCountry" required>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="selectTaxCountry">國家地區</label>
+                                    <select class="form-select form-select-sm" id="selectTaxCountry">
                                         <option value="TW">台灣 (TW)</option>
                                         <option value="MY">馬來西亞 (MY)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxType">扣繳型態</label>
-                                    <select class="form-select form-select-sm" id="taxType" required>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="selectTaxType">扣繳型態</label>
+                                    <select class="form-select form-select-sm" id="selectTaxType">
                                         <option value="所得稅">所得稅</option>
                                         <option value="健保">健保</option>
                                         <option value="107D條款">107D條款</option>
                                         <option value="其他">其他</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxActive">是否啟用</label>
-                                    <select class="form-select form-select-sm" id="taxActive">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="selectTaxActive">是否啟用</label>
+                                    <select class="form-select form-select-sm" id="selectTaxActive">
                                         <option value="Y">Y（啟用）</option>
                                         <option value="N">N（停用）</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small" for="taxName">參數名稱 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm" id="taxName" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small" for="inputTaxName">參數名稱 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="inputTaxName">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxRate">稅率 / 費率（小數，如 0.10）<span class="text-danger">*</span></label>
-                                    <input type="number" step="0.0001" class="form-control form-control-sm" id="taxRate" required>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxRate">稅率／費率（小數） <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.0001" inputmode="decimal" class="form-control form-control-sm text-end" id="inputTaxRate" placeholder="0.10">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxFxRate">對台幣匯率基準</label>
-                                    <input type="number" step="0.0001" class="form-control form-control-sm" id="taxFxRate" value="1">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxFxRate">對台幣匯率基準</label>
+                                    <input type="number" step="0.0001" inputmode="decimal" class="form-control form-control-sm text-end" id="inputTaxFxRate" value="1">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxThreshold">單筆起扣門檻</label>
-                                    <input type="number" step="1" class="form-control form-control-sm" id="taxThreshold" value="20000">
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxThreshold">單筆起扣門檻</label>
+                                    <input type="number" step="1" inputmode="numeric" class="form-control form-control-sm text-end" id="inputTaxThreshold" value="20000">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxUpperLimit">單筆扣費上限（0=無上限）</label>
-                                    <input type="number" step="1" class="form-control form-control-sm" id="taxUpperLimit" value="0">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxUpperLimit">扣費上限（0=無上限）</label>
+                                    <input type="number" step="1" inputmode="numeric" class="form-control form-control-sm text-end" id="inputTaxUpperLimit" value="0">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxEffDate">生效開始日期</label>
-                                    <input type="date" class="form-control form-control-sm" id="taxEffDate">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxEffDate">生效開始日期</label>
+                                    <input type="date" class="form-control form-control-sm" id="inputTaxEffDate">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small" for="taxExpDate">生效截止日期</label>
-                                    <input type="date" class="form-control form-control-sm" id="taxExpDate">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="inputTaxExpDate">生效截止日期</label>
+                                    <input type="date" class="form-control form-control-sm" id="inputTaxExpDate">
                                 </div>
+                            </div>
+                            <div class="row g-2 mb-0">
                                 <div class="col-12">
-                                    <label class="form-label small" for="taxDesc">法源條文與計算說明</label>
-                                    <textarea class="form-control form-control-sm" id="taxDesc" rows="2"></textarea>
+                                    <label class="form-label small" for="inputTaxDesc">法源條文與計算說明</label>
+                                    <textarea class="form-control form-control-sm" id="inputTaxDesc" rows="2"></textarea>
                                 </div>
                             </div>
                         </form>
                     </div>
-                    <div class="modal-footer d-flex flex-wrap justify-content-end gap-2">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" onclick="saveTaxCfg()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存稅務規則
-                        </button>
-                    </div>
-                </div>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-xmark me-1"></i>取消
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnSaveTaxCfg" onclick="saveTaxCfg()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存稅務規則
+                            </button>
+                        </div>
+                    </footer>
+                </section>
             </div>
         </div>
     </body>

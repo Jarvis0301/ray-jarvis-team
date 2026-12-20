@@ -644,7 +644,7 @@
                         <div class="w-100">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <h5 class="modal-title fw-bold text-light" id="modalProductModalHeading">
-                                    <i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯產品資料與規格詳情
+                                    <i class="fa-solid fa-pen text-primary me-1"></i>編輯產品資料與規格詳情
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
@@ -886,7 +886,7 @@
                     </header>
                     <div class="modal-body p-4">
                         <div class="row g-4">
-                            <!-- 產品圖片與代碼 (電腦版佔 3 欄) -->
+                            <!-- 產品圖片與代號 (電腦版佔 3 欄) -->
                             <div class="col-12 col-lg-3 text-center">
                                 <div class="detail-media-stage mb-3">
                                     <img id="viewPrdImage" src="" alt="產品圖片" class="img-fluid rounded" style="max-height: 220px; object-fit: contain;">
@@ -1041,18 +1041,18 @@
                             </div>
                         </div>
                     </div>
-                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 p-3">
-                        <div>
-                            <a id="btnViewPrdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3 d-none">
-                                <i class="fa-solid fa-globe me-1"></i>前往官方網站
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a id="btnViewPrdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0 d-none">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>前往官方網站
                             </a>
                         </div>
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
                                 <i class="fa-solid fa-xmark me-1"></i>關閉
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailToEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailToEdit">
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
                     </footer>
@@ -1075,7 +1075,7 @@
                             <input type="hidden" name="taxonomy_type" id="taxType">
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label">唯一代碼 <span class="text-danger">*</span></label>
+                                    <label class="form-label">唯一代號 <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm tabular-nums" name="code" id="taxCode" placeholder="例：01 或 0101" required>
                                 </div>
                                 <div class="col-12 col-md-6" id="taxParentCategoryGroup" style="display: none;">
@@ -1116,10 +1116,10 @@
                         </form>
                     </div>
                     <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2 p-3">
-                        <button type="button" class="btn btn-muted btn-sm" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>取消
                         </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btnSaveTaxonomy">
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveTaxonomy">
                             <i class="fa-solid fa-floppy-disk me-1"></i>儲存
                         </button>
                     </footer>

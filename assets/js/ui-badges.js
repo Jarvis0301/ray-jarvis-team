@@ -58,9 +58,9 @@ const UIBadges = (function () {
             country(countryCode) {
                 const code = clean(countryCode, 'TW').toUpperCase();
                 switch (code) {
-                    case 'TW': return `<span class="badge badge-cyan-subtle font-monospace me-1">TW</span>`;
-                    case 'MY': return `<span class="badge badge-yellow-subtle font-monospace me-1">MY</span>`;
-                    default: return `<span class="badge badge-gray-subtle font-monospace me-1">未設定</span>`;
+                    case 'TW': return `<span class="badge badge-cyan-subtle me-1">TW</span>`;
+                    case 'MY': return `<span class="badge badge-yellow-subtle me-1">MY</span>`;
+                    default: return `<span class="badge badge-gray-subtle me-1">未設定</span>`;
                 }
             }
         },
@@ -104,7 +104,7 @@ const UIBadges = (function () {
             launchStatus(statusCode) {
                 switch (statusCode) {
                     case 'ACTIVE': return '<span class="badge badge-success"><i class="fa-solid fa-circle-check me-1"></i>販售中</span>';
-                    case 'COMING_SOON': return '<span class="badge badge-warning"><i class="fa-solid fa-clock me-1"></i>即將上市</span>';
+                    case 'COMING_SOON': return '<span class="badge badge-warning"><i class="fa-regular fa-clock me-1"></i>即將上市</span>';
                     case 'DISCONTINUED': return '<span class="badge badge-danger"><i class="fa-solid fa-ban me-1"></i>已下市</span>';
                     default: return '<span class="badge badge-gray"><i class="fa-solid fa-question me-1"></i>未設定</span>';
                 }
@@ -117,7 +117,7 @@ const UIBadges = (function () {
                 switch (stockCode) {
                     case '現貨': return '<span class="badge badge-success-subtle"><i class="fa-solid fa-box me-1"></i>現貨</span>';
                     case '缺貨': return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>缺貨</span>';
-                    case '預購': return '<span class="badge badge-accent-subtle"><i class="fa-solid fa-clock me-1"></i>預購</span>';
+                    case '預購': return '<span class="badge badge-accent-subtle"><i class="fa-regular fa-clock me-1"></i>預購</span>';
                     default: return '<span class="badge badge-gray-subtle"><i class="fa-solid fa-question me-1"></i>未設定</span>';
                 }
             },
@@ -219,7 +219,7 @@ const UIBadges = (function () {
                 const s = clean(status);
                 switch (s) {
                     case '草稿': return '<span class="badge badge-muted-subtle"><i class="fa-solid fa-pen-ruler me-1"></i>草稿</span>';
-                    case '待自取': return '<span class="badge badge-purple-subtle"><i class="fa-solid fa-clock me-1"></i>待自取</span>';
+                    case '待自取': return '<span class="badge badge-purple-subtle"><i class="fa-regular fa-clock me-1"></i>待自取</span>';
                     case '運輸中': return '<span class="badge badge-info-subtle"><i class="fa-solid fa-truck-fast me-1"></i>運輸中</span>';
                     case '已入庫': return '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>已入庫</span>';
                     case '已取消': return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-ban me-1"></i>已取消</span>';
@@ -234,7 +234,7 @@ const UIBadges = (function () {
                 const s = clean(status);
                 switch (s) {
                     case '草稿': return '<span class="badge badge-muted-subtle"><i class="fa-solid fa-pen-ruler me-1"></i>草稿</span>';
-                    case '待取貨': return '<span class="badge badge-purple-subtle"><i class="fa-solid fa-clock me-1"></i>待取貨</span>';
+                    case '待取貨': return '<span class="badge badge-purple-subtle"><i class="fa-regular fa-clock me-1"></i>待取貨</span>';
                     case '已寄出': return '<span class="badge badge-info-subtle"><i class="fa-solid fa-truck-fast me-1"></i>已寄出</span>';
                     case '已交付': return '<span class="badge badge-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>已交付</span>';
                     case '已取消': return '<span class="badge badge-danger-subtle"><i class="fa-solid fa-ban me-1"></i>已取消</span>';

@@ -225,16 +225,6 @@ function populateDropdowns() {
     });
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function getBaseFiltered() {
     return appState.itineraries.filter(s => {
         if (appState.tripFilter !== 'ALL' && s.trip_id !== appState.tripFilter) return false;
@@ -254,11 +244,11 @@ function getBaseFiltered() {
 function getFilteredSchedules() {
     const base = getBaseFiltered();
     if (appState.dateFilter === 'ALL') return base;
-    return base.filter(s => normalizeDateForInput(s.itinerary_date) === appState.dateFilter);
+    return base.filter(s => AppDate.toInput(s.itinerary_date) === appState.dateFilter);
 }
 
 function generateScheduleId(dateStr) {
-    const clean = normalizeDateForInput(dateStr).replace(/-/g, '') || AppDate.toClean8();
+    const clean = AppDate.toClean8(dateStr);
     const prefix = `SCH-${clean}-`;
     const count = appState.itineraries.filter(s => s.schedule_id && s.schedule_id.startsWith(prefix)).length;
     return `${prefix}${String(count + 1).padStart(4, '0')}`;
@@ -283,7 +273,7 @@ function renderDateScrubber(baseList) {
 
     const dateSet = new Set();
     baseList.forEach(s => {
-        const d = normalizeDateForInput(s.itinerary_date);
+        const d = AppDate.toInput(s.itinerary_date);
         if (d) dateSet.add(d);
     });
 
@@ -295,10 +285,10 @@ function renderDateScrubber(baseList) {
     `);
 
     Array.from(dateSet).sort().forEach(d => {
-        const count = baseList.filter(s => normalizeDateForInput(s.itinerary_date) === d).length;
+        const count = baseList.filter(s => AppDate.toInput(s.itinerary_date) === d).length;
         $scrubber.append(`
             <div class="date-pill ${appState.dateFilter === d ? 'active' : ''}" onclick="selectDateFilter(${escapeHtml(JSON.stringify(d))})">
-                <div class="small font-monospace">${escapeHtml(d.slice(5))}</div>
+                <div class="small tabular-nums">${escapeHtml(d.slice(5))}</div>
                 <div class="fw-bold">${count} 筆</div>
             </div>
         `);
@@ -316,7 +306,7 @@ function renderHudStats(list) {
     const done = list.filter(s => s.status === '已完成').length;
     const partnerCount = list.filter(s => s.partner_id).length;
     const customerCount = list.filter(s => s.customer_id).length;
-    const estFare = list.reduce((sum, s) => sum + (s.estimated_fare || 0), 0);
+    const estFare = list.reduce((sum, s) => AppCalc.add(sum, s.estimated_fare || 0), 0);
 
     $('#hudTotalSchedules').text(total);
     $('#hudPendingSchedules').text(pending);
@@ -342,7 +332,7 @@ function renderTimeline(list) {
 
     const grouped = {};
     list.forEach(s => {
-        const d = formatDateDisplay(s.itinerary_date);
+        const d = AppDate.toDisplay(s.itinerary_date);
         if (!grouped[d]) grouped[d] = [];
         grouped[d].push(s);
     });
@@ -359,7 +349,7 @@ function renderTimeline(list) {
                     <div class="card-body py-3">
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <span class="badge badge-cyan-subtle font-monospace">
+                                <span class="badge badge-cyan-subtle tabular-nums">
                                     ${escapeHtml(s.start_time || '--:--')}${s.end_time ? ` ～ ${escapeHtml(s.end_time)}` : ''}
                                 </span>
                                 <span class="badge badge-primary-subtle">${escapeHtml(s.schedule_type || '行程')}</span>
@@ -369,7 +359,7 @@ function renderTimeline(list) {
                                 <a href="${escapeHtml(noteUrl)}" class="btn btn-sm btn-outline-info" title="填寫考察筆記">
                                     <i class="fa-solid fa-clipboard me-1"></i>筆記
                                 </a>
-                                <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
@@ -394,7 +384,7 @@ function renderTimeline(list) {
 
         $container.append(`
             <div class="mb-4">
-                <h6 class="fw-bold text-primary font-monospace mb-2">
+                <h6 class="fw-bold text-primary tabular-nums mb-2">
                     <i class="fa-solid fa-calendar-day me-1"></i>${escapeHtml(dateKey)} (${items.length} 項)
                 </h6>
                 <div class="timeline-day-group">${cardsHtml}</div>
@@ -410,8 +400,8 @@ function renderDataTable(list) {
 
         return {
             datetime: `
-                <div class="small font-monospace">
-                    <div class="text-white">${escapeHtml(formatDateDisplay(s.itinerary_date))}</div>
+                <div class="small tabular-nums">
+                    <div class="text-white">${escapeHtml(AppDate.toDisplay(s.itinerary_date))}</div>
                     <div class="text-cyan">${escapeHtml(s.start_time || '--:--')}${s.end_time ? `～${escapeHtml(s.end_time)}` : ''}</div>
                 </div>
             `,
@@ -430,12 +420,12 @@ function renderDataTable(list) {
                     ${!partnerName && !customerName ? escapeHtml(s.attendees || '-') : ''}
                 </div>
             `,
-            transit: `<div class="small">${escapeHtml(s.transit_method || '-')}<div class="text-yellow font-monospace">${s.estimated_fare ? formatCurrency(s.estimated_fare, 'MYR') : ''}</div></div>`,
+            transit: `<div class="small">${escapeHtml(s.transit_method || '-')}<div class="text-price-unit">${s.estimated_fare ? formatCurrency(s.estimated_fare, 'MYR') : ''}</div></div>`,
             status: UIBadges.my.scheduleStatus(s.status),
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
                     <a href="my-notes.html?trip_id=${encodeURIComponent(s.trip_id)}&schedule_id=${encodeURIComponent(s.schedule_id)}" class="btn btn-sm btn-outline-info" title="考察筆記"><i class="fa-solid fa-clipboard"></i></a>
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditScheduleModal(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deleteScheduleItem(${escapeHtml(JSON.stringify(s.schedule_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
@@ -488,11 +478,11 @@ function openEditScheduleModal(scheduleId) {
     const s = appState.itineraries.find(item => item.schedule_id === scheduleId);
     if (!s) return;
 
-    $('#modalScheduleModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行程排程');
+    $('#modalScheduleModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯行程排程');
     $('#formMode').val('edit');
     $('#fieldScheduleId').val(s.schedule_id);
     $('#fieldTripId').val(s.trip_id);
-    $('#fieldDate').val(normalizeDateForInput(s.itinerary_date));
+    $('#fieldDate').val(AppDate.toInput(s.itinerary_date));
     $('#fieldStartTime').val(s.start_time);
     $('#fieldEndTime').val(s.end_time);
     $('#fieldType').val(s.schedule_type || '陌生開發');
@@ -530,7 +520,7 @@ async function saveScheduleItem() {
     const createdBy = (mode === 'edit' && existing) ? (existing.created_by || currentUser) : currentUser;
     const createdAt = (mode === 'edit' && existing) ? (existing.created_at || nowStr) : nowStr;
 
-    const dateFmt = formatDateDisplay(dateVal);
+    const dateFmt = AppDate.toSheet(dateVal);
     const fareStr = $('#fieldEstFare').val().trim();
 
     const rowDataArray = [

@@ -72,7 +72,7 @@
                             </div>
                             <div class="col">
                                 <div class="stat-chip">
-                                    <span class="text-secondary"><i class="fa-solid fa-clock text-warning me-1"></i>待跟進排程</span>
+                                    <span class="text-secondary"><i class="fa-regular fa-clock text-warning me-1"></i>待跟進排程</span>
                                     <span class="fw-bold text-warning fs-6 text-end tabular-nums" id="hudUpcomingLogs">0</span>
                                 </div>
                             </div>
@@ -229,7 +229,7 @@
                     <div class="tab-pane fade" id="containerTableView" role="tabpanel">
                         <article class="glass-panel p-3">
                             <div class="table-responsive w-100">
-                                <table id="tableFollowups" class="table table-dark-custom table-fixed-layout w-100" style="min-width: 1220px;">
+                                <table id="tableFollowups" class="table table-dark-custom table-fixed-layout w-100">
                                     <thead>
                                         <tr>
                                             <th>跟進日期 / 編號</th>
@@ -296,8 +296,8 @@
              ========================================================================== -->
         <div class="modal fade" id="modalFollowupEdit" tabindex="-1" aria-labelledby="modalFollowupEditModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content glass-panel border-primary">
-                    <header class="modal-header border-bottom border-primary border-opacity-25">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25">
                         <h5 class="modal-title fw-bold text-light" id="modalFollowupEditModalLabel">
                             <i class="fa-solid fa-comment-medical text-primary me-2"></i>新增跟進談話
                         </h5>
@@ -311,7 +311,7 @@
                             <div class="row g-3">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="formLogId">紀錄編號 (log_id) <span class="badge badge-secondary-subtle small">自動生成</span></label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="formLogId" readonly placeholder="自動配發">
+                                    <input type="text" class="form-control form-control-sm" id="formLogId" readonly placeholder="自動配發">
                                 </div>
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="formPersonId">跟進對象 <span class="text-danger">*</span></label>
@@ -356,18 +356,7 @@
 
                                 <div class="col-12 col-md-6">
                                     <label class="form-label" for="formTopicType">談話主題類型</label>
-                                    <select class="form-select form-select-sm" id="formTopicType">
-                                        <option value="初識">初識</option>
-                                        <option value="初談">初談</option>
-                                        <option value="入會">入會</option>
-                                        <option value="創說會">創說會</option>
-                                        <option value="解釋制度">解釋制度</option>
-                                        <option value="湊單">湊單</option>
-                                        <option value="晉級攻略">晉級攻略</option>
-                                        <option value="課程安排">課程安排</option>
-                                        <option value="日常聊天">日常聊天</option>
-                                        <option value="其他">其他</option>
-                                    </select>
+                                    <input type="text" class="form-control form-control-sm" id="formTopicType" placeholder="例如：初識、初談、入會、創說會、日常聊天">
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label class="form-label" for="formOwnerPartnerId">負責夥伴 <span class="text-danger">*</span></label>
@@ -396,13 +385,15 @@
                         </form>
                     </div>
 
-                    <footer class="modal-footer border-top border-primary border-opacity-25 d-flex flex-wrap justify-content-end gap-2">
-                        <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" id="btnSaveFollowup" onclick="saveFollowupRecord()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存
-                        </button>
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-end gap-2 p-3">
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 flex-fill flex-sm-grow-0" id="btnSaveFollowup" onclick="saveFollowupRecord()">
+                                <i class="fa-solid fa-floppy-disk me-1"></i>儲存
+                            </button>
+                        </div>
                     </footer>
-                </div>
+                </section>
             </div>
         </div>
 
@@ -411,13 +402,13 @@
              ========================================================================== -->
         <div class="modal fade" id="modalFollowupDetail" tabindex="-1" aria-labelledby="modalFollowupDetailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content glass-panel border-primary">
-                    <header class="modal-header border-bottom border-primary border-opacity-25">
+                <section class="modal-content">
+                    <header class="modal-header border-bottom border-secondary border-opacity-25">
                         <div>
                             <h5 class="modal-title fw-bold text-light mb-0" id="modalFollowupDetailModalLabel">
                                 <i class="fa-solid fa-file-lines text-info me-2"></i>跟進談話詳情
                             </h5>
-                            <div class="small text-secondary font-monospace mt-1" id="viewLogId">FLW-</div>
+                            <div class="small text-secondary mt-1" id="viewLogId">FLW-</div>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </header>
@@ -432,7 +423,7 @@
                                 <div class="d-flex flex-wrap gap-1" id="viewBadges"></div>
                             </div>
                             <div class="row g-2 small text-secondary mt-2 pt-2 border-top border-primary border-opacity-25">
-                                <div class="col-6 col-md-4"><i class="fa-regular fa-calendar text-primary me-1"></i>跟進日期：<span class="text-light font-monospace" id="viewFollowDate">-</span></div>
+                                <div class="col-6 col-md-4"><i class="fa-regular fa-calendar text-primary me-1"></i>跟進日期：<span class="text-light" id="viewFollowDate">-</span></div>
                                 <div class="col-6 col-md-4"><i class="fa-solid fa-location-dot text-info me-1"></i>管道地點：<span class="text-light" id="viewChannel">-</span></div>
                                 <div class="col-12 col-md-4"><i class="fa-solid fa-user-tie text-warning me-1"></i>負責夥伴：<span class="text-light" id="viewOwnerPartner">-</span></div>
                             </div>
@@ -451,32 +442,34 @@
                             <div class="col-12 col-md-6">
                                 <div class="small fw-bold text-secondary mb-1"><i class="fa-solid fa-list-check text-info me-1"></i>下次跟進計畫</div>
                                 <div class="followup-text-block">
-                                    <div class="font-monospace text-warning mb-1" id="viewNextDate">-</div>
+                                    <div class="text-warning mb-1" id="viewNextDate">-</div>
                                     <div id="viewNextPlan">-</div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="small text-secondary d-flex flex-wrap justify-content-between gap-2 pt-2 border-top border-primary border-opacity-25">
-                            <span>建立：<span class="font-monospace" id="viewCreatedMeta">-</span></span>
-                            <span>最後異動：<span class="font-monospace" id="viewModifiedMeta">-</span></span>
+                            <span>建立：<span id="viewCreatedMeta">-</span></span>
+                            <span>最後異動：<span id="viewModifiedMeta">-</span></span>
                         </div>
                     </div>
 
-                    <footer class="modal-footer border-top border-primary border-opacity-25 justify-content-between">
-                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btnDetailDelete">
-                            <i class="fa-solid fa-trash-can me-1"></i>刪除
-                        </button>
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnDetailFollowupAgain">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailDelete">
+                                <i class="fa-solid fa-trash-can me-1"></i>刪除
+                            </button>
+                        </div>
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailFollowupAgain">
                                 <i class="fa-solid fa-plus me-1"></i>同對象再記一筆
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailEdit">
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
                     </footer>
-                </div>
+                </section>
             </div>
         </div>
     </body>

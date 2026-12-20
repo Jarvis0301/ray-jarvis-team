@@ -119,12 +119,12 @@
                         </li>
                         <li class="nav-item">
                             <button class="nav-link" onclick="filterByCategory('PPT')">
-                                <i class="fa-solid fa-person-chalkboard me-1"></i>招商簡報 (PPT)
+                                <i class="fa-solid fa-file-powerpoint me-1"></i>招商簡報 (PPT)
                             </button>
                         </li>
                         <li class="nav-item">
                             <button class="nav-link" onclick="filterByCategory('PDF')">
-                                <i class="fa-solid fa-book-medical me-1"></i>產品講義 (PDF)
+                                <i class="fa-solid fa-book me-1"></i>產品講義 (PDF)
                             </button>
                         </li>
                         <li class="nav-item">
@@ -153,7 +153,7 @@
                         </div>
                         <div class="btn-group" role="group" aria-label="View Switcher">
                             <button type="button" class="btn btn-purple-outline active" id="btnViewGrid" onclick="toggleView('GRID')">
-                                <i class="fa-solid fa-table-cells-large"></i>
+                                <i class="fa-solid fa-table-list"></i>
                             </button>
                             <button type="button" class="btn btn-purple-outline" id="btnViewTable" onclick="toggleView('TABLE')">
                                 <i class="fa-solid fa-list-check"></i>
@@ -172,7 +172,7 @@
                 <table id="tableResource" class="table table-dark-custom table-fixed-layout" style="min-width: 1080px;">
                     <thead>
                         <tr>
-                            <th>資源代碼</th>
+                            <th>資源代號</th>
                             <th>教材標題</th>
                             <th>分類</th>
                             <th>格式</th>
@@ -243,7 +243,7 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form id="formUploadResource">
+                    <form id="formUploadResource" novalidate>
                         <div class="mb-3">
                             <label class="form-label small">教材名稱 / 標題 (res_title) <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm custom-search-input" id="formTitle" placeholder="例如：2026 新版葡眾招商說明簡報" required>

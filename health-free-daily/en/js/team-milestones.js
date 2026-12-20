@@ -122,7 +122,7 @@ window.addEventListener('AppReady', () => {
         if (filtered.length === 0) {
             timelineWrapper.innerHTML = `
                 <div class="text-center py-5 text-secondary">
-                    <i class="fa-regular fa-calendar-xmark fs-1 mb-3 text-success opacity-50"></i>
+                    <i class="fa-solid fa-calendar-xmark fs-1 mb-3 text-success opacity-50"></i>
                     <p class="mb-0">No matching milestones found. Try adjusting your keyword or region.</p>
                 </div>
             `;

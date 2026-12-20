@@ -373,11 +373,11 @@ function bindUIEvents() {
             renderAnalyticsCharts();
         } else if (e.target.id === 'tabCrossborderLink') {
             if (dataTableCrossBorderMatrix) {
-                dataTableCrossBorderMatrix.columns.adjust().draw(false);
+                requestAnimationFrame(() => dataTableCrossBorderMatrix.columns.adjust().draw(false));
             }
         } else if (e.target.id === 'tabListLink') {
             if (dataTableMasterProducts) {
-                dataTableMasterProducts.columns.adjust().draw(false);
+                requestAnimationFrame(() => dataTableMasterProducts.columns.adjust().draw(false));
             }
         }
     });
@@ -727,7 +727,7 @@ function renderMasterCards(products) {
                             <button type="button" class="btn btn-outline-info btn-sm" onclick="openDetailModal('${safeCode}')" title="查看完整產品詳情">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${safeCode}')" title="刪除產品">
@@ -844,7 +844,7 @@ function formatMasterTableRow(p) {
                 <button class="btn btn-outline-info btn-sm" onclick="openDetailModal('${safeCode}')" title="查看完整產品詳情">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
+                <button class="btn btn-outline-secondary btn-sm" onclick="openEditModal('${safeCode}')" title="完整維護主檔與詳細資料">
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button class="btn btn-outline-danger btn-sm" onclick="deleteProductItem('${safeCode}')" title="刪除產品">
@@ -1009,7 +1009,7 @@ function renderTaxonomyTables() {
                     </span>
                 </td>
                 <td class="text-center">
-                    <button class="btn btn-outline-primary btn-sm py-1 px-2" onclick="openTaxonomyModal('category', '${c.category_code}')" title="編輯主系列">
+                    <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openTaxonomyModal('category', '${c.category_code}')" title="編輯主系列">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('category', '${c.category_code}')" title="刪除主系列">
@@ -1035,7 +1035,7 @@ function renderTaxonomyTables() {
                     </span>
                 </td>
                 <td class="text-center">
-                    <button class="btn btn-outline-primary btn-sm py-1 px-2" onclick="openTaxonomyModal('subcategory', '${s.subcategory_code}')" title="編輯次系列">
+                    <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openTaxonomyModal('subcategory', '${s.subcategory_code}')" title="編輯次系列">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('subcategory', '${s.subcategory_code}')" title="刪除次系列">
@@ -1061,7 +1061,7 @@ function renderTaxonomyTables() {
                     </span>
                 </td>
                 <td class="text-center">
-                    <button class="btn btn-outline-primary btn-sm py-1 px-2" onclick="openTaxonomyModal('type', '${t.type_code}')" title="編輯型態">
+                    <button class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="openTaxonomyModal('type', '${t.type_code}')" title="編輯型態">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-1 px-2 ms-1" onclick="deleteTaxonomyItem('type', '${t.type_code}')" title="刪除型態">
@@ -1092,7 +1092,7 @@ function openTaxonomyModal(type, code = null) {
     }
 
     const typeTitle = type === 'category' ? '產品主系列' : (type === 'subcategory' ? '產品次系列' : '產品型態');
-    const headingText = code ? `<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯${typeTitle}` : `<i class="fa-solid fa-plus text-primary me-1"></i>新增${typeTitle}`;
+    const headingText = code ? `<i class="fa-solid fa-pen text-primary me-1"></i>編輯${typeTitle}` : `<i class="fa-solid fa-plus text-primary me-1"></i>新增${typeTitle}`;
     $('#modalTaxonomyHeading').html(headingText);
 
     if (code) {
@@ -1132,7 +1132,7 @@ async function saveTaxonomyItem() {
     const sortOrder = parseInt($('#taxSortOrder').val(), 10) || 0;
 
     if (!code) {
-        AppToast.warning("請輸入「唯一代碼」！");
+        AppToast.warning("請輸入「唯一代號」！");
         $('#taxCode').focus();
         return;
     }
@@ -1308,8 +1308,8 @@ function formatCrossBorderMatrixRow(code, twProducts, myProducts) {
 
     const targetCode = twProd ? twProd.product_code : (myProd ? myProd.product_code : '');
     const actionBtn = targetCode
-        ? `<button type="button" class="btn btn-sm btn-outline-info" onclick="openDetailModal('${targetCode}')" title="查看產品詳情"><i class="fa-solid fa-magnifying-glass me-1"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="fa-solid fa-ban me-1"></i>無貨</button>`;
+        ? `<button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openDetailModal('${targetCode}')" title="查看產品詳情"><i class="fa-solid fa-magnifying-glass"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="fa-solid fa-ban me-1"></i> 無貨</button>`;
 
     return {
         base_code: `<span class="text-key">${code}</span>`,
@@ -1672,7 +1672,7 @@ function openEditModal(productCode) {
     const item = appState.products.find(p => p.product_code === String(productCode));
     if (!item) return;
 
-    $('#modalProductModalHeading').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯產品：${item.name} (${item.product_code})`);
+    $('#modalProductModalHeading').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯產品：${item.name} (${item.product_code})`);
     const form = document.getElementById('formFullProduct');
     form.reset();
     $(form).data('mode', 'edit').data('code', item.product_code);

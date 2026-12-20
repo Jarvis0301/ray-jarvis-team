@@ -4,5 +4,5 @@
 
 .expense-split-pill {
     font-size: 0.76rem;
-    font-family: var(--uvaco-font-family-code);
+    font-variant-numeric: tabular-nums;
 }

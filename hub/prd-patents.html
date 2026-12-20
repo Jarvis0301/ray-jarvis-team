@@ -193,7 +193,7 @@
 
                 <!-- Tab 1: 專利陳列卡片 -->
                 <section class="tab-pane fade show active" id="paneCards" role="tabpanel" aria-labelledby="tabCardsLink">
-                    <div class="row g-3" id="patentCardsContainer">
+                    <div class="row g-3" id="containerPatentCards">
                         <!-- 由 prd-patents.js 動態渲染 -->
                     </div>
                 </section>
@@ -294,11 +294,11 @@
                                     <div class="row g-3">
                                         <div class="col-md-4">
                                             <label for="patId" class="form-label">專利識別碼 (patent_id) <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-sm font-monospace" id="patId" readonly>
+                                            <input type="text" class="form-control form-control-sm" id="patId" readonly>
                                         </div>
                                         <div class="col-md-4">
                                             <label for="patNo" class="form-label">專利／標章公號 <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-sm font-monospace" id="patNo" required placeholder="例：I524814 或 SNQ2025-A018">
+                                            <input type="text" class="form-control form-control-sm" id="patNo" required placeholder="例：I524814 或 SNQ2025-A018">
                                         </div>
                                         <div class="col-md-4">
                                             <label for="patType" class="form-label">認證類別 <span class="text-danger">*</span></label>
@@ -398,7 +398,7 @@
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label for="relId" class="form-label">關聯識別碼 (patent_rel_id)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="relId" readonly>
+                                    <input type="text" class="form-control form-control-sm" id="relId" readonly>
                                 </div>
                                 <div class="col-12">
                                     <label for="relPatentId" class="form-label">專利項目 <span class="text-danger">*</span></label>
@@ -444,7 +444,7 @@
                                 <div class="small text-muted" id="certPreviewMeta">-</div>
                             </div>
                             <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill d-none" id="btnCertPreviewExternal">
-                                <i class="fa-solid fa-up-right-from-square me-1"></i>開啟原始圖檔
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>開啟原始圖檔
                             </a>
                         </div>
                         <div class="cert-preview-frame" id="certPreviewFrame">

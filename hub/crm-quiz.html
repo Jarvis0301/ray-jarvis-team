@@ -24,26 +24,29 @@
         <main class="container-fluid p-3 p-md-4">
             <!-- 頂部頁面標題與操作列 -->
             <header class="row align-items-center g-3 mb-3">
-                <div class="col-12 col-md-7">
+                <div class="col-12 col-md-7 col-xl-8">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-square-poll-vertical text-primary me-2"></i>健康問卷與推薦規則中台
+                        <i class="fa-solid fa-square-poll-vertical text-primary me-1"></i>健康問卷
                     </h4>
-                    <p class="text-muted small mb-0 mt-1">
-                        即時同步《健康問卷 (crm_health_assessments)》、《問卷規則 (crm_assessment_rules)》與《產品組合 (prd_bundles)》，追蹤公開版引流名單與轉化進度。
-                    </p>
                 </div>
 
-                <div class="col-12 col-md-5 text-md-end">
-                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnManualSync" onclick="manualSyncSheetsData(this)">
-                            <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
-                        </button>
-                        <button class="btn btn-outline-warning btn-sm rounded-pill px-3" id="btnOpenNewRuleModal">
-                            <i class="fa-solid fa-sliders me-1"></i>新增推薦規則
-                        </button>
-                        <button class="btn btn-secondary btn-sm rounded-pill px-3" id="btnOpenNewAssessmentModal">
-                            <i class="fa-solid fa-plus me-1"></i>登錄線下測評
-                        </button>
+                <div class="col-12 col-md-5 col-xl-4 text-md-end">
+                    <div class="row align-items-center g-2">
+                        <div class="col">
+                            <button class="btn btn-outline-info btn-sm rounded-pill w-100" id="btnManualSync" onclick="manualSyncSheetsData(this)">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" id="btnOpenCreateRule">
+                                <i class="fa-solid fa-plus me-1"></i>新增規則
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" id="btnOpenCreateAssessment">
+                                <i class="fa-solid fa-plus me-1"></i>新增測評
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -86,7 +89,7 @@
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRules" type="button" role="tab">
-                            <i class="fa-solid fa-gears me-1"></i>問卷推薦規則 (<span id="rulesCountBadge">0</span>)
+                            <i class="fa-solid fa-gear me-1"></i>問卷推薦規則 (<span id="rulesCountBadge">0</span>)
                         </button>
                     </li>
                 </ul>
@@ -150,7 +153,7 @@
                                 <thead>
                                     <tr>
                                         <th>優先序</th>
-                                        <th>規則代碼 / 名稱</th>
+                                        <th>規則代號 / 名稱</th>
                                         <th>受控健康維度</th>
                                         <th>分數區間</th>
                                         <th>必備困擾標籤</th>
@@ -172,10 +175,10 @@
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="modalAssessmentModalTitle">登錄健康問卷測評</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalAssessmentTitle">登錄健康問卷測評</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="formAssessment">
+                    <form id="formAssessment" novalidate>
                         <div class="modal-body p-4">
                             <input type="hidden" id="formAssessmentMode" value="CREATE">
                             <div class="row g-3">
@@ -211,7 +214,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small">推薦產品組合代碼 (recommended_bundle_code)</label>
+                                    <label class="form-label small">推薦產品組合代號 (recommended_bundle_code)</label>
                                     <select class="form-select form-select-sm" id="formRecommendedBundleCode">
                                         <option value="">尚未指定組合</option>
                                     </select>
@@ -253,10 +256,10 @@
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <section class="modal-content">
                     <header class="modal-header border-bottom border-secondary border-opacity-25 py-3 px-4">
-                        <h5 class="modal-title fw-bold text-light" id="modalRuleModalTitle">新增問卷推薦規則</h5>
+                        <h5 class="modal-title fw-bold text-light" id="modalRuleTitle">新增問卷推薦規則</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </header>
-                    <form id="formRule">
+                    <form id="formRule" novalidate>
                         <div class="modal-body p-4">
                             <input type="hidden" id="formRuleMode" value="CREATE">
                             <div class="row g-3">
@@ -265,7 +268,7 @@
                                     <input type="text" class="form-control form-control-sm" id="formRuleId" readonly required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small">規則業務代碼 <span class="text-danger">*</span></label>
+                                    <label class="form-label small">規則業務代號 <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="formRuleCode" placeholder="RULE-DIGEST-01" required>
                                 </div>
                                 <div class="col-md-4">
@@ -303,7 +306,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small">命中推薦組合代碼 (target_bundle_code) <span class="text-danger">*</span></label>
+                                    <label class="form-label small">命中推薦組合代號 (target_bundle_code) <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="formRuleTargetBundleCode" required>
                                         <option value="">請選擇產品組合...</option>
                                     </select>

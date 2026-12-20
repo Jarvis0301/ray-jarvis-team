@@ -566,7 +566,7 @@ async function loadGlobalConfigs() {
             unit_label:   getCellVal(row, 6),
             description:  getCellVal(row, 7),
             is_active:    (getCellVal(row, 8) || 'Y').toUpperCase()
-        })).filter(item => item.config_id && item.config_id !== 'config_id' && item.config_key);
+        })).filter(item => item.config_id && /^CFG-/.test(item.config_id) && item.config_key);
 
         window.APP_GLOBAL_CONFIGS = configs;
         window.dispatchEvent(new CustomEvent('GlobalConfigsReady', { detail: configs }));

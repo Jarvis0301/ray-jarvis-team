@@ -28,7 +28,7 @@
             <header class="row align-items-center g-3 mb-3">
                 <div class="col-12 col-md-9 col-xl-9">
                     <h4 class="fw-bold text-light mb-0">
-                        <i class="fa-solid fa-pen-to-square text-primary me-1"></i>行銷文案
+                        <i class="fa-solid fa-pen text-primary me-1"></i>行銷文案
                     </h4>
                 </div>
 
@@ -233,10 +233,10 @@
                                         共篩選出 <strong class="text-info tabular-nums" id="countCards">0</strong> 則行銷文案
                                     </span>
                                     <span class="text-muted small d-none d-sm-inline">
-                                        <i class="fa-regular fa-lightbulb text-warning me-1"></i>點選卡片「預覽」可於右側模擬社群顯示效果
+                                        <i class="fa-solid fa-lightbulb text-warning me-1"></i>點選卡片「預覽」可於右側模擬社群顯示效果
                                     </span>
                                 </div>
-                                <div class="row g-3" id="copyCardsContainer">
+                                <div class="row g-3" id="containerCopyCards">
                                     <!-- 由 JS 動態渲染 -->
                                 </div>
                             </div>
@@ -246,7 +246,7 @@
                                 <div class="glass-panel p-3 simulator-sticky">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <h6 class="mb-0 fw-bold text-info">
-                                            <i class="fa-solid fa-mobile-screen-button me-1"></i>社群實境即時預覽
+                                            <i class="fa-solid fa-mobile-screen me-1"></i>社群實境即時預覽
                                         </h6>
                                         <span class="badge badge-info-subtle" id="simulatorTypeBadge">LINE 聊天室</span>
                                     </div>
@@ -357,7 +357,7 @@
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
                     </div>
-                    <form id="formCopy">
+                    <form id="formCopy" novalidate>
                         <div class="modal-body">
                             <input type="hidden" id="formMode" value="add">
                             <div class="row g-3">
@@ -466,19 +466,19 @@
                     <div class="modal-body" id="modalCopyDetailBody">
                         <!-- 由 JS 動態渲染 -->
                     </div>
-                    <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+                    <footer class="modal-footer border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row flex-sm-wrap align-items-stretch align-items-sm-center justify-content-sm-between gap-2 p-3">
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" id="btnDetailCopy">
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailCopy">
                                 <i class="fa-regular fa-copy me-1"></i>複製
                             </button>
                         </div>
-                        <div class="d-flex gap-2 ms-auto">
-                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
-                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnDetailEdit">
-                                <i class="fa-solid fa-pen-to-square me-1"></i>編輯
+                        <div class="d-flex gap-2 ms-sm-auto">
+                            <button type="button" class="btn btn-muted btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>關閉</button>
+                            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3 flex-fill flex-sm-grow-0" id="btnDetailEdit">
+                                <i class="fa-solid fa-pen me-1"></i>編輯
                             </button>
                         </div>
-                    </div>
+                    </footer>
                 </div>
             </div>
         </div>

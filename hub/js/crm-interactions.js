@@ -521,7 +521,7 @@ function renderCardsView(list) {
     if (list.length === 0) {
         $grid.html(`
             <div class="col-12 text-center text-muted py-5">
-                <i class="fa-regular fa-comment-dots fa-2x mb-2 opacity-50"></i>
+                <i class="fa-solid fa-comment-dots fa-2x mb-2 opacity-50"></i>
                 <div>目前沒有符合篩選條件的關懷紀錄</div>
             </div>
         `);
@@ -553,7 +553,7 @@ function renderCardsView(list) {
                         <div class="btn-group btn-group-sm flex-shrink-0">
                             <button type="button" class="btn ${isPinned ? 'btn-warning' : 'btn-outline-warning'} py-1 px-2" title="${isPinned ? '取消置頂' : '設為置頂'}" onclick="togglePinInteraction('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-thumbtack"></i></button>
                             <button type="button" class="btn btn-outline-info py-1 px-2" title="檢視詳情" onclick="openInteractionDetailModal('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2" title="編輯" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="btn btn-outline-danger py-1 px-2" title="刪除" onclick="deleteInteractionRecord('${escapeHtml(item.interaction_id)}')"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
@@ -598,8 +598,8 @@ function renderDataTableView(list) {
         partner: `<span class="text-info fw-bold">${escapeHtml(resolvePartnerDisplay(item.partner_id))}</span>`,
         actions: `
             <div class="d-flex align-items-center justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openInteractionDetailModal('${escapeHtml(item.interaction_id)}')" title="檢視"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openInteractionDetailModal('${escapeHtml(item.interaction_id)}')" title="檢視詳情"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openInteractionModalForEdit('${escapeHtml(item.interaction_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteInteractionRecord('${escapeHtml(item.interaction_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         `
@@ -693,7 +693,7 @@ function ensureSelectOption(selector, value) {
 
 function openInteractionModalForCreate(prefillCustomerId = '') {
     $('#formMode').val('CREATE');
-    $('#modalInteractionEditModalLabel').html('<i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄');
+    $('#modalInteractionEditLabel').html('<i class="fa-solid fa-heart-pulse text-primary me-1"></i> 登錄關懷紀錄');
 
     $('#formInteractionId').val(generateNextInteractionId());
     $('#formInteractionTime').val(getNowDateTimeLocal());
@@ -721,7 +721,7 @@ function openInteractionModalForEdit(interactionId) {
     }
 
     $('#formMode').val('UPDATE');
-    $('#modalInteractionEditModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i> 編輯關懷紀錄');
+    $('#modalInteractionEditLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i> 編輯關懷紀錄');
 
     $('#formInteractionId').val(item.interaction_id);
     $('#formInteractionTime').val(toDateTimeLocalValue(item.interaction_time));

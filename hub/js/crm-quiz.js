@@ -87,8 +87,8 @@ function bindEvents() {
         if (dataTableAssessments) dataTableAssessments.columns.adjust();
     });
 
-    $('#btnOpenNewAssessmentModal').on('click', () => openAssessmentModal());
-    $('#btnOpenNewRuleModal').on('click', () => openRuleModal());
+    $('#btnOpenCreateAssessment').on('click', () => openAssessmentModal());
+    $('#btnOpenCreateRule').on('click', () => openRuleModal());
     $('#formAssessment').on('submit', handleSaveAssessment);
     $('#formRule').on('submit', handleSaveRule);
 }
@@ -283,7 +283,7 @@ function renderAssessmentTiles(list) {
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="font-monospace small text-muted">${escapeHtml(a.assessment_id)}</span>
+                                <span class="text-key small text-muted">${escapeHtml(a.assessment_id)}</span>
                                 ${getStatusBadge(a.lead_status)}
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -306,11 +306,11 @@ function renderAssessmentTiles(list) {
                         <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
                             <span class="small text-muted"><i class="fa-solid fa-user-tie me-1"></i>${escapeHtml(partnerLabel)}</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-outline-warning btn-sm py-0 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')">
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')" title="編輯">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')" title="刪除">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </div>
@@ -322,89 +322,77 @@ function renderAssessmentTiles(list) {
 }
 
 function renderAssessmentsTable(list) {
-    if ($.fn.DataTable.isDataTable('#tableAssessments')) {
-        $('#tableAssessments').DataTable().destroy();
+    const formatted = list.map(a => ({
+        assessment_id: `<span class="text-key text-info">${escapeHtml(a.assessment_id)}</span>`,
+        visitor: `<div class="fw-bold text-light">${escapeHtml(a.respondent_name)}</div><div class="small text-muted">${escapeHtml(a.phone || '-')} / ${escapeHtml(a.line_id || '-')}</div>`,
+        total_score: `<span class="fw-bold">${escapeHtml(a.total_score)}</span>`,
+        concern_tags: `<div class="small text-warning cell-wrap">${escapeHtml(a.concern_tags || '-')}</div>`,
+        bundle: `<div class="small text-info cell-wrap">${escapeHtml(resolveBundleName(a.recommended_bundle_code))}</div>`,
+        partner: `<span class="small">${escapeHtml(resolvePartnerName(a.ref_partner_id))}</span>`,
+        lead_status: getStatusBadge(a.lead_status),
+        created_at: `<span class="small text-muted">${escapeHtml(a.created_at || '-')}</span>`,
+        actions: `<div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`
+    }));
+
+    if (dataTableAssessments) {
+        dataTableAssessments.clear().rows.add(formatted).draw();
+        return;
     }
-    const $tbody = $('#assessmentsTableBody').empty();
-    list.forEach(a => {
-        $tbody.append(`
-            <tr>
-                <td class="font-monospace text-info">${escapeHtml(a.assessment_id)}</td>
-                <td>
-                    <div class="fw-bold text-light">${escapeHtml(a.respondent_name)}</div>
-                    <div class="small text-muted">${escapeHtml(a.phone || '-')} / ${escapeHtml(a.line_id || '-')}</div>
-                </td>
-                <td><span class="fw-bold">${escapeHtml(a.total_score)}</span></td>
-                <td class="small text-warning"><div class="cell-wrap">${escapeHtml(a.concern_tags || '-')}</div></td>
-                <td class="small text-info"><div class="cell-wrap">${escapeHtml(resolveBundleName(a.recommended_bundle_code))}</div></td>
-                <td class="small">${escapeHtml(resolvePartnerName(a.ref_partner_id))}</td>
-                <td>${getStatusBadge(a.lead_status)}</td>
-                <td class="small text-muted">${escapeHtml(a.created_at || '-')}</td>
-                <td class="text-end text-nowrap">
-                    <div class="d-flex align-items-center justify-content-end gap-1">
-                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openAssessmentModal('${escapeHtml(a.assessment_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteAssessment('${escapeHtml(a.assessment_id)}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </td>
-            </tr>
-        `);
-    });
+
     dataTableAssessments = $('#tableAssessments').DataTable({
+        data: formatted,
         autoWidth: false,
         order: [[7, 'desc']],
         columns: [
-            { width: '120px' },
-            { width: '160px' },
-            { width: '90px' },
-            { width: '200px' },
-            { width: '180px' },
-            { width: '110px' },
-            { width: '100px' },
-            { width: '140px' },
-            { width: '110px', orderable: false }
+            { data: 'assessment_id', width: '120px' },
+            { data: 'visitor', width: '160px' },
+            { data: 'total_score', width: '90px' },
+            { data: 'concern_tags', width: '200px' },
+            { data: 'bundle', width: '180px' },
+            { data: 'partner', width: '110px' },
+            { data: 'lead_status', width: '100px' },
+            { data: 'created_at', width: '140px' },
+            { data: 'actions', width: '110px', orderable: false, className: 'text-end text-nowrap' }
         ]
     });
 }
 
 function renderRulesTable() {
-    if ($.fn.DataTable.isDataTable('#tableRules')) {
-        $('#tableRules').DataTable().destroy();
+    const formatted = appState.rules.map(r => ({
+        priority: `<span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25">${escapeHtml(r.priority)}</span>`,
+        rule_name: `<div class="fw-bold text-light">${escapeHtml(r.rule_name)}</div><div class="small text-key text-muted">${escapeHtml(r.rule_code || r.rule_id)}</div>`,
+        dimension: `<span class="badge bg-primary bg-opacity-25 text-info">${escapeHtml(r.dimension)}</span>`,
+        score_range: `${escapeHtml(r.min_score)} ～ ${escapeHtml(r.max_score)}`,
+        required_tags: `<div class="small text-warning cell-wrap">${escapeHtml(r.required_tags || '不限')}</div>`,
+        target_bundle: `<div class="small text-info fw-bold cell-wrap">${escapeHtml(resolveBundleName(r.target_bundle_code))}</div>`,
+        is_valid: r.is_valid === 'Y' ? '<span class="badge bg-success">啟用</span>' : '<span class="badge bg-secondary">停用</span>',
+        actions: `<div class="d-flex align-items-center justify-content-end gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openRuleModal('${escapeHtml(r.rule_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRule('${escapeHtml(r.rule_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`
+    }));
+
+    if (dataTableRules) {
+        dataTableRules.clear().rows.add(formatted).draw();
+        return;
     }
-    const $tbody = $('#rulesTableBody').empty();
-    appState.rules.forEach(r => {
-        $tbody.append(`
-            <tr>
-                <td><span class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25">${escapeHtml(r.priority)}</span></td>
-                <td>
-                    <div class="fw-bold text-light">${escapeHtml(r.rule_name)}</div>
-                    <div class="small font-monospace text-muted">${escapeHtml(r.rule_code || r.rule_id)}</div>
-                </td>
-                <td><span class="badge bg-primary bg-opacity-25 text-info">${escapeHtml(r.dimension)}</span></td>
-                <td>${escapeHtml(r.min_score)} ～ ${escapeHtml(r.max_score)}</td>
-                <td class="small text-warning"><div class="cell-wrap">${escapeHtml(r.required_tags || '不限')}</div></td>
-                <td class="small text-info fw-bold"><div class="cell-wrap">${escapeHtml(resolveBundleName(r.target_bundle_code))}</div></td>
-                <td>${r.is_valid === 'Y' ? '<span class="badge bg-success">啟用</span>' : '<span class="badge bg-secondary">停用</span>'}</td>
-                <td class="text-end text-nowrap">
-                    <div class="d-flex align-items-center justify-content-end gap-1">
-                        <button class="btn btn-sm btn-outline-warning py-1 px-2" onclick="openRuleModal('${escapeHtml(r.rule_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteRule('${escapeHtml(r.rule_id)}')" title="刪除"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </td>
-            </tr>
-        `);
-    });
+
     dataTableRules = $('#tableRules').DataTable({
+        data: formatted,
         autoWidth: false,
         order: [[0, 'asc']],
         columns: [
-            { width: '80px' },
-            { width: '180px' },
-            { width: '120px' },
-            { width: '100px' },
-            { width: '200px' },
-            { width: '200px' },
-            { width: '90px' },
-            { width: '110px', orderable: false }
+            { data: 'priority', width: '80px' },
+            { data: 'rule_name', width: '180px' },
+            { data: 'dimension', width: '120px' },
+            { data: 'score_range', width: '100px' },
+            { data: 'required_tags', width: '200px' },
+            { data: 'target_bundle', width: '200px' },
+            { data: 'is_valid', width: '90px' },
+            { data: 'actions', width: '110px', orderable: false, className: 'text-end text-nowrap' }
         ]
     });
 }
@@ -428,7 +416,7 @@ function openAssessmentModal(id = null) {
     const isEdit = Boolean(id);
     const a = isEdit ? appState.assessments.find(x => x.assessment_id === id) : null;
     $('#formAssessmentMode').val(isEdit ? 'UPDATE' : 'CREATE');
-    $('#modalAssessmentModalTitle').text(isEdit ? `編輯測評 - ${a.respondent_name}` : '登錄線下測評');
+    $('#modalAssessmentTitle').text(isEdit ? `編輯測評 - ${a.respondent_name}` : '登錄線下測評');
     $('#formAssessmentId').val(isEdit ? a.assessment_id : nextDatedId(appState.assessments, 'assessment_id', 'HLT'));
     $('#formVisitorName').val(isEdit ? a.respondent_name : '');
     $('#formPhone').val(isEdit ? a.phone : '');
@@ -476,15 +464,44 @@ async function handleSaveAssessment(e) {
         now
     ];
 
+    const updatedAssessment = {
+        assessment_id: id,
+        customer_id: existing ? existing.customer_id : '',
+        respondent_name: $('#formVisitorName').val().trim() || '匿名訪客',
+        phone: $('#formPhone').val().trim(),
+        line_id: $('#formLineId').val().trim(),
+        ref_partner_id: $('#formReferrerPartnerId').val(),
+        score_gut: existing ? existing.score_gut : 0,
+        score_immunity: existing ? existing.score_immunity : 0,
+        score_vitality: existing ? existing.score_vitality : 0,
+        score_sleep: existing ? existing.score_sleep : 0,
+        score_metabolism: existing ? existing.score_metabolism : 0,
+        score_circulatory: existing ? existing.score_circulatory : 0,
+        total_score: parseFloat($('#formTotalScore').val()) || 0,
+        concern_tags: $('#formConcernTags').val().trim(),
+        raw_answers_json: existing ? existing.raw_answers_json : '{}',
+        matched_rule_id: existing ? existing.matched_rule_id : '',
+        recommended_bundle_code: $('#formRecommendedBundleCode').val(),
+        lead_status: $('#formLeadStatus').val(),
+        assessment_channel: $('#formAssessmentChannel').val() || '夥伴代填',
+        created_by: existing ? existing.created_by : user,
+        created_at: existing ? existing.created_at : now,
+        modified_by: user,
+        modified_at: now
+    };
+
     try {
         if (mode === 'UPDATE') {
             await SheetAdapter.updateRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, row, GAS_DEPLOY_ID.CRM);
+            const idx = appState.assessments.findIndex(x => x.assessment_id === id);
+            if (idx !== -1) appState.assessments[idx] = updatedAssessment;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, row, GAS_DEPLOY_ID.CRM);
+            appState.assessments.unshift(updatedAssessment);
         }
         bootstrap.Modal.getInstance(document.getElementById('modalAssessment')).hide();
         AppToast.success('問卷測評紀錄已儲存');
-        await fetchGoogleSheetsData();
+        refreshView();
     } catch (err) {
         AppToast.error(err.message || '儲存問卷失敗');
     }
@@ -496,8 +513,9 @@ function deleteAssessment(id) {
         async function () {
             try {
                 await SheetAdapter.deleteRow(SHEET_NAMES.HEALTH_ASSESSMENTS, id, GAS_DEPLOY_ID.CRM);
+                appState.assessments = appState.assessments.filter(x => x.assessment_id !== id);
                 AppToast.success('已刪除問卷紀錄');
-                await fetchGoogleSheetsData();
+                refreshView();
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             }
@@ -510,7 +528,7 @@ function openRuleModal(id = null) {
     const isEdit = Boolean(id);
     const r = isEdit ? appState.rules.find(x => x.rule_id === id) : null;
     $('#formRuleMode').val(isEdit ? 'UPDATE' : 'CREATE');
-    $('#modalRuleModalTitle').text(isEdit ? `編輯推薦規則 - ${r.rule_name}` : '新增問卷推薦規則');
+    $('#modalRuleTitle').text(isEdit ? `編輯推薦規則 - ${r.rule_name}` : '新增問卷推薦規則');
     $('#formRuleId').val(isEdit ? r.rule_id : nextDatedId(appState.rules, 'rule_id', 'RUL'));
     $('#formRuleCode').val(isEdit ? r.rule_code : '');
     $('#formRuleName').val(isEdit ? r.rule_name : '');
@@ -551,15 +569,36 @@ async function handleSaveRule(e) {
         now
     ];
 
+    const updatedRule = {
+        rule_id: id,
+        rule_code: $('#formRuleCode').val().trim() || id,
+        rule_name: $('#formRuleName').val().trim(),
+        dimension: $('#formRuleDimension').val(),
+        min_score: parseFloat($('#formRuleMinScore').val()) || 0,
+        max_score: parseFloat($('#formRuleMaxScore').val()) || 59.99,
+        required_tags: $('#formRuleRequiredTags').val().trim(),
+        target_bundle_code: $('#formRuleTargetBundleCode').val(),
+        priority: parseInt($('#formRulePriority').val(), 10) || 10,
+        analysis_template: $('#formRuleEducationPhrase').val().trim(),
+        is_valid: $('#formRuleActive').val(),
+        created_by: existing ? existing.created_by : user,
+        created_at: existing ? existing.created_at : now,
+        modified_by: user,
+        modified_at: now
+    };
+
     try {
         if (mode === 'UPDATE') {
             await SheetAdapter.updateRow(SHEET_NAMES.ASSESSMENT_RULES, id, row, GAS_DEPLOY_ID.CRM);
+            const idx = appState.rules.findIndex(x => x.rule_id === id);
+            if (idx !== -1) appState.rules[idx] = updatedRule;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.ASSESSMENT_RULES, id, row, GAS_DEPLOY_ID.CRM);
+            appState.rules.push(updatedRule);
         }
         bootstrap.Modal.getInstance(document.getElementById('modalRule')).hide();
         AppToast.success('問卷推薦規則已儲存');
-        await fetchGoogleSheetsData();
+        refreshView();
     } catch (err) {
         AppToast.error(err.message || '儲存規則失敗');
     }
@@ -571,8 +610,9 @@ function deleteRule(id) {
         async function () {
             try {
                 await SheetAdapter.deleteRow(SHEET_NAMES.ASSESSMENT_RULES, id, GAS_DEPLOY_ID.CRM);
+                appState.rules = appState.rules.filter(x => x.rule_id !== id);
                 AppToast.success('已刪除推薦規則');
-                await fetchGoogleSheetsData();
+                refreshView();
             } catch (err) {
                 AppToast.error(err.message || '刪除失敗');
             }

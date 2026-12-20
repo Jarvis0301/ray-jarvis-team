@@ -431,13 +431,13 @@ function buildNodeHtml(node, levelType, meta = {}) {
                     ${toggleBtn}
                     <span class="text-primary flex-shrink-0"><i class="${escapeHtml(node.fa_icon || 'fa-solid fa-circle')}"></i></span>
                     <span class="fw-bold text-white text-truncate">${escapeHtml(node.menu_name_zh)}</span>
-                    <span class="text-muted small flex-shrink-0 font-monospace">(${escapeHtml(node.menu_id)})</span>
+                    <span class="text-muted small flex-shrink-0 text-key">(${escapeHtml(node.menu_id)})</span>
                     ${childBadge}
                     <span class="badge ${devBadgeClass} flex-shrink-0" style="font-size: 0.65rem;">${escapeHtml(node.dev_status)}</span>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <span class="tree-sort-pill" title="排序權重">#${node.sort_order}</span>
-                    <span class="badge badge-secondary-subtle d-none d-sm-inline-block font-monospace">${escapeHtml(node.route_url)}</span>
+                    <span class="badge badge-secondary-subtle d-none d-sm-inline-block">${escapeHtml(node.route_url)}</span>
                     <span class="${isActive ? 'text-success' : 'text-danger'}" title="${isActive ? '啟用中' : '已停用'}">
                         <i class="fa-solid ${isActive ? 'fa-circle-check' : 'fa-ban'}"></i>
                     </span>
@@ -603,7 +603,7 @@ function renderNavbarSandbox() {
             <li>
                 <button type="button" class="sandbox-dropdown-item" onclick="selectNode('${escapeHtml(child.menu_id)}')">
                     <span><i class="${escapeHtml(child.fa_icon)} text-info me-2"></i>${escapeHtml(child.menu_name_zh)}</span>
-                    <span class="text-muted font-monospace" style="font-size: 0.7rem;">${escapeHtml(child.menu_id)}</span>
+                    <span class="text-muted text-key" style="font-size: 0.7rem;">${escapeHtml(child.menu_id)}</span>
                 </button>
             </li>
         `).join('');
@@ -677,19 +677,19 @@ function formatTableRow(m) {
     const actionButtons = `
         <div class="d-flex align-items-center justify-content-end gap-1">
             <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="focusNodeFromTable('${idEsc}')" title="在拓樸中檢視"><i class="fa-solid fa-crosshairs"></i></button>
-            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" onclick="openEditModal('${idEsc}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openEditModal('${idEsc}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteMenuItem('${idEsc}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
         </div>
     `;
 
     return {
-        menu_id: `<span class="fw-bold font-monospace">${idEsc}</span>`,
+        menu_id: `<span class="fw-bold text-key">${idEsc}</span>`,
         names: `<div class="cell-wrap"><div>${escapeHtml(m.menu_name_zh)}</div><div class="text-muted small">${escapeHtml(m.menu_name_en || '')}</div></div>`,
         track: UIBadges.system.track(m.app_track),
         level: `<span class="badge badge-secondary-subtle">${m.menu_level}</span>`,
         parent: `<code class="text-info">${escapeHtml(m.parent_id || 'NULL')}</code>`,
         sort: m.sort_order,
-        url: `<div class="cell-wrap"><span class="small font-monospace">${escapeHtml(m.route_url)}</span></div>`,
+        url: `<div class="cell-wrap"><span class="small">${escapeHtml(m.route_url)}</span></div>`,
         icon: `<i class="${escapeHtml(m.fa_icon)}"></i>`,
         status: UIBadges.system.devStatus(m.dev_status),
         active: UIBadges.common.boolean(m.is_active === 'Y', '啟用', '停用'),
@@ -750,7 +750,7 @@ function openEditModal(menuId) {
     const node = appState.menus.find(m => m.menu_id === menuId);
     if (!node) return;
 
-    $('#modalTitle').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯選單節點');
+    $('#modalTitle').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯選單節點');
     $('#formMode').val('edit');
     $('#fieldMenuId').prop('readonly', true).val(node.menu_id);
     $('#fieldAppTrack').val(node.app_track);

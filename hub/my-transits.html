@@ -42,10 +42,10 @@
                             <i class="fa-solid fa-arrows-rotate me-1"></i>同步資料庫
                         </button>
                         <button class="btn btn-primary btn-sm rounded-pill" onclick="openAddFlightModal()">
-                            <i class="fa-solid fa-plane me-1"></i>新增航班
+                            <i class="fa-solid fa-plus me-1"></i>新增航班
                         </button>
                         <button class="btn btn-secondary btn-sm rounded-pill" onclick="openAddTransitModal()">
-                            <i class="fa-solid fa-route me-1"></i>新增路線
+                            <i class="fa-solid fa-plus me-1"></i>新增路線
                         </button>
                     </div>
                 </div>
@@ -143,15 +143,15 @@
             <!-- ==========================================================================
                  3. 雙表頁籤切換：航班機票 (表 803) / 當地交通路線 (表 809)
                  ========================================================================== -->
-            <ul class="nav nav-pills mb-3 gap-2" id="transitTabs" role="tablist">
+            <ul class="nav nav-pills flex-nowrap overflow-x-auto mb-3 gap-2" id="transitTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active rounded-pill px-4" id="tabFlights" data-bs-toggle="pill" data-bs-target="#paneFlights" type="button" role="tab">
-                        <i class="fa-solid fa-plane-up me-1"></i>航班機票 (<span id="countFlightsTab">0</span>)
+                    <button class="nav-link active rounded-pill px-4 text-nowrap" id="tabFlights" data-bs-toggle="pill" data-bs-target="#paneFlights" type="button" role="tab">
+                        <i class="fa-solid fa-plane-up me-1"></i> 航班機票 (<span id="countFlightsTab">0</span>)
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill px-4" id="tabTransits" data-bs-toggle="pill" data-bs-target="#paneTransits" type="button" role="tab">
-                        <i class="fa-solid fa-route me-1"></i>當地交通路線 (<span id="countTransitsTab">0</span>)
+                    <button class="nav-link rounded-pill px-4 text-nowrap" id="tabTransits" data-bs-toggle="pill" data-bs-target="#paneTransits" type="button" role="tab">
+                        <i class="fa-solid fa-route me-1"></i> 當地交通路線 (<span id="countTransitsTab">0</span>)
                     </button>
                 </li>
             </ul>
@@ -174,7 +174,7 @@
                                         <th>起訖機場</th>
                                         <th>起飛 ～ 抵達</th>
                                         <th>PNR / 座位</th>
-                                        <th>行李 / 票價</th>
+                                        <th class="text-end">行李 / 票價</th>
                                         <th>操作</th>
                                     </tr>
                                 </thead>
@@ -198,7 +198,7 @@
                                         <th>類型 / 點位名稱</th>
                                         <th>Grab 搜尋關鍵字</th>
                                         <th>地址 / 路線指引</th>
-                                        <th>預估車資 / 車程</th>
+                                        <th class="text-end">預估車資 / 車程</th>
                                         <th>Touch 'n Go / 備忘</th>
                                         <th>操作</th>
                                     </tr>
@@ -234,7 +234,7 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fltId">航班機票 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltId" placeholder="自動產生 (FLT-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="fltId" placeholder="自動產生 (FLT-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-5">
                                     <label class="form-label" for="fltTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -259,25 +259,25 @@
                                     <input type="text" class="form-control form-control-sm" id="fltAirlineName" placeholder="如：亞洲航空 / 長榮航空">
                                 </div>
                                 <div class="col-6 col-md-2">
-                                    <label class="form-label" for="fltAirlineIata">IATA 代碼</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltAirlineIata" placeholder="如：AK">
+                                    <label class="form-label" for="fltAirlineIata">IATA 代號</label>
+                                    <input type="text" class="form-control form-control-sm text-key text-uppercase" id="fltAirlineIata" placeholder="如：AK">
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fltFlightNo">班機編號 <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltFlightNo" placeholder="如：AK 171" required>
+                                    <input type="text" class="form-control form-control-sm text-key text-uppercase" id="fltFlightNo" placeholder="如：AK 171" required>
                                 </div>
                                 <div class="col-6 col-md-2">
                                     <label class="form-label" for="fltPnr">訂位代號 (PNR)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltPnr" placeholder="如：S6HGYR">
+                                    <input type="text" class="form-control form-control-sm text-key-monospace text-uppercase" id="fltPnr" placeholder="如：S6HGYR">
                                 </div>
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fltTicketNo">電子機票號碼 (13碼)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltTicketNo" placeholder="13碼票號">
+                                    <input type="text" class="form-control form-control-sm text-key-monospace" id="fltTicketNo" placeholder="13碼票號">
                                 </div>
 
                                 <div class="col-4 col-md-2">
                                     <label class="form-label" for="fltDepAirport">出發機場 IATA</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltDepAirport" placeholder="TPE / KHH">
+                                    <input type="text" class="form-control form-control-sm text-uppercase" id="fltDepAirport" placeholder="TPE / KHH">
                                 </div>
                                 <div class="col-4 col-md-2">
                                     <label class="form-label" for="fltDepTerminal">出發航廈</label>
@@ -285,11 +285,11 @@
                                 </div>
                                 <div class="col-12 col-md-2">
                                     <label class="form-label" for="fltDepTime">表定起飛時間</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltDepTime" placeholder="2026/05/26 13:45">
+                                    <input type="text" class="form-control form-control-sm" id="fltDepTime" placeholder="2026/05/26 13:45">
                                 </div>
                                 <div class="col-4 col-md-2">
                                     <label class="form-label" for="fltArrAirport">抵達機場 IATA</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace text-uppercase" id="fltArrAirport" placeholder="KUL">
+                                    <input type="text" class="form-control form-control-sm text-uppercase" id="fltArrAirport" placeholder="KUL">
                                 </div>
                                 <div class="col-4 col-md-2">
                                     <label class="form-label" for="fltArrTerminal">抵達航廈</label>
@@ -297,24 +297,24 @@
                                 </div>
                                 <div class="col-12 col-md-2">
                                     <label class="form-label" for="fltArrTime">表定抵達時間</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltArrTime" placeholder="2026/05/26 18:10">
+                                    <input type="text" class="form-control form-control-sm" id="fltArrTime" placeholder="2026/05/26 18:10">
                                 </div>
 
                                 <div class="col-4 col-md-3">
                                     <label class="form-label" for="fltSeat">預選座位號碼</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="fltSeat" placeholder="如：18C">
+                                    <input type="text" class="form-control form-control-sm text-uppercase" id="fltSeat" placeholder="如：18C">
                                 </div>
                                 <div class="col-4 col-md-3">
                                     <label class="form-label" for="fltCheckedBag">免費託運行李 (kg)</label>
-                                    <input type="text" class="form-control form-control-sm" id="fltCheckedBag" placeholder="如：20">
+                                    <input type="text" class="form-control form-control-sm text-end" inputmode="numeric" id="fltCheckedBag" placeholder="如：20">
                                 </div>
                                 <div class="col-4 col-md-3">
                                     <label class="form-label" for="fltCarryBag">手提隨身行李 (kg)</label>
-                                    <input type="text" class="form-control form-control-sm" id="fltCarryBag" placeholder="如：7">
+                                    <input type="text" class="form-control form-control-sm text-end" inputmode="numeric" id="fltCarryBag" placeholder="如：7">
                                 </div>
                                 <div class="col-12 col-md-3">
                                     <label class="form-label" for="fltPrice">機票購入金額 (TWD)</label>
-                                    <input type="number" step="1" min="0" class="form-control form-control-sm" id="fltPrice" placeholder="0">
+                                    <input type="number" step="1" min="0" inputmode="numeric" class="form-control form-control-sm text-end text-cost" id="fltPrice" placeholder="0">
                                 </div>
 
                                 <div class="col-12">
@@ -327,8 +327,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveFlight" onclick="saveFlightItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存航班
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveFlight" onclick="saveFlightItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存航班
                         </button>
                     </footer>
                 </section>
@@ -357,7 +357,7 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-4">
                                     <label class="form-label" for="trnId">交通 ID</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnId" placeholder="自動產生 (TRN-YYYYMMDD-0001)" readonly>
+                                    <input type="text" class="form-control form-control-sm text-key" id="trnId" placeholder="自動產生 (TRN-YYYYMMDD-0001)" readonly>
                                 </div>
                                 <div class="col-12 col-md-8">
                                     <label class="form-label" for="trnTripId">所屬出差任務 <span class="text-danger">*</span></label>
@@ -385,11 +385,11 @@
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <label class="form-label" for="trnFareMyr">預估車資 (MYR)</label>
-                                    <input type="number" step="0.5" min="0" class="form-control form-control-sm" id="trnFareMyr" placeholder="0">
+                                    <input type="number" step="0.5" min="0" inputmode="decimal" class="form-control form-control-sm text-end text-price-unit" id="trnFareMyr" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <label class="form-label" for="trnDurationMin">預估車程 (分鐘)</label>
-                                    <input type="number" step="1" min="0" class="form-control form-control-sm" id="trnDurationMin" placeholder="0">
+                                    <input type="number" step="1" min="0" inputmode="numeric" class="form-control form-control-sm text-end" id="trnDurationMin" placeholder="0">
                                 </div>
 
                                 <div class="col-12">
@@ -399,11 +399,11 @@
 
                                 <div class="col-6 col-md-3">
                                     <label class="form-label" for="trnLat">緯度 (Lat)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnLat" placeholder="3.1390">
+                                    <input type="text" class="form-control form-control-sm text-end" inputmode="decimal" id="trnLat" placeholder="3.1390">
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <label class="form-label" for="trnLng">經度 (Lng)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnLng" placeholder="101.6869">
+                                    <input type="text" class="form-control form-control-sm text-end" inputmode="decimal" id="trnLng" placeholder="101.6869">
                                 </div>
                                 <div class="col-12 col-md-6 d-flex align-items-end pb-1">
                                     <div class="form-check form-switch">
@@ -423,7 +423,7 @@
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <label class="form-label" for="trnRentalRef">租車合約 / 預約單號</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="trnRentalRef" placeholder="選填">
+                                    <input type="text" class="form-control form-control-sm text-key" id="trnRentalRef" placeholder="選填">
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <label class="form-label" for="trnRentalVendor">租車公司 / 包車窗口</label>
@@ -440,8 +440,8 @@
 
                     <footer class="modal-footer border-top border-secondary border-opacity-25 py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
                         <button type="button" class="btn btn-muted btn-sm rounded-pill px-3" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i>取消</button>
-                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" id="btnSaveTransit" onclick="saveTransitItem()">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>儲存路線
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" id="btnSaveTransit" onclick="saveTransitItem()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> 儲存路線
                         </button>
                     </footer>
                 </section>

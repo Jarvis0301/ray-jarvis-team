@@ -28,8 +28,8 @@ const appState = {
     patentMap: new Map()
 };
 
-let patentsTableInstance = null;
-let patentRelsTableInstance = null;
+let dataTablePatents = null;
+let dataTablePatentRels = null;
 let filterDockCtrl = null;
 let isInitialized = false;
 
@@ -207,8 +207,10 @@ function bindEvents() {
     });
 
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
-        if (patentsTableInstance) patentsTableInstance.columns.adjust().responsive?.recalc();
-        if (patentRelsTableInstance) patentRelsTableInstance.columns.adjust().responsive?.recalc();
+        requestAnimationFrame(() => {
+            if (dataTablePatents) dataTablePatents.columns.adjust().draw(false);
+            if (dataTablePatentRels) dataTablePatentRels.columns.adjust().draw(false);
+        });
     });
 }
 
@@ -437,7 +439,7 @@ function updateHudMetrics() {
 }
 
 function renderPatentCards() {
-    const $container = $('#patentCardsContainer');
+    const $container = $('#containerPatentCards');
     const items = getFilteredPatents();
 
     if (!items.length) {
@@ -476,7 +478,7 @@ function renderPatentCards() {
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <div class="d-flex flex-wrap align-items-center gap-1">
                                 ${getPatentTypeBadge(p.patent_type)}
-                                <span class="badge badge-outline-gray font-monospace">${escapeHtml(p.patent_no || p.patent_id)}</span>
+                                <span class="badge badge-outline-gray text-key">${escapeHtml(p.patent_no || p.patent_id)}</span>
                             </div>
                             ${getActiveStatusBadge(p.is_active)}
                         </div>
@@ -500,10 +502,10 @@ function renderPatentCards() {
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
-                        <span class="small text-muted font-monospace">${escapeHtml(p.patent_id)} · 排序 ${p.sort_order}</span>
+                        <span class="small text-muted">${escapeHtml(p.patent_id)} · 排序 ${p.sort_order}</span>
                         <div class="btn-group btn-group-sm">
                             ${certImg ? `<button type="button" class="btn btn-outline-info py-1 px-2" onclick="openCertPreviewModal('${escapeHtml(p.patent_id)}')" title="檢視證書"><i class="fa-solid fa-magnifying-glass"></i></button>` : ''}
-                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPatentModalForEdit('${escapeHtml(p.patent_id)}')" title="編輯專利與關聯"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2" onclick="openPatentModalForEdit('${escapeHtml(p.patent_id)}')" title="編輯專利與關聯"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="btn btn-outline-danger py-1 px-2" onclick="deletePatent('${escapeHtml(p.patent_id)}')" title="刪除專利"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
@@ -527,10 +529,10 @@ function renderPatentsTable() {
         const hasCert = Boolean(resolveImageUrl(p.certificate_url || p.badge_icon_url));
 
         return [
-            `<span class="font-monospace small">${p.sort_order}</span>`,
+            `<span class="small">${p.sort_order}</span>`,
             `<div>
-                <div class="fw-bold font-monospace text-light">${escapeHtml(p.patent_no || '-')}</div>
-                <div class="small text-muted font-monospace">${escapeHtml(p.patent_id)}</div>
+                <div class="fw-bold text-key text-light">${escapeHtml(p.patent_no || '-')}</div>
+                <div class="small text-muted text-key">${escapeHtml(p.patent_id)}</div>
             </div>`,
             getPatentTypeBadge(p.patent_type),
             `<div>
@@ -538,20 +540,20 @@ function renderPatentsTable() {
                 ${p.title_en ? `<div class="small text-muted">${escapeHtml(p.title_en)}</div>` : ''}
             </div>`,
             `<span class="small">${escapeHtml(p.country_or_org || '-')}</span>`,
-            `<span class="small text-muted font-monospace">${escapeHtml(p.issue_date || '-')}</span>`,
+            `<span class="small text-muted">${escapeHtml(p.issue_date || '-')}</span>`,
             `<span class="badge badge-info-subtle">${relCount} 項產品</span>`,
             `<button type="button" class="btn btn-sm p-0 border-0 bg-transparent" onclick="togglePatentActive('${escapeHtml(p.patent_id)}')" title="點擊切換前台展示狀態">
                 ${getActiveStatusBadge(p.is_active)}
             </button>`,
             `<div class="d-flex align-items-center justify-content-end gap-1">
                 ${hasCert ? `<button type="button" class="btn btn-sm btn-outline-info py-1 px-2" onclick="openCertPreviewModal('${escapeHtml(p.patent_id)}')" title="檢視證書"><i class="fa-solid fa-magnifying-glass"></i></button>` : ''}
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPatentModalForEdit('${escapeHtml(p.patent_id)}')" title="編輯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPatentModalForEdit('${escapeHtml(p.patent_id)}')" title="編輯"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deletePatent('${escapeHtml(p.patent_id)}')" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
             </div>`
         ];
     });
 
-    patentsTableInstance = $table.DataTable({
+    dataTablePatents = $table.DataTable({
         data: dataSet,
         autoWidth: false,
         order: [],
@@ -581,29 +583,29 @@ function renderPatentRelsTable() {
         const pat = appState.patentMap.get(rel.patent_id);
 
         const prdHtml = prd
-            ? `<div><span class="badge badge-cyan-subtle font-monospace me-1">${escapeHtml(prd.region_code)}</span><span class="fw-semibold text-light">${escapeHtml(prd.name)}</span></div>
-               <div class="small text-muted font-monospace">${escapeHtml(rel.product_id)}</div>`
-            : `<span class="font-monospace text-warning">${escapeHtml(rel.product_id)}（未在產品主檔）</span>`;
+            ? `<div><span class="badge badge-cyan-subtle text-key me-1">${escapeHtml(prd.region_code)}</span><span class="fw-semibold text-light">${escapeHtml(prd.name)}</span></div>
+               <div class="small text-muted text-key">${escapeHtml(rel.product_id)}</div>`
+            : `<span class="text-key text-warning">${escapeHtml(rel.product_id)}（未在產品主檔）</span>`;
 
         const patHtml = pat
-            ? `<div><span class="badge badge-outline-gray font-monospace me-1">${escapeHtml(pat.patent_no)}</span><span class="text-light">${escapeHtml(pat.title_zh)}</span></div>
-               <div class="small text-muted font-monospace">${escapeHtml(rel.patent_id)}</div>`
-            : `<span class="font-monospace text-warning">${escapeHtml(rel.patent_id)}</span>`;
+            ? `<div><span class="badge badge-outline-gray text-key me-1">${escapeHtml(pat.patent_no)}</span><span class="text-light">${escapeHtml(pat.title_zh)}</span></div>
+               <div class="small text-muted text-key">${escapeHtml(rel.patent_id)}</div>`
+            : `<span class="text-key text-warning">${escapeHtml(rel.patent_id)}</span>`;
 
         return [
-            `<span class="font-monospace small">${escapeHtml(rel.patent_rel_id)}</span>`,
+            `<span class="text-key small">${escapeHtml(rel.patent_rel_id)}</span>`,
             prdHtml,
             patHtml,
-            `<span class="font-monospace">${rel.sort_order}</span>`,
+            `<span>${rel.sort_order}</span>`,
             `<div class="small text-muted">${escapeHtml(rel.modified_at || '-')}</div>`,
             `<div class="d-flex align-items-center justify-content-end gap-1">
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPatentRelModalForEdit('${escapeHtml(rel.patent_rel_id)}')" title="編輯關聯"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="openPatentRelModalForEdit('${escapeHtml(rel.patent_rel_id)}')" title="編輯關聯"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="deleteSinglePatentRel('${escapeHtml(rel.patent_rel_id)}')" title="解除關聯"><i class="fa-solid fa-trash-can"></i></button>
             </div>`
         ];
     });
 
-    patentRelsTableInstance = $table.DataTable({
+    dataTablePatentRels = $table.DataTable({
         data: dataSet,
         autoWidth: false,
         order: [],
@@ -646,9 +648,9 @@ function renderModalRelChecklist(patentId) {
                 <div class="form-check mb-0 flex-grow-1 min-w-0">
                     <input class="form-check-input modal-rel-checkbox" type="checkbox" value="${escapeHtml(prd.product_id)}" id="relChk_${escapeHtml(prd.product_id)}" ${checked}>
                     <label class="form-check-label small text-light" for="relChk_${escapeHtml(prd.product_id)}">
-                        <span class="badge badge-cyan-subtle font-monospace me-1">${escapeHtml(prd.region_code)}</span>
+                        <span class="badge badge-cyan-subtle text-key me-1">${escapeHtml(prd.region_code)}</span>
                         ${escapeHtml(prd.name)}
-                        <span class="text-muted font-monospace ms-1">(${escapeHtml(prd.product_id)})</span>
+                        <span class="text-muted text-key ms-1">(${escapeHtml(prd.product_id)})</span>
                     </label>
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
@@ -697,7 +699,7 @@ function openPatentModalForEdit(patentId) {
     const item = appState.patentMap.get(patentId);
     if (!item) return;
 
-    $('#modalPatentModalTitle').html(`<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯專利認證（${escapeHtml(item.patent_no || item.patent_id)}）`);
+    $('#modalPatentModalTitle').html(`<i class="fa-solid fa-pen text-warning me-1"></i>編輯專利認證（${escapeHtml(item.patent_no || item.patent_id)}）`);
     $('#patMode').val('edit');
     $('#patId').val(item.patent_id);
     $('#patNo').val(item.patent_no);
@@ -777,14 +779,19 @@ async function savePatent() {
         const rowArr = buildPatentRowArray(payload);
         if (mode === 'edit') {
             await SheetAdapter.updateRow(SHEET_NAMES.PATENTS, patentId, rowArr, GAS_DEPLOY_ID.PRD);
+            const idx = appState.patents.findIndex(p => p.patent_id === patentId);
+            if (idx !== -1) appState.patents[idx] = payload;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.PATENTS, patentId, rowArr, GAS_DEPLOY_ID.PRD);
+            appState.patents.push(payload);
         }
+        appState.patents.sort((a, b) => a.sort_order - b.sort_order);
+        appState.patentMap = new Map(appState.patents.map(p => [p.patent_id, p]));
 
         await syncPatentRelationsForPatent(patentId, selectedRels, operator, now);
 
         bootstrap.Modal.getInstance(document.getElementById('modalPatent'))?.hide();
-        await fetchGoogleSheetsData();
+        refreshView();
         AppToast.success(mode === 'edit' ? '專利認證已更新' : '已新增專利認證');
     } catch (err) {
         console.error('[prd-patents] 儲存失敗:', err);
@@ -803,6 +810,7 @@ async function syncPatentRelationsForPatent(patentId, desiredList, operator, now
     for (const rel of currentRels) {
         if (!desiredByProduct.has(rel.product_id)) {
             await SheetAdapter.deleteRow(SHEET_NAMES.PATENT_RELS, rel.patent_rel_id, GAS_DEPLOY_ID.PRD);
+            appState.patentRels = appState.patentRels.filter(r => r.patent_rel_id !== rel.patent_rel_id);
         }
     }
 
@@ -821,8 +829,8 @@ async function syncPatentRelationsForPatent(patentId, desiredList, operator, now
                 modified_by: operator,
                 modified_at: now
             };
-            appState.patentRels.push(newRel);
             await SheetAdapter.createRow(SHEET_NAMES.PATENT_RELS, newRelId, buildPatentRelRowArray(newRel), GAS_DEPLOY_ID.PRD);
+            appState.patentRels.push(newRel);
         } else if (prev.sort_order !== desired.sort_order) {
             const updatedRel = {
                 ...prev,
@@ -831,6 +839,8 @@ async function syncPatentRelationsForPatent(patentId, desiredList, operator, now
                 modified_at: now
             };
             await SheetAdapter.updateRow(SHEET_NAMES.PATENT_RELS, prev.patent_rel_id, buildPatentRelRowArray(updatedRel), GAS_DEPLOY_ID.PRD);
+            const rIdx = appState.patentRels.findIndex(r => r.patent_rel_id === prev.patent_rel_id);
+            if (rIdx !== -1) appState.patentRels[rIdx] = updatedRel;
         }
     }
 }
@@ -849,7 +859,10 @@ async function togglePatentActive(patentId) {
     AppLoading.show('更新展示狀態...');
     try {
         await SheetAdapter.updateRow(SHEET_NAMES.PATENTS, patentId, buildPatentRowArray(updated), GAS_DEPLOY_ID.PRD);
-        await fetchGoogleSheetsData();
+        const idx = appState.patents.findIndex(p => p.patent_id === patentId);
+        if (idx !== -1) appState.patents[idx] = updated;
+        appState.patentMap.set(patentId, updated);
+        refreshView();
         AppToast.success(`已將「${item.patent_no}」設為${updated.is_active ? '啟用中' : '已隱藏'}`);
     } catch (err) {
         AppToast.error(`狀態更新失敗：${err.message}`);
@@ -877,7 +890,10 @@ async function deletePatent(patentId) {
             await SheetAdapter.deleteRow(SHEET_NAMES.PATENT_RELS, rel.patent_rel_id, GAS_DEPLOY_ID.PRD);
         }
         await SheetAdapter.deleteRow(SHEET_NAMES.PATENTS, patentId, GAS_DEPLOY_ID.PRD);
-        await fetchGoogleSheetsData();
+        appState.patentRels = appState.patentRels.filter(r => r.patent_id !== patentId);
+        appState.patents = appState.patents.filter(p => p.patent_id !== patentId);
+        appState.patentMap.delete(patentId);
+        refreshView();
         AppToast.success('專利認證與相關聯結已刪除');
     } catch (err) {
         AppToast.error(`刪除失敗：${err.message}`);
@@ -921,7 +937,7 @@ function openPatentRelModalForEdit(relId) {
     if (!rel) return;
 
     populateRelModalSelects();
-    $('#modalPatentRelModalTitle').html('<i class="fa-solid fa-pen-to-square text-warning me-1"></i>編輯產品專利關聯');
+    $('#modalPatentRelModalTitle').html('<i class="fa-solid fa-pen text-warning me-1"></i>編輯產品專利關聯');
     $('#relMode').val('edit');
     $('#relId').val(rel.patent_rel_id);
     $('#relPatentId').val(rel.patent_id);
@@ -968,11 +984,14 @@ async function saveSinglePatentRel() {
         const rowArr = buildPatentRelRowArray(payload);
         if (mode === 'edit') {
             await SheetAdapter.updateRow(SHEET_NAMES.PATENT_RELS, relId, rowArr, GAS_DEPLOY_ID.PRD);
+            const idx = appState.patentRels.findIndex(r => r.patent_rel_id === relId);
+            if (idx !== -1) appState.patentRels[idx] = payload;
         } else {
             await SheetAdapter.createRow(SHEET_NAMES.PATENT_RELS, relId, rowArr, GAS_DEPLOY_ID.PRD);
+            appState.patentRels.push(payload);
         }
         bootstrap.Modal.getInstance(document.getElementById('modalPatentRel'))?.hide();
-        await fetchGoogleSheetsData();
+        refreshView();
         AppToast.success(mode === 'edit' ? '關聯設定已更新' : '已新增產品專利關聯');
     } catch (err) {
         AppToast.error(`儲存失敗：${err.message}`);
@@ -986,7 +1005,7 @@ async function deleteSinglePatentRel(relId) {
     if (!rel) return;
 
     const confirmed = await AppDialog.confirm(
-        `確定要解除關聯「<span class="font-monospace">${escapeHtml(rel.patent_rel_id)}</span>」嗎？`,
+        `確定要解除關聯「<span class="text-key">${escapeHtml(rel.patent_rel_id)}</span>」嗎？`,
         { title: '解除產品關聯', confirmText: '確認解除', cancelText: '取消', type: 'danger' }
     );
     if (!confirmed) return;
@@ -994,7 +1013,8 @@ async function deleteSinglePatentRel(relId) {
     AppLoading.show('正在解除產品關聯...');
     try {
         await SheetAdapter.deleteRow(SHEET_NAMES.PATENT_RELS, relId, GAS_DEPLOY_ID.PRD);
-        await fetchGoogleSheetsData();
+        appState.patentRels = appState.patentRels.filter(r => r.patent_rel_id !== relId);
+        refreshView();
         AppToast.success('已解除產品專利關聯');
     } catch (err) {
         AppToast.error(`解除失敗：${err.message}`);

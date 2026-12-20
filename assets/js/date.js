@@ -1,5 +1,5 @@
 // ==========================================================================
-// 全域日期時間處理核心 (AppDate - 支援 YYYY / YYYY-MM / YYYYMM / YYYY-MM-DD 多階精度)
+// 全域日期時間處理核心 (AppDate - 支援 YYYY / ~YYYY / YYYY-MM / YYYYMM / YYYY-MM-DD / --MM/DD 多階精度)
 // 職責：解耦 Google 試算表 (斜線/緊湊碼)、HTML5 原生表單 (連字號) 與單據業務編碼
 // ==========================================================================
 const AppDate = (function () {
@@ -9,8 +9,17 @@ const AppDate = (function () {
     let _perfCalendars = [];
 
     /**
-     * 動態精度解析器：自適應解析純年 (YYYY)、年月 (YYYY-MM, YYYY/MM, YYYYMM) 與年月日
-     * @returns {Object|null} { year, month, day, precision: 'Y'|'M'|'D' }
+     * 檢核月與日是否為合法日曆組合（無年份時允許閏日 2/29）
+     */
+    function isValidMonthDay(month, day, year = null) {
+        if (isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1) return false;
+        const maxDays = [31, (year === null || (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        return day <= maxDays[month - 1];
+    }
+
+    /**
+     * 動態精度解析器：自適應解析純年 (YYYY / ~YYYY)、年月 (YYYY-MM / YYYY/MM / YYYYMM)、年月日、無年份月日 (--MM/DD / MM/DD / 0000/MM/DD)
+     * @returns {Object|null} { year, month, day, precision: 'Y'|'M'|'D'|'MD', estimated: boolean }
      */
     function parseParts(val) {
         if (!val || val === '-' || val === '未填寫' || val === 'NULL') return null;
@@ -21,39 +30,75 @@ const AppDate = (function () {
                 year: String(val.getFullYear()),
                 month: String(val.getMonth() + 1).padStart(2, '0'),
                 day: String(val.getDate()).padStart(2, '0'),
-                precision: 'D'
+                precision: 'D',
+                estimated: false
             };
         }
 
         // 截除時間戳記 (例如 2026-09-13 10:00:00 -> 2026-09-13)
-        const cleanStr = String(val).trim().replace(/[上下]午.*$/, '').split(' ')[0].split('T')[0];
+        let cleanStr = String(val).trim().replace(/[上下]午.*$/, '').split(' ')[0].split('T')[0];
+
+        // 0. 偵測推估年標記 (~ 或全形 ～)
+        let estimated = false;
+        if (/^[~～]/.test(cleanStr)) {
+            estimated = true;
+            cleanStr = cleanStr.replace(/^[~～]+/, '').trim();
+            if (!cleanStr) return null;
+        }
+
+        // 0.5 缺年份月日格式判定：--MM/DD、--MM-DD、--M/D、0000/MM/DD、XXXX/MM/DD
+        const missingYearMatch = cleanStr.match(/^(?:--|(?:0000|xxxx)[\/\-.])(\d{1,2})[\/\-.](\d{1,2})$/i);
+        if (missingYearMatch) {
+            if (estimated) return null; // 無年份不得搭配推估標記
+            const m = parseInt(missingYearMatch[1], 10);
+            const d = parseInt(missingYearMatch[2], 10);
+            if (isValidMonthDay(m, d, null)) {
+                return {
+                    year: null,
+                    month: String(m).padStart(2, '0'),
+                    day: String(d).padStart(2, '0'),
+                    precision: 'MD',
+                    estimated: false
+                };
+            }
+            return null;
+        }
 
         // 1. 純數字緊湊格式判定
         if (/^\d{4}$/.test(cleanStr)) {
-            // 純年份：2026
+            const y = parseInt(cleanStr, 10);
+            if (y < 1900 || y > 2100) return null;
             return {
                 year: cleanStr,
                 month: null,
                 day: null,
-                precision: 'Y'
+                precision: 'Y',
+                estimated
             };
         }
         if (/^\d{6}$/.test(cleanStr)) {
-            // 緊湊年月：202608 (如 org_monthly_perfs 週期代碼)
+            const y = parseInt(cleanStr.substring(0, 4), 10);
+            const m = parseInt(cleanStr.substring(4, 6), 10);
+            if (y < 1900 || y > 2100 || m < 1 || m > 12) return null;
             return {
                 year: cleanStr.substring(0, 4),
                 month: cleanStr.substring(4, 6),
                 day: null,
-                precision: 'M'
+                precision: 'M',
+                estimated
             };
         }
         if (/^\d{8}$/.test(cleanStr)) {
-            // 緊湊年月日：20260901 (如 ALT/ADJ 單號中段)
+            const y = parseInt(cleanStr.substring(0, 4), 10);
+            const m = parseInt(cleanStr.substring(4, 6), 10);
+            const d = parseInt(cleanStr.substring(6, 8), 10);
+            if (y < 1900 || y > 2100 || !isValidMonthDay(m, d, y)) return null;
             return {
                 year: cleanStr.substring(0, 4),
                 month: cleanStr.substring(4, 6),
                 day: cleanStr.substring(6, 8),
-                precision: 'D'
+                precision: 'D',
+                estimated
             };
         }
 
@@ -62,38 +107,57 @@ const AppDate = (function () {
         const parts = normalized.split('-').filter(Boolean);
 
         if (parts.length === 1) {
+            if (!/^\d{4}$/.test(parts[0])) return null;
             const y = parseInt(parts[0], 10);
             if (!isNaN(y) && y >= 1900 && y <= 2100) {
                 return {
                     year: String(y).padStart(4, '0'),
                     month: null,
                     day: null,
-                    precision: 'Y'
+                    precision: 'Y',
+                    estimated
                 };
             }
         } else if (parts.length === 2) {
-            // 年月維度：2026-08 或 2026/8
-            const y = parseInt(parts[0], 10);
-            const m = parseInt(parts[1], 10);
-            if (!isNaN(y) && !isNaN(m) && m >= 1 && m <= 12) {
-                return {
-                    year: String(y).padStart(4, '0'),
-                    month: String(m).padStart(2, '0'),
-                    day: null,
-                    precision: 'M'
-                };
+            // 區分「年月 (YYYY-MM)」與「無年份月日 (MM-DD)」
+            if (/^\d{4}$/.test(parts[0]) && /^\d{1,2}$/.test(parts[1])) {
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10);
+                if (!isNaN(y) && y >= 1900 && y <= 2100 && !isNaN(m) && m >= 1 && m <= 12) {
+                    return {
+                        year: String(y).padStart(4, '0'),
+                        month: String(m).padStart(2, '0'),
+                        day: null,
+                        precision: 'M',
+                        estimated
+                    };
+                }
+            } else if (/^\d{1,2}$/.test(parts[0]) && /^\d{1,2}$/.test(parts[1])) {
+                if (estimated) return null; // 無年份不得搭配推估標記
+                const m = parseInt(parts[0], 10);
+                const d = parseInt(parts[1], 10);
+                if (isValidMonthDay(m, d, null)) {
+                    return {
+                        year: null,
+                        month: String(m).padStart(2, '0'),
+                        day: String(d).padStart(2, '0'),
+                        precision: 'MD',
+                        estimated: false
+                    };
+                }
             }
-        } else if (parts.length >= 3) {
-            // 年月日完整維度：2026-09-13 或 2026/9/1
+        } else if (parts.length === 3) {
+            if (!/^\d{4}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]) || !/^\d{1,2}$/.test(parts[2])) return null;
             const y = parseInt(parts[0], 10);
             const m = parseInt(parts[1], 10);
             const d = parseInt(parts[2], 10);
-            if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
+            if (!isNaN(y) && y >= 1900 && y <= 2100 && isValidMonthDay(m, d, y)) {
                 return {
                     year: String(y).padStart(4, '0'),
                     month: String(m).padStart(2, '0'),
                     day: String(d).padStart(2, '0'),
-                    precision: 'D'
+                    precision: 'D',
+                    estimated
                 };
             }
         }
@@ -113,7 +177,7 @@ const AppDate = (function () {
          */
         toInput: function (val) {
             const p = parseParts(val);
-            if (!p) return '';
+            if (!p || !p.year) return '';
             if (p.precision === 'Y') return `${p.year}-01-01`;
             if (p.precision === 'M') return `${p.year}-${p.month}-01`;
             return `${p.year}-${p.month}-${p.day}`;
@@ -125,33 +189,37 @@ const AppDate = (function () {
          */
         toInputMonth: function (val) {
             const p = parseParts(val);
-            if (!p) return '';
+            if (!p || !p.year) return '';
             if (p.precision === 'Y') return `${p.year}-01`;
             return `${p.year}-${p.month}`;
         },
 
         /**
          * 轉換為 Google 試算表寫入專用格式
-         * 依據資料原始精度輸出對應格式 (年->YYYY、月->YYYY/MM、日->YYYY/MM/DD)
+         * 依據資料原始精度輸出：年->YYYY、推估年->~YYYY、月->YYYY/MM、日->YYYY/MM/DD、缺年僅月日->--MM/DD
          */
         toSheet: function (val, fallback = '') {
             const p = parseParts(val);
             if (!p) return fallback;
-            if (p.precision === 'Y') return p.year;
-            if (p.precision === 'M') return `${p.year}/${p.month}`;
-            return `${p.year}/${p.month}/${p.day}`;
+            if (p.precision === 'MD') return `--${p.month}/${p.day}`;
+            const prefix = p.estimated ? '~' : '';
+            if (p.precision === 'Y') return `${prefix}${p.year}`;
+            if (p.precision === 'M') return `${prefix}${p.year}/${p.month}`;
+            return `${prefix}${p.year}/${p.month}/${p.day}`;
         },
 
         /**
          * 人因介面顯示格式化 (配合人類閱讀習慣)
-         * 保留原始精度呈現：YYYY、YYYY/MM、YYYY/MM/DD
+         * 保留原始精度呈現：YYYY、~YYYY、YYYY/MM、YYYY/MM/DD、MM/DD（無年份）
          */
         toDisplay: function (val, fallback = '-') {
             const p = parseParts(val);
             if (!p) return fallback;
-            if (p.precision === 'Y') return p.year;
-            if (p.precision === 'M') return `${p.year}/${p.month}`;
-            return `${p.year}/${p.month}/${p.day}`;
+            if (p.precision === 'MD') return `${p.month}/${p.day}`;
+            const prefix = p.estimated ? '~' : '';
+            if (p.precision === 'Y') return `${prefix}${p.year}`;
+            if (p.precision === 'M') return `${prefix}${p.year}/${p.month}`;
+            return `${prefix}${p.year}/${p.month}/${p.day}`;
         },
 
         /**
@@ -159,7 +227,7 @@ const AppDate = (function () {
          */
         toYear: function (val, fallback = '') {
             const p = parseParts(val);
-            return p ? p.year : fallback;
+            return (p && p.year) ? p.year : fallback;
         },
 
         /**
@@ -168,18 +236,18 @@ const AppDate = (function () {
          */
         toYearMonth: function (val, separator = '/', fallback = '-') {
             const p = parseParts(val);
-            if (!p) return fallback;
+            if (!p || !p.year) return fallback;
             const m = p.month || '01';
             return `${p.year}${separator}${m}`;
         },
 
         /**
          * 提取緊湊 6 碼年月 (YYYYMM)
-         * 專供獎金結算期別、月度業績週期代碼 (如 202608)
+         * 專供獎金結算期別、月度業績週期代號 (如 202608)
          */
         toClean6: function (val) {
             const p = parseParts(val);
-            if (p) {
+            if (p && p.year) {
                 const m = p.month || '01';
                 return `${p.year}${m}`;
             }
@@ -195,7 +263,7 @@ const AppDate = (function () {
          */
         toClean8: function (val) {
             const p = parseParts(val);
-            if (p) {
+            if (p && p.year) {
                 const m = p.month || '01';
                 const d = p.day || '01';
                 return `${p.year}${m}${d}`;
@@ -213,7 +281,7 @@ const AppDate = (function () {
          */
         toTimestamp: function (val) {
             const p = parseParts(val);
-            if (!p) return 0;
+            if (!p || !p.year) return 0;
             const y = parseInt(p.year, 10);
             const m = p.month ? parseInt(p.month, 10) - 1 : 0;
             const d = p.day ? parseInt(p.day, 10) : 1;
@@ -264,6 +332,7 @@ const AppDate = (function () {
             if (!p) return String(data);
 
             if (type === 'sort' || type === 'type') {
+                if (p.precision === 'MD') return `0000-${p.month}-${p.day}`;
                 if (p.precision === 'Y') return p.year;
                 if (p.precision === 'M') return `${p.year}-${p.month}`;
                 return `${p.year}-${p.month}-${p.day}`;
@@ -284,7 +353,7 @@ const AppDate = (function () {
          * @param {string|Date} dateVal 下單日期
          * @param {string} [timeVal] 下單時間 (HH:mm:ss)
          * @param {boolean} [isSupplementAllowed=false] 是否具備補業績核准資格 (珍珠級以上且已填報備表)
-         * @param {string} [regionCode='TW'] 市場別代碼 ('TW' | 'MY')
+         * @param {string} [regionCode='TW'] 市場別代號 ('TW' | 'MY')
          * @returns {string} 實質業績月份 (YYYY-MM)
          */
         resolvePerfMonth: function (dateVal, timeVal, isSupplementAllowed = false, regionCode = 'TW') {
@@ -325,7 +394,7 @@ const AppDate = (function () {
         /**
          * 取得指定月份（或當前營運中月份）的日曆排程明細
          * @param {string} [calcMonth] 指定月份 (如 '2026-09')，未傳則自動推導今日
-         * @param {string} [regionCode='TW'] 市場別代碼 ('TW' | 'MY')
+         * @param {string} [regionCode='TW'] 市場別代號 ('TW' | 'MY')
          */
         getPerfCalendar: function (calcMonth, regionCode = 'TW') {
             const targetRegion = (regionCode || 'TW').toUpperCase();
@@ -401,16 +470,129 @@ const AppDate = (function () {
         },
 
         /**
-         * 取得年齡展示文字 (身故者自動標示為「享年 X 歲」)
+         * 取得年齡展示文字 (身故者自動標示為「享年 X 歲」，推估出生年標示為「約 X 歲」或「享年約 X 歲」)
          * @param {string|Date} val 生日字串
          * @param {string|Date} [deceasedVal=null] 身故日期字串
          * @param {string} [fallback=''] 預設替代文字
          * @returns {string}
          */
         toAgeDisplay: function (val, deceasedVal = null, fallback = '') {
+            const p = parseParts(val);
             const age = this.calculateAge(val, deceasedVal);
             if (age === null) return fallback;
-            return deceasedVal ? `享年 ${age} 歲` : `${age} 歲`;
+            const approx = (p && p.estimated) ? '約 ' : '';
+            return deceasedVal ? `享年${approx}${age} 歲` : `${approx}${age} 歲`;
+        },
+
+        /**
+         * 判斷生日字串是否符合多階精度標準
+         * 支援：1988/06/15、1988/06、1988、~1991（推估年）、06/15 或 --06/15（無年份僅月日）
+         */
+        isValidBirthday: function (val) {
+            if (!val || !String(val).trim()) return false;
+            return parseParts(val) !== null;
+        },
+
+        /**
+         * 判斷日期是否帶有推估標記 (~)
+         */
+        isEstimated: function (val) {
+            const p = parseParts(val);
+            return Boolean(p && p.estimated);
+        },
+
+        /**
+         * 提取生日的月日物件（供本月壽星提醒使用，同時支援完整日期與 --MM/DD）
+         * @returns {{ month: string, day: string }|null}
+         */
+        getMonthDay: function (val) {
+            const p = parseParts(val);
+            if (!p || !p.month || !p.day) return null;
+            return { month: p.month, day: p.day };
+        },
+
+        /**
+         * 依歲數換算推估出生年格式（~YYYY）
+         * @param {number|string} age 已知歲數（0～120）
+         * @param {number} [refYear] 參考年份，預設為今年
+         * @returns {string} 如 '~1991'（不合法時回傳空字串）
+         */
+        estimateBirthYear: function (age, refYear = new Date().getFullYear()) {
+            const ageStr = String(age ?? '').trim();
+            if (!/^\d{1,3}$/.test(ageStr)) return '';
+            const n = parseInt(ageStr, 10);
+            if (isNaN(n) || n < 0 || n > 120) return '';
+            const yr = refYear - n;
+            if (yr < 1900 || yr > 2100) return '';
+            return `~${yr}`;
+        },
+
+        /**
+         * 綁定表單「生日」欄位的歲數換算輔助與格式正規化（全站共用）
+         */
+        bindBirthdayHelper: function (options = {}) {
+            if (typeof $ === 'undefined') return;
+            const inputSel = options.inputSelector || '#formBirthday';
+            const toggleSel = options.toggleBtnSelector || '#btnEstimateBirthYear';
+            const wrapSel = options.wrapSelector || '#wrapEstimateBirthYear';
+            const ageSel = options.ageInputSelector || '#inputEstimateAge';
+            const applySel = options.applyBtnSelector || '#btnApplyEstimateBirthYear';
+
+            const $input = $(inputSel);
+            const $wrap = $(wrapSel);
+            const $age = $(ageSel);
+
+            const applyEstimate = () => {
+                const rawAge = ($age.val() || '').trim();
+                const estYear = this.estimateBirthYear(rawAge);
+                if (!estYear) {
+                    if (typeof AppToast !== 'undefined') {
+                        AppToast.warning('請輸入有效的歲數（0～120 之整數）！');
+                    }
+                    $age.focus();
+                    return;
+                }
+                $input.val(estYear).trigger('change');
+                $wrap.addClass('d-none');
+                $age.val('');
+                if (typeof AppToast !== 'undefined') {
+                    AppToast.info(`已依 ${new Date().getFullYear()} 年 ${parseInt(rawAge, 10)} 歲換算為 ${estYear}（推估出生年）`);
+                }
+            };
+
+            $(toggleSel).off('click.birthdayHelper').on('click.birthdayHelper', function () {
+                const willShow = $wrap.hasClass('d-none');
+                $wrap.toggleClass('d-none', !willShow);
+                if (willShow) $age.focus();
+            });
+
+            $(applySel).off('click.birthdayHelper').on('click.birthdayHelper', applyEstimate);
+
+            $age.off('keydown.birthdayHelper').on('keydown.birthdayHelper', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyEstimate();
+                } else if (e.key === 'Escape') {
+                    $wrap.addClass('d-none');
+                    $age.val('');
+                }
+            });
+
+            // 離開輸入框時自動將全形 ～ 正規化為半形 ~ 並去除多餘空白
+            $input.off('blur.birthdayHelper').on('blur.birthdayHelper', function () {
+                const v = ($(this).val() || '').trim().replace(/^～+/, '~');
+                if (v !== $(this).val()) $(this).val(v);
+            });
+
+            // 所屬 Modal 關閉或開啟時自動收合換算工具列
+            const $modal = $input.closest('.modal');
+            if ($modal.length) {
+                $modal.off('show.bs.modal.birthdayHelper hidden.bs.modal.birthdayHelper')
+                    .on('show.bs.modal.birthdayHelper hidden.bs.modal.birthdayHelper', function () {
+                        $wrap.addClass('d-none');
+                        $age.val('');
+                    });
+            }
         },
 
         /**

@@ -171,19 +171,9 @@ function populateTripDropdowns() {
     }
 }
 
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function isOverdue(p) {
     if (p.status === '已完成' || p.status === '免辦理' || p.status === '略過' || p.is_confirmed === 'Y') return false;
-    const due = normalizeDateForInput(p.due_date);
+    const due = AppDate.toInput(p.due_date);
     if (!due) return false;
     const today = AppDate.today();
     return due < today;
@@ -261,21 +251,21 @@ function renderDataTable(list) {
                 <div class="cell-wrap">
                     <div class="fw-bold ${isDone ? 'prep-item-done text-secondary' : 'text-white'}">${escapeHtml(p.item_name)}</div>
                     ${p.memo ? `<div class="small text-secondary">${escapeHtml(p.memo)}</div>` : ''}
-                    <div class="text-key small font-monospace">${escapeHtml(p.prep_id)}</div>
+                    <div class="text-key small">${escapeHtml(p.prep_id)}</div>
                 </div>
             `,
             owner: `<span class="small">${escapeHtml(p.owner || '-')}</span>`,
             due_date: `
-                <span class="font-monospace small ${overdueFlag ? 'text-danger fw-bold' : 'text-secondary'}">
-                    ${escapeHtml(formatDateDisplay(p.due_date))}
+                <span class="tabular-nums small ${overdueFlag ? 'text-danger fw-bold' : 'text-secondary'}">
+                    ${escapeHtml(AppDate.toDisplay(p.due_date))}
                     ${overdueFlag ? '<i class="fa-solid fa-triangle-exclamation ms-1" title="已逾期"></i>' : ''}
                 </span>
             `,
             status: UIBadges.my.prepStatus(p.status),
-            ref_no: `<span class="font-monospace small text-info">${escapeHtml(p.ref_no || '-')}</span>`,
+            ref_no: `<span class="text-key small">${escapeHtml(p.ref_no || '-')}</span>`,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditPrepModal(${escapeHtml(JSON.stringify(p.prep_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditPrepModal(${escapeHtml(JSON.stringify(p.prep_id))})"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deletePrepItem(${escapeHtml(JSON.stringify(p.prep_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
@@ -317,7 +307,7 @@ function buildPrepRowArray(p) {
         p.category,                 // Col 2: 準備類別
         p.item_name,                // Col 3: 檢核項目名稱
         p.owner,                    // Col 4: 檢核負責人
-        formatDateDisplay(p.due_date) === '-' ? '' : formatDateDisplay(p.due_date), // Col 5: 預計完成期限
+        AppDate.toSheet(p.due_date), // Col 5: 預計完成期限
         p.status,                   // Col 6: 檢核狀態
         p.is_confirmed,             // Col 7: 是否完成檢核確認
         p.ref_no,                   // Col 8: 參考字號或編號
@@ -378,14 +368,14 @@ function openEditPrepModal(prepId) {
     const p = appState.preparations.find(item => item.prep_id === prepId);
     if (!p) return;
 
-    $('#modalPrepModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯行前準備項目');
+    $('#modalPrepModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯行前準備項目');
     $('#formMode').val('edit');
     $('#fieldPrepId').val(p.prep_id);
     $('#fieldTripId').val(p.trip_id);
     $('#fieldCategory').val(p.category || '其他');
     $('#fieldItemName').val(p.item_name);
     $('#fieldOwner').val(p.owner);
-    $('#fieldDueDate').val(normalizeDateForInput(p.due_date));
+    $('#fieldDueDate').val(AppDate.toInput(p.due_date));
     $('#fieldStatus').val(p.status || '未完成');
     $('#fieldIsConfirmed').prop('checked', p.is_confirmed === 'Y');
     $('#fieldRefNo').val(p.ref_no);
@@ -426,7 +416,7 @@ async function savePrepItem() {
         category: $('#fieldCategory').val() || '其他',
         item_name: itemName,
         owner: $('#fieldOwner').val().trim(),
-        due_date: formatDateDisplay($('#fieldDueDate').val()),
+        due_date: AppDate.toSheet($('#fieldDueDate').val()),
         status: $('#fieldStatus').val() || '未完成',
         is_confirmed: $('#fieldIsConfirmed').is(':checked') ? 'Y' : 'N',
         ref_no: $('#fieldRefNo').val().trim(),
@@ -436,8 +426,6 @@ async function savePrepItem() {
         updated_by: currentUser,
         updated_at: nowStr
     };
-
-    if (updatedObj.due_date === '-') updatedObj.due_date = '';
 
     const $btnSave = $('#btnSavePrep');
     try {

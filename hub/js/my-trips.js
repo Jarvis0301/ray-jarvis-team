@@ -150,20 +150,10 @@ function parseTripsTable(rows) {
 // ==========================================================================
 // 5. 輔助與篩選運算
 // ==========================================================================
-function normalizeDateForInput(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.replace(/\//g, '-').slice(0, 10);
-}
-
-function formatDateDisplay(dateStr) {
-    if (!dateStr) return '-';
-    return dateStr.replace(/-/g, '/').slice(0, 10);
-}
-
 function calcTripDays(startStr, endStr) {
     if (!startStr || !endStr) return null;
-    const s = new Date(normalizeDateForInput(startStr));
-    const e = new Date(normalizeDateForInput(endStr));
+    const s = new Date(AppDate.toInput(startStr));
+    const e = new Date(AppDate.toInput(endStr));
     if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
     const diff = Math.round((e - s) / 86400000) + 1;
     return diff > 0 ? diff : null;
@@ -172,7 +162,7 @@ function calcTripDays(startStr, endStr) {
 function populateYearFilterOptions() {
     const years = new Set();
     appState.trips.forEach(t => {
-        const y = normalizeDateForInput(t.start_date).slice(0, 4);
+        const y = AppDate.toYear(t.start_date);
         if (/^\d{4}$/.test(y)) years.add(y);
     });
 
@@ -193,7 +183,7 @@ function getFilteredTrips() {
             return false;
         }
         if (appState.yearFilter !== 'ALL') {
-            const y = normalizeDateForInput(t.start_date).slice(0, 4);
+            const y = AppDate.toYear(t.start_date);
             if (y !== appState.yearFilter) return false;
         }
         if (appState.searchKeyword) {
@@ -212,7 +202,7 @@ function getFilteredTrips() {
 }
 
 function generateTripId(startDateStr) {
-    const cleanDate = normalizeDateForInput(startDateStr).replace(/-/g, '') || AppDate.toClean8();
+    const cleanDate = AppDate.toClean8(startDateStr);
     const prefix = `TRP-${cleanDate}-`;
     const count = appState.trips.filter(t => t.trip_id && t.trip_id.startsWith(prefix)).length;
     return `${prefix}${String(count + 1).padStart(4, '0')}`;
@@ -233,8 +223,8 @@ function renderHudStats(list) {
     const preparing = list.filter(t => t.status === '規劃中' || t.status === '行前準備' || t.status === '籌備中').length;
     const active = list.filter(t => t.status === '進行中' || t.status === '出差中').length;
     const closed = list.filter(t => t.status === '結案' || t.status === '已結案').length;
-    const budgetTwd = list.reduce((sum, t) => sum + (t.budget_twd || 0), 0);
-    const budgetMyr = list.reduce((sum, t) => sum + (t.budget_myr || 0), 0);
+    const budgetTwd = list.reduce((sum, t) => AppCalc.add(sum, t.budget_twd || 0), 0);
+    const budgetMyr = list.reduce((sum, t) => AppCalc.add(sum, t.budget_myr || 0), 0);
 
     $('#hudTotalTrips').text(total);
     $('#hudPreparingTrips').text(preparing);
@@ -280,7 +270,7 @@ function renderGrid(list) {
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-1">
                                     ${countryBadge}
-                                    <span class="text-key font-monospace">${escapeHtml(t.trip_code || t.trip_id)}</span>
+                                    <span class="text-key">${escapeHtml(t.trip_code || t.trip_id)}</span>
                                 </div>
                                 ${statusBadge}
                             </div>
@@ -290,7 +280,7 @@ function renderGrid(list) {
                             <div class="d-flex flex-wrap gap-2 mb-2">
                                 <span class="trip-meta-pill">
                                     <i class="fa-solid fa-calendar-days text-info"></i>
-                                    ${escapeHtml(formatDateDisplay(t.start_date))} ～ ${escapeHtml(formatDateDisplay(t.end_date))}${daysText}
+                                    ${escapeHtml(AppDate.toDisplay(t.start_date))} ～ ${escapeHtml(AppDate.toDisplay(t.end_date))}${daysText}
                                 </span>
                                 ${t.city ? `
                                     <span class="trip-meta-pill">
@@ -304,8 +294,8 @@ function renderGrid(list) {
                             </div>
                             <div class="small text-secondary mb-1">
                                 <i class="fa-solid fa-wallet text-warning me-1"></i>預算：
-                                <span class="text-cyan">${formatCurrency(t.budget_twd, 'TWD')}</span> /
-                                <span class="text-yellow">${formatCurrency(t.budget_myr, 'MYR')}</span>
+                                <span class="text-price-total">${formatCurrency(t.budget_twd, 'TWD')}</span> /
+                                <span class="text-price-unit">${formatCurrency(t.budget_myr, 'MYR')}</span>
                             </div>
                             ${t.mdac_status ? `
                                 <div class="small text-secondary mb-1">
@@ -322,9 +312,9 @@ function renderGrid(list) {
                                 ${subLinksHtml}
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="small text-secondary font-monospace">${escapeHtml(t.trip_id)}</span>
+                                <span class="small text-key">${escapeHtml(t.trip_id)}</span>
                                 <div class="d-flex gap-1">
-                                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})" title="編輯任務">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})" title="編輯任務">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                     <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem(${escapeHtml(JSON.stringify(t.trip_id))})" title="刪除任務">
@@ -350,7 +340,7 @@ function renderDataTable(list) {
                 <a href="my-transits.html?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-xs btn-outline-info py-0 px-1" title="機票交通"><i class="fa-solid fa-plane"></i></a>
                 <a href="my-hotels.html?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-xs btn-outline-info py-0 px-1" title="旅店住宿"><i class="fa-solid fa-hotel"></i></a>
                 <a href="my-itinerary.html?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-xs btn-outline-info py-0 px-1" title="行程排程"><i class="fa-solid fa-calendar-day"></i></a>
-                <a href="my-expenses.html?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-xs btn-outline-info py-0 px-1" title="差旅費用"><i class="fa-solid fa-receipt"></i></a>
+                <a href="my-expenses.html?trip_id=${encodeURIComponent(t.trip_id)}" class="btn btn-xs btn-outline-info py-0 px-1" title="差旅費用"><i class="fa-solid fa-file-invoice-dollar"></i></a>
             </div>
         `;
 
@@ -358,28 +348,28 @@ function renderDataTable(list) {
             name: `
                 <div>
                     <div class="fw-bold text-white">${escapeHtml(t.trip_name)}</div>
-                    <div class="text-key small font-monospace">${escapeHtml(t.trip_code)} · ${escapeHtml(t.trip_id)}</div>
+                    <div class="text-key small">${escapeHtml(t.trip_code)} · ${escapeHtml(t.trip_id)}</div>
                 </div>
             `,
             location: `${UIBadges.common.country(t.country_code)}<span>${escapeHtml(t.city || '-')}</span>`,
             dates: `
-                <div class="font-monospace small">
-                    ${escapeHtml(formatDateDisplay(t.start_date))} ～ ${escapeHtml(formatDateDisplay(t.end_date))}
+                <div class="small tabular-nums">
+                    ${escapeHtml(AppDate.toDisplay(t.start_date))} ～ ${escapeHtml(AppDate.toDisplay(t.end_date))}
                     ${days ? `<span class="text-secondary">(${days}天)</span>` : ''}
                 </div>
             `,
             status: UIBadges.my.tripStatus(t.status),
             budget: `
-                <div class="small font-monospace">
-                    <div class="text-cyan">${formatCurrency(t.budget_twd, 'TWD')}</div>
-                    <div class="text-yellow">${formatCurrency(t.budget_myr, 'MYR')}</div>
+                <div class="small text-end">
+                    <div class="text-price-total">${formatCurrency(t.budget_twd, 'TWD')}</div>
+                    <div class="text-price-unit">${formatCurrency(t.budget_myr, 'MYR')}</div>
                 </div>
             `,
             participants: `<span class="small text-secondary">${escapeHtml(t.participants || '-')}</span>`,
             links: quickLinks,
             actions: `
                 <div class="d-flex gap-1 justify-content-center">
-                    <button class="btn btn-sm btn-outline-primary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditTripModal(${escapeHtml(JSON.stringify(t.trip_id))})"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deleteTripItem(${escapeHtml(JSON.stringify(t.trip_id))})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             `
@@ -400,7 +390,7 @@ function renderDataTable(list) {
                 { data: 'location', className: 'text-center' },
                 { data: 'dates' },
                 { data: 'status', className: 'text-center' },
-                { data: 'budget' },
+                { data: 'budget', className: 'text-end' },
                 { data: 'participants' },
                 { data: 'links', className: 'text-center', orderable: false },
                 { data: 'actions', className: 'text-center', orderable: false }
@@ -430,15 +420,15 @@ function openEditTripModal(tripId) {
     const t = appState.trips.find(item => item.trip_id === tripId);
     if (!t) return;
 
-    $('#modalTripModalLabel').html('<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯出差任務');
+    $('#modalTripModalLabel').html('<i class="fa-solid fa-pen text-primary me-1"></i>編輯出差任務');
     $('#formMode').val('edit');
     $('#fieldTripId').val(t.trip_id);
     $('#fieldTripCode').val(t.trip_code);
     $('#fieldTripName').val(t.trip_name);
     $('#fieldCountryCode').val(t.country_code || 'MY');
     $('#fieldCity').val(t.city);
-    $('#fieldStartDate').val(normalizeDateForInput(t.start_date));
-    $('#fieldEndDate').val(normalizeDateForInput(t.end_date));
+    $('#fieldStartDate').val(AppDate.toInput(t.start_date));
+    $('#fieldEndDate').val(AppDate.toInput(t.end_date));
     $('#fieldObjectives').val(t.objectives);
     $('#fieldBudgetTwd').val(t.budget_twd || '');
     $('#fieldBudgetMyr').val(t.budget_myr || '');
@@ -487,8 +477,8 @@ async function saveTripItem() {
     const createdBy = (mode === 'edit' && existing) ? (existing.created_by || currentUser) : currentUser;
     const createdAt = (mode === 'edit' && existing) ? (existing.created_at || nowStr) : nowStr;
 
-    const startFormatted = formatDateDisplay(startDate);
-    const endFormatted = formatDateDisplay(endDate);
+    const startFormatted = AppDate.toSheet(startDate);
+    const endFormatted = AppDate.toSheet(endDate);
     const budgetTwd = $('#fieldBudgetTwd').val().trim();
     const budgetMyr = $('#fieldBudgetMyr').val().trim();
     const exchangeRate = $('#fieldExchangeRate').val().trim();
@@ -498,7 +488,7 @@ async function saveTripItem() {
         tripId,                                         // Col 0: 專案 ID
         tripCode,                                       // Col 1: 專案代號
         tripName,                                       // Col 2: 專案名稱
-        $('#fieldCountryCode').val() || 'MY',           // Col 3: 目的地國家代碼
+        $('#fieldCountryCode').val() || 'MY',           // Col 3: 目的地國家代號
         $('#fieldCity').val().trim(),                   // Col 4: 目的地主要城市
         startFormatted,                                 // Col 5: 出發日期
         endFormatted,                                   // Col 6: 返台日期

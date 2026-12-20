@@ -502,7 +502,7 @@ function renderGridCards(list) {
                             </div>
 
                             <div class="small text-secondary mb-2">
-                                <i class="fa-solid fa-clock me-1"></i>上架：${escapeHtml(formatDisplayDateTime(a.publish_start_at))}
+                                <i class="fa-regular fa-clock me-1"></i>上架：${escapeHtml(formatDisplayDateTime(a.publish_start_at))}
                             </div>
 
                             <div class="small text-secondary mb-2 text-truncate" title="${escapeHtml(a.summary || '')}">
@@ -576,7 +576,7 @@ function formatTableRow(a) {
         title: `
             <div class="cell-wrap">
                 <div class="fw-bold text-white">${pinIcon}${titleEsc}</div>
-                <div class="small text-key font-monospace">${idEsc}</div>
+                <div class="small text-key">${idEsc}</div>
             </div>
         `,
         category: getCategoryBadge(a.category),
@@ -650,7 +650,7 @@ function openEditModal(annId) {
     $('#fieldViewCount').val(item.view_count || 0);
     $('#fieldIsPinned').prop('checked', item.is_pinned === true);
 
-    $('#modalAnnouncementModalLabel').html(`<i class="fa-solid fa-pen-to-square text-primary me-1"></i>編輯公告 [${escapeHtml(item.announcement_id)}]`);
+    $('#modalAnnouncementModalLabel').html(`<i class="fa-solid fa-pen text-primary me-1"></i>編輯公告 [${escapeHtml(item.announcement_id)}]`);
     new bootstrap.Modal(document.getElementById('modalAnnouncement')).show();
 }
 

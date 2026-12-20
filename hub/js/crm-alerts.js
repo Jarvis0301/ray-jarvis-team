@@ -83,12 +83,12 @@ let alertsDatabase = [
     }
 ];
 
-let alertDataTableInstance = null;
+let dataTableAlert = null;
 let alertTypeChartInstance = null;
 let conversionChartInstance = null;
 let currentFilter = "ALL";
 
-$(document).ready(function() {
+window.addEventListener('AppReady', function () {
     renderAlertCards(alertsDatabase);
     initAlertDataTable();
     initAnalyticsCharts();
@@ -107,8 +107,8 @@ $(document).ready(function() {
         $('#btnViewCards').removeClass('active');
         $('#alertTableContainer').removeClass('d-none');
         $('#alertCardsContainer').addClass('d-none');
-        if (alertDataTableInstance) {
-            alertDataTableInstance.columns.adjust().responsive.recalc();
+        if (dataTableAlert) {
+            dataTableAlert.columns.adjust().draw(false);
         }
     });
 
@@ -125,8 +125,8 @@ $(document).ready(function() {
         applyFilter();
     });
 
-    // 試算表同步
-    $('#btnSyncGviz').on('click', function() {
+    // 同步資料庫
+    $('#btnManualSync').on('click', function() {
         const btn = $(this);
         btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i>掃描中...');
         setTimeout(function() {
@@ -194,7 +194,7 @@ function renderAlertCards(dataList) {
         if (item.days_remaining < 0) {
             countdownHtml = `<span class="badge badge-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>逾期 ${Math.abs(item.days_remaining)} 天</span>`;
         } else if (item.days_remaining <= 3) {
-            countdownHtml = `<span class="badge badge-danger"><i class="fa-solid fa-clock me-1"></i>倒數 ${item.days_remaining} 天</span>`;
+            countdownHtml = `<span class="badge badge-danger"><i class="fa-regular fa-clock me-1"></i>倒數 ${item.days_remaining} 天</span>`;
         } else {
             countdownHtml = `<span class="badge badge-warning"><i class="fa-solid fa-hourglass-start me-1"></i>倒數 ${item.days_remaining} 天</span>`;
         }
@@ -223,8 +223,8 @@ function renderAlertCards(dataList) {
 
                     <div class="pt-2 border-top border-secondary border-opacity-15 d-flex justify-content-between align-items-center">
                         <span class="small text-muted"><i class="fa-solid fa-user-tie me-1"></i>${item.assigned_partner}</span>
-                        <button class="btn btn-sm btn-neon-primary btnOpenActionDrawer" data-id="${item.alert_id}">
-                            <i class="fa-solid fa-bolt me-1"></i>立即處置
+                        <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3 btnOpenActionDrawer" data-id="${item.alert_id}">
+                            <i class="fa-solid fa-bolt me-1"></i>處置
                         </button>
                     </div>
                 </div>
@@ -242,7 +242,7 @@ function renderAlertCards(dataList) {
 
 // 初始化 DataTable
 function initAlertDataTable() {
-    alertDataTableInstance = $('#tableAlert').DataTable({
+    dataTableAlert = $('#tableAlert').DataTable({
         data: [],
         autoWidth: false,
         columns: [
@@ -252,33 +252,19 @@ function initAlertDataTable() {
             { data: 'days_remaining', width: '150px' },
             { data: 'suggested_script', width: '240px' },
             { data: 'assigned_partner', width: '110px' },
-            { data: 'actions', width: '100px', orderable: false }
-        ],
-        scrollX: true,
-        autoWidth: true,
-        responsive: false,
-        pageLength: 10,
-        language: {
-            search: "_INPUT_",
-            searchPlaceholder: "在預警清單搜尋...",
-            lengthMenu: "每頁 _MENU_ 筆",
-            info: "顯示 _START_ 至 _END_ 筆，共 _TOTAL_ 筆",
-            paginate: {
-                next: '<i class="fa-solid fa-chevron-right"></i>',
-                previous: '<i class="fa-solid fa-chevron-left"></i>'
-            }
-        }
+            { data: 'actions', width: '100px', orderable: false, className: 'text-end' }
+        ]
     });
     reloadAlertDataTable();
 }
 
 // 重新載入表格
 function reloadAlertDataTable() {
-    if (!alertDataTableInstance) return;
+    if (!dataTableAlert) return;
 
     const rowsData = alertsDatabase.map(item => {
         const badgeInfo = getAlertTypeBadge(item.alert_type);
-        const actionBtn = `<button class="btn btn-sm btn-neon-primary py-1 px-2 btnOpenActionDrawer" data-id="${item.alert_id}"><i class="fa-solid fa-bolt me-1"></i>處置</button>`;
+        const actionBtn = `<div class="d-flex align-items-center justify-content-end gap-1"><button type="button" class="btn btn-sm btn-outline-warning py-1 px-2 btnOpenActionDrawer" data-id="${item.alert_id}" title="處置預警"><i class="fa-solid fa-bolt"></i></button></div>`;
 
         return {
             customer: `<div><strong>${item.customer_name}</strong><br><span class="hub-code text-muted small">${item.alert_id}</span></div>`,
@@ -291,7 +277,7 @@ function reloadAlertDataTable() {
         };
     });
 
-    alertDataTableInstance.clear().rows.add(rowsData).draw();
+    dataTableAlert.clear().rows.add(rowsData).draw();
     $('#tableAlert .btnOpenActionDrawer').off('click').on('click', function() {
         const id = $(this).data('id');
         openActionDrawer(id);
